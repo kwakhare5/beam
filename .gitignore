@@ -1,0 +1,15 @@
+**/node_modules/
+dist/
+out/
+**/.next/
+site/out/
+site/public/demo/
+release/
+native/**/bin/
+native/**/obj/
+.scratch/
+.agents/
+.vercel
+*.log
+*.tsbuildinfo
+.env*
