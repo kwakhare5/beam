@@ -1,7 +1,7 @@
 # PRD.md — Beam (Revamp)
 
 ## 1. Executive Summary
-Beam is a lightweight, dark-mode-first Windows 11 floating utility pill and adaptive panel that keeps calendar events, plain-English capture, Spotify & universal media controls, a persistent file shelf, searchable clipboard history, and source-grouped downloads one click or shortcut away—without full-app context switching or any Beam backend server.
+Beam is a lightweight, light-mode Windows 11 floating utility pill and adaptive panel that keeps calendar events, plain-English capture, Spotify & universal media controls, a persistent file shelf, searchable clipboard history, and source-grouped downloads one click or shortcut away—without full-app context switching or any Beam backend server.
 
 ---
 
@@ -11,7 +11,7 @@ Beam is a lightweight, dark-mode-first Windows 11 floating utility pill and adap
 - **Default Position:** Bottom-center, `12px` above the Windows 11 taskbar (similar to Wispr Flow) so it stays close to natural cursor travel and never overlaps top browser tabs, address bars, or window title bars.
 - **Free Drag & Magnetic Snapping:** Dragging repositions the pill anywhere on any monitor with magnetic snapping to bottom-center, top-center, screen edges, and corners; coordinates persist across restarts if intersecting an active display.
 - **Auto-Hide & Quiet Mode:** Automatically hides when a fullscreen app or game is active; supports translucent idle state with optional quiet fade on hover/leave, system tray menu, and right-click capsule menu.
-- **Theme:** Dark theme only for this phase (no light theme).
+- **Theme:** Light mode ("Hardware Paper" — crisp `#FFFFFF` shell, `#F5F5F3` recessed wells, `#E2E2DA` borders, Warm Graphite `#1C1D22` ink, and Pixel-Pop accents; full visual rules in [DESIGN.md](DESIGN.md)).
 
 ### 2.2 Dynamic Sizing (Pill & Panel)
 - **Adaptive Pill:** The capsule hugs its live content width—compact at rest, widening cleanly to display Now Playing track info, an active countdown timer, a shelf file count badge, or a queued alert with inline action buttons (`Join` / `Snooze` / `Dismiss`).
@@ -27,7 +27,7 @@ Beam is a lightweight, dark-mode-first Windows 11 floating utility pill and adap
 - **Local Persistence:** SQLite + DPAPI-encrypted stores in `%APPDATA%\Beam\` for Shelf paths, Clipboard History, cached calendar events, offline capture queue, and settings.
 
 ### 2.4 Visual Tone & Brand Color Palette
-- **Tone:** Playful, high-contrast pixel-pop accents over clean surfaces (dark charcoal/obsidian surfaces in the Windows app; warm off-white `#F5F5F3` and pure white `#FFFFFF` neutrals available for the marketing website alongside dark showcase cards).
+- **Tone:** Hardware Paper clarity — `#FFFFFF` raised shell and pill over `#F5F5F3` recessed trays, `#1C1D22` warm graphite ink (zero crushed `#000000`), crisp `1.75px` Lucide & real service SVG marks, and one active Pixel-Pop accent per surface ([DESIGN.md](DESIGN.md)).
 - **Accent Palette (Extracted Brand Colors):**
   - **Cobalt Blue:** `#286EF9` (primary focus, active links, calendar/join CTAs)
   - **Vivid Orange:** `#FB7C01` (Time-to-Leave alerts, highlights, active timer)
@@ -96,7 +96,7 @@ Beam is a lightweight, dark-mode-first Windows 11 floating utility pill and adap
 ---
 
 ## 5. Out of Scope (This Phase)
-- Light theme (dark mode only for now).
+- Dark theme (light-mode Hardware Paper only for now).
 - Cross-device cloud sync for Beam's own Shelf or Clipboard History.
 - Non-Google calendars (Outlook, iCloud, CalDAV) — Google Calendar first.
 - Apple Music or YouTube Music search APIs (covered for playback controls via Windows SMTC).

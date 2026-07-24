@@ -3,16 +3,15 @@
 @theme {
   --color-paper: #f5f5f3;
   --color-surface: #ffffff;
-  --color-ink: #111318;
-  --color-muted: #5a5d66;
-  --color-hairline: #e4e4de;
+  --color-ink: #1c1d22;
+  --color-muted: #5e616b;
+  --color-hairline: #e2e2da;
   --color-hover: #ecece7;
 
-  /* Dark app preview surfaces */
-  --color-app-bg: #0d0f15;
-  --color-app-panel: #13161e;
-  --color-app-card: #1b1f2b;
-  --color-app-border: #262b3b;
+  /* Hardware Paper light-mode app tokens */
+  --color-well: #f5f5f3;
+  --color-shell: #ffffff;
+  --color-bevel: #dcdcd4;
 
   /* Extracted Pixel-Pop brand accents */
   --color-cobalt: #286ef9;
@@ -42,8 +41,8 @@
   }
 
   ::selection {
-    background-color: rgba(40, 110, 249, 0.18);
-    color: #111318;
+    background-color: rgba(40, 110, 249, 0.16);
+    color: #1c1d22;
   }
 }
 
@@ -53,7 +52,7 @@
   top: 0;
   z-index: 50;
   padding: 0.75rem 1rem;
-  background: #111318;
+  background: #1c1d22;
   color: #ffffff;
   font-size: 0.875rem;
   font-weight: 600;
@@ -76,65 +75,75 @@
     inset: 0;
     z-index: 50;
     pointer-events: none;
-    opacity: 0.028;
+    opacity: 0.024;
     background-repeat: repeat;
     background-size: 180px 180px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   }
 
   .dot-grid-bg {
-    background-image: radial-gradient(rgba(17, 19, 24, 0.085) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(28, 29, 34, 0.11) 1px, transparent 1px);
     background-size: 16px 16px;
   }
 
+  /* Tier 1: Graphite Hardware Switch (#1C1D22) */
   .btn-tactile-dark {
-    background: linear-gradient(180deg, #1e232d 0%, #111318 100%);
-    border: 1px solid #0b0d12;
+    background-color: #1c1d22;
+    background-image:
+      linear-gradient(180deg, #2d2f38 0%, #1c1d22 55%, #17181d 100%);
+    border: 1px solid #141519;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.16),
-      0 2px 0 #050608,
-      0 8px 18px -6px rgba(17, 19, 24, 0.35);
-    transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+      0 2px 0 #101114,
+      0 8px 18px -8px rgba(28, 29, 34, 0.34);
+    transition: transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 130ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 130ms ease;
   }
 
   .btn-tactile-dark:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.08);
   }
 
   .btn-tactile-dark:active {
-    transform: translateY(1px);
+    transform: translateY(1.5px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 1px 0 #050608,
-      0 4px 10px -4px rgba(17, 19, 24, 0.3);
+      inset 0 1px 2px rgba(0, 0, 0, 0.35),
+      0 0.5px 0 #101114,
+      0 3px 8px -4px rgba(28, 29, 34, 0.25);
   }
 
+  /* Tier 2: Porcelain Keycap (#FFFFFF) */
   .btn-tactile-paper {
-    background: linear-gradient(180deg, #ffffff 0%, #f2f2ee 100%);
-    border: 1px solid #dcdcd5;
+    background-color: #ffffff;
+    background-image: linear-gradient(180deg, #ffffff 0%, #f5f5f1 100%);
+    border: 1px solid #dcdcd4;
     box-shadow:
       inset 0 1px 0 #ffffff,
       0 2px 0 #d4d4cc,
-      0 4px 10px -6px rgba(17, 19, 24, 0.12);
-    transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+      0 4px 10px -6px rgba(28, 29, 34, 0.12);
+    transition: transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 130ms cubic-bezier(0.2, 0.8, 0.2, 1), background 130ms ease;
   }
 
   .btn-tactile-paper:hover {
-    background: linear-gradient(180deg, #ffffff 0%, #eaeae4 100%);
+    background-image: linear-gradient(180deg, #ffffff 0%, #eeeee8 100%);
   }
 
   .btn-tactile-paper:active {
-    transform: translateY(1px);
+    transform: translateY(1.5px);
     box-shadow:
-      inset 0 1px 0 #ffffff,
-      0 1px 0 #d4d4cc;
+      inset 0 1px 2px rgba(28, 29, 34, 0.08),
+      0 0.5px 0 #d4d4cc;
   }
 
+  /* Tier 3: Pixel-Pop Accent Hardware Switch */
   .btn-tactile-accent {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(0, 0, 0, 0.06) 100%);
+    border: 1px solid rgba(28, 29, 34, 0.14);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      0 2px 0 rgba(0, 0, 0, 0.35);
-    transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 2px 0 rgba(28, 29, 34, 0.24),
+      0 6px 14px -6px rgba(28, 29, 34, 0.22);
+    transition: transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 130ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 130ms ease;
   }
 
   .btn-tactile-accent:hover {
@@ -142,32 +151,59 @@
   }
 
   .btn-tactile-accent:active {
-    transform: translateY(1px);
+    transform: translateY(1.5px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 1px 0 rgba(0, 0, 0, 0.28);
+      inset 0 1px 2px rgba(0, 0, 0, 0.2),
+      0 0.5px 0 rgba(28, 29, 34, 0.24);
   }
 
   .card-tactile {
+    background-color: #ffffff;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      0 1px 2px rgba(17, 19, 24, 0.04);
-    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 1px 2px rgba(28, 29, 34, 0.04);
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 180ms ease;
   }
 
   .card-tactile:hover {
     transform: translateY(-2px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      0 14px 32px -16px rgba(17, 19, 24, 0.16),
-      0 2px 4px rgba(17, 19, 24, 0.04);
+      inset 0 1px 0 #ffffff,
+      0 14px 32px -16px rgba(28, 29, 34, 0.15),
+      0 2px 4px rgba(28, 29, 34, 0.04);
   }
 
+  /* Hardware Paper App Shells (Light Mode) */
+  .panel-paper-shell {
+    background-color: #ffffff;
+    border: 1px solid #e2e2da;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 24px 60px -18px rgba(28, 29, 34, 0.18),
+      0 4px 12px -4px rgba(28, 29, 34, 0.06);
+  }
+
+  .pill-paper-shell {
+    background-color: #ffffff;
+    border: 1px solid #dcdcd4;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 12px 28px -8px rgba(28, 29, 34, 0.18),
+      0 2px 6px rgba(28, 29, 34, 0.06);
+  }
+
+  .recessed-tray {
+    background-color: #f5f5f3;
+    border: 1px solid #e5e5df;
+    box-shadow: inset 0 1px 2px rgba(28, 29, 34, 0.05);
+  }
+
+  /* Mono strictly reserved for keycaps & live countdown digits */
   .kbd-cap {
     display: inline-flex;
     align-items: center;
     border-radius: 0.4375rem;
-    border: 1px solid #dcdcd5;
+    border: 1px solid #dcdcd4;
     background: linear-gradient(180deg, #ffffff 0%, #f3f3ef 100%);
     padding: 0.1rem 0.45rem;
     font-family: var(--font-mono);
@@ -175,12 +211,18 @@
     color: var(--color-ink);
     box-shadow:
       inset 0 1px 0 #ffffff,
-      0 2px 0 #dcdcd5;
+      0 2px 0 #d4d4cc;
   }
 
-  .obsidian-rim {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.09),
-      0 24px 60px rgba(0, 0, 0, 0.6);
+  .timer-digits {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

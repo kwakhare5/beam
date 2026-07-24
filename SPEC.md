@@ -6,7 +6,7 @@ Beam is a local-first Windows 11 Electron desktop utility paired with a static N
 ### 1.1 Desktop Process Boundaries
 - **Electron Main Process (`src/main/`):** Window lifecycle, bottom-center taskbar anchoring & magnetic snap geometry, fullscreen auto-hide orchestration, global `Alt+Space` hotkey, system tray, SQLite persistence (`%APPDATA%\Beam\beam.db`), DPAPI token encryption (`safeStorage`), serverless PKCE loopback OAuth listener, Google Calendar sync, Spotify Connect API client, OSRM routing client, Downloads directory watcher, Alert Queue scheduler, and `BeamBridge` supervisor.
 - **Preload Bridge (`src/preload/`):** Strict `contextIsolation: true`, `nodeIntegration: false`, typed `window.beam` IPC surface.
-- **Renderer (`src/renderer/`):** React + Tailwind CSS dark-mode UI (`#0B0D12` / `#13161E` / `#1B1F2B`) with adaptive pill (`CapsuleView`) and dynamically resizing panel (`PanelView`) across 5 primary tabs + top `Alt+Space` Capture/Search bar + Settings.
+- **Renderer (`src/renderer/`):** React + Tailwind CSS light-mode Hardware Paper UI (`#FFFFFF` raised shell, `#F5F5F3` recessed trays, `#1C1D22` warm graphite ink, `Plus Jakarta Sans` + `Inter` with `JetBrains Mono` strictly on keycaps/timers; full spec in [DESIGN.md](DESIGN.md)) with adaptive pill (`CapsuleView`) and dynamically resizing panel (`PanelView`) across 5 primary tabs + top `Alt+Space` Capture/Search bar + Settings.
 - **Native Helper (`native/BeamBridge/`):** Windowless `.NET 10` (`net10.0-windows10.0.19041.0`) executable communicating over newline-delimited JSON on stdin/stdout:
   - **SMTC (`MusicWatcher`):** Track metadata, album artwork, playback state, play/pause/next/prev/seek/volume.
   - **File Transfer (`FileClipboard`):** `CF_HDROP` multi-file clipboard write + native OLE `DoDragDrop` file drag-out.
@@ -17,7 +17,7 @@ Beam is a local-first Windows 11 Electron desktop utility paired with a static N
 ---
 
 ## 2. Visual System & Dynamic Geometry
-- **Theme:** Dark theme only for the Windows app; Warm Off-White (`#F5F5F3`) canvas with dark interactive demos on the marketing website (`site/`).
+- **Theme:** Light-mode Hardware Paper (`#FFFFFF` shell, `#F5F5F3` recessed wells, `#E2E2DA` borders, Warm Graphite `#1C1D22` ink) across both the Windows desktop app and the marketing website (`site/`). Full tokens, 3-tier tactile switch textures, mono-diet rules, and icon standards live in [DESIGN.md](DESIGN.md).
 - **Extracted Pixel-Pop Accent Tokens:**
   - Cobalt Blue `#286EF9` (Calendar, Join CTAs, focus rings)
   - Vivid Orange `#FB7C01` (Time-to-Leave alerts, active timer, highlights)
