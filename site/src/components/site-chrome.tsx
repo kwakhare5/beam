@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { DOWNLOAD_URL, REPO_URL } from '../content/site';
 import { BrandLockup, StarLogo } from './brand';
-import { Windows11Mark } from './service-icons';
+import { Windows11Mark } from './icons';
 
 export function SiteHeader({ home = false }: { home?: boolean }) {
   const prefix = home ? '' : '/';
@@ -32,7 +32,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
         <div className="flex items-center gap-2">
           <Link
             href="/app"
-            className="btn-hairline inline-flex h-8 items-center rounded-lg px-3 text-[12.5px] font-semibold text-ink"
+            className="btn-hairline inline-flex h-9 items-center rounded-lg px-3.5 text-[13px] font-semibold text-ink"
           >
             Open App
           </Link>
@@ -40,15 +40,15 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-hairline hidden h-8 items-center rounded-lg px-3 text-[12.5px] font-semibold text-ink sm:inline-flex"
+            className="btn-hairline hidden h-9 items-center rounded-lg px-3.5 text-[13px] font-semibold text-ink sm:inline-flex"
           >
             GitHub
           </a>
           <a
             href={DOWNLOAD_URL}
-            className="btn-graphite group inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold text-white"
+            className="btn-graphite group inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold text-white"
           >
-            <Windows11Mark size={13} />
+            <Windows11Mark size={15} />
             <span>Download</span>
             <ArrowUpRight
               className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

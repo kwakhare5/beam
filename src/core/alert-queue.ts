@@ -72,7 +72,8 @@ function reconcileQueue(queue: QueuedAlert[], nowMs: number): QueuedAlert[] {
  */
 export function enqueueAlert(
   queue: QueuedAlert[],
-  input: Omit<QueuedAlert, 'priority' | 'status'>
+  input: Omit<QueuedAlert, 'priority' | 'status'>,
+  nowMs: number = Date.now()
 ): QueuedAlert[] {
   const filtered = queue.filter((item) => item.id !== input.id);
   const nextAlert: QueuedAlert = {
@@ -80,7 +81,7 @@ export function enqueueAlert(
     priority: ALERT_PRIORITY[input.kind],
     status: 'queued',
   };
-  return reconcileQueue([...filtered, nextAlert], Date.now());
+  return reconcileQueue([...filtered, nextAlert], nowMs);
 }
 
 /**

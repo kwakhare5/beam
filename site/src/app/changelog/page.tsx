@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { SiteFooter, SiteHeader } from '../../components/site-chrome';
 
 export const metadata = {
@@ -8,9 +9,9 @@ export const metadata = {
 
 export default function ChangelogPage() {
   return (
-    <div className="paper-grain min-h-screen bg-paper text-ink">
+    <div className="paper-grain flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader />
-      <main id="content" className="mx-auto w-full max-w-3xl px-5 py-14 sm:px-8">
+      <main id="content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
         <span className="text-[12px] font-semibold uppercase tracking-wider text-cobalt">
           Roadmap &amp; Releases
         </span>
@@ -36,8 +37,12 @@ export default function ChangelogPage() {
           </div>
         </div>
 
-        <Link href="/" className="mt-8 inline-block text-[14px] font-semibold text-cobalt hover:underline">
-          ← Back to Beam
+        <Link
+          href="/"
+          className="btn-hairline mt-8 inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+          Back to Beam
         </Link>
       </main>
       <SiteFooter />

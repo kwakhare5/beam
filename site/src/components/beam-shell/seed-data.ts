@@ -291,3 +291,17 @@ export const DEFAULT_BEAM_SETTINGS: BeamSettings = {
   restAnchor: 'bottom-center',
   blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
 };
+
+/** Converts dropped or picked browser File objects into ShelfItem entries. */
+export function filesToShelfItems(files: FileList, idPrefix: string = 'drop'): ShelfItem[] {
+  const now = Date.now();
+  return Array.from(files).map((file, idx) => ({
+    id: `${idPrefix}-${now}-${idx}`,
+    path: `C:\\Users\\karan\\Desktop\\${file.name}`,
+    name: file.name,
+    sizeBytes: file.size || 1024,
+    isDir: false,
+    missing: false,
+    addedAtMs: now,
+  }));
+}

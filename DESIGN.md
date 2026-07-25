@@ -19,7 +19,6 @@ Beam is a light-mode Windows 11 floating utility pairing calm Swiss editorial cl
 Color is applied purposefully to each feature's icon badge, primary button, and active status signal:
 - **Cobalt `#286EF9`:** Calendar, active **Join** CTA, today highlight
 - **Vivid Orange `#FB7C01`:** **Time-to-Leave** urgency, countdown timer, `Snooze`
-- **Electric Violet `#894EF0`:** Plain-English Capture (`Alt + Space` preview chip & `Add`)
 - **Hot Pink `#F12B93`:** Clipboard History (`Pinned` state & `Paste` action)
 - **Emerald `#10A760`:** Spotify Connect playback, scrubber, synced indicator
 - **Warm Gold `#E5A915`:** File Shelf (`Copy all`, drop stash, `Missing` warning)
@@ -38,12 +37,13 @@ Color is applied purposefully to each feature's icon badge, primary button, and 
   - **Inner Recessed Trays & List Cards:** `8px` (`rounded-lg`).
   - **All Buttons, Chips, Inputs, Segmented Tabs & Keycaps:** `6px` (`rounded-md`) inside the app panel (`28px` / `h-7` height) and `8px` (`rounded-lg`) for website buttons (`36px` / `h-9` standard, `40px` / `h-10` primary hero CTA)—**NEVER `rounded-full`**.
   - **Capsule Exception:** **Only** the floating `BeamPill` itself (and `6px` status dots) uses `rounded-full`.
-- **Fixed Spacious Compact Geometry (`520px × 320px`):**
-  - Open panel stays at a steady **`520px` width × `320px` height** across all views (zero horizontal or vertical jump between tabs, leaving `~455px` inner width and `~253px` content height).
-  - **`42px` Left Brand/Icon Rail:** `beam-mark-b.svg` at top + square `rounded-md` view icons down the side, saving vertical height by eliminating horizontal tab headers.
-- **Consistent Button Metrics:**
+- **Fixed Spacious Compact Geometry (`620px × 360px`):**
+  - Open panel stays at a steady **`620px` width × `360px` height** across all views (zero horizontal or vertical jump between tabs, leaving `~552px` inner width and `~286px` content height so Home, Calendar, and paired Files breathe with zero filename truncation).
+  - **`44px` Left Brand/Icon Rail:** `beam-mark-b.svg` at top + square `rounded-md` view icons down the side, saving vertical height by eliminating horizontal tab headers.
+- **Consistent Button & Icon Metrics:**
   - Website buttons: `h-10 px-4 rounded-lg text-[13.5px] font-semibold` (primary hero CTA), `h-9 px-3.5 rounded-lg text-[13px] font-semibold` (secondary & header buttons).
-  - Panel action chips & inputs: uniform `h-7 px-2.5 rounded-md text-[11px] font-semibold` (`24px` / `h-6` for mini-calendar day cells), `hidden group-hover:flex` for row actions so filenames never truncate.
+  - Panel action chips & inputs: uniform `h-7 px-2.5 rounded-md text-[11px] font-semibold` (`24px` / `h-6` for mini-calendar day cells with event dots below digits), `hidden group-hover:flex` for row actions so filenames never truncate.
+  - Real SVGs scale: `16px` inside rows & badges, `20px` in view/card headers, `24px–28px` in media/album wells.
 
 ---
 

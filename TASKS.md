@@ -1,16 +1,16 @@
 # TASKS.md — Ordered Build Plan & Tickets
 
 ## Wave 1 — Marketing Website & Interactive `<BeamShell />` Sandbox (`site/` + `src/core/`) [In Progress]
-- [x] `W1-1` Configure `site/` Next.js 16 static export, Tailwind CSS v4 tokens (monochrome Hardware Paper), and fonts (`Plus Jakarta Sans`, `Inter`, `JetBrains Mono` keycaps/timers only).
-- [x] `W1-2` Implement pure TypeScript core feature engines in `src/core/` (`capture-parser`, `calendar-logic`, `alert-queue`, `shelf-store`, `clipboard-store`, `downloads-grouping`) with 9/9 `node --test` tests passing.
-- [ ] `W1-3` Finalize cursor-tracking Star mark, asymmetric interactive Bento UI screens linked to `/app?view=...`, and unified `272px` compact `<BeamShell />` with Left Icon Rail & Combined Overview.
-- [ ] `W1-4` Verify `node --test`, `npm --prefix site run build`, and visually inspect updated desktop & expanded `/app` screenshots.
+- [x] `W1-1` Configure `site/` Next.js 16 static export, Tailwind CSS v4 tokens (monochrome Hardware Paper), and fonts (`Plus Jakarta Sans`, `Inter`).
+- [x] `W1-2` Implement pure TypeScript core feature engines & formatters in `src/core/` (`calendar-logic`, `alert-queue`, `shelf-store`, `clipboard-store`, `downloads-grouping`, `formatters`) with 8/8 `node --test` tests passing.
+- [x] `W1-3` Finalize cursor-tracking Star mark, modular 5-card Bento UI screens linked to `/app?view=...`, authentic multi-color brand/file SVGs, and unified `620px × 360px` modular `<BeamShell />` with Left Icon Rail, `Alt + Space` Search/Filter, and Combined Overview.
+- [ ] `W1-4` Verify `node --test`, `npm --prefix site run build`, and visually inspect updated website, scrolled Bento, and expanded `/app` screenshots.
 
 ## Wave 2 — Core Desktop Shell & Native Bridge
 - [ ] `W2-1` Initialize root `package.json`, `tsconfig`, Vite main/preload/renderer configs, and `vitest` test harness.
 - [ ] `W2-2` Scaffold `native/BeamBridge` (`.NET 10`) stdio JSON protocol + port `FullscreenWatcher` and monitor/taskbar geometry helpers.
 - [ ] `W2-3` Implement Electron main window manager: bottom-center pill (`12px` above taskbar), drag + magnetic snap, fullscreen hide, tray menu, `Alt+Space` hotkey.
-- [ ] `W2-4` Implement adaptive pill + dynamically resizing React panel shell (`380px` / `440px` / `540px`) with dark Pixel-Pop tokens and `beam-mark-b.svg`.
+- [ ] `W2-4` Implement adaptive pill + fixed `620px × 360px` React panel shell (`Home`, `Calendar`, `Files`, `Clipboard`, `Music`, `Settings`) with Hardware Paper tokens and `beam-mark-b.svg`.
 - [ ] `W2-5` Initialize SQLite (`beam.db`) + `safeStorage` DPAPI secret wrapper + Settings view.
 
 ## Wave 3 — Local Superpowers (Shelf, Clipboard History, Downloads)
@@ -24,12 +24,12 @@
 - [ ] `W4-2` Implement Spotify PKCE loopback OAuth + DPAPI token refresh + track/album/playlist search + Play with local Spotify auto-wake fallback.
 - [ ] `W4-3` Build adaptive Music/Spotify panel & Now Playing pill expansion (`440px`).
 
-## Wave 5 — Calendar, Time-to-Leave, Alert Queue, Capture & Timer
+## Wave 5 — Calendar, Time-to-Leave, Alert Queue & Timer
 - [ ] `W5-1` Multi-account Google Calendar PKCE OAuth + incremental sync + local SQLite event cache + Join-link extractor (`Meet`/`Zoom`/`Teams`/`Webex`).
 - [ ] `W5-2` Time-to-Leave service (Nominatim + OSRM routing + configurable lead buffer fallback).
 - [ ] `W5-3` Non-stacking Priority Alert Queue engine + pill alert takeover (`Join` / `Snooze 5m` / `Dismiss`) + audio chime.
-- [ ] `W5-4` Offline Plain-English Capture (`chrono-node`) with live preview chip in `Alt+Space` bar & Calendar header + offline sync queue + Quick Timer.
-- [ ] `W5-5` Build wide (`540px`) Calendar Agenda + Month mini-grid tab and run full logic test suite.
+- [ ] `W5-4` `Alt+Space` Search/Filter & `>` Quick Commands (`> timer 25m`, `> test alert`) + sleep-safe Quick Timer.
+- [ ] `W5-5` Build Calendar Agenda + Month mini-grid tab inside the `620px × 360px` panel and run full logic test suite.
 
 ## Wave 6 — Polish, Performance & Packaging
 - [ ] `W6-1` Combined Electron + `BeamBridge` memory/CPU audit (`< 180 MB` RAM, `< 1%` idle CPU) and 100%–150% DPI multi-monitor check.

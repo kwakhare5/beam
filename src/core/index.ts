@@ -8,13 +8,11 @@ export type {
   JoinLinkInfo,
   JoinProvider,
   PanelTab,
-  ParsedCapture,
   PillMode,
   QueuedAlert,
   ShelfItem,
 } from './types.ts';
 
-export { parsePlainEnglishCapture } from './capture-parser.ts';
 export {
   buildMonthGrid,
   computeLeaveTime,
@@ -51,3 +49,11 @@ export {
   UNKNOWN_DOWNLOAD_SOURCE,
 } from './downloads-grouping.ts';
 export type { ZoneIdentifierInfo } from './downloads-grouping.ts';
+export {
+  extractUrlHostname,
+  formatBytes,
+  formatClock,
+  formatShortTime,
+  formatTrackDuration,
+  toLocalDateKey,
+} from './formatters.ts';

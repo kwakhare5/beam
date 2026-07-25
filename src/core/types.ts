@@ -59,17 +59,6 @@ export interface QueuedAlert {
   status: 'queued' | 'active' | 'dismissed';
 }
 
-export interface ParsedCapture {
-  raw: string;
-  kind: 'event' | 'reminder' | 'timer';
-  title: string;
-  startIso: string;
-  endIso: string;
-  durationMin: number;
-  timerSeconds?: number;
-  confidence: 'high' | 'medium';
-}
-
 export interface ShelfItem {
   id: string;
   path: string;

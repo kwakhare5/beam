@@ -4,9 +4,9 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import { StarLogo } from '../components/brand';
-import { BentoGrid } from '../components/bento-grid';
+import { BentoGrid } from '../components/bento';
 import { HeroStage } from '../components/hero-stage';
-import { Windows11Mark } from '../components/service-icons';
+import { Windows11Mark } from '../components/icons';
 import { SiteFooter, SiteHeader } from '../components/site-chrome';
 import {
   DOWNLOAD_SPECS,
@@ -18,12 +18,13 @@ import {
 
 export default function HomePage() {
   const [downloadHover, setDownloadHover] = useState(false);
+  const [bottomDownloadHover, setBottomDownloadHover] = useState(false);
 
   return (
-    <div className="paper-grain min-h-screen bg-paper text-ink">
+    <div className="paper-grain flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader home />
 
-      <main id="content" className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-5 sm:px-8">
         {/* Section 1: Minimal Hero + Real Interactive Beam Pill */}
         <section className="pb-16 pt-10 sm:pb-20 sm:pt-14">
           <div className="mx-auto max-w-3xl text-center">
@@ -57,7 +58,7 @@ export default function HomePage() {
                 onBlur={() => setDownloadHover(false)}
                 className="btn-graphite group inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
               >
-                <Windows11Mark size={15} />
+                <Windows11Mark size={16} />
                 <span>Download for Windows 11</span>
                 <ArrowUpRight
                   className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -76,10 +77,6 @@ export default function HomePage() {
 
           <div className="mt-10 sm:mt-12">
             <HeroStage />
-            <p className="mt-3 text-center text-[12px] text-muted">
-              Click the pill, press <kbd className="kbd-cap text-[10.5px]">Alt + Space</kbd>, or drop
-              a file onto it
-            </p>
           </div>
         </section>
 
@@ -91,11 +88,11 @@ export default function HomePage() {
                 Features
               </span>
               <h2 className="mt-1.5 text-[28px] font-bold sm:text-[34px]">
-                Six tools, zero tab-hopping.
+                Five tools, zero tab-hopping.
               </h2>
             </div>
             <p className="max-w-md text-[14.5px] leading-relaxed text-muted">
-              Compact 272px fixed height, 420–480px adaptive width with left icon rail and combined overview.
+              Fixed 620px × 360px Hardware Paper panel with a 44px left icon rail, Alt + Space search, and combined overview.
             </p>
           </div>
 
@@ -104,7 +101,7 @@ export default function HomePage() {
 
         {/* Section 3: Local-First Trust Strip */}
         <section id="privacy" className="border-t border-hairline py-16 sm:py-20">
-          <div className="card-paper rounded-3xl p-6 sm:p-10">
+          <div className="card-paper rounded-2xl p-6 sm:p-10">
             <div className="flex flex-col gap-4 border-b border-hairline pb-7 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">
@@ -170,9 +167,9 @@ export default function HomePage() {
 
         {/* Section 5: Download */}
         <section id="download" className="border-t border-hairline py-16 sm:py-20">
-          <div className="card-paper grid grid-cols-1 gap-8 rounded-3xl p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
+          <div className="card-paper grid grid-cols-1 gap-8 rounded-2xl p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
-              <StarLogo size={42} variant="b" />
+              <StarLogo size={42} variant="b" interactive happyBlink={bottomDownloadHover} />
               <h2 className="mt-4 text-[28px] font-bold sm:text-[32px]">get beam.</h2>
               <p className="mt-2.5 max-w-md text-[14.5px] leading-relaxed text-muted">
                 Per-user Windows 11 installer with automatic updates and local SQLite + DPAPI
@@ -182,9 +179,13 @@ export default function HomePage() {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
                   href={DOWNLOAD_URL}
+                  onMouseEnter={() => setBottomDownloadHover(true)}
+                  onMouseLeave={() => setBottomDownloadHover(false)}
+                  onFocus={() => setBottomDownloadHover(true)}
+                  onBlur={() => setBottomDownloadHover(false)}
                   className="btn-graphite group inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
                 >
-                  <Windows11Mark size={15} />
+                  <Windows11Mark size={16} />
                   <span>Download Windows 11</span>
                   <ArrowUpRight
                     className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
