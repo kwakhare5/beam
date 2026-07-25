@@ -36,14 +36,14 @@ Color is applied purposefully to each feature's icon badge, primary button, and 
 - **Consistent 3-Step Radius Scale (Zero Mixed Radii):**
   - **Outer Panel & Feature Cards:** `12px` (`rounded-xl`) for the desktop panel shell; `16px` (`rounded-2xl`) for website bento/section cards.
   - **Inner Recessed Trays & List Cards:** `8px` (`rounded-lg`).
-  - **All Buttons, Chips, Inputs, Badges & Keycaps:** `6px` (`rounded-md`) inside the app panel and `8px` (`rounded-lg`) for primary website buttons—**NEVER `rounded-full`**.
+  - **All Buttons, Chips, Inputs, Segmented Tabs & Keycaps:** `6px` (`rounded-md`) inside the app panel (`28px` / `h-7` height) and `8px` (`rounded-lg`) for website buttons (`36px` / `h-9` standard, `40px` / `h-10` primary hero CTA)—**NEVER `rounded-full`**.
   - **Capsule Exception:** **Only** the floating `BeamPill` itself (and `6px` status dots) uses `rounded-full`.
-- **Fixed Height, Tight Width Band:**
-  - Open panel stays at a crisp **`272px` fixed total height** with a tight **`420px–480px` adaptive width** (`460px` Combined Home, `480px` Calendar / Paired Files, `440px` Clipboard / Music, `420px` Settings).
+- **Fixed Spacious Compact Geometry (`520px × 320px`):**
+  - Open panel stays at a steady **`520px` width × `320px` height** across all views (zero horizontal or vertical jump between tabs, leaving `~455px` inner width and `~253px` content height).
   - **`42px` Left Brand/Icon Rail:** `beam-mark-b.svg` at top + square `rounded-md` view icons down the side, saving vertical height by eliminating horizontal tab headers.
 - **Consistent Button Metrics:**
-  - Website primary/secondary buttons: `h-10 px-4 rounded-lg text-[13.5px] font-semibold` (or `h-8 px-3 rounded-lg text-[12.5px]` in header).
-  - Panel action chips (`.btn-chip`): `h-6 px-2.5 rounded-md text-[11px] font-medium`, hover-revealed on list rows and inline confirmation (`Copy all (3)` → `Copied`) directly on the button cap.
+  - Website buttons: `h-10 px-4 rounded-lg text-[13.5px] font-semibold` (primary hero CTA), `h-9 px-3.5 rounded-lg text-[13px] font-semibold` (secondary & header buttons).
+  - Panel action chips & inputs: uniform `h-7 px-2.5 rounded-md text-[11px] font-semibold` (`24px` / `h-6` for mini-calendar day cells), `hidden group-hover:flex` for row actions so filenames never truncate.
 
 ---
 
