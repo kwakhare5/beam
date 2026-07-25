@@ -1,11 +1,10 @@
 # TASKS.md — Ordered Build Plan & Tickets
 
-## Wave 1 — Marketing Website (`site/`) [In Progress]
-- [x] `W1-1` Configure `site/` Next.js 16 static export, Tailwind CSS v4 tokens (Pixel-Pop palette + `#F5F5F3`), and fonts (`Plus Jakarta Sans`, `Inter`, `JetBrains Mono`).
-- [ ] `W1-2` Build brand header/footer and copy locked `beam-mark-b.svg` / `beam-mark-c.svg` assets into `site/public/`.
-- [ ] `W1-3` Build Hero + Live Interactive Desktop Pill & Dynamic Panel Demo (Calendar alert, Capture preview, Spotify Now Playing, Shelf, Clipboard, Downloads).
-- [ ] `W1-4` Build 6-color Pixel-Pop Bento Showcase, Local-First/OAuth Trust Strip, FAQ Accordion, Download Card, and `/privacy`, `/changelog`, `/about` pages.
-- [ ] `W1-5` Run `next build` and visually verify rendered desktop & mobile views.
+## Wave 1 — Marketing Website & Interactive `<BeamShell />` Sandbox (`site/` + `src/core/`) [In Progress]
+- [x] `W1-1` Configure `site/` Next.js 16 static export, Tailwind CSS v4 tokens (monochrome Hardware Paper), and fonts (`Plus Jakarta Sans`, `Inter`, `JetBrains Mono` keycaps/timers only).
+- [x] `W1-2` Implement pure TypeScript core feature engines in `src/core/` (`capture-parser`, `calendar-logic`, `alert-queue`, `shelf-store`, `clipboard-store`, `downloads-grouping`) with 9/9 `node --test` tests passing.
+- [ ] `W1-3` Finalize cursor-tracking Star mark, asymmetric interactive Bento UI screens linked to `/app?view=...`, and unified `272px` compact `<BeamShell />` with Left Icon Rail & Combined Overview.
+- [ ] `W1-4` Verify `node --test`, `npm --prefix site run build`, and visually inspect updated desktop & expanded `/app` screenshots.
 
 ## Wave 2 — Core Desktop Shell & Native Bridge
 - [ ] `W2-1` Initialize root `package.json`, `tsconfig`, Vite main/preload/renderer configs, and `vitest` test harness.

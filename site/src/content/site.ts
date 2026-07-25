@@ -22,7 +22,7 @@ export const BENTO_FEATURES: BentoFeature[] = [
     title: 'Events, Join links & queued alerts',
     summary:
       'Personal and work Google Calendars in one view. Auto-detects Meet, Zoom, and Teams links and shows one alert at a time instead of stacking.',
-    widthHint: '540px',
+    widthHint: '480px',
   },
   {
     id: 'ttl',
@@ -54,7 +54,7 @@ export const BENTO_FEATURES: BentoFeature[] = [
     title: 'Control any player or play Spotify',
     summary:
       'Windows SMTC controls play/pause, skip, and seek for any app. Connect Spotify to search songs and auto-wake playback.',
-    widthHint: '440px',
+    widthHint: '420px',
   },
   {
     id: 'shelf-downloads',
@@ -62,7 +62,7 @@ export const BENTO_FEATURES: BentoFeature[] = [
     title: 'Survives restarts. Grouped by source.',
     summary:
       'Stash files across restarts, copy all in one go, or drag out anywhere. Downloads automatically group by the site they came from.',
-    widthHint: '380 / 540px',
+    widthHint: 'Combined · 460px',
   },
 ];
 
@@ -108,7 +108,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Why is the open panel fixed-height with dynamic width?',
-    a: 'Keeping a steady 340px body height prevents vertical jumping as you switch tabs, while width expands smoothly for wide Calendar and Downloads views.',
+    a: 'Keeping a compact 272px fixed height prevents vertical jumping as you switch views from the left logo/icon rail, while width adapts smoothly between 420px and 480px across the Combined Overview and tool views.',
   },
 ];
 

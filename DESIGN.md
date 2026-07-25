@@ -31,22 +31,23 @@ Color is never used for decorative borders, category dots, or rainbow tags. It i
 
 ---
 
-## 4. Geometry, Elevation & Lightweight Craft
-- **Fixed-Height, Dynamic-Width Panel:** The open panel maintains a steady **fixed height (`340px` body)** so switching tabs never causes vertical jumpiness, while smoothly animating width per active tab:
-  - **Compact (`380px`):** Shelf, Settings
-  - **Medium (`440px`):** Music / Spotify, Clipboard History
-  - **Wide (`540px`):** Calendar (Agenda + Month), Source-Grouped Downloads
-- **Floating Pill (Collapsed Default):** Compact `~88×32px` `#FFFFFF` capsule (`1px solid #DCDCD4`) showing `beam-mark-b.svg` + `"beam"` at rest (`0.85` opacity → `1.0` on hover). Text morphs quietly inside the pill for active media, countdown, shelf drop count, or a single queued alert.
-- **Sliding Segmented Tabs:** Tabs sit inside a flush `#F5F5F3` segmented bar with a crisp `#FFFFFF` active pill (`1px solid #E2E2DA`)—zero colored tab dots.
-- **Lightweight Hairline & Capsule Buttons (No Heavy 3D Lips):**
-  - Primary Graphite Capsule (`#1C1D22` + `scale(0.985)` press)
-  - Hairline Capsule (`#FFFFFF`, `1px solid #DCDCD4`, subtle warm sheen + `scale(0.985)` press)
-  - Hover-Revealed Row Chips (list rows stay calm at rest and reveal lightweight hairline actions on hover/focus)
+## 4. Strict Geometry, Box Hierarchy & Square Buttons
+- **Consistent 3-Step Radius Scale (Zero Mixed Radii):**
+  - **Outer Panel & Feature Cards:** `12px` (`rounded-xl`) for the desktop panel shell; `16px` (`rounded-2xl`) for website bento/section cards.
+  - **Inner Recessed Trays & List Cards:** `8px` (`rounded-lg`).
+  - **All Buttons, Chips, Inputs, Badges & Keycaps:** `6px` (`rounded-md`) inside the app panel and `8px` (`rounded-lg`) for primary website buttons—**NEVER `rounded-full`**.
+  - **Capsule Exception:** **Only** the floating `BeamPill` itself (and `6px` status dots) uses `rounded-full`.
+- **Fixed Height, Tight Width Band:**
+  - Open panel stays at a crisp **`272px` fixed total height** with a tight **`420px–480px` adaptive width** (`460px` Combined Home, `480px` Calendar / Paired Files, `440px` Clipboard / Music, `420px` Settings).
+  - **`42px` Left Brand/Icon Rail:** `beam-mark-b.svg` at top + square `rounded-md` view icons down the side, saving vertical height by eliminating horizontal tab headers.
+- **Consistent Button Metrics:**
+  - Website primary/secondary buttons: `h-10 px-4 rounded-lg text-[13.5px] font-semibold` (or `h-8 px-3 rounded-lg text-[12.5px]` in header).
+  - Panel action chips (`.btn-chip`): `h-6 px-2.5 rounded-md text-[11px] font-medium`, hover-revealed on list rows and inline confirmation (`Copy all (3)` → `Copied`) directly on the button cap.
 
 ---
 
 ## 5. Single-Module Architecture, Icons & Motion
-- **Single Source (`<BeamShell />`):** One deep self-contained UI module shared identically between the desktop app spec, the website hero demo, and the `/app` sandbox—no external control toolbars or divergent mockups.
-- **Locked Logo Marks:** [assets/logo/beam-mark-b.svg](assets/logo/beam-mark-b.svg) and [assets/logo/beam-mark-c.svg](assets/logo/beam-mark-c.svg), rendered from real SVG files.
+- **Single Source (`<BeamShell />`):** One deep self-contained UI module shared identically between the desktop app spec, the website hero, and `/app`—zero external control chrome.
+- **Interactive Star Mark:** [assets/logo/beam-mark-b.svg](assets/logo/beam-mark-b.svg) with smooth cursor-tracking pupils clamped inside the white sclera + `120ms` periodic blink & subtle reaction blink on file drop / Download hover (`prefers-reduced-motion` safe).
 - **UI & Service Icons:** Uniform `1.75px` **Lucide** SVGs + authentic service marks (Spotify, Google Calendar, Meet, Zoom, Teams, Chrome, VS Code, Figma, GitHub, Google Drive, Discord).
-- **Motion:** Snappy `150ms` `cubic-bezier(0.2, 0.8, 0.2, 1)` width transitions and upward pill expansion; honors `prefers-reduced-motion`.
+- **Audio & Motion:** Zero-asset Web Audio two-note marimba chime (`E5 → B5`, mutable in Settings); crisp `150ms` `cubic-bezier(0.2, 0.8, 0.2, 1)` transitions.

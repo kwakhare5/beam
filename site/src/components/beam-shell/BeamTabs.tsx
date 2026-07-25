@@ -13,12 +13,14 @@ import {
   Folder,
   FolderOpen,
   GripVertical,
+  Layers,
   MapPin,
   Music2,
   Pause,
   Pin,
   Play,
   Plus,
+  RotateCcw,
   ShieldCheck,
   SkipBack,
   SkipForward,
@@ -53,7 +55,6 @@ import {
   type CalendarEvent,
   type ClipboardItem,
   type DownloadItem,
-  type PanelTab,
   type ShelfItem,
 } from '@core/index.ts';
 import { StarLogo } from '../brand';
@@ -64,6 +65,7 @@ import {
   SourceAppMark,
   SpotifyMark,
 } from '../service-icons';
+import type { ActiveTimerState } from './BeamPill';
 import {
   SEED_EVENT_TRAVEL_MIN,
   SEED_MUSIC_TRACKS,
@@ -71,13 +73,16 @@ import {
   type MusicTrack,
 } from './seed-data';
 
+export type BeamView = 'home' | 'calendar' | 'files' | 'clipboard' | 'music' | 'settings';
+
 export interface BeamTabsProps {
-  activeTab: PanelTab;
+  activeView: BeamView;
   filterQuery: string;
   selectedRowIndex: number;
   nowMs: number;
   logoVariant: 'b' | 'c';
   soundEnabled: boolean;
+  onNavigate: (view: BeamView) => void;
   onToggleSound: () => void;
   onChangeLogoVariant: (variant: 'b' | 'c') => void;
   onFlashPill: (message: string) => void;
@@ -85,6 +90,10 @@ export interface BeamTabsProps {
   // Calendar
   events: CalendarEvent[];
   onTriggerTestAlerts: (kind?: AlertKind) => void;
+  // Timer
+  timer: ActiveTimerState;
+  onToggleTimer: () => void;
+  onResetTimer: () => void;
   // Music
   tracks: MusicTrack[];
   currentTrackIndex: number;
@@ -128,6 +137,17 @@ function formatDuration(sec: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+function formatTimerClock(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
 function toLocalDateKey(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -141,11 +161,339 @@ function safeWriteClipboard(text: string): void {
   }
 }
 
+function buildShelfItemFromDownload(dl: DownloadItem): ShelfItem {
+  return {
+    id: `dl-shelf-${dl.id}`,
+    path: dl.path,
+    name: dl.fileName,
+    sizeBytes: dl.sizeBytes,
+    isDir: false,
+    missing: false,
+    addedAtMs: Date.now(),
+  };
+}
+
 /* -------------------------------------------------------------------------- */
-/* Calendar (540px)                                                           */
+/* Home: Combined Overview (460px)                                            */
 /* -------------------------------------------------------------------------- */
 
-function CalendarTab({
+/** Compact 2-column landing overview inside the 272px panel. */
+function HomeView({
+  events,
+  filterQuery,
+  nowMs,
+  settings,
+  timer,
+  onToggleTimer,
+  onResetTimer,
+  tracks,
+  currentTrackIndex,
+  isPlaying,
+  hasActiveMedia,
+  seekSec,
+  onTogglePlay,
+  onPrevTrack,
+  onNextTrack,
+  shelfItems,
+  clipboardItems,
+  onNavigate,
+  onFlashPill,
+  onCollapse,
+}: {
+  events: CalendarEvent[];
+  filterQuery: string;
+  nowMs: number;
+  settings: BeamSettings;
+  timer: ActiveTimerState;
+  onToggleTimer: () => void;
+  onResetTimer: () => void;
+  tracks: MusicTrack[];
+  currentTrackIndex: number;
+  isPlaying: boolean;
+  hasActiveMedia: boolean;
+  seekSec: number;
+  onTogglePlay: () => void;
+  onPrevTrack: () => void;
+  onNextTrack: () => void;
+  shelfItems: ShelfItem[];
+  clipboardItems: ClipboardItem[];
+  onNavigate: (view: BeamView) => void;
+  onFlashPill: (msg: string) => void;
+  onCollapse: () => void;
+}) {
+  const nextEvent = useMemo(() => {
+    const q = filterQuery.trim().toLowerCase();
+    const sorted = [...events].sort(
+      (a, b) => new Date(a.startIso).getTime() - new Date(b.startIso).getTime()
+    );
+    const matching = q
+      ? sorted.filter((e) => e.title.toLowerCase().includes(q))
+      : sorted;
+    return matching.find((e) => new Date(e.endIso).getTime() >= nowMs) ?? matching[0] ?? null;
+  }, [events, filterQuery, nowMs]);
+
+  const nextJoin = nextEvent ? extractJoinLink(nextEvent) : null;
+  const nextTravelMin = nextEvent ? SEED_EVENT_TRAVEL_MIN[nextEvent.id] ?? null : null;
+  const nextLeave = nextEvent
+    ? computeLeaveTime(nextEvent.startIso, nextTravelMin, settings.defaultLeadBufferMin)
+    : null;
+
+  const currentTrack = tracks[currentTrackIndex % tracks.length] ?? SEED_MUSIC_TRACKS[0];
+  const progressPct = hasActiveMedia
+    ? Math.min(100, Math.round((seekSec / currentTrack.durationSec) * 100))
+    : 0;
+
+  const shelfPayload = useMemo(() => formatCopyAllPayload(shelfItems), [shelfItems]);
+  const latestClip = useMemo(() => {
+    const q = filterQuery.trim().toLowerCase();
+    if (!q) return clipboardItems[0] ?? null;
+    return searchClipboardItems(clipboardItems, q)[0] ?? clipboardItems[0] ?? null;
+  }, [clipboardItems, filterQuery]);
+
+  return (
+    <div className="grid h-full min-h-0 grid-cols-12 gap-2">
+      {/* Left column: Next Event / Join + 25m Timer */}
+      <div className="col-span-6 flex min-h-0 flex-col gap-2">
+        <div className="recessed-tray flex min-h-0 flex-1 flex-col justify-between rounded-lg p-2">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+              Next up
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('calendar')}
+              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+            >
+              <GoogleCalendarMark size={11} />
+              Calendar
+            </button>
+          </div>
+
+          {nextEvent ? (
+            <div className="min-w-0 space-y-1">
+              <div className="truncate text-[12px] font-semibold text-ink">
+                {nextEvent.title}
+              </div>
+              <div className="truncate text-[10.5px] tabular-nums text-muted">
+                {formatShortTime(nextEvent.startIso)} – {formatShortTime(nextEvent.endIso)}
+                {nextLeave?.mode === 'route' && (
+                  <span className="ml-1 font-medium text-orange">
+                    · Leave {formatShortTime(nextLeave.leaveAtIso)}
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="text-[11px] text-muted">No upcoming events</div>
+          )}
+
+          <div className="flex items-center justify-between gap-1.5 pt-1">
+            {nextJoin ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onFlashPill(`Joined ${nextJoin.provider}`);
+                  onCollapse();
+                }}
+                className="btn-chip inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-semibold text-cobalt"
+              >
+                <ProviderMark provider={nextJoin.provider} size={11} />
+                Join
+              </button>
+            ) : nextLeave?.mode === 'route' ? (
+              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-orange">
+                <MapPin className="h-3 w-3" strokeWidth={1.75} />
+                {nextTravelMin}m route
+              </span>
+            ) : (
+              <span className="text-[10px] text-muted">Ready</span>
+            )}
+
+            {nextEvent && (
+              <span className="truncate text-[10px] text-muted">
+                {nextEvent.calendarName}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Quick 25m Timer row */}
+        <div className="flex shrink-0 items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                timer.running ? 'bg-orange' : 'bg-hairline'
+              }`}
+            />
+            <span className="timer-digits text-[12px] font-semibold text-ink">
+              {formatTimerClock(timer.remainingSec)}
+            </span>
+            <span className="truncate text-[10.5px] text-muted">{timer.label}</span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
+            {timer.remainingSec !== timer.totalSec && (
+              <button
+                type="button"
+                onClick={onResetTimer}
+                aria-label="Reset timer"
+                className="rounded-md p-1 text-muted transition-colors hover:bg-hover hover:text-ink"
+              >
+                <RotateCcw className="h-3 w-3" strokeWidth={1.75} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onToggleTimer}
+              className={`rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${
+                timer.running ? 'btn-chip text-ink' : 'btn-graphite text-white'
+              }`}
+            >
+              {timer.running ? 'Pause' : 'Start'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Right column: Now Playing / Spotify + Shelf & Latest Clipboard */}
+      <div className="col-span-6 flex min-h-0 flex-col gap-2">
+        <div className="recessed-tray shrink-0 rounded-lg p-2">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('music')}
+              className="flex min-w-0 flex-1 items-center gap-2 text-left"
+            >
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-hairline bg-surface">
+                <SourceAppMark app={currentTrack.sourceApp} size={14} />
+              </div>
+              <div className="min-w-0">
+                <div className="truncate text-[11.5px] font-semibold text-ink">
+                  {hasActiveMedia ? currentTrack.title : 'Nothing playing'}
+                </div>
+                <div className="truncate text-[10px] text-muted">
+                  {hasActiveMedia ? currentTrack.artist : 'Open Spotify search'}
+                </div>
+              </div>
+            </button>
+
+            <div className="flex shrink-0 items-center gap-0.5">
+              <button
+                type="button"
+                onClick={onPrevTrack}
+                aria-label="Previous track"
+                className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink"
+              >
+                <SkipBack className="h-3 w-3" strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                onClick={onTogglePlay}
+                aria-label={isPlaying ? 'Pause' : 'Play'}
+                className="btn-graphite rounded-md p-1 text-white"
+              >
+                {isPlaying ? (
+                  <Pause className="h-3 w-3" strokeWidth={1.75} />
+                ) : (
+                  <Play className="h-3 w-3" strokeWidth={1.75} />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={onNextTrack}
+                aria-label="Next track"
+                className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink"
+              >
+                <SkipForward className="h-3 w-3" strokeWidth={1.75} />
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-1.5 flex items-center gap-1.5">
+            <div className="h-[2px] flex-1 overflow-hidden rounded-sm bg-hairline">
+              <div
+                className="h-full bg-emerald transition-[width]"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <span className="text-[9.5px] tabular-nums text-muted">
+              {hasActiveMedia ? formatDuration(seekSec) : '0:00'}
+            </span>
+          </div>
+        </div>
+
+        {/* Shelf (Copy all) & Latest Clipboard (Paste) */}
+        <div className="recessed-tray flex min-h-0 flex-1 flex-col justify-between rounded-lg p-2">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('files')}
+              className="flex min-w-0 items-center gap-1.5 text-left text-[11px] font-medium text-ink hover:underline"
+            >
+              <Layers className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
+              <span className="truncate">
+                {shelfPayload.count} shelf {shelfPayload.count === 1 ? 'file' : 'files'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (shelfPayload.count === 0) return;
+                safeWriteClipboard(shelfPayload.paths);
+                onFlashPill(`Copied ${shelfPayload.count} files`);
+              }}
+              disabled={shelfPayload.count === 0}
+              className="btn-graphite inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white disabled:opacity-40"
+            >
+              <Copy className="h-2.5 w-2.5" strokeWidth={1.75} />
+              Copy all
+            </button>
+          </div>
+
+          <div className="border-t border-hairline" />
+
+          {latestClip ? (
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('clipboard')}
+                className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+              >
+                <SourceAppMark app={latestClip.sourceApp} size={11} />
+                <span className="truncate text-[11px] font-medium text-ink hover:underline">
+                  {latestClip.content}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  safeWriteClipboard(latestClip.content);
+                  if (e.shiftKey) {
+                    onFlashPill('Copied');
+                  } else {
+                    onFlashPill('Pasted');
+                    onCollapse();
+                  }
+                }}
+                className="btn-chip shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold text-ink"
+              >
+                Paste
+              </button>
+            </div>
+          ) : (
+            <span className="text-[10.5px] text-muted">Clipboard empty</span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Calendar (480px)                                                           */
+/* -------------------------------------------------------------------------- */
+
+function CalendarView({
   events,
   filterQuery,
   selectedRowIndex,
@@ -209,26 +557,25 @@ function CalendarTab({
   );
 
   const monthTitle = new Date(viewMonth.year, viewMonth.month, 1).toLocaleString([], {
-    month: 'long',
+    month: 'short',
     year: 'numeric',
   });
 
   return (
-    <div className="flex h-full flex-col justify-between gap-2.5">
-      {/* Account filter header */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-[12px] font-medium text-ink">
-          <GoogleCalendarMark size={15} />
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink">
+          <GoogleCalendarMark size={13} />
           <span>Google Calendar</span>
         </div>
 
-        <div className="recessed-tray inline-flex rounded-full p-0.5 text-[11px]">
+        <div className="recessed-tray inline-flex rounded-md p-0.5 text-[10.5px]">
           {(['all', 'work', 'personal'] as const).map((acct) => (
             <button
               key={acct}
               type="button"
               onClick={() => setAccountFilter(acct)}
-              className={`rounded-full px-2.5 py-0.5 font-medium capitalize transition-all ${
+              className={`rounded-md px-2 py-0.5 font-medium capitalize transition-colors ${
                 accountFilter === acct
                   ? 'bg-surface text-ink shadow-xs'
                   : 'text-muted hover:text-ink'
@@ -240,10 +587,9 @@ function CalendarTab({
         </div>
       </div>
 
-      {/* Agenda + Month Grid */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-12">
-        <div className="recessed-tray flex min-h-0 flex-col rounded-[12px] p-2 sm:col-span-7">
-          <div className="mb-1.5 flex items-center justify-between px-1 text-[11px] font-medium text-muted">
+      <div className="grid min-h-0 flex-1 grid-cols-12 gap-2">
+        <div className="recessed-tray col-span-7 flex min-h-0 flex-col rounded-lg p-1.5">
+          <div className="mb-1 flex shrink-0 items-center justify-between px-1 text-[10px] font-medium text-muted">
             <span>{selectedDateIso === todayIso ? 'Today' : selectedDateIso}</span>
             {selectedDateIso !== todayIso && (
               <button
@@ -252,16 +598,16 @@ function CalendarTab({
                   setSelectedDateIso(todayIso);
                   setViewMonth({ year: todayDate.getFullYear(), month: todayDate.getMonth() });
                 }}
-                className="font-medium text-cobalt hover:underline"
+                className="rounded-md font-medium text-cobalt hover:underline"
               >
                 Today
               </button>
             )}
           </div>
 
-          <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+          <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
             {dayEvents.length === 0 ? (
-              <div className="flex h-full items-center justify-center rounded-[10px] border border-dashed border-hairline bg-surface p-4 text-center text-[11.5px] text-muted">
+              <div className="flex h-full items-center justify-center rounded-md border border-dashed border-hairline bg-surface p-2 text-center text-[11px] text-muted">
                 No events scheduled
               </div>
             ) : (
@@ -278,26 +624,26 @@ function CalendarTab({
                 return (
                   <div
                     key={evt.id}
-                    className={`group rounded-[10px] border bg-surface p-2.5 transition-colors ${
+                    className={`group rounded-md border bg-surface px-2 py-1.5 transition-colors ${
                       isSelected ? 'border-ink' : 'border-hairline hover:border-bevel'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start justify-between gap-1.5">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+                        <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink">
                           {join ? (
-                            <ProviderMark provider={join.provider} size={13} />
+                            <ProviderMark provider={join.provider} size={12} />
                           ) : leave.mode === 'route' ? (
-                            <MapPin className="h-3.5 w-3.5 shrink-0 text-orange" strokeWidth={1.75} />
+                            <MapPin className="h-3 w-3 shrink-0 text-orange" strokeWidth={1.75} />
                           ) : (
-                            <GoogleCalendarMark size={13} />
+                            <GoogleCalendarMark size={12} />
                           )}
                           <span className="truncate">{evt.title}</span>
                         </div>
-                        <div className="mt-0.5 text-[11px] tabular-nums text-muted">
+                        <div className="mt-0.5 truncate text-[10px] tabular-nums text-muted">
                           {formatShortTime(evt.startIso)} – {formatShortTime(evt.endIso)}
                           {leave.mode === 'route' && (
-                            <span className="ml-1.5 text-orange">
+                            <span className="ml-1 text-orange">
                               · Leave {formatShortTime(leave.leaveAtIso)}
                             </span>
                           )}
@@ -311,11 +657,11 @@ function CalendarTab({
                             onFlashPill(`Joined ${join.provider}`);
                             onCollapse();
                           }}
-                          className={`btn-chip shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-cobalt ${
+                          className={`btn-chip shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-cobalt ${
                             idx === 0 ? 'inline-flex' : 'hidden group-hover:inline-flex'
                           }`}
                         >
-                          <Video className="h-3 w-3" strokeWidth={1.75} />
+                          <Video className="h-2.5 w-2.5" strokeWidth={1.75} />
                           Join
                         </button>
                       )}
@@ -327,11 +673,10 @@ function CalendarTab({
           </div>
         </div>
 
-        {/* Mini Month Grid */}
-        <div className="recessed-tray flex flex-col justify-between rounded-[12px] p-2.5 sm:col-span-5">
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11.5px] font-semibold text-ink">{monthTitle}</span>
+        <div className="recessed-tray col-span-5 flex min-h-0 flex-col justify-between overflow-y-auto rounded-lg p-1.5">
+          <div className="min-h-0">
+            <div className="mb-1 flex items-center justify-between">
+              <span className="pl-0.5 text-[11px] font-semibold text-ink">{monthTitle}</span>
               <div className="flex items-center gap-0.5">
                 <button
                   type="button"
@@ -343,9 +688,9 @@ function CalendarTab({
                         : { year: prev.year, month: prev.month - 1 }
                     )
                   }
-                  className="rounded-md p-1 text-muted hover:bg-hover hover:text-ink"
+                  className="rounded-md p-0.5 text-muted hover:bg-hover hover:text-ink"
                 >
-                  <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <ChevronLeft className="h-3 w-3" strokeWidth={1.75} />
                 </button>
                 <button
                   type="button"
@@ -357,16 +702,16 @@ function CalendarTab({
                         : { year: prev.year, month: prev.month + 1 }
                     )
                   }
-                  className="rounded-md p-1 text-muted hover:bg-hover hover:text-ink"
+                  className="rounded-md p-0.5 text-muted hover:bg-hover hover:text-ink"
                 >
-                  <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <ChevronRight className="h-3 w-3" strokeWidth={1.75} />
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] font-medium text-muted">
+            <div className="grid grid-cols-7 gap-0.5 text-center text-[9.5px] font-medium text-muted">
               {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
-                <span key={i} className="py-1">
+                <span key={i} className="leading-[13px]">
                   {d}
                 </span>
               ))}
@@ -380,7 +725,7 @@ function CalendarTab({
                     key={cell.dateIso}
                     type="button"
                     onClick={() => setSelectedDateIso(cell.dateIso)}
-                    className={`relative flex h-6 flex-col items-center justify-center rounded-md text-[10.5px] tabular-nums transition-colors ${
+                    className={`relative flex h-[16px] items-center justify-center rounded-md text-[9.5px] tabular-nums transition-colors ${
                       isSelected
                         ? 'bg-ink font-semibold text-white'
                         : isToday
@@ -393,7 +738,7 @@ function CalendarTab({
                     <span>{cell.day}</span>
                     {count > 0 && (
                       <span
-                        className={`mt-0.5 h-1 w-1 rounded-full ${
+                        className={`absolute bottom-0.5 right-0.5 h-1 w-1 rounded-full ${
                           isSelected ? 'bg-white' : 'bg-cobalt'
                         }`}
                       />
@@ -404,7 +749,7 @@ function CalendarTab({
             </div>
           </div>
 
-          <div className="truncate border-t border-hairline pt-2 text-[10.5px] text-muted">
+          <div className="truncate border-t border-hairline pt-1 text-[9.5px] text-muted">
             Origin: {settings.originAddress}
           </div>
         </div>
@@ -414,227 +759,22 @@ function CalendarTab({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Music & Spotify (440px)                                                    */
+/* Files: Shelf + Source-Grouped Downloads side by side (480px)               */
 /* -------------------------------------------------------------------------- */
 
-function MusicTab({
-  tracks,
-  filterQuery,
-  selectedRowIndex,
-  currentTrackIndex,
-  isPlaying,
-  hasActiveMedia,
-  seekSec,
-  onSelectTrack,
-  onTogglePlay,
-  onPrevTrack,
-  onNextTrack,
-  onSeek,
-  onStopMedia,
-}: {
-  tracks: MusicTrack[];
-  filterQuery: string;
-  selectedRowIndex: number;
-  currentTrackIndex: number;
-  isPlaying: boolean;
-  hasActiveMedia: boolean;
-  seekSec: number;
-  onSelectTrack: (trackId: string) => void;
-  onTogglePlay: () => void;
-  onPrevTrack: () => void;
-  onNextTrack: () => void;
-  onSeek: (sec: number) => void;
-  onStopMedia: () => void;
-}) {
-  const [localQuery, setLocalQuery] = useState('');
-  const q = (filterQuery || localQuery).trim().toLowerCase();
-  const current = tracks[currentTrackIndex % tracks.length] ?? SEED_MUSIC_TRACKS[0];
-
-  const matchingTracks = useMemo(() => {
-    if (!q) return tracks;
-    return tracks.filter(
-      (t) =>
-        t.title.toLowerCase().includes(q) ||
-        t.artist.toLowerCase().includes(q) ||
-        t.sourceApp.toLowerCase().includes(q)
-    );
-  }, [tracks, q]);
-
-  const matchingPlaylists = useMemo(() => {
-    if (!q) return SEED_SPOTIFY_PLAYLISTS;
-    return SEED_SPOTIFY_PLAYLISTS.filter((p) => p.name.toLowerCase().includes(q));
-  }, [q]);
-
-  const progressPct = Math.min(100, Math.round((seekSec / current.durationSec) * 100));
-
-  return (
-    <div className="flex h-full flex-col gap-2.5">
-      {/* Compact Now Playing card (collapses to 1-line when nothing playing) */}
-      {hasActiveMedia ? (
-        <div className="recessed-tray rounded-[12px] p-2.5">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-hairline bg-surface">
-                <SourceAppMark app={current.sourceApp} size={22} />
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-[13px] font-semibold text-ink">
-                  {current.title}
-                </div>
-                <div className="truncate text-[11px] text-muted">
-                  {current.artist} · {current.sourceApp}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={onPrevTrack}
-                aria-label="Previous track"
-                className="rounded-full p-1.5 text-muted hover:bg-surface hover:text-ink"
-              >
-                <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </button>
-              <button
-                type="button"
-                onClick={onTogglePlay}
-                aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="btn-graphite rounded-full p-2 text-white"
-              >
-                {isPlaying ? (
-                  <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
-                ) : (
-                  <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={onNextTrack}
-                aria-label="Next track"
-                className="rounded-full p-1.5 text-muted hover:bg-surface hover:text-ink"
-              >
-                <SkipForward className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </button>
-            </div>
-          </div>
-
-          {/* 2px hairline scrubber */}
-          <div className="mt-2.5 flex items-center gap-2">
-            <span className="w-8 text-[10.5px] tabular-nums text-muted">
-              {formatDuration(seekSec)}
-            </span>
-            <div className="relative flex flex-1 items-center">
-              <input
-                type="range"
-                min={0}
-                max={current.durationSec}
-                value={seekSec}
-                onChange={(e) => onSeek(Number(e.target.value))}
-                aria-label="Seek track position"
-                className="h-0.5 w-full cursor-pointer appearance-none rounded-full bg-hairline accent-emerald"
-                style={{
-                  background: `linear-gradient(to right, #10A760 ${progressPct}%, #E2E2DA ${progressPct}%)`,
-                }}
-              />
-            </div>
-            <span className="w-8 text-right text-[10.5px] tabular-nums text-muted">
-              {formatDuration(current.durationSec)}
-            </span>
-            <button
-              type="button"
-              onClick={onStopMedia}
-              title="Simulate idle state"
-              className="text-[10px] text-muted hover:text-ink"
-            >
-              Clear
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="recessed-tray flex items-center justify-between rounded-[12px] px-3 py-2 text-[11.5px] text-muted">
-          <span className="inline-flex items-center gap-2">
-            <Music2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Nothing playing — pick a track below
-          </span>
-          <SpotifyMark size={14} />
-        </div>
-      )}
-
-      {/* Spotify Search */}
-      <div className="flex items-center gap-2 rounded-[10px] border border-hairline bg-surface px-2.5 py-1.5">
-        <SpotifyMark size={14} />
-        <input
-          type="text"
-          value={localQuery}
-          onChange={(e) => setLocalQuery(e.target.value)}
-          placeholder="Search Spotify tracks & playlists..."
-          aria-label="Search Spotify tracks and playlists"
-          className="w-full bg-transparent text-[11.5px] text-ink placeholder:text-muted/70 focus:outline-none"
-        />
-      </div>
-
-      {/* Scrollable 1-line results */}
-      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
-        {matchingTracks.map((track, idx) => {
-          const active = hasActiveMedia && track.id === current.id;
-          const isSelected = idx === selectedRowIndex;
-          return (
-            <button
-              key={track.id}
-              type="button"
-              onClick={() => onSelectTrack(track.id)}
-              className={`group flex w-full items-center justify-between gap-2 rounded-[10px] border px-2.5 py-1.5 text-left transition-colors ${
-                active || isSelected
-                  ? 'border-ink bg-paper'
-                  : 'border-hairline bg-surface hover:bg-paper/70'
-              }`}
-            >
-              <div className="min-w-0">
-                <div className="truncate text-[12px] font-medium text-ink">
-                  {track.title}
-                </div>
-                <div className="truncate text-[10.5px] text-muted">{track.artist}</div>
-              </div>
-              <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-medium text-muted group-hover:text-ink">
-                <Play className="h-3 w-3 text-emerald" strokeWidth={1.75} />
-                {active && isPlaying ? 'Playing' : 'Play'}
-              </span>
-            </button>
-          );
-        })}
-
-        {matchingPlaylists.map((pl) => (
-          <button
-            key={pl.id}
-            type="button"
-            onClick={() => onSelectTrack(pl.leadTrackId)}
-            className="flex w-full items-center justify-between gap-2 rounded-[10px] border border-hairline bg-surface px-2.5 py-1.5 text-left transition-colors hover:bg-paper/70"
-          >
-            <span className="truncate text-[11.5px] font-medium text-ink">
-              {pl.name}
-            </span>
-            <span className="shrink-0 text-[10.5px] tabular-nums text-muted">
-              {pl.trackCount} tracks
-            </span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Shelf (380px)                                                              */
-/* -------------------------------------------------------------------------- */
-
-function ShelfTab({
+function FilesView({
   shelfItems,
+  downloads,
+  filterQuery,
   onUpdateShelf,
+  onAddToShelf,
   onFlashPill,
 }: {
   shelfItems: ShelfItem[];
+  downloads: DownloadItem[];
+  filterQuery: string;
   onUpdateShelf: React.Dispatch<React.SetStateAction<ShelfItem[]>>;
+  onAddToShelf: (dl: DownloadItem) => void;
   onFlashPill: (msg: string) => void;
 }) {
   const [dragOver, setDragOver] = useState(false);
@@ -688,10 +828,38 @@ function ShelfTab({
     });
   };
 
+  const visibleShelf = useMemo(() => {
+    const q = filterQuery.trim().toLowerCase();
+    if (!q) return shelfItems;
+    return shelfItems.filter((item) => item.name.toLowerCase().includes(q));
+  }, [shelfItems, filterQuery]);
+
   const payload = formatCopyAllPayload(shelfItems);
 
+  const groups = useMemo(() => {
+    const q = filterQuery.trim().toLowerCase();
+    const filtered = q
+      ? downloads.filter(
+          (d) =>
+            d.fileName.toLowerCase().includes(q) ||
+            d.sourceDomain.toLowerCase().includes(q)
+        )
+      : downloads;
+    return groupDownloadsBySource(filtered);
+  }, [downloads, filterQuery]);
+
+  const [expandedDomains, setExpandedDomains] = useState<string[]>(() =>
+    groups[0] ? [groups[0].domain] : []
+  );
+
+  const toggleDomain = (domain: string) => {
+    setExpandedDomains((prev) =>
+      prev.includes(domain) ? prev.filter((d) => d !== domain) : [...prev, domain]
+    );
+  };
+
   return (
-    <div className="flex h-full flex-col justify-between gap-2.5">
+    <div className="grid h-full min-h-0 grid-cols-12 gap-2">
       <input
         ref={fileInputRef}
         type="file"
@@ -703,10 +871,8 @@ function ShelfTab({
         }}
       />
 
-      {/* Slim dashed drop strip */}
-      <button
-        type="button"
-        onClick={() => fileInputRef.current?.click()}
+      {/* Left: Persistent Shelf */}
+      <div
         onDragOver={(e) => {
           e.preventDefault();
           setDragOver(true);
@@ -717,126 +883,229 @@ function ShelfTab({
           setDragOver(false);
           addFilesFromList(e.dataTransfer.files);
         }}
-        className={`flex items-center justify-center gap-2 rounded-[10px] border border-dashed px-3 py-2 text-[11.5px] font-medium transition-colors ${
-          dragOver
-            ? 'border-ink bg-paper text-ink'
-            : 'border-bevel bg-paper/60 text-muted hover:border-ink/40 hover:text-ink'
+        className={`recessed-tray col-span-6 flex min-h-0 flex-col gap-1.5 rounded-lg p-1.5 transition-colors ${
+          dragOver ? 'border-dashed border-ink bg-hover/50' : ''
         }`}
       >
-        <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
-        <span>Drop files here or click to add</span>
-      </button>
+        <div className="flex shrink-0 items-center justify-between gap-1 px-0.5">
+          <span className="text-[11px] font-semibold text-ink">
+            Shelf ({shelfItems.length})
+          </span>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="btn-chip inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-ink"
+          >
+            <Upload className="h-2.5 w-2.5" strokeWidth={1.75} />
+            Drop / Add
+          </button>
+        </div>
 
-      {undoSnapshot && (
-        <div className="flex items-center justify-between rounded-[10px] border border-hairline bg-paper px-2.5 py-1 text-[11px]">
-          <span className="truncate text-muted">Removed {undoSnapshot.item.name}</span>
+        {undoSnapshot && (
+          <div className="flex shrink-0 items-center justify-between rounded-md border border-hairline bg-surface px-2 py-0.5 text-[10px]">
+            <span className="truncate text-muted">Removed {undoSnapshot.item.name}</span>
+            <button
+              type="button"
+              onClick={() => {
+                onUpdateShelf((prev) =>
+                  restoreRemovedItem(prev, undoSnapshot.item, undoSnapshot.index)
+                );
+                setUndoSnapshot(null);
+              }}
+              className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-ink hover:underline"
+            >
+              <Undo2 className="h-2.5 w-2.5" strokeWidth={1.75} />
+              Undo
+            </button>
+          </div>
+        )}
+
+        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
+          {visibleShelf.length === 0 ? (
+            <div className="flex h-full items-center justify-center rounded-md border border-dashed border-hairline bg-surface/60 p-2 text-center text-[10.5px] text-muted">
+              {dragOver ? 'Drop to stash' : 'Drop files here'}
+            </div>
+          ) : (
+            visibleShelf.map((item) => (
+              <div
+                key={item.id}
+                draggable={!item.missing}
+                className={`group flex items-center justify-between gap-1.5 rounded-md border border-hairline bg-surface px-2 py-1 ${
+                  item.missing ? 'opacity-65' : ''
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <GripVertical className="h-3 w-3 shrink-0 text-muted/45" strokeWidth={1.75} />
+                  {item.isDir ? (
+                    <Folder className="h-3 w-3 shrink-0 text-muted" strokeWidth={1.75} />
+                  ) : (
+                    <FileText className="h-3 w-3 shrink-0 text-muted" strokeWidth={1.75} />
+                  )}
+                  <div className="min-w-0">
+                    <div className="truncate text-[11px] font-medium text-ink">{item.name}</div>
+                    <div className="flex items-center gap-1 text-[9.5px] tabular-nums text-muted">
+                      <span>{formatBytes(item.sizeBytes)}</span>
+                      {item.missing && (
+                        <span className="inline-flex items-center gap-0.5 font-medium text-orange">
+                          · <AlertTriangle className="h-2.5 w-2.5" strokeWidth={1.75} /> Missing
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleMissing(item)}
+                    className="btn-chip rounded-md px-1.5 py-0.5 text-[9.5px] text-muted hover:text-ink"
+                  >
+                    {item.missing ? 'Fix' : 'Miss'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(item.id)}
+                    aria-label={`Remove ${item.name}`}
+                    className="rounded-md p-0.5 text-muted hover:bg-hover hover:text-ink"
+                  >
+                    <X className="h-3 w-3" strokeWidth={1.75} />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-1">
           <button
             type="button"
             onClick={() => {
-              onUpdateShelf((prev) =>
-                restoreRemovedItem(prev, undoSnapshot.item, undoSnapshot.index)
-              );
-              setUndoSnapshot(null);
+              if (!clearArmed) {
+                setClearArmed(true);
+                return;
+              }
+              onUpdateShelf(clearShelf());
+              setClearArmed(false);
             }}
-            className="inline-flex shrink-0 items-center gap-1 font-semibold text-ink hover:underline"
+            disabled={shelfItems.length === 0}
+            className="btn-hairline inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium text-muted hover:text-ink disabled:opacity-40"
           >
-            <Undo2 className="h-3 w-3" strokeWidth={1.75} />
-            Undo
+            <Trash2 className="h-2.5 w-2.5" strokeWidth={1.75} />
+            {clearArmed ? 'Confirm?' : 'Clear'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (payload.count === 0) return;
+              safeWriteClipboard(payload.paths);
+              onFlashPill(`Copied ${payload.count} files`);
+            }}
+            disabled={payload.count === 0}
+            className="btn-graphite inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white disabled:opacity-40"
+          >
+            <Copy className="h-2.5 w-2.5" strokeWidth={1.75} />
+            Copy all ({payload.count})
           </button>
         </div>
-      )}
-
-      {/* Path list */}
-      <div className="recessed-tray min-h-0 flex-1 space-y-1.5 overflow-y-auto rounded-[12px] p-1.5">
-        {shelfItems.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-[11.5px] text-muted">
-            Shelf empty
-          </div>
-        ) : (
-          shelfItems.map((item) => (
-            <div
-              key={item.id}
-              draggable={!item.missing}
-              className={`group flex items-center justify-between gap-2 rounded-[10px] border border-hairline bg-surface px-2.5 py-1.5 ${
-                item.missing ? 'opacity-65' : ''
-              }`}
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <GripVertical className="h-3.5 w-3.5 shrink-0 text-muted/45" strokeWidth={1.75} />
-                {item.isDir ? (
-                  <Folder className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
-                ) : (
-                  <FileText className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
-                )}
-                <div className="min-w-0">
-                  <div className="truncate text-[12px] font-medium text-ink">
-                    {item.name}
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[10.5px] tabular-nums text-muted">
-                    <span>{formatBytes(item.sizeBytes)}</span>
-                    {item.missing && (
-                      <span className="inline-flex items-center gap-0.5 font-medium text-orange">
-                        · <AlertTriangle className="h-2.5 w-2.5" strokeWidth={1.75} /> Missing
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                <button
-                  type="button"
-                  onClick={() => handleToggleMissing(item)}
-                  className="btn-chip rounded-full px-2 py-0.5 text-[10px] text-muted hover:text-ink"
-                >
-                  {item.missing ? 'Restore' : 'Test missing'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(item.id)}
-                  aria-label={`Remove ${item.name}`}
-                  className="rounded-full p-1 text-muted hover:bg-hover hover:text-ink"
-                >
-                  <X className="h-3 w-3" strokeWidth={1.75} />
-                </button>
-              </div>
-            </div>
-          ))
-        )}
       </div>
 
-      {/* Footer */}
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            if (!clearArmed) {
-              setClearArmed(true);
-              return;
-            }
-            onUpdateShelf(clearShelf());
-            setClearArmed(false);
-          }}
-          disabled={shelfItems.length === 0}
-          className="btn-hairline inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium text-muted hover:text-ink disabled:opacity-40"
-        >
-          <Trash2 className="h-3 w-3" strokeWidth={1.75} />
-          {clearArmed ? 'Confirm clear?' : 'Clear all?'}
-        </button>
+      {/* Right: Source-Grouped Downloads */}
+      <div className="recessed-tray col-span-6 flex min-h-0 flex-col gap-1.5 rounded-lg p-1.5">
+        <div className="flex shrink-0 items-center justify-between px-0.5">
+          <span className="text-[11px] font-semibold text-ink">Downloads</span>
+          <span className="text-[10px] tabular-nums text-muted">By source</span>
+        </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            if (payload.count === 0) return;
-            safeWriteClipboard(payload.paths);
-            onFlashPill(`Copied ${payload.count} files`);
-          }}
-          disabled={payload.count === 0}
-          className="btn-graphite inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-semibold text-white disabled:opacity-40"
-        >
-          <Copy className="h-3 w-3" strokeWidth={1.75} />
-          Copy all ({payload.count})
-        </button>
+        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
+          {groups.length === 0 ? (
+            <div className="flex h-full items-center justify-center text-[10.5px] text-muted">
+              No matching downloads
+            </div>
+          ) : (
+            groups.map((group) => {
+              const isOpen = expandedDomains.includes(group.domain) || Boolean(filterQuery.trim());
+              return (
+                <div
+                  key={group.domain}
+                  className="rounded-md border border-hairline bg-surface"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleDomain(group.domain)}
+                    className="flex w-full items-center justify-between px-2 py-1 text-left"
+                  >
+                    <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-ink">
+                      <DomainMark domain={group.domain} size={12} />
+                      <span className="truncate">{group.domain}</span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[10px] tabular-nums text-muted">
+                      <span>{group.items.length}</span>
+                      <ChevronDown
+                        className={`h-3 w-3 transition-transform duration-150 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                    </span>
+                  </button>
+
+                  {isOpen && (
+                    <div className="space-y-0.5 border-t border-hairline p-1">
+                      {group.items.map((dl) => {
+                        const zone = parseZoneIdentifier(dl.zoneIdentifierRaw ?? '');
+                        const onShelf = shelfItems.some((s) => s.path === dl.path);
+                        return (
+                          <div
+                            key={dl.id}
+                            className="group flex items-center justify-between gap-1 rounded-md px-1.5 py-1 transition-colors hover:bg-paper"
+                          >
+                            <div className="min-w-0">
+                              <div className="truncate text-[10.5px] font-medium text-ink">
+                                {dl.fileName}
+                              </div>
+                              <div className="truncate text-[9.5px] tabular-nums text-muted">
+                                {formatBytes(dl.sizeBytes)}
+                                {zone.hostUrl ? ` · ${dl.sourceDomain}` : ''}
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                              <button
+                                type="button"
+                                onClick={() => onFlashPill(`Opened ${dl.fileName}`)}
+                                aria-label="Open file"
+                                className="btn-chip rounded-md p-0.5 text-muted hover:text-ink"
+                              >
+                                <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.75} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onFlashPill(`Revealed ${dl.fileName}`)}
+                                aria-label="Reveal in Explorer"
+                                className="btn-chip rounded-md p-0.5 text-muted hover:text-ink"
+                              >
+                                <FolderOpen className="h-2.5 w-2.5" strokeWidth={1.75} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onAddToShelf(dl)}
+                                disabled={onShelf}
+                                className="btn-chip rounded-md px-1.5 py-0.5 text-[9.5px] font-medium text-ink disabled:opacity-50"
+                              >
+                                {onShelf ? 'Added' : '+ Shelf'}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
       </div>
     </div>
   );
@@ -846,7 +1115,7 @@ function ShelfTab({
 /* Clipboard (440px)                                                          */
 /* -------------------------------------------------------------------------- */
 
-function ClipboardTab({
+function ClipboardView({
   items,
   filterQuery,
   selectedRowIndex,
@@ -900,13 +1169,13 @@ function ClipboardTab({
   };
 
   return (
-    <div className="flex h-full flex-col gap-2">
-      <div className="flex items-center justify-between text-[11px] text-muted">
+    <div className="flex h-full min-h-0 flex-col gap-1.5">
+      <div className="flex shrink-0 items-center justify-between text-[10.5px] text-muted">
         <span>{visibleItems.length} saved · Shift+click copies without pasting</span>
         <button
           type="button"
           onClick={() => setShowSimulator((s) => !s)}
-          className="inline-flex items-center gap-1 font-medium text-ink hover:underline"
+          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-ink hover:bg-paper"
         >
           <Plus className="h-3 w-3" strokeWidth={1.75} />
           Simulate copy
@@ -916,7 +1185,7 @@ function ClipboardTab({
       {showSimulator && (
         <form
           onSubmit={handleSimulateCopy}
-          className="recessed-tray space-y-1.5 rounded-[10px] p-2"
+          className="recessed-tray shrink-0 space-y-1 rounded-lg p-1.5"
         >
           <div className="flex items-center gap-1.5">
             <input
@@ -924,13 +1193,13 @@ function ClipboardTab({
               value={snippetText}
               onChange={(e) => setSnippetText(e.target.value)}
               placeholder="Text or URL..."
-              className="min-w-0 flex-1 rounded-lg border border-hairline bg-surface px-2 py-1 text-[11px] text-ink focus:border-ink focus:outline-none"
+              className="min-w-0 flex-1 rounded-md border border-hairline bg-surface px-2 py-1 text-[11px] text-ink focus:border-ink focus:outline-none"
             />
             <select
               value={sourceApp}
               onChange={(e) => setSourceApp(e.target.value)}
               aria-label="Source application"
-              className="rounded-lg border border-hairline bg-surface px-2 py-1 text-[11px] text-ink focus:outline-none"
+              className="rounded-md border border-hairline bg-surface px-1.5 py-1 text-[11px] text-ink focus:outline-none"
             >
               {['Chrome', 'VS Code', 'Figma', 'Windows Terminal', '1Password', 'Bitwarden'].map(
                 (app) => (
@@ -942,34 +1211,34 @@ function ClipboardTab({
             </select>
             <button
               type="submit"
-              className="btn-graphite shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white"
+              className="btn-graphite shrink-0 rounded-md px-2.5 py-1 text-[10.5px] font-semibold text-white"
             >
               Add
             </button>
           </div>
           {excludedNotice && (
-            <div className="text-[10.5px] font-medium text-orange">{excludedNotice}</div>
+            <div className="text-[10px] font-medium text-orange">{excludedNotice}</div>
           )}
         </form>
       )}
 
-      <div className="recessed-tray min-h-0 flex-1 space-y-1.5 overflow-y-auto rounded-[12px] p-1.5">
+      <div className="recessed-tray min-h-0 flex-1 space-y-1 overflow-y-auto rounded-lg p-1.5">
         {visibleItems.map((item, idx) => {
           const isSelected = idx === selectedRowIndex;
           return (
             <div
               key={item.id}
-              className={`group flex items-center justify-between gap-2 rounded-[10px] border bg-surface px-2.5 py-2 transition-colors ${
+              className={`group flex items-center justify-between gap-2 rounded-md border bg-surface px-2.5 py-1.5 transition-colors ${
                 isSelected ? 'border-ink' : 'border-hairline hover:border-bevel'
               }`}
             >
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[12px] font-medium text-ink">
+                <div className="truncate text-[11.5px] font-medium text-ink">
                   {item.content}
                 </div>
-                <div className="mt-1 flex items-center gap-2 text-[10.5px] tabular-nums text-muted">
+                <div className="mt-0.5 flex items-center gap-1.5 text-[10px] tabular-nums text-muted">
                   <span className="inline-flex items-center gap-1 text-ink">
-                    <SourceAppMark app={item.sourceApp} size={12} />
+                    <SourceAppMark app={item.sourceApp} size={11} />
                     {item.sourceApp}
                   </span>
                   <span>·</span>
@@ -991,13 +1260,13 @@ function ClipboardTab({
                     onUpdateClipboard((prev) => togglePinClipboardItem(prev, item.id))
                   }
                   aria-label={item.pinned ? 'Unpin' : 'Pin'}
-                  className={`rounded-full p-1 transition-colors ${
+                  className={`rounded-md p-1 transition-colors ${
                     item.pinned
                       ? 'bg-paper text-ink'
                       : 'text-muted hover:bg-hover hover:text-ink'
                   }`}
                 >
-                  <Pin className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <Pin className="h-3 w-3" strokeWidth={1.75} />
                 </button>
                 <button
                   type="button"
@@ -1010,7 +1279,7 @@ function ClipboardTab({
                       onCollapse();
                     }
                   }}
-                  className="btn-chip rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold text-ink"
+                  className="btn-chip rounded-md px-2 py-0.5 text-[10px] font-semibold text-ink"
                 >
                   Paste
                 </button>
@@ -1024,142 +1293,213 @@ function ClipboardTab({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Downloads (540px) — Newest group expanded, older folded                    */
+/* Music & Spotify (440px)                                                    */
 /* -------------------------------------------------------------------------- */
 
-function DownloadsTab({
-  downloads,
+function MusicView({
+  tracks,
   filterQuery,
-  shelfItems,
-  onAddToShelf,
-  onFlashPill,
+  selectedRowIndex,
+  currentTrackIndex,
+  isPlaying,
+  hasActiveMedia,
+  seekSec,
+  onSelectTrack,
+  onTogglePlay,
+  onPrevTrack,
+  onNextTrack,
+  onSeek,
+  onStopMedia,
 }: {
-  downloads: DownloadItem[];
+  tracks: MusicTrack[];
   filterQuery: string;
-  shelfItems: ShelfItem[];
-  onAddToShelf: (dl: DownloadItem) => void;
-  onFlashPill: (msg: string) => void;
+  selectedRowIndex: number;
+  currentTrackIndex: number;
+  isPlaying: boolean;
+  hasActiveMedia: boolean;
+  seekSec: number;
+  onSelectTrack: (trackId: string) => void;
+  onTogglePlay: () => void;
+  onPrevTrack: () => void;
+  onNextTrack: () => void;
+  onSeek: (sec: number) => void;
+  onStopMedia: () => void;
 }) {
-  const groups = useMemo(() => {
-    const q = filterQuery.trim().toLowerCase();
-    const filtered = q
-      ? downloads.filter(
-          (d) =>
-            d.fileName.toLowerCase().includes(q) ||
-            d.sourceDomain.toLowerCase().includes(q)
-        )
-      : downloads;
-    return groupDownloadsBySource(filtered);
-  }, [downloads, filterQuery]);
+  const [localQuery, setLocalQuery] = useState('');
+  const q = (filterQuery || localQuery).trim().toLowerCase();
+  const current = tracks[currentTrackIndex % tracks.length] ?? SEED_MUSIC_TRACKS[0];
 
-  const [expandedDomains, setExpandedDomains] = useState<string[]>(() =>
-    groups[0] ? [groups[0].domain] : []
-  );
-
-  const toggleDomain = (domain: string) => {
-    setExpandedDomains((prev) =>
-      prev.includes(domain) ? prev.filter((d) => d !== domain) : [...prev, domain]
+  const matchingTracks = useMemo(() => {
+    if (!q) return tracks;
+    return tracks.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        t.artist.toLowerCase().includes(q) ||
+        t.sourceApp.toLowerCase().includes(q)
     );
-  };
+  }, [tracks, q]);
+
+  const matchingPlaylists = useMemo(() => {
+    if (!q) return SEED_SPOTIFY_PLAYLISTS;
+    return SEED_SPOTIFY_PLAYLISTS.filter((p) => p.name.toLowerCase().includes(q));
+  }, [q]);
+
+  const progressPct = Math.min(100, Math.round((seekSec / current.durationSec) * 100));
 
   return (
-    <div className="recessed-tray h-full space-y-1.5 overflow-y-auto rounded-[12px] p-2">
-      {groups.length === 0 ? (
-        <div className="flex h-full items-center justify-center text-[11.5px] text-muted">
-          No matching downloads
-        </div>
-      ) : (
-        groups.map((group) => {
-          const isOpen = expandedDomains.includes(group.domain) || Boolean(filterQuery.trim());
-          return (
-            <div
-              key={group.domain}
-              className="rounded-[10px] border border-hairline bg-surface"
-            >
+    <div className="flex h-full min-h-0 flex-col gap-1.5">
+      {hasActiveMedia ? (
+        <div className="recessed-tray shrink-0 rounded-lg p-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-hairline bg-surface">
+                <SourceAppMark app={current.sourceApp} size={17} />
+              </div>
+              <div className="min-w-0">
+                <div className="truncate text-[12px] font-semibold text-ink">
+                  {current.title}
+                </div>
+                <div className="truncate text-[10px] text-muted">
+                  {current.artist} · {current.sourceApp}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
-                onClick={() => toggleDomain(group.domain)}
-                className="flex w-full items-center justify-between px-2.5 py-2 text-left"
+                onClick={onPrevTrack}
+                aria-label="Previous track"
+                className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink"
               >
-                <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-ink">
-                  <DomainMark domain={group.domain} size={14} />
-                  <span>{group.domain}</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] tabular-nums text-muted">
-                  <span>{group.items.length}</span>
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                    strokeWidth={1.75}
-                  />
-                </span>
+                <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
-
-              {isOpen && (
-                <div className="space-y-1 border-t border-hairline p-1.5">
-                  {group.items.map((dl) => {
-                    const zone = parseZoneIdentifier(dl.zoneIdentifierRaw ?? '');
-                    const onShelf = shelfItems.some((s) => s.path === dl.path);
-                    return (
-                      <div
-                        key={dl.id}
-                        className="group flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-paper"
-                      >
-                        <div className="min-w-0">
-                          <div className="truncate text-[11.5px] font-medium text-ink">
-                            {dl.fileName}
-                          </div>
-                          <div className="truncate text-[10.5px] tabular-nums text-muted">
-                            {formatBytes(dl.sizeBytes)}
-                            {zone.hostUrl ? ` · ${zone.hostUrl}` : ''}
-                          </div>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                          <button
-                            type="button"
-                            onClick={() => onFlashPill(`Opened ${dl.fileName}`)}
-                            aria-label="Open file"
-                            className="btn-chip rounded-full p-1 text-muted hover:text-ink"
-                          >
-                            <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onFlashPill(`Revealed ${dl.fileName}`)}
-                            aria-label="Reveal in Explorer"
-                            className="btn-chip rounded-full p-1 text-muted hover:text-ink"
-                          >
-                            <FolderOpen className="h-3 w-3" strokeWidth={1.75} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onAddToShelf(dl)}
-                            disabled={onShelf}
-                            className="btn-chip rounded-full px-2 py-0.5 text-[10.5px] font-medium text-ink disabled:opacity-50"
-                          >
-                            {onShelf ? 'On shelf' : '+ Shelf'}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={onTogglePlay}
+                aria-label={isPlaying ? 'Pause' : 'Play'}
+                className="btn-graphite rounded-md p-1.5 text-white"
+              >
+                {isPlaying ? (
+                  <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
+                ) : (
+                  <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={onNextTrack}
+                aria-label="Next track"
+                className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink"
+              >
+                <SkipForward className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </button>
             </div>
-          );
-        })
+          </div>
+
+          <div className="mt-1.5 flex items-center gap-2">
+            <span className="w-7 text-[10px] tabular-nums text-muted">
+              {formatDuration(seekSec)}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={current.durationSec}
+              value={seekSec}
+              onChange={(e) => onSeek(Number(e.target.value))}
+              aria-label="Seek track position"
+              className="h-0.5 flex-1 cursor-pointer appearance-none rounded-sm bg-hairline accent-emerald"
+              style={{
+                background: `linear-gradient(to right, #10A760 ${progressPct}%, #E2E2DA ${progressPct}%)`,
+              }}
+            />
+            <span className="w-7 text-right text-[10px] tabular-nums text-muted">
+              {formatDuration(current.durationSec)}
+            </span>
+            <button
+              type="button"
+              onClick={onStopMedia}
+              title="Simulate idle state"
+              className="rounded-md px-1 text-[10px] text-muted hover:text-ink"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="recessed-tray flex shrink-0 items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <Music2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Nothing playing — pick a track below
+          </span>
+          <SpotifyMark size={13} />
+        </div>
       )}
+
+      <div className="flex shrink-0 items-center gap-2 rounded-md border border-hairline bg-surface px-2 py-1">
+        <SpotifyMark size={13} />
+        <input
+          type="text"
+          value={localQuery}
+          onChange={(e) => setLocalQuery(e.target.value)}
+          placeholder="Search Spotify tracks & playlists..."
+          aria-label="Search Spotify tracks and playlists"
+          className="w-full bg-transparent text-[11px] text-ink placeholder:text-muted/70 focus:outline-none"
+        />
+      </div>
+
+      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
+        {matchingTracks.map((track, idx) => {
+          const active = hasActiveMedia && track.id === current.id;
+          const isSelected = idx === selectedRowIndex;
+          return (
+            <button
+              key={track.id}
+              type="button"
+              onClick={() => onSelectTrack(track.id)}
+              className={`group flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-1 text-left transition-colors ${
+                active || isSelected
+                  ? 'border-ink bg-paper'
+                  : 'border-hairline bg-surface hover:bg-paper/70'
+              }`}
+            >
+              <div className="min-w-0">
+                <div className="truncate text-[11.5px] font-medium text-ink">
+                  {track.title}
+                </div>
+                <div className="truncate text-[10px] text-muted">{track.artist}</div>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium text-muted group-hover:text-ink">
+                <Play className="h-2.5 w-2.5 text-emerald" strokeWidth={1.75} />
+                {active && isPlaying ? 'Playing' : 'Play'}
+              </span>
+            </button>
+          );
+        })}
+
+        {matchingPlaylists.map((pl) => (
+          <button
+            key={pl.id}
+            type="button"
+            onClick={() => onSelectTrack(pl.leadTrackId)}
+            className="flex w-full items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-2.5 py-1 text-left transition-colors hover:bg-paper/70"
+          >
+            <span className="truncate text-[11px] font-medium text-ink">{pl.name}</span>
+            <span className="shrink-0 text-[10px] tabular-nums text-muted">
+              {pl.trackCount} tracks
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Settings (380px) — Minimal 1-line rows inside single panel                 */
+/* Settings (420px) — 1-line rows + Test Alert Queue                          */
 /* -------------------------------------------------------------------------- */
 
-function SettingsTab({
+function SettingsView({
   settings,
   logoVariant,
   soundEnabled,
@@ -1177,30 +1517,25 @@ function SettingsTab({
   onTriggerTestAlerts: (kind?: AlertKind) => void;
 }) {
   return (
-    <div className="recessed-tray h-full space-y-2 overflow-y-auto rounded-[12px] p-2.5 text-[11.5px]">
-      <div className="flex items-center justify-between rounded-[10px] border border-hairline bg-surface px-3 py-2">
-        <span className="inline-flex items-center gap-2 font-medium text-ink">
-          <GoogleCalendarMark size={14} />
+    <div className="recessed-tray h-full space-y-1.5 overflow-y-auto rounded-lg p-1.5 text-[11px]">
+      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
+        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+          <GoogleCalendarMark size={13} />
           Google Calendar
         </span>
-        <span className="text-[11px] font-medium text-emerald">2 connected</span>
+        <span className="text-[10.5px] font-medium text-emerald">2 connected</span>
       </div>
 
-      <div className="flex items-center justify-between rounded-[10px] border border-hairline bg-surface px-3 py-2">
-        <span className="inline-flex items-center gap-2 font-medium text-ink">
-          <SpotifyMark size={14} />
+      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
+        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+          <SpotifyMark size={13} />
           Spotify Connect
         </span>
-        <span className="text-[11px] font-medium text-emerald">Desktop active</span>
+        <span className="text-[10.5px] font-medium text-emerald">Desktop active</span>
       </div>
 
-      <div className="space-y-1.5 rounded-[10px] border border-hairline bg-surface px-3 py-2">
-        <div className="flex items-center justify-between">
-          <span className="font-medium text-ink">Home origin</span>
-          <span className="text-[10.5px] text-muted">
-            {settings.defaultLeadBufferMin}m buffer
-          </span>
-        </div>
+      <div className="flex items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-2.5 py-1">
+        <span className="shrink-0 font-medium text-ink">Origin</span>
         <input
           type="text"
           value={settings.originAddress}
@@ -1208,11 +1543,14 @@ function SettingsTab({
             onUpdateSettings((prev) => ({ ...prev, originAddress: e.target.value }))
           }
           aria-label="Home origin address"
-          className="w-full rounded-lg border border-hairline bg-paper px-2 py-1 text-[11px] text-ink focus:border-ink focus:outline-none"
+          className="min-w-0 flex-1 rounded-md border border-hairline bg-paper px-2 py-0.5 text-[10.5px] text-ink focus:border-ink focus:outline-none"
         />
+        <span className="shrink-0 text-[10px] tabular-nums text-muted">
+          +{settings.defaultLeadBufferMin}m
+        </span>
       </div>
 
-      <div className="flex items-center justify-between rounded-[10px] border border-hairline bg-surface px-3 py-2">
+      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
         <span className="font-medium text-ink">Star mark</span>
         <div className="flex items-center gap-1">
           {(['b', 'c'] as const).map((v) => (
@@ -1220,21 +1558,21 @@ function SettingsTab({
               key={v}
               type="button"
               onClick={() => onChangeLogoVariant(v)}
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium ${
                 logoVariant === v
                   ? 'border-ink bg-paper text-ink'
                   : 'border-hairline text-muted'
               }`}
             >
-              <StarLogo size={12} variant={v} />
+              <StarLogo size={11} variant={v} />
               {v.toUpperCase()}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="flex items-center justify-between rounded-[10px] border border-hairline bg-surface px-3 py-2">
-        <span className="inline-flex items-center gap-2 font-medium text-ink">
+      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
+        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
           {soundEnabled ? (
             <Volume2 className="h-3.5 w-3.5" strokeWidth={1.75} />
           ) : (
@@ -1245,23 +1583,23 @@ function SettingsTab({
         <button
           type="button"
           onClick={onToggleSound}
-          className="btn-chip rounded-full px-2.5 py-0.5 text-[10.5px] font-medium text-ink"
+          className="btn-chip rounded-md px-2 py-0.5 text-[10px] font-medium text-ink"
         >
           {soundEnabled ? 'On' : 'Muted'}
         </button>
       </div>
 
-      <div className="flex items-center justify-between rounded-[10px] border border-hairline bg-surface px-3 py-2">
+      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
         <span className="inline-flex items-center gap-1.5 font-medium text-ink">
           <ShieldCheck className="h-3.5 w-3.5 text-emerald" strokeWidth={1.75} />
           Blocked clipboard apps
         </span>
-        <span className="text-[10.5px] text-muted">
+        <span className="text-[10.5px] tabular-nums text-muted">
           {BUILTIN_EXCLUDED_CLIPBOARD_APPS.length + settings.blockedClipboardApps.length}
         </span>
       </div>
 
-      <div className="flex items-center justify-between rounded-[10px] border border-hairline bg-surface px-3 py-2">
+      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
         <span className="inline-flex items-center gap-1.5 font-medium text-ink">
           <Bell className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
           Alert queue preview
@@ -1269,7 +1607,7 @@ function SettingsTab({
         <button
           type="button"
           onClick={() => onTriggerTestAlerts('time_to_leave')}
-          className="btn-chip rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold text-ink"
+          className="btn-chip rounded-md px-2 py-0.5 text-[10px] font-semibold text-ink"
         >
           Test alert queue
         </button>
@@ -1282,11 +1620,37 @@ function SettingsTab({
 /* Router                                                                     */
 /* -------------------------------------------------------------------------- */
 
+/** Renders the active Beam view cleanly inside the fixed-height 272px shell. */
 export function BeamTabs(props: BeamTabsProps) {
-  switch (props.activeTab) {
+  switch (props.activeView) {
+    case 'home':
+      return (
+        <HomeView
+          events={props.events}
+          filterQuery={props.filterQuery}
+          nowMs={props.nowMs}
+          settings={props.settings}
+          timer={props.timer}
+          onToggleTimer={props.onToggleTimer}
+          onResetTimer={props.onResetTimer}
+          tracks={props.tracks}
+          currentTrackIndex={props.currentTrackIndex}
+          isPlaying={props.isPlaying}
+          hasActiveMedia={props.hasActiveMedia}
+          seekSec={props.seekSec}
+          onTogglePlay={props.onTogglePlay}
+          onPrevTrack={props.onPrevTrack}
+          onNextTrack={props.onNextTrack}
+          shelfItems={props.shelfItems}
+          clipboardItems={props.clipboardItems}
+          onNavigate={props.onNavigate}
+          onFlashPill={props.onFlashPill}
+          onCollapse={props.onCollapse}
+        />
+      );
     case 'calendar':
       return (
-        <CalendarTab
+        <CalendarView
           events={props.events}
           filterQuery={props.filterQuery}
           selectedRowIndex={props.selectedRowIndex}
@@ -1296,9 +1660,36 @@ export function BeamTabs(props: BeamTabsProps) {
           onCollapse={props.onCollapse}
         />
       );
+    case 'files':
+      return (
+        <FilesView
+          shelfItems={props.shelfItems}
+          downloads={props.downloads}
+          filterQuery={props.filterQuery}
+          onUpdateShelf={props.onUpdateShelf}
+          onAddToShelf={(dl) => {
+            props.onUpdateShelf((prev) => addShelfItems(prev, [buildShelfItemFromDownload(dl)]));
+            props.onFlashPill(`Added ${dl.fileName}`);
+          }}
+          onFlashPill={props.onFlashPill}
+        />
+      );
+    case 'clipboard':
+      return (
+        <ClipboardView
+          items={props.clipboardItems}
+          filterQuery={props.filterQuery}
+          selectedRowIndex={props.selectedRowIndex}
+          nowMs={props.nowMs}
+          settings={props.settings}
+          onUpdateClipboard={props.onUpdateClipboard}
+          onFlashPill={props.onFlashPill}
+          onCollapse={props.onCollapse}
+        />
+      );
     case 'music':
       return (
-        <MusicTab
+        <MusicView
           tracks={props.tracks}
           filterQuery={props.filterQuery}
           selectedRowIndex={props.selectedRowIndex}
@@ -1314,52 +1705,9 @@ export function BeamTabs(props: BeamTabsProps) {
           onStopMedia={props.onStopMedia}
         />
       );
-    case 'shelf':
-      return (
-        <ShelfTab
-          shelfItems={props.shelfItems}
-          onUpdateShelf={props.onUpdateShelf}
-          onFlashPill={props.onFlashPill}
-        />
-      );
-    case 'clipboard':
-      return (
-        <ClipboardTab
-          items={props.clipboardItems}
-          filterQuery={props.filterQuery}
-          selectedRowIndex={props.selectedRowIndex}
-          nowMs={props.nowMs}
-          settings={props.settings}
-          onUpdateClipboard={props.onUpdateClipboard}
-          onFlashPill={props.onFlashPill}
-          onCollapse={props.onCollapse}
-        />
-      );
-    case 'downloads':
-      return (
-        <DownloadsTab
-          downloads={props.downloads}
-          filterQuery={props.filterQuery}
-          shelfItems={props.shelfItems}
-          onAddToShelf={(dl) => {
-            const shelfEntry: ShelfItem = {
-              id: `dl-shelf-${dl.id}`,
-              path: dl.path,
-              name: dl.fileName,
-              sizeBytes: dl.sizeBytes,
-              isDir: false,
-              missing: false,
-              addedAtMs: Date.now(),
-            };
-            props.onUpdateShelf((prev) => addShelfItems(prev, [shelfEntry]));
-            props.onFlashPill(`Added ${dl.fileName}`);
-          }}
-          onFlashPill={props.onFlashPill}
-        />
-      );
     case 'settings':
       return (
-        <SettingsTab
+        <SettingsView
           settings={props.settings}
           logoVariant={props.logoVariant}
           soundEnabled={props.soundEnabled}

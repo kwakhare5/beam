@@ -17,7 +17,7 @@ export default function AppPage() {
         </Link>
         <Link
           href="/"
-          className="btn-hairline inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium text-ink"
+          className="btn-hairline inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-[12.5px] font-medium text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
           Back

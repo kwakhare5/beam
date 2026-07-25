@@ -2,7 +2,12 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Calendar,
   CalendarPlus,
+  Clipboard,
+  Layers,
+  LayoutGrid,
+  Music2,
   Search,
   Settings,
   Timer,
@@ -19,13 +24,13 @@ import {
   type CalendarEvent,
   type ClipboardItem,
   type DownloadItem,
-  type PanelTab,
   type PillMode,
   type QueuedAlert,
   type ShelfItem,
 } from '@core/index.ts';
+import { StarLogo } from '../brand';
 import { BeamPill, type ActiveTimerState } from './BeamPill';
-import { BeamTabs } from './BeamTabs';
+import { BeamTabs, type BeamView } from './BeamTabs';
 import {
   buildSeedAlerts,
   buildSeedCalendarEvents,
@@ -38,27 +43,29 @@ import {
   WORKBENCH_SHELF_STORAGE_KEY,
 } from './seed-data';
 
-interface TabMeta {
-  id: PanelTab;
+interface ViewMeta {
+  id: BeamView;
   label: string;
-  widthPx: 380 | 440 | 540;
+  widthPx: 420 | 440 | 460 | 480;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }
 
-const PRIMARY_TABS: TabMeta[] = [
-  { id: 'calendar', label: 'Calendar', widthPx: 540 },
-  { id: 'music', label: 'Music', widthPx: 440 },
-  { id: 'shelf', label: 'Shelf', widthPx: 380 },
-  { id: 'clipboard', label: 'Clipboard', widthPx: 440 },
-  { id: 'downloads', label: 'Downloads', widthPx: 540 },
+const RAIL_PRIMARY_VIEWS: ViewMeta[] = [
+  { id: 'home', label: 'Overview', widthPx: 460, icon: LayoutGrid },
+  { id: 'calendar', label: 'Calendar', widthPx: 480, icon: Calendar },
+  { id: 'files', label: 'Shelf & Downloads', widthPx: 480, icon: Layers },
+  { id: 'clipboard', label: 'Clipboard', widthPx: 440, icon: Clipboard },
+  { id: 'music', label: 'Music', widthPx: 440, icon: Music2 },
 ];
 
-const SETTINGS_TAB: TabMeta = {
+const RAIL_SETTINGS_VIEW: ViewMeta = {
   id: 'settings',
   label: 'Settings',
-  widthPx: 380,
+  widthPx: 420,
+  icon: Settings,
 };
 
-const ALL_TABS: TabMeta[] = [...PRIMARY_TABS, SETTINGS_TAB];
+const ALL_VIEWS: ViewMeta[] = [...RAIL_PRIMARY_VIEWS, RAIL_SETTINGS_VIEW];
 
 function isExplicitCaptureIntent(raw: string): boolean {
   const s = raw.trim().toLowerCase();
@@ -90,13 +97,14 @@ export interface BeamShellProps {
 
 /**
  * Single deep self-contained Beam UI module shared identically between the Hero and /app.
- * Starts collapsed as the resting pill; expands into a fixed-height (340px), dynamic-width panel.
+ * Starts collapsed as the resting pill; expands into a fixed-height (272px), tight-width
+ * (420px–480px) Hardware Paper panel with a 42px left icon rail and Combined Overview default.
  */
 export function BeamShell({ layout = 'hero' }: BeamShellProps) {
   const [hydrated, setHydrated] = useState(false);
   const [nowMs, setNowMs] = useState<number>(SEED_ANCHOR_MS);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<PanelTab>('calendar');
+  const [activeView, setActiveView] = useState<BeamView>('home');
   const [selectedRowIndex, setSelectedRowIndex] = useState(0);
   const [logoVariant, setLogoVariant] = useState<'b' | 'c'>('b');
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -221,7 +229,7 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
         ? 'now_playing'
         : 'idle';
 
-  const currentTabMeta = ALL_TABS.find((t) => t.id === activeTab) ?? PRIMARY_TABS[0];
+  const currentViewMeta = ALL_VIEWS.find((v) => v.id === activeView) ?? RAIL_PRIMARY_VIEWS[0];
   const captureIntent = isExplicitCaptureIntent(barInput);
   const parsedCapture = useMemo(() => {
     if (!captureIntent) return null;
@@ -257,11 +265,11 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
     };
     setEvents((prev) => [newEvent, ...prev]);
     setBarInput('');
-    setActiveTab('calendar');
+    setActiveView('calendar');
     flashPill(`Saved: ${parsedCapture.title}`);
   }, [parsedCapture, flashPill]);
 
-  // Keyboard shortcuts: Alt+Space, Esc, Ctrl+1..5, Up/Down
+  // Keyboard shortcuts: Alt+Space, Esc, Ctrl+1..6, Up/Down
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && e.code === 'Space') {
@@ -277,11 +285,11 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
         setPanelOpen(false);
         return;
       }
-      if (e.ctrlKey && e.key >= '1' && e.key <= '5') {
+      if (e.ctrlKey && e.key >= '1' && e.key <= '6') {
         e.preventDefault();
         const idx = Number(e.key) - 1;
-        if (PRIMARY_TABS[idx]) {
-          setActiveTab(PRIMARY_TABS[idx].id);
+        if (ALL_VIEWS[idx]) {
+          setActiveView(ALL_VIEWS[idx].id);
           setSelectedRowIndex(0);
         }
         return;
@@ -313,11 +321,11 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
   const handleTogglePill = useCallback(() => {
     setPanelOpen((prev) => {
       if (prev) return false;
-      if (pillMode === 'alert') setActiveTab('calendar');
-      else if (pillMode === 'now_playing') setActiveTab('music');
+      setActiveView('home');
+      setSelectedRowIndex(0);
       return true;
     });
-  }, [pillMode]);
+  }, []);
 
   const handleDropFilesOnPill = useCallback(
     (files: FileList) => {
@@ -337,26 +345,23 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
     [flashPill]
   );
 
-  const triggerTestAlerts = useCallback(
-    (kind?: AlertKind) => {
-      const now = Date.now();
-      setAlerts(buildSeedAlerts(now));
-      if (kind === 'timer_done') {
-        setAlerts((prev) =>
-          enqueueAlert(prev, {
-            id: `test-timer-${now}`,
-            kind: 'timer_done',
-            title: '25m Focus Complete',
-            subtitle: 'Timer done',
-            triggerAtMs: now - 500,
-          })
-        );
-      }
-      setAlertsTriggered(true);
-      setPanelOpen(false);
-    },
-    []
-  );
+  const triggerTestAlerts = useCallback((kind?: AlertKind) => {
+    const now = Date.now();
+    setAlerts(buildSeedAlerts(now));
+    if (kind === 'timer_done') {
+      setAlerts((prev) =>
+        enqueueAlert(prev, {
+          id: `test-timer-${now}`,
+          kind: 'timer_done',
+          title: '25m Focus Complete',
+          subtitle: 'Timer done',
+          triggerAtMs: now - 500,
+        })
+      );
+    }
+    setAlertsTriggered(true);
+    setPanelOpen(false);
+  }, []);
 
   const currentTrack =
     SEED_MUSIC_TRACKS[currentTrackIndex % SEED_MUSIC_TRACKS.length];
@@ -369,188 +374,240 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
         isSandbox
           ? 'min-h-[calc(100vh-5.5rem)] px-4 pb-10 pt-8'
           : panelOpen
-            ? 'mx-auto min-h-[460px] max-w-3xl rounded-3xl border border-hairline px-4 pb-7 pt-8 sm:px-8'
+            ? 'mx-auto min-h-[396px] max-w-3xl rounded-3xl border border-hairline px-4 pb-7 pt-8 sm:px-8'
             : 'mx-auto min-h-[150px] max-w-2xl rounded-3xl border border-hairline px-4 pb-7 pt-8 sm:px-8'
       }`}
     >
       <div ref={shellRef} className="flex w-full flex-col items-center gap-3">
-        {/* Single Self-Contained Panel: Fixed Height (340px body) + Dynamic Width */}
+        {/* Compact Fixed-Height (272px) Panel with 42px Left Rail & Tight Width (420px–480px) */}
         {panelOpen ? (
           <div
-            style={{ maxWidth: `${currentTabMeta.widthPx}px` }}
-            className="panel-paper-shell w-full overflow-hidden rounded-[20px] text-ink transition-[max-width] duration-150 ease-out"
+            style={{ maxWidth: `${currentViewMeta.widthPx}px` }}
+            className="panel-paper-shell flex h-[272px] w-full overflow-hidden rounded-[14px] text-ink transition-[max-width] duration-150 ease-out"
           >
-            {/* Unified Auto-Intent Capture & Search Bar */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (parsedCapture) commitCapture();
-              }}
-              className="border-b border-hairline px-3.5 py-2.5"
+            {/* 42px Left Brand & Icon Rail */}
+            <aside
+              aria-label="Beam navigation"
+              className="flex h-full w-[42px] shrink-0 flex-col items-center justify-between border-r border-hairline bg-paper/75 py-2"
             >
-              <div className="recessed-tray flex items-center gap-2 rounded-[10px] px-2.5 py-1.5">
-                <Search className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={barInput}
-                  onChange={(e) => setBarInput(e.target.value)}
-                  placeholder='Capture "call mom tomorrow 5pm" or filter...'
-                  aria-label="Capture or filter"
-                  className="w-full bg-transparent text-[12px] text-ink placeholder:text-muted/65 focus:outline-none"
-                />
-                {barInput ? (
-                  <button
-                    type="button"
-                    onClick={() => setBarInput('')}
-                    className="text-[11px] text-muted hover:text-ink"
-                  >
-                    Clear
-                  </button>
-                ) : (
-                  <kbd className="kbd-cap shrink-0 text-[10px]">Alt + Space</kbd>
-                )}
-              </div>
+              <div className="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (activeView !== 'home') {
+                      setActiveView('home');
+                      setSelectedRowIndex(0);
+                    } else {
+                      setPanelOpen(false);
+                    }
+                  }}
+                  title={activeView === 'home' ? 'Collapse Beam' : 'Return to Home'}
+                  aria-label={activeView === 'home' ? 'Collapse Beam' : 'Return to Home'}
+                  className="flex h-7 w-7 items-center justify-center rounded-md border border-transparent transition-colors hover:border-hairline hover:bg-surface"
+                >
+                  <StarLogo size={18} variant={logoVariant} />
+                </button>
 
-              {parsedCapture && (
-                <div className="mt-2 flex items-center justify-between gap-2 rounded-[10px] border border-hairline bg-paper px-2.5 py-1.5 text-[11.5px]">
-                  <div className="min-w-0 truncate">
-                    <span className="font-semibold text-ink">{parsedCapture.title}</span>
-                    <span className="ml-1.5 text-muted">
-                      ·{' '}
-                      {parsedCapture.kind === 'timer'
-                        ? `${Math.round((parsedCapture.timerSeconds ?? 0) / 60)}m timer`
-                        : `${formatPreviewTime(parsedCapture.startIso)} · ${parsedCapture.durationMin}m`}
-                    </span>
-                  </div>
-                  <button
-                    type="submit"
-                    className="btn-graphite inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold text-white"
-                  >
-                    {parsedCapture.kind === 'timer' ? (
-                      <>
-                        <Timer className="h-3 w-3" strokeWidth={1.75} />
-                        Start
-                      </>
-                    ) : (
-                      <>
-                        <CalendarPlus className="h-3 w-3" strokeWidth={1.75} />
-                        Add
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-            </form>
+                <div className="h-px w-5 bg-hairline" />
 
-            {/* Sliding Segmented Tab Strip (Zero colored tab dots) */}
-            <div className="flex items-center justify-between gap-2 border-b border-hairline px-3 py-2">
-              <div
-                role="tablist"
-                aria-label="Beam views"
-                className="recessed-tray flex flex-1 items-center gap-0.5 overflow-x-auto rounded-full p-0.5"
-              >
-                {PRIMARY_TABS.map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => {
-                        setActiveTab(tab.id);
-                        setSelectedRowIndex(0);
-                      }}
-                      className={`flex-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-all duration-150 ${
-                        isActive
-                          ? 'bg-surface font-semibold text-ink shadow-xs'
-                          : 'text-muted hover:text-ink'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
+                <nav
+                  role="tablist"
+                  aria-orientation="vertical"
+                  aria-label="Beam views"
+                  className="flex flex-col items-center gap-1"
+                >
+                  {RAIL_PRIMARY_VIEWS.map((view) => {
+                    const Icon = view.icon;
+                    const isActive = activeView === view.id;
+                    return (
+                      <button
+                        key={view.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={view.label}
+                        title={view.label}
+                        onClick={() => {
+                          setActiveView(view.id);
+                          setSelectedRowIndex(0);
+                        }}
+                        className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
+                          isActive
+                            ? 'border-hairline bg-surface text-ink shadow-xs'
+                            : 'border-transparent text-muted hover:bg-hover/70 hover:text-ink'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </button>
+                    );
+                  })}
+                </nav>
               </div>
 
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === 'settings'}
+                aria-selected={activeView === 'settings'}
                 aria-label="Settings"
-                onClick={() => setActiveTab('settings')}
-                className={`shrink-0 rounded-full border p-1.5 transition-colors ${
-                  activeTab === 'settings'
-                    ? 'border-hairline bg-paper text-ink'
-                    : 'border-transparent text-muted hover:bg-paper hover:text-ink'
+                title="Settings"
+                onClick={() => {
+                  setActiveView('settings');
+                  setSelectedRowIndex(0);
+                }}
+                className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
+                  activeView === 'settings'
+                    ? 'border-hairline bg-surface text-ink shadow-xs'
+                    : 'border-transparent text-muted hover:bg-hover/70 hover:text-ink'
                 }`}
               >
                 <Settings className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
-            </div>
+            </aside>
 
-            {/* Fixed-Height (340px) Content Well */}
-            <div className="h-[340px] p-3">
-              <BeamTabs
-                activeTab={activeTab}
-                filterQuery={filterQuery}
-                selectedRowIndex={selectedRowIndex}
-                nowMs={nowMs}
-                logoVariant={logoVariant}
-                soundEnabled={soundEnabled}
-                onToggleSound={() => setSoundEnabled((s) => !s)}
-                onChangeLogoVariant={setLogoVariant}
-                onFlashPill={flashPill}
-                onCollapse={() => setPanelOpen(false)}
-                events={events}
-                onTriggerTestAlerts={triggerTestAlerts}
-                tracks={SEED_MUSIC_TRACKS}
-                currentTrackIndex={currentTrackIndex}
-                isPlaying={isPlaying}
-                hasActiveMedia={hasActiveMedia}
-                seekSec={seekSec}
-                onSelectTrack={(trackId) => {
-                  const idx = SEED_MUSIC_TRACKS.findIndex((t) => t.id === trackId);
-                  if (idx !== -1) {
-                    setCurrentTrackIndex(idx);
+            {/* Right Main Column: Unified Auto-Intent Bar + Content Well */}
+            <div className="flex min-w-0 flex-1 flex-col">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (parsedCapture) commitCapture();
+                }}
+                className="shrink-0 border-b border-hairline px-2.5 py-1.5"
+              >
+                <div className="recessed-tray flex h-7 items-center gap-1.5 rounded-md px-2">
+                  <Search className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={barInput}
+                    onChange={(e) => setBarInput(e.target.value)}
+                    placeholder='Capture "call mom tomorrow 5pm" or filter...'
+                    aria-label="Capture or filter"
+                    className="min-w-0 flex-1 bg-transparent text-[11.5px] text-ink placeholder:text-muted/65 focus:outline-none"
+                  />
+                  {barInput ? (
+                    <button
+                      type="button"
+                      onClick={() => setBarInput('')}
+                      className="rounded-md px-1 text-[10.5px] text-muted hover:text-ink"
+                    >
+                      Clear
+                    </button>
+                  ) : (
+                    <kbd className="kbd-cap shrink-0 text-[9.5px]">Alt + Space</kbd>
+                  )}
+                </div>
+
+                {parsedCapture && (
+                  <div className="mt-1.5 flex h-7 items-center justify-between gap-2 rounded-md border border-hairline bg-paper px-2 text-[11px]">
+                    <div className="min-w-0 truncate">
+                      <span className="font-semibold text-ink">{parsedCapture.title}</span>
+                      <span className="ml-1.5 text-muted">
+                        ·{' '}
+                        {parsedCapture.kind === 'timer'
+                          ? `${Math.round((parsedCapture.timerSeconds ?? 0) / 60)}m timer`
+                          : `${formatPreviewTime(parsedCapture.startIso)} · ${parsedCapture.durationMin}m`}
+                      </span>
+                    </div>
+                    <button
+                      type="submit"
+                      className="btn-graphite inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white"
+                    >
+                      {parsedCapture.kind === 'timer' ? (
+                        <>
+                          <Timer className="h-3 w-3" strokeWidth={1.75} />
+                          Start
+                        </>
+                      ) : (
+                        <>
+                          <CalendarPlus className="h-3 w-3" strokeWidth={1.75} />
+                          Add
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </form>
+
+              <div className="min-h-0 flex-1 overflow-hidden p-2.5">
+                <BeamTabs
+                  activeView={activeView}
+                  filterQuery={filterQuery}
+                  selectedRowIndex={selectedRowIndex}
+                  nowMs={nowMs}
+                  logoVariant={logoVariant}
+                  soundEnabled={soundEnabled}
+                  onNavigate={(view) => {
+                    setActiveView(view);
+                    setSelectedRowIndex(0);
+                  }}
+                  onToggleSound={() => setSoundEnabled((s) => !s)}
+                  onChangeLogoVariant={setLogoVariant}
+                  onFlashPill={flashPill}
+                  onCollapse={() => setPanelOpen(false)}
+                  events={events}
+                  onTriggerTestAlerts={triggerTestAlerts}
+                  timer={timer}
+                  onToggleTimer={() =>
+                    setTimer((prev) => ({
+                      ...prev,
+                      remainingSec: prev.remainingSec <= 0 ? prev.totalSec : prev.remainingSec,
+                      running: !prev.running,
+                    }))
+                  }
+                  onResetTimer={() =>
+                    setTimer((prev) => ({
+                      ...prev,
+                      remainingSec: prev.totalSec,
+                      running: false,
+                    }))
+                  }
+                  tracks={SEED_MUSIC_TRACKS}
+                  currentTrackIndex={currentTrackIndex}
+                  isPlaying={isPlaying}
+                  hasActiveMedia={hasActiveMedia}
+                  seekSec={seekSec}
+                  onSelectTrack={(trackId) => {
+                    const idx = SEED_MUSIC_TRACKS.findIndex((t) => t.id === trackId);
+                    if (idx !== -1) {
+                      setCurrentTrackIndex(idx);
+                      setSeekSec(0);
+                      setHasActiveMedia(true);
+                      setIsPlaying(true);
+                      flashPill(SEED_MUSIC_TRACKS[idx].title);
+                    }
+                  }}
+                  onTogglePlay={() => {
+                    setHasActiveMedia(true);
+                    setIsPlaying((p) => !p);
+                  }}
+                  onPrevTrack={() => {
+                    setCurrentTrackIndex(
+                      (i) => (i - 1 + SEED_MUSIC_TRACKS.length) % SEED_MUSIC_TRACKS.length
+                    );
                     setSeekSec(0);
                     setHasActiveMedia(true);
                     setIsPlaying(true);
-                    flashPill(SEED_MUSIC_TRACKS[idx].title);
-                  }
-                }}
-                onTogglePlay={() => {
-                  setHasActiveMedia(true);
-                  setIsPlaying((p) => !p);
-                }}
-                onPrevTrack={() => {
-                  setCurrentTrackIndex(
-                    (i) => (i - 1 + SEED_MUSIC_TRACKS.length) % SEED_MUSIC_TRACKS.length
-                  );
-                  setSeekSec(0);
-                  setHasActiveMedia(true);
-                  setIsPlaying(true);
-                }}
-                onNextTrack={() => {
-                  setCurrentTrackIndex((i) => (i + 1) % SEED_MUSIC_TRACKS.length);
-                  setSeekSec(0);
-                  setHasActiveMedia(true);
-                  setIsPlaying(true);
-                }}
-                onSeek={(sec) => setSeekSec(sec)}
-                onStopMedia={() => {
-                  setIsPlaying(false);
-                  setHasActiveMedia(false);
-                }}
-                shelfItems={shelfItems}
-                onUpdateShelf={setShelfItems}
-                clipboardItems={clipboardItems}
-                onUpdateClipboard={setClipboardItems}
-                downloads={downloads}
-                settings={settings}
-                onUpdateSettings={setSettings}
-              />
+                  }}
+                  onNextTrack={() => {
+                    setCurrentTrackIndex((i) => (i + 1) % SEED_MUSIC_TRACKS.length);
+                    setSeekSec(0);
+                    setHasActiveMedia(true);
+                    setIsPlaying(true);
+                  }}
+                  onSeek={(sec) => setSeekSec(sec)}
+                  onStopMedia={() => {
+                    setIsPlaying(false);
+                    setHasActiveMedia(false);
+                  }}
+                  shelfItems={shelfItems}
+                  onUpdateShelf={setShelfItems}
+                  clipboardItems={clipboardItems}
+                  onUpdateClipboard={setClipboardItems}
+                  downloads={downloads}
+                  settings={settings}
+                  onUpdateSettings={setSettings}
+                />
+              </div>
             </div>
           </div>
         ) : (
