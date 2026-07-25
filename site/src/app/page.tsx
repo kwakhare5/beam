@@ -1,9 +1,12 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import { StarLogo } from '../components/brand';
 import { BentoGrid } from '../components/bento-grid';
 import { HeroStage } from '../components/hero-stage';
+import { Windows11Mark } from '../components/service-icons';
 import { SiteFooter, SiteHeader } from '../components/site-chrome';
 import {
   DOWNLOAD_SPECS,
@@ -14,6 +17,8 @@ import {
 } from '../content/site';
 
 export default function HomePage() {
+  const [downloadHover, setDownloadHover] = useState(false);
+
   return (
     <div className="paper-grain min-h-screen bg-paper text-ink">
       <SiteHeader home />
@@ -32,6 +37,7 @@ export default function HomePage() {
                 size={52}
                 variant="b"
                 interactive
+                happyBlink={downloadHover}
                 className="inline-block h-[0.82em] w-[0.82em]"
               />
               <span>beam.</span>
@@ -45,9 +51,14 @@ export default function HomePage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={DOWNLOAD_URL}
+                onMouseEnter={() => setDownloadHover(true)}
+                onMouseLeave={() => setDownloadHover(false)}
+                onFocus={() => setDownloadHover(true)}
+                onBlur={() => setDownloadHover(false)}
                 className="btn-graphite group inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
               >
-                Download for Windows 11
+                <Windows11Mark size={15} />
+                <span>Download for Windows 11</span>
                 <ArrowUpRight
                   className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   strokeWidth={2}
@@ -105,7 +116,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/privacy"
-                className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-ink hover:underline"
+                className="btn-hairline inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
               >
                 Privacy architecture
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -171,9 +182,10 @@ export default function HomePage() {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
                   href={DOWNLOAD_URL}
-                  className="btn-graphite group inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-[13.5px] font-semibold text-white"
+                  className="btn-graphite group inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
                 >
-                  Download Windows 11
+                  <Windows11Mark size={15} />
+                  <span>Download Windows 11</span>
                   <ArrowUpRight
                     className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     strokeWidth={2}

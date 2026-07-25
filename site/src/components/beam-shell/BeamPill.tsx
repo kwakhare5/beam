@@ -148,11 +148,7 @@ export function BeamPill({
   const isQuiet = mode === 'quiet' || quietMode;
 
   const urgencyDotColor =
-    activeAlert?.kind === 'time_to_leave'
-      ? '#FB7C01'
-      : activeAlert?.kind === 'meeting_now'
-        ? '#286EF9'
-        : '#E5A915';
+    activeAlert?.kind === 'meeting_now' ? '#286EF9' : '#FB7C01';
 
   const pillProgressPct =
     mode === 'timer' && timer.totalSec > 0
@@ -296,7 +292,7 @@ export function BeamPill({
           isQuiet ? 'opacity-60 hover:opacity-100' : 'opacity-90 hover:opacity-100'
         }`}
       >
-        <span className="inline-flex shrink-0 items-center transition-transform duration-150 group-hover:scale-105">
+        <span className="inline-flex shrink-0 items-center transition-transform duration-150 group-hover:rotate-[6deg] group-hover:scale-105">
           <StarLogo size={16} variant={logoVariant} />
         </span>
 
@@ -311,7 +307,7 @@ export function BeamPill({
         ) : mode === 'alert' && activeAlert ? (
           <>
             <span
-              className="h-1.5 w-1.5 shrink-0 rounded-[2px]"
+              className="h-1.5 w-1.5 shrink-0 rounded-full"
               style={{ backgroundColor: urgencyDotColor }}
             />
             <span className="max-w-[185px] truncate font-medium text-ink">
@@ -330,7 +326,7 @@ export function BeamPill({
                 <button
                   type="button"
                   onClick={() => onJoinAlert(activeAlert)}
-                  className="btn-chip inline-flex h-5 items-center gap-1 rounded-md px-2 text-[10.5px] font-semibold text-cobalt"
+                  className="btn-accent inline-flex h-6 items-center gap-1 rounded-md bg-cobalt px-2 text-[10.5px] font-semibold text-white"
                 >
                   <Video className="h-2.5 w-2.5" strokeWidth={1.75} />
                   Join
@@ -339,7 +335,11 @@ export function BeamPill({
               <button
                 type="button"
                 onClick={onSnoozeAlert}
-                className="btn-chip inline-flex h-5 items-center rounded-md px-2 text-[10.5px] font-medium text-muted hover:text-ink"
+                className={`inline-flex h-6 items-center rounded-md px-2 text-[10.5px] font-semibold ${
+                  activeAlert.joinUrl
+                    ? 'btn-chip text-orange'
+                    : 'btn-accent bg-orange text-white'
+                }`}
               >
                 Snooze
               </button>
@@ -347,7 +347,7 @@ export function BeamPill({
                 type="button"
                 onClick={onDismissAlert}
                 aria-label="Dismiss alert"
-                className="inline-flex h-5 items-center justify-center rounded-md px-2 text-[10.5px] text-muted transition-colors hover:bg-hover hover:text-ink"
+                className="btn-hairline inline-flex h-6 w-6 items-center justify-center rounded-md text-[10.5px] text-muted hover:text-ink"
               >
                 <X className="h-3 w-3" strokeWidth={1.75} />
               </button>
@@ -355,7 +355,7 @@ export function BeamPill({
           </>
         ) : mode === 'timer' ? (
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-[2px] bg-orange" />
+            <span className="h-1.5 w-1.5 rounded-full bg-orange" />
             <span className="timer-digits text-[12px] font-semibold text-ink">
               {formatCountdown(timer.remainingSec)}
             </span>
@@ -365,7 +365,7 @@ export function BeamPill({
           </span>
         ) : mode === 'now_playing' ? (
           <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-[2px] bg-emerald" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald" />
             <span className="max-w-[140px] truncate text-[11.5px] font-medium text-ink">
               {track.title}
             </span>
@@ -373,14 +373,14 @@ export function BeamPill({
               {Math.floor(seekSec / 60)}:{String(seekSec % 60).padStart(2, '0')}
             </span>
             <div
-              className="hidden items-center gap-0.5 group-hover:flex"
+              className="hidden items-center gap-1 group-hover:flex"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={onTogglePlay}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="inline-flex h-5 items-center justify-center rounded-md px-2 text-[10.5px] text-ink hover:bg-hover"
+                className="btn-accent inline-flex h-6 w-6 items-center justify-center rounded-md bg-emerald text-[10.5px] text-white"
               >
                 {isPlaying ? (
                   <Pause className="h-3 w-3" strokeWidth={1.75} />
@@ -392,7 +392,7 @@ export function BeamPill({
                 type="button"
                 onClick={onNextTrack}
                 aria-label="Next track"
-                className="inline-flex h-5 items-center justify-center rounded-md px-2 text-[10.5px] text-muted hover:bg-hover hover:text-ink"
+                className="btn-chip inline-flex h-6 w-6 items-center justify-center rounded-md text-[10.5px] text-muted hover:text-ink"
               >
                 <SkipForward className="h-3 w-3" strokeWidth={1.75} />
               </button>
@@ -400,7 +400,7 @@ export function BeamPill({
           </div>
         ) : mode === 'shelf_badge' && validShelfCount > 0 ? (
           <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium tabular-nums text-ink">
-            <span className="h-1.5 w-1.5 rounded-[2px] bg-gold" />
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
             {validShelfCount} {validShelfCount === 1 ? 'file' : 'files'}
           </span>
         ) : (

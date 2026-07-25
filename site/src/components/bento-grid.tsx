@@ -90,6 +90,45 @@ const COL_SPAN_MAP: Record<string, string> = {
   'shelf-downloads': 'lg:col-span-2',
 };
 
+interface BentoAccent {
+  badgeClass: string;
+  eyebrowClass: string;
+  dotClass: string;
+}
+
+const FEATURE_ACCENTS: Record<string, BentoAccent> = {
+  calendar: {
+    badgeClass: 'bg-[#286EF9]/12 text-[#286EF9]',
+    eyebrowClass: 'text-[#286EF9]',
+    dotClass: 'bg-[#286EF9]',
+  },
+  ttl: {
+    badgeClass: 'bg-[#FB7C01]/12 text-[#FB7C01]',
+    eyebrowClass: 'text-[#FB7C01]',
+    dotClass: 'bg-[#FB7C01]',
+  },
+  capture: {
+    badgeClass: 'bg-[#894EF0]/12 text-[#894EF0]',
+    eyebrowClass: 'text-[#894EF0]',
+    dotClass: 'bg-[#894EF0]',
+  },
+  clipboard: {
+    badgeClass: 'bg-[#F12B93]/12 text-[#F12B93]',
+    eyebrowClass: 'text-[#F12B93]',
+    dotClass: 'bg-[#F12B93]',
+  },
+  spotify: {
+    badgeClass: 'bg-[#10A760]/12 text-[#10A760]',
+    eyebrowClass: 'text-[#10A760]',
+    dotClass: 'bg-[#10A760]',
+  },
+  'shelf-downloads': {
+    badgeClass: 'bg-[#E5A915]/12 text-[#E5A915]',
+    eyebrowClass: 'text-[#E5A915]',
+    dotClass: 'bg-[#E5A915]',
+  },
+};
+
 const CALENDAR_SEED_EVENTS: CalendarEvent[] = [
   {
     id: 'bento-evt-sync',
@@ -243,7 +282,7 @@ function CalendarCardScreen() {
   const decemberGrid = useMemo(() => buildMonthGrid(2026, 11, 0), []);
 
   return (
-    <div className="recessed-tray mt-4 rounded-lg p-3 text-ink">
+    <div className="recessed-tray rounded-lg p-3 text-ink">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-ink">
           <GoogleCalendarMark size={13} />
@@ -253,17 +292,17 @@ function CalendarCardScreen() {
         <div
           role="group"
           aria-label="Filter calendar account"
-          className="inline-flex rounded-md border border-hairline bg-paper p-0.5"
+          className="inline-flex gap-1"
         >
           {(['all', 'work', 'personal'] as const).map((acct) => (
             <button
               key={acct}
               type="button"
               onClick={() => setAccountFilter(acct)}
-              className={`h-6 rounded-md px-2.5 text-[11px] font-medium capitalize transition-colors ${
+              className={`h-7 rounded-md px-2.5 text-[11px] font-semibold capitalize ${
                 accountFilter === acct
-                  ? 'bg-surface font-semibold text-ink shadow-xs'
-                  : 'text-muted hover:text-ink'
+                  ? 'btn-chip border-[#286EF9]/45 text-[#286EF9]'
+                  : 'btn-hairline text-muted hover:text-ink'
               }`}
             >
               {acct}
@@ -281,7 +320,7 @@ function CalendarCardScreen() {
               <button
                 type="button"
                 onClick={() => setSelectedDateIso(TODAY_ISO)}
-                className="h-6 rounded-md px-2.5 text-[11px] font-medium text-cobalt hover:bg-paper"
+                className="btn-chip h-7 rounded-md px-2.5 text-[11px] font-semibold text-[#286EF9]"
               >
                 Today
               </button>
@@ -295,7 +334,7 @@ function CalendarCardScreen() {
                 <button
                   type="button"
                   onClick={() => setSelectedDateIso(TODAY_ISO)}
-                  className="btn-chip h-6 rounded-md px-2.5 text-[11px] font-medium text-ink"
+                  className="btn-chip h-7 rounded-md px-2.5 text-[11px] font-semibold text-ink"
                 >
                   Back to Dec 17
                 </button>
@@ -337,12 +376,16 @@ function CalendarCardScreen() {
                       <button
                         type="button"
                         onClick={() => setJoinedId(evt.id)}
-                        className="btn-chip inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-cobalt"
+                        className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold ${
+                          justJoined
+                            ? 'btn-chip text-emerald'
+                            : 'btn-accent bg-cobalt text-white'
+                        }`}
                       >
                         {justJoined ? (
                           <>
                             <Check className="h-3 w-3 text-emerald" strokeWidth={2} />
-                            <span className="text-emerald">Joined</span>
+                            <span>Joined</span>
                           </>
                         ) : (
                           <>
@@ -387,10 +430,12 @@ function CalendarCardScreen() {
                     onClick={() => setSelectedDateIso(cell.dateIso)}
                     aria-label={`Select ${cell.dateIso}`}
                     className={`relative flex h-5 items-center justify-center rounded-md text-[10px] tabular-nums transition-colors ${
-                      isSelected
-                        ? 'bg-ink font-semibold text-white'
-                        : isToday
-                          ? 'bg-paper font-semibold text-cobalt ring-1 ring-cobalt/40'
+                      isToday
+                        ? isSelected
+                          ? 'bg-[#286EF9] font-semibold text-white'
+                          : 'bg-[#286EF9]/12 font-semibold text-[#286EF9] ring-1 ring-[#286EF9]/45'
+                        : isSelected
+                          ? 'bg-ink font-semibold text-white'
                           : cell.inMonth
                             ? 'text-ink hover:bg-paper'
                             : 'text-muted/45 hover:bg-paper/60'
@@ -400,7 +445,7 @@ function CalendarCardScreen() {
                     {count > 0 && (
                       <span
                         className={`absolute bottom-0.5 right-0.5 h-1 w-1 rounded-full ${
-                          isSelected ? 'bg-white' : 'bg-cobalt'
+                          isSelected ? 'bg-white' : 'bg-[#286EF9]'
                         }`}
                       />
                     )}
@@ -463,13 +508,13 @@ function TtlTimerCardScreen() {
   };
 
   return (
-    <div className="recessed-tray mt-4 space-y-2.5 rounded-lg p-3 text-ink">
+    <div className="recessed-tray space-y-2.5 rounded-lg p-3 text-ink">
       {/* Live 25:00 Timer */}
       <div className="flex items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-2.5 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-              timerRunning ? 'bg-orange' : 'bg-hairline'
+              timerRunning ? 'bg-[#FB7C01]' : 'bg-hairline'
             }`}
           />
           <span className="timer-digits text-[15px] font-bold text-ink">
@@ -487,7 +532,7 @@ function TtlTimerCardScreen() {
                 setRemainingSec(25 * 60);
               }}
               aria-label="Reset countdown"
-              className="btn-hairline inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:text-ink"
+              className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
             >
               <RotateCcw className="h-3 w-3" strokeWidth={1.75} />
             </button>
@@ -498,8 +543,8 @@ function TtlTimerCardScreen() {
               if (remainingSec === 0) setRemainingSec(25 * 60);
               setTimerRunning((r) => !r);
             }}
-            className={`inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-semibold ${
-              timerRunning ? 'btn-chip text-ink' : 'btn-graphite text-white'
+            className={`inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold ${
+              timerRunning ? 'btn-chip text-ink' : 'btn-accent bg-orange text-white'
             }`}
           >
             {timerRunning ? 'Pause' : 'Start'}
@@ -515,10 +560,14 @@ function TtlTimerCardScreen() {
               <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-ink">
                 <span
                   className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                    activeAlert.kind === 'time_to_leave' ? 'bg-orange' : 'bg-cobalt'
+                    activeAlert.kind === 'time_to_leave' ? 'bg-[#FB7C01]' : 'bg-[#286EF9]'
                   }`}
                 />
-                <span className="truncate">
+                <span
+                  className={`truncate ${
+                    activeAlert.kind === 'time_to_leave' ? 'text-[#FB7C01]' : 'text-ink'
+                  }`}
+                >
                   {activeAlert.id === 'alert-ttl-coffee' ? 'Leave in 12m' : activeAlert.title}
                 </span>
               </span>
@@ -538,14 +587,14 @@ function TtlTimerCardScreen() {
                 <button
                   type="button"
                   onClick={handleSnooze}
-                  className="btn-chip h-6 rounded-md px-2.5 text-[11px] font-medium text-ink"
+                  className="btn-chip h-7 rounded-md px-2.5 text-[11px] font-semibold text-ink"
                 >
-                  Snooze
+                  Snooze 5m
                 </button>
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className="btn-chip h-6 rounded-md px-2.5 text-[11px] font-medium text-muted hover:text-ink"
+                  className="btn-chip h-7 rounded-md px-2.5 text-[11px] font-semibold text-muted hover:text-ink"
                 >
                   Dismiss
                 </button>
@@ -561,7 +610,7 @@ function TtlTimerCardScreen() {
             <button
               type="button"
               onClick={handleRestore}
-              className="btn-chip h-6 rounded-md px-2.5 text-[11px] font-semibold text-ink"
+              className="btn-chip h-7 rounded-md px-2.5 text-[11px] font-semibold text-ink"
             >
               Reset alert
             </button>
@@ -595,7 +644,7 @@ function CaptureCardScreen() {
   }, [committedLabel]);
 
   return (
-    <div className="recessed-tray mt-4 space-y-2.5 rounded-lg p-3 text-ink">
+    <div className="recessed-tray space-y-2.5 rounded-lg p-3 text-ink">
       <div className="flex items-center gap-2 rounded-md border border-hairline bg-surface px-2.5 py-1.5">
         <kbd className="kbd-cap shrink-0 text-[10px]">Alt + Space</kbd>
         <input
@@ -614,8 +663,10 @@ function CaptureCardScreen() {
             key={sample}
             type="button"
             onClick={() => setRawInput(sample)}
-            className={`btn-chip h-6 rounded-md px-2.5 text-[11px] font-medium ${
-              rawInput === sample ? 'border-ink text-ink font-semibold' : 'text-muted hover:text-ink'
+            className={`btn-chip h-7 rounded-md px-2.5 text-[11px] font-semibold ${
+              rawInput === sample
+                ? 'border-[#894EF0]/45 bg-[#894EF0]/8 text-[#894EF0]'
+                : 'text-muted hover:text-ink'
             }`}
           >
             {sample}
@@ -626,7 +677,7 @@ function CaptureCardScreen() {
       <div className="flex items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-2.5 py-2">
         <div className="min-w-0">
           <div className="truncate text-[12px] font-semibold text-ink">{parsed.title}</div>
-          <div className="mt-0.5 truncate text-[10.5px] text-muted">
+          <div className="mt-1 inline-flex max-w-full items-center truncate rounded-md bg-[#894EF0]/12 px-2 py-0.5 text-[10.5px] font-semibold text-[#894EF0]">
             {parsed.kind === 'timer'
               ? `${Math.max(1, Math.round((parsed.timerSeconds ?? 900) / 60))}m timer`
               : `${formatCaptureDayLabel(parsed.startIso, anchorDate)} · ${parsed.durationMin}m`}
@@ -638,11 +689,11 @@ function CaptureCardScreen() {
           onClick={() =>
             setCommittedLabel(parsed.kind === 'timer' ? 'Timer started' : 'Saved to Calendar')
           }
-          className="btn-graphite inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-white"
+          className="btn-accent inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-violet px-2.5 text-[11px] font-semibold text-white"
         >
           {committedLabel ? (
             <>
-              <Check className="h-3 w-3 text-emerald" strokeWidth={2} />
+              <Check className="h-3 w-3 text-white" strokeWidth={2} />
               <span>{parsed.kind === 'timer' ? 'Started' : 'Saved'}</span>
             </>
           ) : (
@@ -677,7 +728,7 @@ function ClipboardCardScreen() {
   }, [items, filter]);
 
   return (
-    <div className="recessed-tray mt-4 space-y-2 rounded-lg p-3 text-ink">
+    <div className="recessed-tray space-y-2 rounded-lg p-3 text-ink">
       <div className="flex items-center justify-between gap-2">
         <div role="group" aria-label="Filter clipboard type" className="inline-flex gap-1">
           {(
@@ -691,10 +742,10 @@ function ClipboardCardScreen() {
               key={chip.id}
               type="button"
               onClick={() => setFilter(chip.id)}
-              className={`h-6 rounded-md px-2.5 text-[11px] transition-colors ${
+              className={`h-7 rounded-md px-2.5 text-[11px] font-semibold ${
                 filter === chip.id
-                  ? 'border border-hairline bg-surface font-semibold text-ink shadow-xs'
-                  : 'text-muted hover:text-ink'
+                  ? 'btn-chip border-[#F12B93]/45 text-[#F12B93]'
+                  : 'btn-hairline text-muted hover:text-ink'
               }`}
             >
               {chip.label}
@@ -724,6 +775,12 @@ function ClipboardCardScreen() {
                   </span>
                   <span>·</span>
                   <span>{formatRelativeAge(item.createdAtMs, SEED_ANCHOR_MS)}</span>
+                  {item.pinned && (
+                    <>
+                      <span>·</span>
+                      <span className="font-semibold text-[#F12B93]">Pinned</span>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -732,10 +789,11 @@ function ClipboardCardScreen() {
                   type="button"
                   onClick={() => setItems((prev) => togglePinClipboardItem(prev, item.id))}
                   aria-label={item.pinned ? 'Unpin item' : 'Pin item'}
-                  className={`inline-flex h-6 w-6 items-center justify-center rounded-md border transition-colors ${
+                  aria-pressed={item.pinned}
+                  className={`btn-chip inline-flex h-7 w-7 items-center justify-center rounded-md ${
                     item.pinned
-                      ? 'border-ink bg-paper text-ink'
-                      : 'border-hairline bg-surface text-muted hover:text-ink'
+                      ? 'border-[#F12B93]/45 bg-[#F12B93]/12 text-[#F12B93]'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   <Pin className="h-3 w-3" strokeWidth={1.75} />
@@ -746,7 +804,11 @@ function ClipboardCardScreen() {
                     copyTextSafe(item.content);
                     setPastedId(item.id);
                   }}
-                  className="btn-chip h-6 rounded-md px-2.5 text-[11px] font-semibold text-ink"
+                  className={`h-7 rounded-md px-2.5 text-[11px] font-semibold ${
+                    item.pinned || isPasted
+                      ? 'btn-accent bg-pink text-white'
+                      : 'btn-chip text-[#F12B93]'
+                  }`}
                 >
                   {isPasted ? 'Pasted' : 'Paste'}
                 </button>
@@ -799,7 +861,7 @@ function SpotifyCardScreen() {
   };
 
   return (
-    <div className="recessed-tray mt-4 space-y-2.5 rounded-lg p-3 text-ink">
+    <div className="recessed-tray space-y-2.5 rounded-lg p-3 text-ink">
       <div className="rounded-md border border-hairline bg-surface p-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
@@ -814,7 +876,7 @@ function SpotifyCardScreen() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               aria-label="Previous track"
@@ -822,7 +884,7 @@ function SpotifyCardScreen() {
                 setTrackIndex((i) => (i - 1 + tracks.length) % tracks.length);
                 setSeekSec(0);
               }}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-paper hover:text-ink"
+              className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
             >
               <SkipBack className="h-3 w-3" strokeWidth={1.75} />
             </button>
@@ -833,7 +895,7 @@ function SpotifyCardScreen() {
                 setWaking(false);
                 setIsPlaying((p) => !p);
               }}
-              className="btn-graphite inline-flex h-6 w-6 items-center justify-center rounded-md text-white"
+              className="btn-accent inline-flex h-7 w-7 items-center justify-center rounded-md bg-emerald text-white"
             >
               {isPlaying ? (
                 <Pause className="h-3 w-3" strokeWidth={1.75} />
@@ -848,7 +910,7 @@ function SpotifyCardScreen() {
                 setTrackIndex((i) => (i + 1) % tracks.length);
                 setSeekSec(0);
               }}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-paper hover:text-ink"
+              className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
             >
               <SkipForward className="h-3 w-3" strokeWidth={1.75} />
             </button>
@@ -887,11 +949,13 @@ function SpotifyCardScreen() {
               key={trk.id}
               type="button"
               onClick={() => triggerWakePlay(idx)}
-              className={`btn-chip inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium ${
-                active ? 'border-ink font-semibold text-ink' : 'text-muted hover:text-ink'
+              className={`btn-chip inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold ${
+                active
+                  ? 'border-[#10A760]/45 bg-[#10A760]/8 text-[#10A760]'
+                  : 'text-muted hover:text-ink'
               }`}
             >
-              <Play className="h-2.5 w-2.5 text-emerald" strokeWidth={1.75} />
+              <Play className="h-2.5 w-2.5 text-[#10A760]" strokeWidth={1.75} />
               <span>{trk.title}</span>
             </button>
           );
@@ -953,8 +1017,10 @@ function ShelfDownloadsCardScreen() {
     );
   };
 
+  const hasMissing = shelfItems.some((item) => item.missing);
+
   return (
-    <div className="recessed-tray mt-4 grid grid-cols-1 gap-2.5 rounded-lg p-3 text-ink sm:grid-cols-2">
+    <div className="recessed-tray grid grid-cols-1 gap-2.5 rounded-lg p-3 text-ink sm:grid-cols-2">
       {/* Left: Persistent Shelf */}
       <div className="flex flex-col justify-between rounded-md border border-hairline bg-surface p-2.5">
         <div>
@@ -965,7 +1031,9 @@ function ShelfDownloadsCardScreen() {
             <button
               type="button"
               onClick={handleToggleMissingCheck}
-              className="btn-chip h-6 rounded-md px-2.5 text-[11px] font-medium text-ink"
+              className={`btn-chip h-7 rounded-md px-2.5 text-[11px] font-semibold ${
+                hasMissing ? 'border-[#FB7C01]/45 text-[#FB7C01]' : 'text-ink'
+              }`}
             >
               Missing
             </button>
@@ -976,7 +1044,7 @@ function ShelfDownloadsCardScreen() {
               <div
                 key={item.id}
                 className={`flex items-center justify-between gap-2 rounded-md border border-hairline bg-paper/55 px-2 py-1 ${
-                  item.missing ? 'opacity-70' : ''
+                  item.missing ? 'opacity-75' : ''
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-1.5">
@@ -984,7 +1052,7 @@ function ShelfDownloadsCardScreen() {
                   <span className="truncate text-[11px] font-medium text-ink">{item.name}</span>
                 </span>
                 {item.missing ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-orange">
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-[#FB7C01]">
                     <AlertTriangle className="h-2.5 w-2.5" strokeWidth={1.75} />
                     Missing
                   </span>
@@ -1008,11 +1076,11 @@ function ShelfDownloadsCardScreen() {
               setCopiedAll(true);
             }}
             disabled={copyPayload.count === 0}
-            className="btn-graphite inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-white disabled:opacity-40"
+            className="btn-accent inline-flex h-7 items-center gap-1 rounded-md bg-gold px-2.5 text-[11px] font-semibold text-ink disabled:opacity-40"
           >
             {copiedAll ? (
               <>
-                <Check className="h-3 w-3 text-emerald" strokeWidth={2} />
+                <Check className="h-3 w-3 text-ink" strokeWidth={2} />
                 <span>Copied</span>
               </>
             ) : (
@@ -1084,7 +1152,7 @@ function ShelfDownloadsCardScreen() {
                             type="button"
                             onClick={() => handleAddDownloadToShelf(dl)}
                             disabled={onShelf}
-                            className="btn-chip h-6 shrink-0 rounded-md px-2.5 text-[11px] font-medium text-ink disabled:opacity-50"
+                            className="btn-chip h-7 shrink-0 rounded-md px-2.5 text-[11px] font-semibold text-ink disabled:opacity-50"
                           >
                             {onShelf ? 'Added' : '+ Shelf'}
                           </button>
@@ -1127,6 +1195,7 @@ function BentoCard({ feature }: { feature: BentoFeature }) {
   const Icon = ICON_MAP[feature.id] ?? Sparkles;
   const view = APP_VIEW_MAP[feature.id] ?? 'home';
   const spanClass = COL_SPAN_MAP[feature.id] ?? 'lg:col-span-1';
+  const accent = FEATURE_ACCENTS[feature.id] ?? FEATURE_ACCENTS.calendar;
 
   return (
     <article
@@ -1135,17 +1204,21 @@ function BentoCard({ feature }: { feature: BentoFeature }) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-paper text-ink">
+            <span
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${accent.badgeClass}`}
+            >
               <Icon className="h-4 w-4" strokeWidth={1.75} />
             </span>
-            <span className="text-[11.5px] font-semibold uppercase tracking-wider text-muted">
+            <span
+              className={`text-[11.5px] font-semibold uppercase tracking-wider ${accent.eyebrowClass}`}
+            >
               {feature.eyebrow}
             </span>
           </div>
 
           <Link
             href={`/app?view=${view}`}
-            className="inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-muted transition-colors hover:bg-paper hover:text-ink"
+            className="btn-hairline inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-ink"
           >
             <span>Open in /app</span>
             <ArrowUpRight className="h-3 w-3" strokeWidth={1.75} />
@@ -1156,7 +1229,13 @@ function BentoCard({ feature }: { feature: BentoFeature }) {
         <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{feature.summary}</p>
       </div>
 
-      {renderCardScreen(feature.id)}
+      <div className="mt-4">
+        <div className="mb-1.5 flex items-center gap-1.5">
+          <span className={`h-1.5 w-1.5 rounded-full ${accent.dotClass}`} />
+          <span className={`text-[11px] font-semibold ${accent.eyebrowClass}`}>Try it</span>
+        </div>
+        {renderCardScreen(feature.id)}
+      </div>
     </article>
   );
 }

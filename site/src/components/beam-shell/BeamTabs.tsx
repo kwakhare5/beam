@@ -261,6 +261,10 @@ function HomeView({
   const progressPct = hasActiveMedia
     ? Math.min(100, Math.round((seekSec / currentTrack.durationSec) * 100))
     : 0;
+  const timerProgressPct =
+    timer.totalSec > 0
+      ? Math.min(100, Math.max(0, Math.round(((timer.totalSec - timer.remainingSec) / timer.totalSec) * 100)))
+      : 0;
 
   const shelfPayload = useMemo(() => formatCopyAllPayload(shelfItems), [shelfItems]);
   const latestClip = useMemo(() => {
@@ -281,7 +285,7 @@ function HomeView({
             <button
               type="button"
               onClick={() => onNavigate('calendar')}
-              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+              className="btn-chip inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-ink"
             >
               <GoogleCalendarMark size={11} />
               Calendar
@@ -291,11 +295,12 @@ function HomeView({
           {nextEvent ? (
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-1.5">
+                {nextJoin && <ProviderMark provider={nextJoin.provider} size={12} />}
                 <div className="truncate text-[12px] font-semibold text-ink">
                   {nextEvent.title}
                 </div>
                 {nextIsQueued && (
-                  <span className="shrink-0 rounded-md border border-hairline bg-surface px-1.5 py-0.5 text-[9.5px] font-medium text-orange">
+                  <span className="shrink-0 rounded-md border border-hairline bg-surface px-1.5 py-0.5 text-[9.5px] font-semibold text-orange">
                     Queued
                   </span>
                 )}
@@ -303,8 +308,9 @@ function HomeView({
               <div className="truncate text-[10.5px] tabular-nums text-muted">
                 {formatShortTime(nextEvent.startIso)} – {formatShortTime(nextEvent.endIso)}
                 {nextLeave?.mode === 'route' && (
-                  <span className="ml-1 font-medium text-orange">
-                    · Leave {formatShortTime(nextLeave.leaveAtIso)}
+                  <span className="ml-1 inline-flex items-center gap-1 font-semibold text-orange">
+                    · <span className="h-1.5 w-1.5 rounded-full bg-orange" />
+                    Leave {formatShortTime(nextLeave.leaveAtIso)}
                   </span>
                 )}
               </div>
@@ -315,7 +321,7 @@ function HomeView({
               <button
                 type="button"
                 onClick={() => onNavigate('calendar')}
-                className="btn-chip inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+                className="btn-chip inline-flex h-7 shrink-0 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
               >
                 Calendar
               </button>
@@ -330,13 +336,13 @@ function HomeView({
                   onFlashPill(`Joined ${nextJoin.provider}`);
                   onCollapse();
                 }}
-                className="btn-chip inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-cobalt"
+                className="btn-accent inline-flex h-7 items-center gap-1 rounded-md bg-cobalt px-2.5 text-[11px] font-semibold text-white"
               >
-                <ProviderMark provider={nextJoin.provider} size={11} />
+                <Video className="h-3 w-3" strokeWidth={1.75} />
                 Join
               </button>
             ) : nextLeave?.mode === 'route' ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-orange">
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-orange">
                 <MapPin className="h-3 w-3" strokeWidth={1.75} />
                 {nextTravelMin}m route
               </span>
@@ -353,10 +359,10 @@ function HomeView({
         </div>
 
         {/* Quick 25m Timer row */}
-        <div className="flex shrink-0 items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-1.5">
+        <div className="relative flex shrink-0 items-center justify-between gap-2 overflow-hidden rounded-lg border border-hairline bg-surface px-2.5 py-1.5">
           <div className="flex min-w-0 items-center gap-1.5">
             <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-[2px] ${
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                 timer.running ? 'bg-orange' : 'bg-hairline'
               }`}
             />
@@ -372,7 +378,7 @@ function HomeView({
                 type="button"
                 onClick={onResetTimer}
                 aria-label="Reset timer"
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-ink"
+                className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
               >
                 <RotateCcw className="h-3 w-3" strokeWidth={1.75} />
               </button>
@@ -380,12 +386,22 @@ function HomeView({
             <button
               type="button"
               onClick={onToggleTimer}
-              className={`inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium ${
+              className={`inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold ${
                 timer.running ? 'btn-chip text-ink' : 'btn-graphite text-white'
               }`}
             >
               {timer.running ? 'Pause' : 'Start'}
             </button>
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-hairline/70"
+          >
+            <div
+              className="h-full bg-orange transition-[width] duration-300"
+              style={{ width: `${timerProgressPct}%` }}
+            />
           </div>
         </div>
       </div>
@@ -397,7 +413,7 @@ function HomeView({
             <button
               type="button"
               onClick={() => onNavigate('music')}
-              className="flex min-w-0 flex-1 items-center gap-2 text-left"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left transition-colors hover:bg-surface/60"
             >
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-hairline bg-surface">
                 <SourceAppMark app={currentTrack.sourceApp} size={14} />
@@ -412,12 +428,12 @@ function HomeView({
               </div>
             </button>
 
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 onClick={onPrevTrack}
                 aria-label="Previous track"
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink"
+                className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
               >
                 <SkipBack className="h-3 w-3" strokeWidth={1.75} />
               </button>
@@ -425,7 +441,7 @@ function HomeView({
                 type="button"
                 onClick={onTogglePlay}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="btn-graphite inline-flex h-6 items-center justify-center rounded-md px-2.5 text-[11px] font-medium text-white"
+                className="btn-accent inline-flex h-7 items-center justify-center rounded-md bg-emerald px-2.5 text-[11px] font-semibold text-white"
               >
                 {isPlaying ? (
                   <Pause className="h-3 w-3" strokeWidth={1.75} />
@@ -437,7 +453,7 @@ function HomeView({
                 type="button"
                 onClick={onNextTrack}
                 aria-label="Next track"
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink"
+                className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
               >
                 <SkipForward className="h-3 w-3" strokeWidth={1.75} />
               </button>
@@ -463,9 +479,14 @@ function HomeView({
             <button
               type="button"
               onClick={() => onNavigate('files')}
-              className="flex min-w-0 items-center gap-1.5 text-left text-[11px] font-medium text-ink hover:underline"
+              className="flex min-w-0 items-center gap-1.5 rounded-md text-left text-[11px] font-medium text-ink hover:underline"
             >
-              <Layers className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  shelfPayload.count > 0 ? 'bg-gold' : 'bg-hairline'
+                }`}
+              />
+              <Layers className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} />
               <span className="truncate">
                 {shelfPayload.count} shelf {shelfPayload.count === 1 ? 'file' : 'files'}
               </span>
@@ -477,16 +498,16 @@ function HomeView({
                   safeWriteClipboard(shelfPayload.paths);
                   onFlashPill(`Copied ${shelfPayload.count} files`);
                 }}
-                className="btn-graphite inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-white"
+                className="btn-accent inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-gold px-2.5 text-[11px] font-semibold text-ink"
               >
-                <Copy className="h-2.5 w-2.5" strokeWidth={1.75} />
+                <Copy className="h-3 w-3" strokeWidth={1.75} />
                 Copy all
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => onNavigate('files')}
-                className="btn-chip inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+                className="btn-chip inline-flex h-7 shrink-0 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
               >
                 Add files
               </button>
@@ -500,8 +521,11 @@ function HomeView({
               <button
                 type="button"
                 onClick={() => onNavigate('clipboard')}
-                className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+                className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md text-left"
               >
+                {latestClip.pinned && (
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-pink" />
+                )}
                 <SourceAppMark app={latestClip.sourceApp} size={11} />
                 <span className="truncate text-[11px] font-medium text-ink hover:underline">
                   {latestClip.content}
@@ -518,7 +542,7 @@ function HomeView({
                     onCollapse();
                   }
                 }}
-                className="btn-chip inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+                className="btn-accent inline-flex h-7 shrink-0 items-center rounded-md bg-pink px-2.5 text-[11px] font-semibold text-white"
               >
                 Paste
               </button>
@@ -531,7 +555,7 @@ function HomeView({
               <button
                 type="button"
                 onClick={() => onNavigate('clipboard')}
-                className="btn-chip inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+                className="btn-chip inline-flex h-7 shrink-0 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
               >
                 Open
               </button>
@@ -627,16 +651,16 @@ function CalendarView({
           <span>Google Calendar</span>
         </div>
 
-        <div className="recessed-tray inline-flex rounded-lg p-0.5 text-[10.5px]">
+        <div className="recessed-tray inline-flex rounded-lg p-0.5">
           {(['all', 'work', 'personal'] as const).map((acct) => (
             <button
               key={acct}
               type="button"
               onClick={() => setAccountFilter(acct)}
-              className={`rounded-md px-2 py-0.5 font-medium capitalize transition-colors ${
+              className={`inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold capitalize transition-colors ${
                 accountFilter === acct
-                  ? 'bg-surface text-ink shadow-xs'
-                  : 'text-muted hover:text-ink'
+                  ? 'btn-chip text-ink'
+                  : 'btn-hairline border-transparent bg-transparent text-muted shadow-none hover:text-ink'
               }`}
             >
               {acct}
@@ -656,7 +680,7 @@ function CalendarView({
                   setSelectedDateIso(todayIso);
                   setViewMonth({ year: todayDate.getFullYear(), month: todayDate.getMonth() });
                 }}
-                className="rounded-md font-medium text-cobalt hover:underline"
+                className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-cobalt"
               >
                 Today
               </button>
@@ -674,7 +698,7 @@ function CalendarView({
                       setAccountFilter('all');
                       onClearSearch();
                     }}
-                    className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+                    className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
                   >
                     Clear filters
                   </button>
@@ -711,7 +735,7 @@ function CalendarView({
                           )}
                           <span className="truncate">{evt.title}</span>
                           {isQueued && (
-                            <span className="shrink-0 rounded-md border border-hairline bg-paper px-1.5 py-0.5 text-[9px] font-medium text-orange">
+                            <span className="shrink-0 rounded-md border border-hairline bg-paper px-1.5 py-0.5 text-[9px] font-semibold text-orange">
                               Queued
                             </span>
                           )}
@@ -719,8 +743,9 @@ function CalendarView({
                         <div className="mt-0.5 truncate text-[10px] tabular-nums text-muted">
                           {formatShortTime(evt.startIso)} – {formatShortTime(evt.endIso)}
                           {leave.mode === 'route' && (
-                            <span className="ml-1 text-orange">
-                              · Leave {formatShortTime(leave.leaveAtIso)}
+                            <span className="ml-1 inline-flex items-center gap-1 font-semibold text-orange">
+                              · <span className="h-1.5 w-1.5 rounded-full bg-orange" />
+                              Leave {formatShortTime(leave.leaveAtIso)}
                             </span>
                           )}
                         </div>
@@ -733,11 +758,11 @@ function CalendarView({
                             onFlashPill(`Joined ${join.provider}`);
                             onCollapse();
                           }}
-                          className={`btn-chip h-6 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-cobalt ${
+                          className={`btn-accent h-7 shrink-0 items-center gap-1 rounded-md bg-cobalt px-2.5 text-[11px] font-semibold text-white ${
                             idx === 0 ? 'inline-flex' : 'hidden group-hover:inline-flex'
                           }`}
                         >
-                          <Video className="h-2.5 w-2.5" strokeWidth={1.75} />
+                          <Video className="h-3 w-3" strokeWidth={1.75} />
                           Join
                         </button>
                       )}
@@ -749,9 +774,9 @@ function CalendarView({
           </div>
         </div>
 
-        <div className="recessed-tray col-span-5 flex min-h-0 flex-col justify-between overflow-y-auto rounded-lg p-1.5">
+        <div className="recessed-tray col-span-5 flex min-h-0 flex-col justify-between rounded-lg p-1.5">
           <div className="min-h-0">
-            <div className="mb-1 flex items-center justify-between">
+            <div className="mb-0.5 flex items-center justify-between">
               <span className="pl-0.5 text-[11px] font-semibold text-ink">{monthTitle}</span>
               <div className="flex items-center gap-0.5">
                 <button
@@ -764,7 +789,7 @@ function CalendarView({
                         : { year: prev.year, month: prev.month - 1 }
                     )
                   }
-                  className="rounded-md p-0.5 text-muted hover:bg-hover hover:text-ink"
+                  className="btn-hairline inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:text-ink"
                 >
                   <ChevronLeft className="h-3 w-3" strokeWidth={1.75} />
                 </button>
@@ -778,7 +803,7 @@ function CalendarView({
                         : { year: prev.year, month: prev.month + 1 }
                     )
                   }
-                  className="rounded-md p-0.5 text-muted hover:bg-hover hover:text-ink"
+                  className="btn-hairline inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:text-ink"
                 >
                   <ChevronRight className="h-3 w-3" strokeWidth={1.75} />
                 </button>
@@ -787,7 +812,7 @@ function CalendarView({
 
             <div className="grid grid-cols-7 gap-0.5 text-center text-[9.5px] font-medium text-muted">
               {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
-                <span key={i} className="leading-[13px]">
+                <span key={i} className="leading-[12px]">
                   {d}
                 </span>
               ))}
@@ -801,11 +826,13 @@ function CalendarView({
                     key={cell.dateIso}
                     type="button"
                     onClick={() => setSelectedDateIso(cell.dateIso)}
-                    className={`relative flex h-[16px] items-center justify-center rounded-md text-[9.5px] tabular-nums transition-colors ${
+                    className={`relative flex h-[14px] items-center justify-center rounded-md text-[9.5px] tabular-nums transition-colors ${
                       isSelected
-                        ? 'bg-ink font-semibold text-white'
+                        ? isToday
+                          ? 'bg-cobalt font-semibold text-white'
+                          : 'bg-ink font-semibold text-white'
                         : isToday
-                          ? 'bg-surface font-semibold text-cobalt ring-1 ring-cobalt/40'
+                          ? 'bg-cobalt/12 font-semibold text-cobalt ring-1 ring-cobalt/45'
                           : cell.inMonth
                             ? 'text-ink hover:bg-surface'
                             : 'text-muted/45 hover:bg-surface/60'
@@ -814,7 +841,7 @@ function CalendarView({
                     <span>{cell.day}</span>
                     {count > 0 && (
                       <span
-                        className={`absolute bottom-0.5 right-0.5 h-1 w-1 rounded-[1px] ${
+                        className={`absolute bottom-0.5 right-0.5 h-1 w-1 rounded-full ${
                           isSelected ? 'bg-white' : 'bg-cobalt'
                         }`}
                       />
@@ -982,8 +1009,13 @@ function FilesView({
         }`}
       >
         <div className="flex shrink-0 items-center justify-between gap-1 px-0.5">
-          <span className="truncate text-[11px] font-semibold text-ink">
-            Shelf ({shelfItems.length})
+          <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[11px] font-semibold text-ink">
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                shelfItems.length > 0 ? 'bg-gold' : 'bg-hairline'
+              }`}
+            />
+            <span className="truncate">Shelf ({shelfItems.length})</span>
           </span>
           <div className="flex shrink-0 items-center gap-1">
             {payload.count > 0 && (
@@ -995,7 +1027,7 @@ function FilesView({
                   onFlashPill('Dragging all');
                 }}
                 title="Drag all shelf paths"
-                className="inline-flex h-6 cursor-grab items-center gap-1 rounded-md border border-hairline bg-surface px-2 text-[10.5px] font-medium text-ink transition-colors hover:border-bevel active:cursor-grabbing"
+                className="btn-hairline inline-flex h-7 cursor-grab items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-ink active:cursor-grabbing"
               >
                 <GripVertical className="h-3 w-3 text-muted" strokeWidth={1.75} />
                 Drag all
@@ -1004,9 +1036,9 @@ function FilesView({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="btn-chip inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-ink"
+              className="btn-chip inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-ink"
             >
-              <Upload className="h-2.5 w-2.5" strokeWidth={1.75} />
+              <Upload className="h-3 w-3" strokeWidth={1.75} />
               Add
             </button>
           </div>
@@ -1023,7 +1055,7 @@ function FilesView({
                 );
                 setUndoSnapshot(null);
               }}
-              className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-ink hover:underline"
+              className="btn-chip inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2 text-[10.5px] font-semibold text-ink"
             >
               <Undo2 className="h-2.5 w-2.5" strokeWidth={1.75} />
               Undo
@@ -1071,11 +1103,11 @@ function FilesView({
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                   <button
                     type="button"
                     onClick={() => handleToggleMissing(item)}
-                    className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-muted hover:text-ink"
+                    className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-muted hover:text-ink"
                   >
                     {item.missing ? 'Fix' : 'Miss'}
                   </button>
@@ -1083,7 +1115,7 @@ function FilesView({
                     type="button"
                     onClick={() => handleRemove(item.id)}
                     aria-label={`Remove ${item.name}`}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink"
+                    className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
                   >
                     <X className="h-3 w-3" strokeWidth={1.75} />
                   </button>
@@ -1105,9 +1137,9 @@ function FilesView({
               setClearArmed(false);
             }}
             disabled={shelfItems.length === 0}
-            className="btn-hairline inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-muted hover:text-ink disabled:opacity-40"
+            className="btn-hairline inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-muted hover:text-ink disabled:opacity-40"
           >
-            <Trash2 className="h-2.5 w-2.5" strokeWidth={1.75} />
+            <Trash2 className="h-3 w-3" strokeWidth={1.75} />
             {clearArmed ? 'Confirm?' : 'Clear'}
           </button>
 
@@ -1120,16 +1152,16 @@ function FilesView({
               onFlashPill(`Copied ${payload.count} files`);
             }}
             disabled={payload.count === 0}
-            className="btn-graphite inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-white disabled:opacity-40"
+            className="btn-accent inline-flex h-7 items-center gap-1 rounded-md bg-gold px-2.5 text-[11px] font-semibold text-ink disabled:opacity-40"
           >
             {copiedAll ? (
               <>
-                <Check className="h-2.5 w-2.5 text-emerald" strokeWidth={2} />
+                <Check className="h-3 w-3 text-ink" strokeWidth={2.25} />
                 Copied
               </>
             ) : (
               <>
-                <Copy className="h-2.5 w-2.5" strokeWidth={1.75} />
+                <Copy className="h-3 w-3" strokeWidth={1.75} />
                 Copy all ({payload.count})
               </>
             )}
@@ -1224,28 +1256,28 @@ function FilesView({
                                 </div>
                               </button>
 
-                              <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                              <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                                 <button
                                   type="button"
                                   onClick={() => onFlashPill(`Opened ${dl.fileName}`)}
                                   aria-label="Open file"
-                                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink"
+                                  className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
                                 >
-                                  <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.75} />
+                                  <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => onFlashPill(`Revealed ${dl.fileName}`)}
                                   aria-label="Reveal in Explorer"
-                                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink"
+                                  className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
                                 >
-                                  <FolderOpen className="h-2.5 w-2.5" strokeWidth={1.75} />
+                                  <FolderOpen className="h-3 w-3" strokeWidth={1.75} />
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => onAddToShelf(dl)}
                                   disabled={onShelf}
-                                  className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink disabled:opacity-50"
+                                  className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink disabled:opacity-50"
                                 >
                                   {onShelf ? 'Added' : '+ Shelf'}
                                 </button>
@@ -1355,10 +1387,10 @@ function ClipboardView({
                 key={kind}
                 type="button"
                 onClick={() => setKindFilter(kind)}
-                className={`rounded-md px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
+                className={`inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold transition-colors ${
                   kindFilter === kind
-                    ? 'border border-hairline bg-surface text-ink shadow-xs'
-                    : 'text-muted hover:bg-paper hover:text-ink'
+                    ? 'btn-chip text-ink'
+                    : 'btn-hairline border-transparent bg-transparent text-muted shadow-none hover:text-ink'
                 }`}
               >
                 {label}
@@ -1370,7 +1402,7 @@ function ClipboardView({
         <button
           type="button"
           onClick={() => setShowSimulator((s) => !s)}
-          className="btn-chip inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-ink"
+          className="btn-chip inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-ink"
         >
           <Plus className="h-3 w-3" strokeWidth={1.75} />
           Simulate copy
@@ -1406,7 +1438,7 @@ function ClipboardView({
             </select>
             <button
               type="submit"
-              className="btn-graphite inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium text-white"
+              className="btn-graphite inline-flex h-7 shrink-0 items-center rounded-md px-2.5 text-[11px] font-semibold text-white"
             >
               Add
             </button>
@@ -1427,7 +1459,7 @@ function ClipboardView({
                 setKindFilter('all');
                 onClearSearch();
               }}
-              className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+              className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
             >
               Clear search
             </button>
@@ -1440,8 +1472,12 @@ function ClipboardView({
             return (
               <div
                 key={item.id}
-                className={`group flex items-center justify-between gap-2 rounded-lg border bg-surface px-2.5 py-1.5 transition-colors ${
-                  isSelected ? 'border-ink' : 'border-hairline hover:border-bevel'
+                className={`group flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 transition-colors ${
+                  isSelected
+                    ? 'border-ink bg-surface'
+                    : item.pinned
+                      ? 'border-pink/35 bg-pink/[0.03] hover:border-pink/55'
+                      : 'border-hairline bg-surface hover:border-bevel'
                 }`}
               >
                 <div className="min-w-0 flex-1">
@@ -1458,7 +1494,12 @@ function ClipboardView({
                     </span>
                     <span>·</span>
                     <span>{formatRelativeAge(item.createdAtMs, nowMs)}</span>
-                    {item.pinned && <span className="font-medium text-ink">· Pinned</span>}
+                    {item.pinned && (
+                      <span className="inline-flex items-center gap-1 font-semibold text-pink">
+                        · <span className="h-1.5 w-1.5 rounded-full bg-pink" />
+                        Pinned
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -1475,9 +1516,9 @@ function ClipboardView({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => onFlashPill(`Opened ${urlHost}`)}
-                      className="btn-chip hidden h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-cobalt group-hover:inline-flex"
+                      className="btn-chip hidden h-7 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-cobalt group-hover:inline-flex"
                     >
-                      <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.75} />
+                      <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
                       Open
                     </a>
                   )}
@@ -1487,10 +1528,10 @@ function ClipboardView({
                       onUpdateClipboard((prev) => togglePinClipboardItem(prev, item.id))
                     }
                     aria-label={item.pinned ? 'Unpin' : 'Pin'}
-                    className={`inline-flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+                    className={`btn-chip inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
                       item.pinned
-                        ? 'bg-paper text-ink'
-                        : 'text-muted hover:bg-hover hover:text-ink'
+                        ? 'border-pink/40 bg-pink/10 text-pink'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
                     <Pin className="h-3 w-3" strokeWidth={1.75} />
@@ -1506,7 +1547,7 @@ function ClipboardView({
                         onCollapse();
                       }
                     }}
-                    className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+                    className="btn-accent inline-flex h-7 items-center rounded-md bg-pink px-2.5 text-[11px] font-semibold text-white"
                   >
                     Paste
                   </button>
@@ -1625,7 +1666,7 @@ function MusicView({
                 type="button"
                 onClick={onPrevTrack}
                 aria-label="Previous track"
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink"
+                className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
               >
                 <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
@@ -1633,7 +1674,7 @@ function MusicView({
                 type="button"
                 onClick={onTogglePlay}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="btn-graphite inline-flex h-6 items-center justify-center rounded-md px-2.5 text-[11px] font-medium text-white"
+                className="btn-accent inline-flex h-7 items-center justify-center rounded-md bg-emerald px-2.5 text-[11px] font-semibold text-white"
               >
                 {isPlaying ? (
                   <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -1645,7 +1686,7 @@ function MusicView({
                 type="button"
                 onClick={onNextTrack}
                 aria-label="Next track"
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink"
+                className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
               >
                 <SkipForward className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
@@ -1675,7 +1716,7 @@ function MusicView({
               type="button"
               onClick={onStopMedia}
               title="Simulate idle state"
-              className="rounded-md px-1 text-[10px] text-muted hover:text-ink"
+              className="btn-hairline inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-muted hover:text-ink"
             >
               Clear
             </button>
@@ -1684,9 +1725,12 @@ function MusicView({
       ) : (
         <div className="recessed-tray flex shrink-0 items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <Music2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <Music2 className="h-3.5 w-3.5 text-emerald" strokeWidth={1.75} />
             {wakingSpotify ? (
-              <span className="font-medium text-emerald">Waking Spotify...</span>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald" />
+                Waking Spotify...
+              </span>
             ) : (
               'Nothing playing — pick a track below'
             )}
@@ -1818,7 +1862,7 @@ function SettingsView({
               quietFadeSeconds: prev.quietFadeSeconds > 0 ? 0 : 5,
             }))
           }
-          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+          className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
         >
           {quietAutoFadeOn ? `On (${settings.quietFadeSeconds}s)` : 'Off'}
         </button>
@@ -1833,7 +1877,7 @@ function SettingsView({
           )}
           Simulate Offline
           {queuedCount > 0 && (
-            <span className="text-[10px] font-medium text-orange">
+            <span className="text-[10px] font-semibold text-orange">
               · {queuedCount} queued
             </span>
           )}
@@ -1841,7 +1885,7 @@ function SettingsView({
         <button
           type="button"
           onClick={onToggleOffline}
-          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+          className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
         >
           {isOffline ? 'Offline' : 'Online'}
         </button>
@@ -1859,7 +1903,7 @@ function SettingsView({
         <button
           type="button"
           onClick={onToggleSound}
-          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+          className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
         >
           {soundEnabled ? 'On' : 'Muted'}
         </button>
@@ -1873,7 +1917,7 @@ function SettingsView({
               key={v}
               type="button"
               onClick={() => onChangeLogoVariant(v)}
-              className={`btn-chip inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium ${
+              className={`btn-chip inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold ${
                 logoVariant === v ? 'border-ink bg-paper text-ink' : 'text-muted'
               }`}
             >
@@ -1894,7 +1938,7 @@ function SettingsView({
               restAnchor: nextAnchor,
             }))
           }
-          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+          className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
         >
           {settings.restAnchor}
         </button>
@@ -1902,13 +1946,13 @@ function SettingsView({
 
       <div className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-2.5 py-1">
         <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-          <Bell className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
+          <Bell className="h-3.5 w-3.5 text-orange" strokeWidth={1.75} />
           Alert queue preview
         </span>
         <button
           type="button"
           onClick={() => onTriggerTestAlerts('time_to_leave')}
-          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+          className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
         >
           Test alert queue
         </button>
