@@ -1,7 +1,7 @@
 # DESIGN.md — Beam Design System & Taste
 
-## 1. Visual Philosophy: Calm Monochrome Hardware Paper
-Beam is a light-mode Windows 11 floating utility built with the clarity of Swiss editorial print and calm desktop hardware. The interface stays overwhelmingly monochrome (`#F5F5F3` paper, `#FFFFFF` shell, `#1C1D22` graphite ink); color appears **only** as authentic functional signals (Spotify's green mark, a single warm urgency tint on live Leave/Meeting alerts, and real app icons)—never decorative rainbow dots or color swatches.
+## 1. Visual Philosophy: Playful Hardware Paper
+Beam is a light-mode Windows 11 floating utility pairing calm Swiss editorial clarity (`#F5F5F3` paper, `#FFFFFF` shell, `#1C1D22` graphite ink) with **purposeful, playful color** where it belongs. Each feature owns its signature accent on its icon badge, primary action button, and live signal—never overdone with decorative rainbow dot clutter.
 
 ---
 
@@ -15,19 +15,20 @@ Beam is a light-mode Windows 11 floating utility built with the clarity of Swiss
 - **Primary Ink & Graphite CTAs:** `#1C1D22` (`--color-ink`, never `#000000`)
 - **Secondary Muted Ink:** `#5E616B` (`--color-muted`)
 
-### 2.2 Functional Signal Accents (Strict Restraint)
-Color is never used for decorative borders, category dots, or rainbow tags. It is reserved strictly for real status signals and authentic service icons:
-- **Cobalt `#286EF9`:** Active **Join** meeting action & today highlight
-- **Amber/Orange `#FB7C01`:** **Time-to-Leave** urgency & active timer signal
-- **Emerald `#10A760`:** Spotify Connect playback & synced indicator
-- **Warm Gold `#E5A915`:** Beam Star mark (`beam-mark-b.svg` / `beam-mark-c.svg`) & missing-file warning
+### 2.2 Playful Feature Accents (Relevant Color, Zero Clutter)
+Color is applied purposefully to each feature's icon badge, primary button, and active status signal:
+- **Cobalt `#286EF9`:** Calendar, active **Join** CTA, today highlight
+- **Vivid Orange `#FB7C01`:** **Time-to-Leave** urgency, countdown timer, `Snooze`
+- **Electric Violet `#894EF0`:** Plain-English Capture (`Alt + Space` preview chip & `Add`)
+- **Hot Pink `#F12B93`:** Clipboard History (`Pinned` state & `Paste` action)
+- **Emerald `#10A760`:** Spotify Connect playback, scrubber, synced indicator
+- **Warm Gold `#E5A915`:** File Shelf (`Copy all`, drop stash, `Missing` warning)
 
 ---
 
-## 3. Typography & Mono Diet
+## 3. Typography (Zero Monospace)
 - **Display Headings:** `Plus Jakarta Sans` (`600` / `700` / `800`, `-0.028em` tracking)
-- **Body, UI Lists, Clipboard, Calendar & Controls:** `Inter` (`400` / `500` / `600`, `tabular-nums` for times, counts, and file sizes)
-- **Monospace (`JetBrains Mono`) — Strictly Limited:** Used **only** on physical keyboard keycaps (`Alt + Space`) and live countdown timer digits (`24:59`). Never use monospace for UI copy, clipboard lists, width labels, or dates.
+- **Body, UI Lists, Keycaps & Timers:** `Inter` (`400` / `500` / `600` / `700`, `tabular-nums` for countdown digits, keycaps, times, counts, and file sizes). Zero monospace fonts anywhere.
 
 ---
 

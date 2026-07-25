@@ -10,7 +10,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
     <header className="sticky top-0 z-40 border-b border-hairline bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
         <Link href="/" className="transition-opacity hover:opacity-85">
-          <BrandLockup size={26} />
+          <BrandLockup size={26} interactive />
         </Link>
 
         <nav className="hidden items-center gap-7 text-[14px] font-medium text-muted sm:flex">
@@ -31,7 +31,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
         <div className="flex items-center gap-2">
           <Link
             href="/app"
-            className="btn-hairline inline-flex items-center rounded-lg px-3.5 py-1.5 text-[12.5px] font-semibold text-ink"
+            className="btn-hairline inline-flex h-8 items-center rounded-lg px-3 text-[12.5px] font-semibold text-ink"
           >
             Open App
           </Link>
@@ -39,13 +39,13 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-hairline hidden rounded-lg px-3.5 py-1.5 text-[12.5px] font-medium text-ink sm:inline-flex"
+            className="btn-hairline hidden h-8 items-center rounded-lg px-3 text-[12.5px] font-medium text-ink sm:inline-flex"
           >
             GitHub
           </a>
           <a
             href={DOWNLOAD_URL}
-            className="btn-graphite group inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-[12.5px] font-semibold text-white"
+            className="btn-graphite group inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold text-white"
           >
             Download
             <ArrowUpRight

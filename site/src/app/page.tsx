@@ -28,7 +28,12 @@ export default function HomePage() {
 
             <h1 className="mt-6 flex flex-wrap items-center justify-center gap-x-3 text-[clamp(2.5rem,5.5vw,4.15rem)] font-extrabold leading-[1.04]">
               <span>meet</span>
-              <StarLogo size={52} variant="b" className="inline-block h-[0.82em] w-[0.82em]" />
+              <StarLogo
+                size={52}
+                variant="b"
+                interactive
+                className="inline-block h-[0.82em] w-[0.82em]"
+              />
               <span>beam.</span>
             </h1>
 
@@ -40,7 +45,7 @@ export default function HomePage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={DOWNLOAD_URL}
-                className="btn-graphite group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 text-[14px] font-semibold text-white"
+                className="btn-graphite group inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
               >
                 Download for Windows 11
                 <ArrowUpRight
@@ -50,7 +55,7 @@ export default function HomePage() {
               </a>
               <Link
                 href="/app"
-                className="btn-hairline inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-5 py-2.5 text-[14px] font-semibold text-ink"
+                className="btn-hairline inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-[13.5px] font-semibold text-ink"
               >
                 Open Full Sandbox
                 <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
@@ -60,6 +65,10 @@ export default function HomePage() {
 
           <div className="mt-10 sm:mt-12">
             <HeroStage />
+            <p className="mt-3 text-center text-[12px] text-muted">
+              Click the pill, press <kbd className="kbd-cap text-[10.5px]">Alt + Space</kbd>, or drop
+              a file onto it
+            </p>
           </div>
         </section>
 
@@ -162,7 +171,7 @@ export default function HomePage() {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
                   href={DOWNLOAD_URL}
-                  className="btn-graphite group inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-5 py-2.5 text-[14px] font-semibold text-white"
+                  className="btn-graphite group inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-[13.5px] font-semibold text-white"
                 >
                   Download Windows 11
                   <ArrowUpRight
@@ -174,7 +183,7 @@ export default function HomePage() {
                   href={RELEASE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-hairline inline-flex min-h-[44px] items-center rounded-lg px-4 py-2.5 text-[14px] font-semibold text-ink"
+                  className="btn-hairline inline-flex h-10 items-center rounded-lg px-4 text-[13.5px] font-semibold text-ink"
                 >
                   Release notes
                 </a>

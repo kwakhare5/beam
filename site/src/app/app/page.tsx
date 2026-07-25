@@ -17,15 +17,21 @@ export default function AppPage() {
         </Link>
         <Link
           href="/"
-          className="btn-hairline inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-[12.5px] font-medium text-ink"
+          className="btn-hairline inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-medium text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
           Back
         </Link>
       </header>
 
-      <main id="content" className="mx-auto w-full max-w-5xl px-4 pb-6">
+      <main id="content" className="mx-auto w-full max-w-5xl px-4 pb-4">
         <BeamShell layout="sandbox" />
+
+        <p className="mt-2.5 text-center text-[11px] text-muted">
+          <kbd className="kbd-cap text-[10px]">Alt + Space</kbd> open ·{' '}
+          <kbd className="kbd-cap text-[10px]">Ctrl + 1–6</kbd> switch ·{' '}
+          <kbd className="kbd-cap text-[10px]">Esc</kbd> collapse · Right-click or drop files on pill
+        </p>
       </main>
     </div>
   );

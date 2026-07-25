@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '../content/site';
 import './globals.css';
@@ -13,15 +13,8 @@ const jakarta = Plus_Jakarta_Sans({
 
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-inter',
-  display: 'swap',
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-jetbrains',
   display: 'swap',
 });
 
@@ -50,10 +43,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${jakarta.variable} ${inter.variable} ${jetbrains.variable}`}
-    >
+    <html lang="en" className={`${jakarta.variable} ${inter.variable}`}>
       <body className="antialiased">
         <a href="#content" className="skip-link">
           Skip to content
