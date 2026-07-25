@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Bell,
   Calendar,
   Clipboard,
   Clock,
@@ -10,8 +9,15 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { BENTO_FEATURES, type BentoFeature } from '../content/site';
+import {
+  DomainMark,
+  GoogleCalendarMark,
+  MeetMark,
+  SourceAppMark,
+  SpotifyMark,
+} from './service-icons';
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
   calendar: Calendar,
   ttl: Clock,
   capture: Sparkles,
@@ -20,95 +26,95 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string; style?:
   'shelf-downloads': Layers,
 };
 
-const MINI_SNIPPET_CLASS =
-  'mt-4 rounded-xl border border-app-border bg-app-bg p-3 text-[11.5px] text-[#F5F5F3] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(0,0,0,0.55)]';
-
 function MiniSnippet({ feature }: { feature: BentoFeature }) {
   switch (feature.id) {
     case 'calendar':
       return (
-        <div className={MINI_SNIPPET_CLASS}>
-          <div className="flex items-center justify-between">
-            <span className="font-semibold">Design Review · 2:00 PM</span>
-            <span className="btn-tactile-accent rounded-md bg-cobalt px-2 py-0.5 text-[10.5px] font-semibold text-white">
-              Join Meet
+        <div className="recessed-tray mt-4 rounded-[12px] p-3 text-[11.5px] text-ink">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <GoogleCalendarMark size={13} />
+              <span>Design Review · 2:00 PM</span>
+            </span>
+            <span className="btn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-cobalt">
+              <MeetMark size={11} />
+              Join
             </span>
           </div>
-          <div className="mt-2 flex items-center gap-1.5 text-[10.5px] text-[#F5F5F3]/65">
-            <Bell className="h-3 w-3 text-cobalt" />
-            <span>1 active · 2 queued</span>
+          <div className="mt-1.5 text-[10.5px] text-muted">
+            1 active alert · 1 of 3 queued
           </div>
         </div>
       );
     case 'ttl':
       return (
-        <div className={MINI_SNIPPET_CLASS}>
+        <div className="recessed-tray mt-4 rounded-[12px] p-3 text-[11.5px] text-ink">
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-orange">Leave in 11m</span>
-            <span className="rounded border border-app-border bg-app-card px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[10.5px] text-[#F5F5F3]/75">
-              18m drive
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <span className="h-1.5 w-1.5 rounded-full bg-orange" />
+              Leave in 12m
             </span>
+            <span className="tabular-nums text-[10.5px] text-muted">18m drive</span>
           </div>
-          <div className="mt-1.5 text-[10.5px] text-[#F5F5F3]/65">
-            Snooze 5m · Dismiss
+          <div className="mt-1.5 text-[10.5px] text-muted">
+            Snooze 5m or Dismiss promotes next alert
           </div>
         </div>
       );
     case 'capture':
       return (
-        <div className={MINI_SNIPPET_CLASS}>
-          <div className="font-[family-name:var(--font-mono)] text-[11px] text-[#F5F5F3]/85">
-            &quot;call mom tomorrow 5pm&quot;
-          </div>
-          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-violet/35 bg-violet/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-violet">
-            Call mom · Tomorrow 5:00 PM
+        <div className="recessed-tray mt-4 rounded-[12px] p-3 text-[11.5px] text-ink">
+          <div className="text-[11.5px] text-muted">“call mom tomorrow 5pm”</div>
+          <div className="mt-1.5 font-semibold text-ink">
+            Call mom · Tomorrow 5:00 PM · 30m
           </div>
         </div>
       );
     case 'clipboard':
       return (
-        <div className={MINI_SNIPPET_CLASS}>
-          <div className="flex items-center justify-between">
-            <span className="truncate font-[family-name:var(--font-mono)] text-[11px]">
-              ssh-ed25519 AAAA...
+        <div className="recessed-tray mt-4 rounded-[12px] p-3 text-[11.5px] text-ink">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 truncate font-medium">
+              <SourceAppMark app="VS Code" size={12} />
+              <span className="truncate">npx electron-builder --win</span>
             </span>
-            <span className="rounded border border-pink/35 bg-pink/15 px-1.5 py-0.5 text-[10px] font-semibold text-pink">
-              Pinned
-            </span>
+            <span className="text-[10.5px] font-medium text-muted">Pinned</span>
           </div>
-          <div className="mt-1.5 text-[10.5px] text-[#F5F5F3]/65">
-            Terminal · 4m ago · Enter to paste
+          <div className="mt-1.5 text-[10.5px] tabular-nums text-muted">
+            VS Code · 14m ago · Paste back
           </div>
         </div>
       );
     case 'spotify':
       return (
-        <div className={MINI_SNIPPET_CLASS}>
-          <div className="flex items-center justify-between">
-            <span className="font-semibold">Midnight City · M83</span>
-            <span className="rounded border border-emerald/35 bg-emerald/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald">
-              Spotify Connect
+        <div className="recessed-tray mt-4 rounded-[12px] p-3 text-[11.5px] text-ink">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <SpotifyMark size={13} />
+              <span>Midnight City · M83</span>
             </span>
+            <span className="text-[10.5px] tabular-nums text-muted">2:14</span>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-app-card">
+          <div className="mt-2 h-0.5 w-full overflow-hidden rounded-full bg-hairline">
             <div className="h-full w-2/3 rounded-full bg-emerald" />
           </div>
         </div>
       );
     default:
       return (
-        <div className={MINI_SNIPPET_CLASS}>
+        <div className="recessed-tray mt-4 rounded-[12px] p-3 text-[11.5px] text-ink">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 font-semibold">
-              <FolderDown className="h-3.5 w-3.5 text-gold" />
-              github.com · 3 files
+              <DomainMark domain="github.com" size={13} />
+              <span>github.com · 2 files</span>
             </span>
-            <span className="rounded border border-gold/35 bg-gold/15 px-1.5 py-0.5 text-[10px] font-semibold text-gold">
+            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-ink">
+              <FolderDown className="h-3 w-3" strokeWidth={1.75} />
               Copy all
             </span>
           </div>
-          <div className="mt-1.5 text-[10.5px] text-[#F5F5F3]/65">
-            Persists across restarts · Drag out
+          <div className="mt-1.5 text-[10.5px] text-muted">
+            Shelf survives restarts · Drag out anywhere
           </div>
         </div>
       );
@@ -123,28 +129,22 @@ export function BentoGrid() {
         return (
           <article
             key={feature.id}
-            className="card-tactile flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-6"
+            className="card-paper flex flex-col justify-between rounded-2xl p-6"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-black/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]"
-                  style={{ backgroundColor: `${feature.hex}26`, color: feature.hex }}
-                >
-                  <Icon className="h-4.5 w-4.5" />
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-paper text-ink">
+                  <Icon className="h-4 w-4" strokeWidth={1.75} />
                 </span>
-                <span className="rounded-full border border-[#DCDCD5] bg-paper px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10.5px] font-medium text-muted shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_1px_0_#E4E4DE]">
+                <span className="text-[11px] font-medium tabular-nums text-muted">
                   {feature.widthHint}
                 </span>
               </div>
 
-              <div
-                className="mt-4 text-[11.5px] font-semibold uppercase tracking-wider"
-                style={{ color: feature.hex }}
-              >
+              <div className="mt-4 text-[11.5px] font-semibold uppercase tracking-wider text-muted">
                 {feature.eyebrow}
               </div>
-              <h3 className="mt-1.5 text-[19px] font-bold leading-snug text-ink">
+              <h3 className="mt-1 text-[18px] font-bold leading-snug text-ink">
                 {feature.title}
               </h3>
               <p className="mt-2 text-[14px] leading-relaxed text-muted">
@@ -153,17 +153,6 @@ export function BentoGrid() {
 
               <MiniSnippet feature={feature} />
             </div>
-
-            <ul className="mt-4 flex flex-wrap gap-1.5 border-t border-hairline pt-4">
-              {feature.highlights.map((tag) => (
-                <li
-                  key={tag}
-                  className="rounded-md border border-hairline bg-paper px-2 py-1 text-[11px] font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_0_#E4E4DE]"
-                >
-                  {tag}
-                </li>
-              ))}
-            </ul>
           </article>
         );
       })}

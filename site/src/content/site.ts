@@ -1,149 +1,122 @@
 export const SITE_URL = 'https://usebeam.app';
-export const SITE_TITLE = 'beam — Floating Windows 11 command pill.';
+export const SITE_TITLE = 'beam — Floating command pill for Windows 11.';
 export const SITE_DESCRIPTION =
-  'Calendar, Spotify, Shelf, Clipboard, Downloads — one Alt + Space away.';
+  'Google Calendar with Time-to-Leave and queued alerts, plain-English capture, Spotify & Now Playing, restart-proof file shelf, searchable clipboard history, and source-grouped downloads.';
 
 export const RELEASE_URL = 'https://github.com/kwakhare/Beam/releases/latest';
 export const REPO_URL = 'https://github.com/kwakhare/Beam';
 export const DOWNLOAD_URL = RELEASE_URL;
 
-export type AccentKey = 'cobalt' | 'orange' | 'violet' | 'pink' | 'emerald' | 'gold';
-
 export interface BentoFeature {
   id: string;
-  accent: AccentKey;
-  hex: string;
   eyebrow: string;
   title: string;
   summary: string;
-  highlights: string[];
   widthHint: string;
 }
 
 export const BENTO_FEATURES: BentoFeature[] = [
   {
     id: 'calendar',
-    accent: 'cobalt',
-    hex: '#286EF9',
-    eyebrow: 'Google Calendar',
-    title: 'Agenda, month grid, and 1-click Join',
+    eyebrow: 'Calendar',
+    title: 'Events, Join links & queued alerts',
     summary:
-      'Sync personal and work Google accounts. Join Meet, Zoom, or Teams in one click with alerts that queue cleanly.',
-    highlights: ['Multi-account PKCE', '1-click Join', 'Queued alerts'],
-    widthHint: '540px wide',
+      'Personal and work Google Calendars in one view. Auto-detects Meet, Zoom, and Teams links and shows one alert at a time instead of stacking.',
+    widthHint: '540px',
   },
   {
     id: 'ttl',
-    accent: 'orange',
-    hex: '#FB7C01',
     eyebrow: 'Time-to-Leave',
-    title: 'Leave on time for physical events',
+    title: 'Leave alerts & quick timers',
     summary:
-      'Checks real drive time for events with an address and takes over the pill before you run late. Includes quick timers.',
-    highlights: ['Live travel time', 'Snooze 5m', 'Quick timers'],
-    widthHint: 'Pill takeover',
+      'Calculates travel time for physical addresses with a lead buffer, plus sleep-safe countdown timers triggered straight from capture.',
+    widthHint: 'Pill',
   },
   {
     id: 'capture',
-    accent: 'violet',
-    hex: '#894EF0',
-    eyebrow: 'Quick Capture',
-    title: 'Plain English to Calendar',
+    eyebrow: 'Plain-English Capture',
+    title: 'Type naturally, date fills in',
     summary:
-      'Type "call mom tomorrow 5pm" or "25m". Beam parses date, time, and duration offline, then saves or queues.',
-    highlights: ['Offline NLP', 'Events & reminders', '"25m" timers'],
-    widthHint: '380px bar',
+      'Type "call mom tomorrow 5pm" or "25m" in the Alt + Space bar. Parses offline as you type and saves straight to Google Calendar.',
+    widthHint: 'Auto',
   },
   {
     id: 'clipboard',
-    accent: 'pink',
-    hex: '#F12B93',
-    eyebrow: 'Clipboard',
-    title: 'Searchable history with source tags',
+    eyebrow: 'Clipboard History',
+    title: 'Searchable history with source & age',
     summary:
-      'Saves text, links, images, and files with app name and age. Pin favorites and paste back to your last window.',
-    highlights: ['200 items + pins', 'App exclusions', 'Enter to paste'],
-    widthHint: '440px view',
+      'Tracks text, links, images, and copied files with source app and age. Pin favorites, skip password apps, and paste right back.',
+    widthHint: '440px',
   },
   {
     id: 'spotify',
-    accent: 'emerald',
-    hex: '#10A760',
-    eyebrow: 'Spotify & Media',
-    title: 'Search Spotify or control any player',
+    eyebrow: 'Spotify & Now Playing',
+    title: 'Control any player or play Spotify',
     summary:
-      'Play, pause, skip, and seek via Windows SMTC. Connect Spotify to search tracks and wake playback.',
-    highlights: ['Windows SMTC', 'Spotify search', 'Auto-wake app'],
-    widthHint: '440px view',
+      'Windows SMTC controls play/pause, skip, and seek for any app. Connect Spotify to search songs and auto-wake playback.',
+    widthHint: '440px',
   },
   {
     id: 'shelf-downloads',
-    accent: 'gold',
-    hex: '#E5A915',
     eyebrow: 'Shelf & Downloads',
-    title: 'Persistent shelf and grouped downloads',
+    title: 'Survives restarts. Grouped by source.',
     summary:
-      'Drop files onto Beam across restarts with 0 MB duplication. Downloads auto-group by source domain.',
-    highlights: ['SQLite path shelf', 'CF_HDROP Copy all', 'Origin grouping'],
-    widthHint: '380px / 540px',
+      'Stash files across restarts, copy all in one go, or drag out anywhere. Downloads automatically group by the site they came from.',
+    widthHint: '380 / 540px',
   },
 ];
 
 export const TRUST_POINTS = [
   {
     title: 'Zero Beam servers',
-    body: 'Google and Spotify sign in directly via desktop PKCE OAuth. Nothing routes through Beam.',
-    accent: '#286EF9',
+    body: 'Google Calendar and Spotify authenticate directly from your PC via desktop PKCE OAuth.',
   },
   {
     title: 'Local SQLite + DPAPI',
-    body: 'Shelf paths, clipboard history, and offline captures stay in SQLite. Tokens use Windows DPAPI.',
-    accent: '#10A760',
+    body: 'Shelf paths and clipboard history stay in local SQLite; tokens encrypt via Windows DPAPI.',
   },
   {
-    title: 'Privacy controls',
-    body: 'Honors Windows clipboard exclusion flags and blocks password managers from history.',
-    accent: '#F12B93',
+    title: 'Password-app guards',
+    body: 'Skips Windows clipboard exclusion flags and blocks password managers automatically.',
   },
   {
-    title: 'Light on your desktop',
-    body: 'Rests 12px above the Windows 11 taskbar and hides automatically during fullscreen.',
-    accent: '#FB7C01',
+    title: 'Pill-first footprint',
+    body: 'Rests 12px above the Windows 11 taskbar, hides on fullscreen apps, and opens on click.',
   },
 ];
 
 export const FAQ_ITEMS = [
   {
-    q: 'Why does Beam sit at the bottom-center?',
-    a: 'Windows apps put tabs and title bars at the top. Sitting 12px above the taskbar keeps Beam close to your cursor without covering browser tabs or VS Code—and you can drag it anywhere.',
+    q: 'Why does Beam start as a small pill at the bottom?',
+    a: 'Resting 12px above the centered Windows 11 taskbar stays out of browser tabs and title bars. Click the pill or press Alt + Space when you need it, then click outside or Esc to collapse.',
   },
   {
-    q: 'What does "queued alerts" mean?',
-    a: 'If a timer ends alongside a meeting or Time-to-Leave alert, Beam shows only the highest-priority alert. Join, Snooze, or Dismiss reveals the next one.',
+    q: 'What does "alerts that queue instead of stacking" mean?',
+    a: 'If a timer ends alongside a Time-to-Leave or meeting alert, Beam shows only the highest-priority alert on the pill. Dismissing or snoozing promotes the next alert cleanly.',
   },
   {
     q: 'Does Shelf duplicate my files on disk?',
-    a: 'No. Beam stores only file paths in local SQLite (0 MB duplicated). Moved or deleted files show a Missing badge.',
+    a: 'No. Beam stores file paths only in local SQLite across restarts (0 MB duplication) and flags moved or deleted originals as Missing.',
   },
   {
-    q: 'How does Beam group downloads by source?',
-    a: 'Windows browsers write an NTFS Zone.Identifier stream onto downloaded files. Beam reads that local metadata—no browser extension needed.',
+    q: 'How does Beam group downloads by where they came from?',
+    a: 'Windows browsers stamp an NTFS Zone.Identifier stream on downloads. Beam reads that local metadata—with no browser extension—to group by github.com, drive.google.com, or discord.com.',
   },
   {
     q: 'Do I need Spotify Premium?',
-    a: 'Universal Now Playing controls work with any media player via Windows SMTC without an account. Searching and playing specific Spotify tracks requires Spotify Premium.',
+    a: 'Universal Now Playing controls work for any media app with no account via Windows SMTC. Searching and playing specific tracks via the Spotify Web API requires Spotify Premium.',
   },
   {
-    q: 'Is there a light theme for the desktop app?',
-    a: 'No. The desktop pill and panel are dark-only.',
+    q: 'Why is the open panel fixed-height with dynamic width?',
+    a: 'Keeping a steady 340px body height prevents vertical jumping as you switch tabs, while width expands smoothly for wide Calendar and Downloads views.',
   },
 ];
 
 export const DOWNLOAD_SPECS = [
   { label: 'OS', value: 'Windows 11 (x64)' },
-  { label: 'DPI', value: '100% – 150%+' },
-  { label: 'Theme', value: 'Dark App Shell' },
-  { label: 'Memory', value: '< 180 MB' },
-  { label: 'Storage', value: 'SQLite + DPAPI' },
-  { label: 'Backend', value: 'Direct PKCE' },
+  { label: 'DPI Scaling', value: '100% – 150%+' },
+  { label: 'Theme', value: 'Light Hardware Paper' },
+  { label: 'Memory Target', value: '< 180 MB combined' },
+  { label: 'Storage', value: 'Local SQLite + DPAPI' },
+  { label: 'Backend', value: 'None (Direct PKCE)' },
 ];
