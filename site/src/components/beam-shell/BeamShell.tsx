@@ -1,33 +1,55 @@
 'use client';
 
 import React, { useRef } from 'react';
+import { Button } from '../ui';
+import { BeamHeader } from './BeamHeader';
 import { BeamPill } from './BeamPill';
-import { BeamRail } from './BeamRail';
+import { GlobalSearchResults } from './GlobalSearchResults';
+import type { BeamView } from './types';
 import { useBeamController } from './useBeamController';
 import {
   CalendarView,
   ClipboardView,
   FilesView,
-  HomeView,
   MusicView,
   SettingsView,
+  TodayView,
 } from './views';
 
 export interface BeamShellProps {
   /** Compact inline stage for the Home hero vs full-height viewport sandbox for /app */
   layout?: 'hero' | 'sandbox';
+  initialOpen?: boolean;
+  externalView?: BeamView | null;
+  externalTrigger?: number;
+  bindGlobalHotkeys?: boolean;
+  frameless?: boolean;
 }
 
 /**
  * Single deep self-contained Beam UI module shared identically between the Hero and /app.
- * Collapses to the resting pill; expands into a fixed 620px × 360px Hardware Paper panel
- * composed from modular rail and flat view modules.
+ * Collapses to the resting 34px pill; expands into a 600px × 280px–420px Hardware Paper panel
+ * with top Global Search & `>` Command bar, single-level SegmentedTabs, and flat view modules.
  */
-export function BeamShell({ layout = 'hero' }: BeamShellProps) {
+export function BeamShell({
+  layout = 'hero',
+  initialOpen = false,
+  externalView = null,
+  externalTrigger = 0,
+  bindGlobalHotkeys = true,
+  frameless = false,
+}: BeamShellProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
 
-  const ctrl = useBeamController({ layout, shellRef });
+  const ctrl = useBeamController({
+    layout,
+    shellRef,
+    initialOpen,
+    externalView,
+    externalTrigger,
+    bindGlobalHotkeys,
+  });
 
   const isSandbox = layout === 'sandbox';
   const anchor = ctrl.settings.restAnchor;
@@ -42,21 +64,22 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
 
   const renderActiveView = () => {
     switch (ctrl.activeView) {
-      case 'home':
+      case 'today':
         return (
-          <HomeView
+          <TodayView
             events={ctrl.events}
             selectedRowIndex={ctrl.selectedRowIndex}
             nowMs={ctrl.nowMs}
             settings={ctrl.settings}
+            calendarConnected={ctrl.accounts.calendarConnected}
             activeAlert={ctrl.activeAlert}
             onJoinAlert={ctrl.joinAlert}
             onSnoozeAlert={ctrl.snoozeAlert}
             onDismissAlert={ctrl.dismissAlert}
             timer={ctrl.timer}
+            onStartTimer={ctrl.startTimer}
             onToggleTimer={ctrl.toggleTimer}
             onResetTimer={ctrl.resetTimer}
-            onStart25mTimer={() => ctrl.startTimer(25)}
             tracks={ctrl.tracks}
             currentTrackIndex={ctrl.currentTrackIndex}
             isPlaying={ctrl.isPlaying}
@@ -65,10 +88,8 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
             onTogglePlay={ctrl.togglePlay}
             onPrevTrack={ctrl.prevTrack}
             onNextTrack={ctrl.nextTrack}
-            onStopMedia={ctrl.stopMedia}
             shelfItems={ctrl.shelfItems}
             clipboardItems={ctrl.clipboardItems}
-            onAddSampleFile={ctrl.addSampleFileToShelf}
             onNavigate={ctrl.navigateView}
             onFlashPill={ctrl.flashPill}
             onCollapse={() => ctrl.setPanelOpen(false)}
@@ -82,6 +103,8 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
             selectedRowIndex={ctrl.selectedRowIndex}
             nowMs={ctrl.nowMs}
             settings={ctrl.settings}
+            calendarConnected={ctrl.accounts.calendarConnected}
+            onConnectCalendar={ctrl.connectCalendar}
             onFlashPill={ctrl.flashPill}
             onCollapse={() => ctrl.setPanelOpen(false)}
             onRegisterKeyboard={ctrl.registerViewKeyboard}
@@ -119,6 +142,8 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
             isPlaying={ctrl.isPlaying}
             hasActiveMedia={ctrl.hasActiveMedia}
             seekSec={ctrl.seekSec}
+            spotifyConnected={ctrl.accounts.spotifyConnected}
+            onConnectSpotify={ctrl.connectSpotify}
             onSelectTrack={ctrl.selectTrack}
             onTogglePlay={ctrl.togglePlay}
             onPrevTrack={ctrl.prevTrack}
@@ -132,9 +157,12 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
         return (
           <SettingsView
             settings={ctrl.settings}
+            accounts={ctrl.accounts}
             soundEnabled={ctrl.soundEnabled}
             onToggleSound={() => ctrl.setSoundEnabled((s) => !s)}
             onUpdateSettings={ctrl.setSettings}
+            onUpdateAccounts={ctrl.setAccounts}
+            onClearClipboard={ctrl.clearClipboardHistory}
             onRegisterKeyboard={ctrl.registerViewKeyboard}
           />
         );
@@ -142,28 +170,58 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
   };
 
   const statusDots = {
-    home: ctrl.timer.running ? '#FB7C01' : undefined,
-    calendar: ctrl.activeAlert ? '#286EF9' : undefined,
-    files: ctrl.shelfItems.some((s) => !s.missing) ? '#E5A915' : undefined,
-    music: ctrl.hasActiveMedia && ctrl.isPlaying ? '#10A760' : undefined,
+    today: ctrl.timer.running ? ('orange' as const) : undefined,
+    calendar: ctrl.activeAlert
+      ? ctrl.activeAlert.kind === 'time_to_leave'
+        ? ('orange' as const)
+        : ('cobalt' as const)
+      : undefined,
+    files: ctrl.shelfItems.some((s) => !s.missing) ? ('gold' as const) : undefined,
+    music: ctrl.hasActiveMedia && ctrl.isPlaying ? ('emerald' as const) : undefined,
   };
+
+  const isSearching = ctrl.searchQuery.trim().length > 0;
 
   const panelElement = ctrl.panelOpen ? (
     <div className="beam-scroll w-full max-w-full overflow-x-auto px-1 py-1">
       <div
         onMouseMove={ctrl.clearKeyboardNav}
-        className="panel-paper-shell beam-panel-enter mx-auto flex h-[360px] w-[620px] shrink-0 overflow-hidden rounded-xl text-ink"
+        className="panel-paper-shell beam-panel-enter mx-auto flex min-h-[280px] max-h-[420px] w-[600px] shrink-0 flex-col gap-2.5 overflow-hidden rounded-xl p-3 text-ink"
       >
-        <BeamRail
+        <BeamHeader
           activeView={ctrl.activeView}
+          searchQuery={ctrl.searchQuery}
+          onSearchChange={ctrl.setSearchQuery}
+          searchInputRef={ctrl.searchInputRef}
+          focusSearchTrigger={ctrl.focusSearchTrigger}
           statusDots={statusDots}
           onNavigate={ctrl.navigateView}
           onCollapse={() => ctrl.setPanelOpen(false)}
-          onDropDownloadOnFiles={ctrl.addDownloadToShelfById}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden p-3">
-          {renderActiveView()}
+        <div className="flex min-h-0 flex-auto flex-col overflow-hidden">
+          {isSearching ? (
+            <GlobalSearchResults
+              searchQuery={ctrl.searchQuery}
+              selectedRowIndex={ctrl.selectedRowIndex}
+              events={ctrl.events}
+              shelfItems={ctrl.shelfItems}
+              downloads={ctrl.downloads}
+              clipboardItems={ctrl.clipboardItems}
+              tracks={ctrl.tracks}
+              currentTrackId={ctrl.hasActiveMedia ? ctrl.currentTrack?.id : undefined}
+              isPlaying={ctrl.isPlaying}
+              onExecuteCommand={ctrl.executeCommandAction}
+              onNavigate={ctrl.navigateView}
+              onAddDownloadToShelf={ctrl.addDownloadToShelfById}
+              onSelectTrack={ctrl.selectTrack}
+              onFlashPill={ctrl.flashPill}
+              onCollapse={() => ctrl.setPanelOpen(false)}
+              onRegisterKeyboard={ctrl.registerViewKeyboard}
+            />
+          ) : (
+            renderActiveView()
+          )}
         </div>
       </div>
     </div>
@@ -191,6 +249,7 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
       onTogglePlay={ctrl.togglePlay}
       onNextTrack={ctrl.nextTrack}
       timer={ctrl.timer}
+      onToggleTimer={ctrl.toggleTimer}
       shelfItems={ctrl.shelfItems}
       onDropFilesOnPill={ctrl.handleDropFilesOnPill}
       onDropDownloadOnPill={ctrl.addDownloadToShelfById}
@@ -198,7 +257,9 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
       quietMode={ctrl.quietMode || ctrl.autoFaded}
       anchor={anchor}
       onOpenBeam={() => {
+        ctrl.navigateView('today');
         ctrl.setPanelOpen(true);
+        ctrl.triggerSearchFocus();
       }}
       onStart25mTimer={() => ctrl.startTimer(25)}
       onTestAlertQueue={() => ctrl.triggerTestAlerts('time_to_leave')}
@@ -235,57 +296,80 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
             ['shelf_badge', 'Shelf'],
             ['quiet', 'Quiet'],
           ] as const
-        ).map(([presetId, label]) => (
-          <button
-            key={presetId}
-            type="button"
-            onClick={() => ctrl.previewPillPreset(presetId)}
-            className={`inline-flex h-6 items-center rounded-md px-2 text-[11px] font-semibold transition-colors ${
-              !ctrl.panelOpen &&
-              ((presetId === 'idle' && ctrl.pillMode === 'idle') ||
-                (presetId === 'now_playing' && ctrl.pillMode === 'now_playing') ||
-                (presetId === 'timer' && ctrl.pillMode === 'timer') ||
-                (presetId === 'shelf_badge' && ctrl.pillMode === 'shelf_badge') ||
-                (presetId === 'quiet' && ctrl.pillMode === 'quiet') ||
-                (presetId === 'alert_meeting' &&
-                  ctrl.pillMode === 'alert' &&
-                  ctrl.activeAlert?.kind === 'meeting_now') ||
-                (presetId === 'alert_leave' &&
-                  ctrl.pillMode === 'alert' &&
-                  ctrl.activeAlert?.kind === 'time_to_leave'))
-                ? 'btn-graphite text-white'
-                : 'btn-hairline text-muted hover:text-ink'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+        ).map(([presetId, label]) => {
+          const isActive =
+            !ctrl.panelOpen &&
+            ((presetId === 'idle' && ctrl.pillMode === 'idle') ||
+              (presetId === 'now_playing' && ctrl.pillMode === 'now_playing') ||
+              (presetId === 'timer' && ctrl.pillMode === 'timer') ||
+              (presetId === 'shelf_badge' && ctrl.pillMode === 'shelf_badge') ||
+              (presetId === 'quiet' && ctrl.pillMode === 'quiet') ||
+              (presetId === 'alert_meeting' &&
+                ctrl.pillMode === 'alert' &&
+                ctrl.activeAlert?.kind === 'meeting_now') ||
+              (presetId === 'alert_leave' &&
+                ctrl.pillMode === 'alert' &&
+                ctrl.activeAlert?.kind === 'time_to_leave'));
+          return (
+            <Button
+              key={presetId}
+              variant={isActive ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => ctrl.previewPillPreset(presetId)}
+              className="!h-6 !px-2 !text-[11px]"
+            >
+              {label}
+            </Button>
+          );
+        })}
       </div>
 
       <div className="flex items-center gap-1.5">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={ctrl.addSampleFileToShelf}
-          className="btn-hairline inline-flex h-6 items-center rounded-md px-2 text-[11px] font-semibold text-muted hover:text-ink"
+          className="!h-6 !px-2 !text-[11px]"
         >
           + Sample File
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (ctrl.panelOpen) {
-              ctrl.setPanelOpen(false);
-            } else {
-              ctrl.setPanelOpen(true);
-            }
-          }}
-          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
+        </Button>
+        <Button
+          variant={ctrl.panelOpen ? 'primary' : 'secondary'}
+          size="sm"
+          onClick={() => ctrl.setPanelOpen((open) => !open)}
+          className="!h-6 !px-2.5 !text-[11px]"
         >
           {ctrl.panelOpen ? 'Collapse' : 'Open Panel'}
-        </button>
+        </Button>
       </div>
     </div>
   ) : null;
+
+  if (frameless) {
+    return (
+      <div
+        ref={shellRef}
+        onMouseMove={() => {
+          if (ctrl.autoFaded) ctrl.setAutoFaded(false);
+        }}
+        className={`flex w-full flex-col gap-2 ${
+          isRightAnchor ? 'items-end' : 'items-center'
+        }`}
+      >
+        {isTopAnchor ? (
+          <>
+            {pillElement}
+            {panelElement}
+          </>
+        ) : (
+          <>
+            {panelElement}
+            {pillElement}
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={isSandbox ? 'w-full' : ''}>
@@ -297,7 +381,7 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
         }}
         className={`dot-grid-bg relative flex w-full flex-col transition-all duration-200 ${stageAlignmentClass} ${
           isSandbox
-            ? 'min-h-[460px] h-[calc(100vh-11.5rem)] rounded-2xl border border-hairline px-4 pb-6 pt-5 sm:px-6'
+            ? 'h-[calc(100vh-11.5rem)] min-h-[460px] rounded-2xl border border-hairline px-4 pb-6 pt-5 sm:px-6'
             : ctrl.panelOpen
               ? 'mx-auto min-h-[460px] max-w-4xl rounded-2xl border border-hairline px-4 pb-6 pt-6 sm:px-8'
               : 'mx-auto min-h-[140px] max-w-2xl rounded-2xl border border-hairline px-4 pb-6 pt-7 sm:px-8'

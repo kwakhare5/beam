@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { addShelfItems, type DownloadItem, type ShelfItem } from '@core/index.ts';
 import { copyToClipboard } from '../../../lib/clipboard-browser';
 import type { ViewKeyboardAdapter } from '../types';
@@ -19,7 +19,7 @@ function buildShelfItemFromDownload(dl: DownloadItem): ShelfItem {
   };
 }
 
-/** Full-width segmented Files view (Shelf | Downloads) inside 620px × 360px. */
+/** Side-by-side File Shelf (left) and source-grouped Downloads (right). */
 export function FilesView({
   shelfItems,
   downloads,
@@ -35,13 +35,7 @@ export function FilesView({
   onFlashPill: (msg: string) => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
-  const [subTab, setSubTab] = useState<'shelf' | 'downloads'>('shelf');
-
   useEffect(() => {
-    if (subTab !== 'shelf') {
-      onRegisterKeyboard({ rowCount: 0, onExecute: () => {} });
-      return () => onRegisterKeyboard(null);
-    }
     onRegisterKeyboard({
       rowCount: shelfItems.length,
       onExecute: (idx, { shiftKey }) => {
@@ -56,7 +50,7 @@ export function FilesView({
       },
     });
     return () => onRegisterKeyboard(null);
-  }, [subTab, shelfItems, onRegisterKeyboard, onFlashPill]);
+  }, [shelfItems, onRegisterKeyboard, onFlashPill]);
 
   const handleAddDownloadToShelf = (dl: DownloadItem) => {
     onUpdateShelf((prev) => addShelfItems(prev, [buildShelfItemFromDownload(dl)]));
@@ -64,28 +58,21 @@ export function FilesView({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      {subTab === 'shelf' ? (
-        <ShelfPane
-          subTab={subTab}
-          onChangeTab={setSubTab}
-          shelfItems={shelfItems}
-          downloads={downloads}
-          selectedRowIndex={selectedRowIndex}
-          onUpdateShelf={onUpdateShelf}
-          onAddDownloadToShelf={handleAddDownloadToShelf}
-          onFlashPill={onFlashPill}
-        />
-      ) : (
-        <DownloadsPane
-          subTab={subTab}
-          onChangeTab={setSubTab}
-          shelfItems={shelfItems}
-          downloads={downloads}
-          onAddToShelf={handleAddDownloadToShelf}
-          onFlashPill={onFlashPill}
-        />
-      )}
+    <div className="grid h-full min-h-0 grid-cols-2 gap-2.5">
+      <ShelfPane
+        shelfItems={shelfItems}
+        downloads={downloads}
+        selectedRowIndex={selectedRowIndex}
+        onUpdateShelf={onUpdateShelf}
+        onAddDownloadToShelf={handleAddDownloadToShelf}
+        onFlashPill={onFlashPill}
+      />
+      <DownloadsPane
+        shelfItems={shelfItems}
+        downloads={downloads}
+        onAddToShelf={handleAddDownloadToShelf}
+        onFlashPill={onFlashPill}
+      />
     </div>
   );
 }

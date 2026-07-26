@@ -12,36 +12,36 @@ export default function PrivacyPage() {
     <div className="paper-grain flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
-        <span className="text-[12px] font-semibold uppercase tracking-wider text-emerald">
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">
           Local-First Security
         </span>
         <h1 className="mt-2 text-[32px] font-bold">Privacy Architecture</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
           Beam has no backend server, no telemetry account, and no cloud sync database. Everything you
-          copy, drop, or save stays on your Windows PC.
+          copy, stash, or download stays on your Windows PC.
         </p>
 
         <div className="card-paper mt-8 space-y-5 rounded-2xl p-6 text-[14.5px] leading-relaxed text-muted">
           <div>
-            <h2 className="text-[16px] font-bold text-ink">Direct Desktop OAuth (PKCE)</h2>
+            <h2 className="text-[16px] font-bold text-ink">Direct Desktop Sign-In (PKCE)</h2>
             <p className="mt-1">
-              Google Calendar and Spotify sign-in use desktop PKCE loopback flows directly between your
-              PC and Google or Spotify. Refresh tokens are encrypted on disk with Windows DPAPI via
+              Google Calendar and Spotify connect directly between your PC and your account—never
+              through a Beam server. Refresh tokens are encrypted on disk with Windows DPAPI via
               Electron <strong className="font-semibold text-ink">safeStorage</strong>.
             </p>
           </div>
           <div>
             <h2 className="text-[16px] font-bold text-ink">Clipboard Privacy Guards</h2>
             <p className="mt-1">
-              Beam checks Windows clipboard exclusion hints and respects your password-manager
-              blocklist before saving any entry to SQLite.
+              Beam checks Windows clipboard exclusion flags and respects your password-manager
+              blocklist before saving any entry to local SQLite.
             </p>
           </div>
           <div>
             <h2 className="text-[16px] font-bold text-ink">Zero File Duplication</h2>
             <p className="mt-1">
-              Shelf stores file paths only and Downloads reads existing NTFS Zone.Identifier metadata
-              locally.
+              Shelf stores file paths only—never extra copies—and Downloads groups files locally
+              using the source site tag Windows browsers already write on download.
             </p>
           </div>
         </div>

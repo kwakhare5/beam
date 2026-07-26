@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Plus } from 'lucide-react';
+import { BeamShell } from '../components/beam-shell/BeamShell';
+import type { BeamView } from '../components/beam-shell/types';
 import { StarLogo } from '../components/brand';
-import { BentoGrid } from '../components/bento';
 import { HeroStage } from '../components/hero-stage';
 import { Windows11Mark } from '../components/icons';
 import { SiteFooter, SiteHeader } from '../components/site-chrome';
@@ -12,6 +13,7 @@ import {
   DOWNLOAD_SPECS,
   DOWNLOAD_URL,
   FAQ_ITEMS,
+  FEATURE_WALKTHROUGHS,
   RELEASE_URL,
   TRUST_POINTS,
 } from '../content/site';
@@ -19,6 +21,13 @@ import {
 export default function HomePage() {
   const [downloadHover, setDownloadHover] = useState(false);
   const [bottomDownloadHover, setBottomDownloadHover] = useState(false);
+  const [activeFeatureView, setActiveFeatureView] = useState<BeamView>('today');
+  const [trigger, setTrigger] = useState(0);
+
+  const handleSelectFeature = (view: BeamView) => {
+    setActiveFeatureView(view);
+    setTrigger((prev) => prev + 1);
+  };
 
   return (
     <div className="paper-grain flex min-h-screen flex-col bg-paper text-ink">
@@ -26,16 +35,16 @@ export default function HomePage() {
 
       <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-5 sm:px-8">
         {/* Section 1: Minimal Hero + Real Interactive Beam Pill */}
-        <section className="pb-16 pt-10 sm:pb-20 sm:pt-14">
+        <section className="pb-12 pt-6 sm:pb-16 sm:pt-8">
           <div className="mx-auto max-w-3xl text-center">
             <div className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-3.5 py-1 text-[12px] font-medium text-muted">
-              <span>Windows 11 · 12px above taskbar</span>
+              <span>Windows 11 · Floating command pill</span>
             </div>
 
-            <h1 className="mt-6 flex flex-wrap items-center justify-center gap-x-3 text-[clamp(2.5rem,5.5vw,4.15rem)] font-extrabold leading-[1.04]">
+            <h1 className="mt-4 flex flex-wrap items-center justify-center gap-x-3 text-[clamp(2.35rem,5vw,3.75rem)] font-extrabold leading-[1.04]">
               <span>meet</span>
               <StarLogo
-                size={52}
+                size={48}
                 variant="b"
                 interactive
                 happyBlink={downloadHover}
@@ -44,12 +53,12 @@ export default function HomePage() {
               <span>beam.</span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-muted sm:text-[19px]">
-              Calendar, Spotify, Shelf, Clipboard, Downloads — one{' '}
-              <kbd className="kbd-cap text-[14px]">Alt + Space</kbd> away.
+            <p className="mx-auto mt-3.5 max-w-2xl text-[16px] leading-relaxed text-muted sm:text-[18px]">
+              Calendar, Spotify, Files, and Clipboard — one{' '}
+              <kbd className="kbd-cap text-[13px]">Alt + Space</kbd> away.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={DOWNLOAD_URL}
                 onMouseEnter={() => setDownloadHover(true)}
@@ -75,12 +84,12 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-10 sm:mt-12">
+          <div className="mt-7 sm:mt-8">
             <HeroStage />
           </div>
         </section>
 
-        {/* Section 2: Monochrome Hardware Paper Bento */}
+        {/* Section 2: Interactive Feature Walkthrough */}
         <section id="features" className="border-t border-hairline py-16 sm:py-20">
           <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -88,15 +97,69 @@ export default function HomePage() {
                 Features
               </span>
               <h2 className="mt-1.5 text-[28px] font-bold sm:text-[34px]">
-                Five tools, zero tab-hopping.
+                Five tools, one calm panel.
               </h2>
             </div>
             <p className="max-w-md text-[14.5px] leading-relaxed text-muted">
-              Fixed 620px × 360px Hardware Paper panel with a 44px left icon rail, Alt + Space search, and combined overview.
+              Pick any tool on the left to switch the live panel on the right—or search and run{' '}
+              <kbd className="kbd-cap text-[11px]">&gt;</kbd> commands right inside Beam.
             </p>
           </div>
 
-          <BentoGrid />
+          <div className="card-paper grid grid-cols-1 gap-5 rounded-2xl p-4 sm:p-6 lg:grid-cols-12 lg:items-stretch">
+            <div className="lg:col-span-5">
+              <div className="flex h-full flex-col gap-1.5 rounded-xl border border-hairline bg-paper p-2">
+                {FEATURE_WALKTHROUGHS.map((feature) => {
+                  const isActive = activeFeatureView === feature.id;
+                  return (
+                    <button
+                      key={feature.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => handleSelectFeature(feature.id)}
+                      className={`group relative flex w-full flex-col rounded-lg border px-4 py-3 text-left transition-all duration-150 ${
+                        isActive
+                          ? 'border-hairline bg-surface shadow-[0_1px_2px_rgba(28,29,34,0.04)]'
+                          : 'border-transparent bg-transparent hover:bg-hover'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-[14.5px] font-bold text-ink">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                              isActive ? 'bg-ink' : 'bg-bevel group-hover:bg-muted'
+                            }`}
+                          />
+                          {feature.title}
+                        </span>
+                        <span className="kbd-cap text-[10.5px] text-muted">
+                          {feature.shortcut}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 pl-3.5 text-[13px] leading-relaxed text-muted">
+                        {feature.summary}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="dot-grid-bg flex h-full min-h-[420px] items-center justify-center overflow-x-auto rounded-xl border border-hairline bg-paper/80 p-3 sm:p-4">
+                <div className="mx-auto flex min-w-[600px] justify-center">
+                  <BeamShell
+                    layout="hero"
+                    initialOpen
+                    frameless
+                    bindGlobalHotkeys={false}
+                    externalView={activeFeatureView}
+                    externalTrigger={trigger}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Section 3: Local-First Trust Strip */}
@@ -140,7 +203,7 @@ export default function HomePage() {
               </span>
               <h2 className="mt-1.5 text-[28px] font-bold">How Beam works</h2>
               <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">
-                Placement, alert queuing, file references, and OAuth.
+                Quick answers on the command bar, alerts, file references, and privacy.
               </p>
             </div>
 
@@ -172,8 +235,8 @@ export default function HomePage() {
               <StarLogo size={42} variant="b" interactive happyBlink={bottomDownloadHover} />
               <h2 className="mt-4 text-[28px] font-bold sm:text-[32px]">get beam.</h2>
               <p className="mt-2.5 max-w-md text-[14.5px] leading-relaxed text-muted">
-                Per-user Windows 11 installer with automatic updates and local SQLite + DPAPI
-                storage.
+                Lightweight Windows 11 desktop app with automatic updates, encrypted local storage,
+                and zero background accounts.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">

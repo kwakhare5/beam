@@ -30,6 +30,9 @@ import {
   snoozeActiveAlert,
   toLocalDateKey,
   togglePinClipboardItem,
+  listQuickCommands,
+  parseQuickCommand,
+  searchAllBeamItems,
 } from '../index.ts';
 import type {
   ClipboardItem,
@@ -396,4 +399,96 @@ test('formatters: formats bytes, clocks, durations, dates, and URL hostnames', (
 
   assert.equal(extractUrlHostname('https://www.github.com/kwakhare/Beam'), 'github.com');
   assert.equal(extractUrlHostname('plain text note'), null);
+});
+
+test('search-commands: parses > quick commands and returns suggestions', () => {
+  assert.deepEqual(parseQuickCommand('> timer 25m'), {
+    kind: 'timer',
+    seconds: 1500,
+    label: '25m timer',
+  });
+  assert.deepEqual(parseQuickCommand('> 10m'), {
+    kind: 'timer',
+    seconds: 600,
+    label: '10m timer',
+  });
+  assert.deepEqual(parseQuickCommand('> timer 45s'), {
+    kind: 'timer',
+    seconds: 45,
+    label: '45s timer',
+  });
+  assert.deepEqual(parseQuickCommand('> quiet'), { kind: 'toggle_quiet' });
+  assert.deepEqual(parseQuickCommand('> clear shelf'), { kind: 'clear_shelf' });
+  assert.deepEqual(parseQuickCommand('> settings'), { kind: 'open_settings' });
+  assert.deepEqual(parseQuickCommand('> test alert'), { kind: 'test_alert' });
+  assert.equal(parseQuickCommand('meeting'), null);
+
+  const allSuggestions = listQuickCommands('>');
+  assert.ok(allSuggestions.length >= 5);
+  const timerSuggestions = listQuickCommands('> tim');
+  assert.equal(timerSuggestions[0].id, 'timer');
+});
+
+test('search-commands: searches globally across calendar, clips, files, and music', () => {
+  const hits = searchAllBeamItems('beam', {
+    events: [
+      {
+        id: 'e1',
+        accountEmail: 'a@b.com',
+        calendarName: 'work',
+        title: 'Beam Sync',
+        startIso: '2026-12-18T12:00:00.000Z',
+        endIso: '2026-12-18T12:30:00.000Z',
+        hangoutLink: 'https://meet.google.com/abc-defg-hij',
+        colorHex: '#286EF9',
+      },
+    ],
+    shelfItems: [
+      {
+        id: 's1',
+        path: 'D:\\Beam\\spec.pdf',
+        name: 'beam-spec.pdf',
+        sizeBytes: 1024,
+        isDir: false,
+        missing: false,
+        addedAtMs: 1000,
+      },
+    ],
+    downloads: [
+      {
+        id: 'd1',
+        fileName: 'beam-setup.exe',
+        path: 'C:\\Downloads\\beam-setup.exe',
+        sizeBytes: 2048,
+        downloadedAtMs: 2000,
+        sourceDomain: 'github.com',
+        category: 'Installer',
+      },
+    ],
+    clipboardItems: [
+      {
+        id: 'c1',
+        kind: 'text',
+        content: 'git status',
+        sourceApp: 'Terminal',
+        sourceColor: '#1C1D22',
+        pinned: false,
+        createdAtMs: 3000,
+      },
+    ],
+    tracks: [
+      {
+        id: 't1',
+        title: 'Midnight City',
+        artist: 'M83',
+        sourceApp: 'Spotify',
+      },
+    ],
+  });
+
+  assert.deepEqual(
+    hits.map((h) => h.category),
+    ['calendar', 'shelf', 'download']
+  );
+  assert.equal(hits[0].title, 'Beam Sync');
 });

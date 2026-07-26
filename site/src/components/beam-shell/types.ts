@@ -1,7 +1,7 @@
 import type { BeamSettings } from '@core/index.ts';
 
 export type BeamView =
-  | 'home'
+  | 'today'
   | 'calendar'
   | 'files'
   | 'clipboard'
@@ -23,18 +23,8 @@ export interface ViewKeyboardAdapter {
   onExecute: (index: number, opts: { shiftKey: boolean }) => void;
 }
 
-export type OverviewWidgetId =
-  | 'calendar'
-  | 'timer'
-  | 'music'
-  | 'shelf'
-  | 'clipboard';
-
-export type OverviewWidgetMode = 'active' | 'pinned' | 'hidden';
-export type OverviewWidgetSpan = 1 | 2;
-
-export interface OverviewWidgetConfig {
-  id: OverviewWidgetId;
-  mode: OverviewWidgetMode;
-  span: OverviewWidgetSpan;
+export interface ConnectedAccountsState {
+  calendarConnected: boolean;
+  spotifyConnected: boolean;
+  launchAtStartup: boolean;
 }

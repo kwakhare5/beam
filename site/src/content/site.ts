@@ -1,108 +1,110 @@
+import type { BeamView } from '../components/beam-shell/types';
+
 export const SITE_URL = 'https://usebeam.app';
 export const SITE_TITLE = 'beam — Floating command pill for Windows 11.';
 export const SITE_DESCRIPTION =
-  'Google Calendar with Time-to-Leave and queued alerts, Spotify & Now Playing, restart-proof file shelf, searchable clipboard history, and source-grouped downloads.';
+  'Calendar with meeting and leave alerts, Spotify and Now Playing controls, a restart-proof file shelf, searchable clipboard history, and source-grouped downloads—one Alt + Space away.';
 
 export const RELEASE_URL = 'https://github.com/kwakhare/Beam/releases/latest';
 export const REPO_URL = 'https://github.com/kwakhare/Beam';
 export const DOWNLOAD_URL = RELEASE_URL;
 
-export interface BentoFeature {
-  id: string;
-  eyebrow: string;
+export interface FeatureWalkthrough {
+  id: BeamView;
   title: string;
   summary: string;
+  shortcut: string;
 }
 
-export const BENTO_FEATURES: BentoFeature[] = [
+export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
   {
-    id: 'calendar',
-    eyebrow: 'Calendar',
-    title: 'Events, Join links & queued alerts',
+    id: 'today',
+    title: 'Today & Quick Timer',
     summary:
-      'Personal and work Google Calendars in one view. Auto-detects Meet, Zoom, and Teams links and shows one alert at a time instead of stacking.',
+      'See your next meeting, active music, recent files, and a sleep-safe countdown timer in one calm view.',
+    shortcut: '> timer 25m',
   },
   {
-    id: 'ttl',
-    eyebrow: 'Time-to-Leave',
-    title: 'Leave alerts & quick timers',
+    id: 'calendar',
+    title: 'Calendar & Leave Alerts',
     summary:
-      'Calculates travel time for physical addresses with a lead buffer, plus sleep-safe countdown timers.',
+      'Personal and work Google Calendars together, with one-click Meet, Zoom, or Teams links and timely alerts to leave.',
+    shortcut: 'Ctrl + 2',
+  },
+  {
+    id: 'files',
+    title: 'Shelf & Downloads',
+    summary:
+      'Keep files handy across restarts without duplicating them, alongside recent downloads grouped by the website they came from.',
+    shortcut: 'Ctrl + 3',
   },
   {
     id: 'clipboard',
-    eyebrow: 'Clipboard History',
-    title: 'Searchable history with source & age',
+    title: 'Clipboard History',
     summary:
-      'Tracks text, links, and copied files with source app and age. Pin favorites and paste right back.',
+      'Search everything you have copied—text, links, and files—see where and when you copied it, pin favorites, and paste right back.',
+    shortcut: 'Ctrl + 4',
   },
   {
-    id: 'spotify',
-    eyebrow: 'Spotify & Now Playing',
-    title: 'Control any player or play Spotify',
+    id: 'music',
+    title: 'Music & Spotify',
     summary:
-      'Windows SMTC controls play/pause, skip, and seek for any app. Connect Spotify to play tracks directly.',
-  },
-  {
-    id: 'shelf-downloads',
-    eyebrow: 'Shelf & Downloads',
-    title: 'Survives restarts. Grouped by source.',
-    summary:
-      'Stash files across restarts, copy all in one go, or drag out anywhere. Downloads group by origin domain.',
+      'Play, pause, skip, and scrub any audio playing on Windows, or connect Spotify to search and play tracks directly.',
+    shortcut: 'Ctrl + 5',
   },
 ];
 
 export const TRUST_POINTS = [
   {
     title: 'Zero Beam servers',
-    body: 'Google Calendar and Spotify authenticate directly from your PC via desktop PKCE OAuth.',
+    body: 'Google Calendar and Spotify connect directly from your Windows PC—never through a Beam backend.',
   },
   {
-    title: 'Local SQLite + DPAPI',
-    body: 'Shelf paths and clipboard history stay in local SQLite; tokens encrypt via Windows DPAPI.',
+    title: 'Encrypted on your PC',
+    body: 'Your shelf, clipboard history, and sign-in tokens stay in local storage protected by Windows encryption.',
   },
   {
     title: 'Password-app guards',
-    body: 'Skips Windows clipboard exclusion flags and blocks password managers automatically.',
+    body: 'Automatically skips sensitive clipboard entries and blocks password managers so secrets stay out of history.',
   },
   {
-    title: 'Pill-first footprint',
-    body: 'Rests 12px above the Windows 11 taskbar, hides on fullscreen apps, and opens on click.',
+    title: 'Out of your way',
+    body: 'Rests quietly as a compact pill above the taskbar, hides during fullscreen apps, and opens when you call it.',
   },
 ];
 
 export const FAQ_ITEMS = [
   {
-    q: 'Why does Beam start as a small pill at the bottom?',
-    a: 'Resting 12px above the centered Windows 11 taskbar stays out of browser tabs and title bars. Click the pill or press Alt + Space when you need it, then click outside or Esc to collapse.',
+    q: 'How does Beam stay out of the way while I work?',
+    a: 'Beam rests as a slim pill just above your centered Windows 11 taskbar, clear of browser tabs and window title bars. Click the pill or press Alt + Space to open the 600px adaptive panel, search across everything, or run a > command—then press Esc or click outside to collapse.',
+  },
+  {
+    q: 'Why does Beam have single-level tabs instead of nested menus?',
+    a: 'Every tool—Today, Calendar, Files, Clipboard, and Music—lives one click or shortcut away along the top tab strip, while the global Search & > Command bar lets you filter or trigger actions from anywhere without hunting through sub-menus.',
   },
   {
     q: 'What does "alerts that queue instead of stacking" mean?',
-    a: 'If a timer ends alongside a Time-to-Leave or meeting alert, Beam shows only the highest-priority alert on the pill. Dismissing or snoozing promotes the next alert cleanly.',
+    a: 'If a timer ends while a meeting or Time-to-Leave reminder arrives, Beam displays only the single most urgent alert on the pill. Dismissing or snoozing cleanly promotes the next reminder instead of flooding your screen.',
   },
   {
     q: 'Does Shelf duplicate my files on disk?',
-    a: 'No. Beam stores file paths only in local SQLite across restarts (0 MB duplication) and flags moved or deleted originals as Missing.',
+    a: 'No. Beam keeps references to your existing files across restarts with zero extra disk space used, and clearly marks an item if the original file is moved or deleted.',
   },
   {
     q: 'How does Beam group downloads by where they came from?',
-    a: 'Windows browsers stamp an NTFS Zone.Identifier stream on downloads. Beam reads that local metadata—with no browser extension—to group by github.com, drive.google.com, or discord.com.',
+    a: 'Windows browsers save the source website with each downloaded file. Beam reads that built-in Windows tag locally—with no browser extension required—to group downloads under sites like github.com, drive.google.com, or discord.com.',
   },
   {
     q: 'Do I need Spotify Premium?',
-    a: 'Universal Now Playing controls work for any media app with no account via Windows SMTC. Searching and playing specific tracks via the Spotify Web API requires Spotify Premium.',
-  },
-  {
-    q: 'Why is the open panel 620px × 360px?',
-    a: 'Keeping one consistent 620px × 360px frame with a slim left icon rail prevents jumping between views while giving Calendar, paired Files, and Clipboard plenty of breathing room with zero filename truncation.',
+    a: 'Universal playback controls work for any media app on Windows without an account. Searching and starting specific tracks directly through Spotify requires a Spotify Premium account.',
   },
 ];
 
 export const DOWNLOAD_SPECS = [
   { label: 'OS', value: 'Windows 11 (x64)' },
-  { label: 'DPI Scaling', value: '100% – 150%+' },
-  { label: 'Theme', value: 'Light Hardware Paper' },
-  { label: 'Memory Target', value: '< 180 MB combined' },
-  { label: 'Storage', value: 'Local SQLite + DPAPI' },
-  { label: 'Backend', value: 'None (Direct PKCE)' },
+  { label: 'Display', value: 'DPI aware (100% – 150%+)' },
+  { label: 'Panel Frame', value: '600px adaptive Hardware Paper' },
+  { label: 'Shortcut', value: 'Alt + Space · > Commands' },
+  { label: 'Storage', value: 'Local SQLite + Windows DPAPI' },
+  { label: 'Backend', value: 'None (Direct desktop sign-in)' },
 ];

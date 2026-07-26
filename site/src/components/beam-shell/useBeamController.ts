@@ -7,6 +7,7 @@ import {
   dismissActiveAlert,
   enqueueAlert,
   getActiveAlert,
+  parseQuickCommand,
   snoozeActiveAlert,
   type AlertKind,
   type BeamSettings,
@@ -15,6 +16,7 @@ import {
   type DownloadItem,
   type PillMode,
   type QueuedAlert,
+  type QuickCommandAction,
   type ShelfItem,
 } from '@core/index.ts';
 import { playBeamChime } from '../../lib/chime';
@@ -24,6 +26,7 @@ import {
   buildSeedClipboardItems,
   buildSeedDownloads,
   DEFAULT_BEAM_SETTINGS,
+  DEFAULT_CONNECTED_ACCOUNTS,
   filesToShelfItems,
   SEED_ANCHOR_MS,
   SEED_MUSIC_TRACKS,
@@ -33,12 +36,13 @@ import {
 import type {
   ActiveTimerState,
   BeamView,
+  ConnectedAccountsState,
   PillAnchor,
   ViewKeyboardAdapter,
 } from './types';
 
 const VALID_VIEW_IDS = new Set<string>([
-  'home',
+  'today',
   'calendar',
   'files',
   'clipboard',
@@ -47,35 +51,50 @@ const VALID_VIEW_IDS = new Set<string>([
 ]);
 
 const VIEW_ORDER: BeamView[] = [
-  'home',
+  'today',
   'calendar',
   'files',
   'clipboard',
   'music',
-  'settings',
 ];
+
+export interface UseBeamControllerOptions {
+  layout: 'hero' | 'sandbox';
+  shellRef: React.RefObject<HTMLDivElement | null>;
+  initialOpen?: boolean;
+  externalView?: BeamView | null;
+  externalTrigger?: number;
+  bindGlobalHotkeys?: boolean;
+}
 
 /**
  * Deep state controller for `<BeamShell />`: owns clock heartbeat, timer,
- * media playback, alert queue, shelf persistence, and keyboard shortcuts.
+ * media playback, alert queue, shelf persistence, global search/commands,
+ * connected accounts, and keyboard shortcuts.
  */
 export function useBeamController({
   layout,
   shellRef,
-}: {
-  layout: 'hero' | 'sandbox';
-  shellRef: React.RefObject<HTMLDivElement | null>;
-}) {
+  initialOpen = false,
+  externalView = null,
+  externalTrigger = 0,
+  bindGlobalHotkeys = true,
+}: UseBeamControllerOptions) {
   const [hydrated, setHydrated] = useState(false);
   const [nowMs, setNowMs] = useState<number>(SEED_ANCHOR_MS);
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [activeView, setActiveView] = useState<BeamView>('home');
+  const [panelOpen, setPanelOpen] = useState(initialOpen);
+  const [activeView, setActiveView] = useState<BeamView>('today');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [focusSearchTrigger, setFocusSearchTrigger] = useState(0);
   const [selectedRowIndex, setSelectedRowIndex] = useState(0);
   const [keyboardNavActive, setKeyboardNavActive] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [quietMode, setQuietMode] = useState(false);
   const [autoFaded, setAutoFaded] = useState(false);
   const [settings, setSettings] = useState<BeamSettings>(DEFAULT_BEAM_SETTINGS);
+  const [accounts, setAccounts] = useState<ConnectedAccountsState>(
+    DEFAULT_CONNECTED_ACCOUNTS
+  );
   const [dragPreviewAnchor, setDragPreviewAnchor] = useState<PillAnchor | null>(null);
   const [flashMessage, setFlashMessage] = useState<string | null>(null);
   const [shelfBadgeActive, setShelfBadgeActive] = useState(false);
@@ -106,11 +125,14 @@ export function useBeamController({
     running: false,
   });
 
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const soundEnabledRef = useRef(soundEnabled);
+  const keyboardNavActiveRef = useRef(keyboardNavActive);
   const lastChimedAlertIdRef = useRef<string | null>(null);
   const completedTimerDeadlineRef = useRef<number | null>(null);
   const keyboardAdapterRef = useRef<ViewKeyboardAdapter | null>(null);
   soundEnabledRef.current = soundEnabled;
+  keyboardNavActiveRef.current = keyboardNavActive;
 
   const registerViewKeyboard = useCallback((adapter: ViewKeyboardAdapter | null) => {
     keyboardAdapterRef.current = adapter;
@@ -147,13 +169,26 @@ export function useBeamController({
 
     const params = new URLSearchParams(window.location.search);
     const viewParam = params.get('view');
-    if (viewParam && VALID_VIEW_IDS.has(viewParam)) {
+    if (viewParam === 'home') {
+      setActiveView('today');
+      setPanelOpen(true);
+    } else if (viewParam && VALID_VIEW_IDS.has(viewParam)) {
       setActiveView(viewParam as BeamView);
       setPanelOpen(true);
     }
 
     setHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!externalView) return;
+    setAutoFaded(false);
+    setSearchQuery('');
+    setActiveView(externalView);
+    setSelectedRowIndex(0);
+    setKeyboardNavActive(false);
+    setPanelOpen(true);
+  }, [externalView, externalTrigger]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -326,26 +361,36 @@ export function useBeamController({
     });
   }, [flashPill]);
 
-  const handleStartTimer = useCallback(
-    (minutes: number = 25) => {
+  const startTimer = useCallback(
+    (minutes: number = 25, label?: string) => {
       const secs = Math.max(1, Math.round(minutes * 60));
       const deadlineMs = Date.now() + secs * 1000;
       completedTimerDeadlineRef.current = null;
+      const resolvedLabel = label?.trim() || 'Focus';
       setTimer({
-        label: 'Focus',
+        label: resolvedLabel,
         remainingSec: secs,
         totalSec: secs,
         running: true,
         deadlineMs,
       });
       setPanelOpen(false);
-      flashPill(`${minutes}m timer`);
+      flashPill(
+        minutes < 1 ? `${secs}s timer` : `${Math.round(minutes * 10) / 10}m timer`
+      );
     },
     [flashPill]
   );
 
   const navigateView = useCallback((view: BeamView) => {
+    setSearchQuery('');
     setActiveView(view);
+    setSelectedRowIndex(0);
+    setKeyboardNavActive(false);
+  }, []);
+
+  const updateSearchQuery = useCallback((next: string) => {
+    setSearchQuery(next);
     setSelectedRowIndex(0);
     setKeyboardNavActive(false);
   }, []);
@@ -354,49 +399,165 @@ export function useBeamController({
     (shiftKey: boolean) => {
       const adapter = keyboardAdapterRef.current;
       if (!adapter || adapter.rowCount <= 0) return;
-      const clampedIndex = Math.min(selectedRowIndex, adapter.rowCount - 1);
+      const clampedIndex = Math.max(
+        0,
+        Math.min(selectedRowIndex, adapter.rowCount - 1)
+      );
       adapter.onExecute(clampedIndex, { shiftKey });
     },
     [selectedRowIndex]
   );
 
+  const executeCommandAction = useCallback(
+    (action: QuickCommandAction) => {
+      switch (action.kind) {
+        case 'timer':
+          setSearchQuery('');
+          startTimer(action.seconds / 60, action.label);
+          return;
+        case 'toggle_quiet':
+          setSearchQuery('');
+          handleToggleQuietMode();
+          setPanelOpen(false);
+          return;
+        case 'clear_shelf':
+          setSearchQuery('');
+          setShelfItems(clearShelf());
+          setShelfBadgeActive(false);
+          flashPill('Shelf cleared');
+          return;
+        case 'open_settings':
+          navigateView('settings');
+          return;
+        case 'test_alert':
+          setSearchQuery('');
+          triggerTestAlerts('time_to_leave');
+          return;
+      }
+    },
+    [startTimer, handleToggleQuietMode, flashPill, navigateView, triggerTestAlerts]
+  );
+
+  const clearClipboardHistory = useCallback(() => {
+    setClipboardItems([]);
+    flashPill('Clipboard cleared');
+  }, [flashPill]);
+
+  const connectCalendar = useCallback(() => {
+    setAccounts((prev) => ({ ...prev, calendarConnected: true }));
+    flashPill('Google Calendar connected');
+  }, [flashPill]);
+
+  const connectSpotify = useCallback(() => {
+    setAccounts((prev) => ({ ...prev, spotifyConnected: true }));
+    flashPill('Spotify connected');
+  }, [flashPill]);
+
   useEffect(() => {
+    if (!bindGlobalHotkeys) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && e.code === 'Space') {
         e.preventDefault();
         setAutoFaded(false);
         setKeyboardNavActive(false);
-        setPanelOpen((open) => !open);
+        setPanelOpen((open) => {
+          const next = !open;
+          if (next) {
+            setFocusSearchTrigger((n) => n + 1);
+          }
+          return next;
+        });
         return;
       }
       if (!panelOpen) return;
 
       if (e.key === 'Escape') {
         e.preventDefault();
+        if (searchQuery.trim().length > 0) {
+          setSearchQuery('');
+          setSelectedRowIndex(0);
+          setKeyboardNavActive(false);
+          return;
+        }
         setKeyboardNavActive(false);
         setPanelOpen(false);
         return;
       }
-      if (e.ctrlKey && e.key >= '1' && e.key <= '6') {
+
+      if (e.ctrlKey && !e.altKey && !e.metaKey && e.key >= '1' && e.key <= '5') {
         e.preventDefault();
         const nextView = VIEW_ORDER[Number(e.key) - 1];
         if (nextView) navigateView(nextView);
         return;
       }
+
+      if (e.ctrlKey && !e.altKey && !e.metaKey && e.key === ',') {
+        e.preventDefault();
+        navigateView('settings');
+        return;
+      }
+
+      const target = e.target as HTMLElement | null;
+      const isSearchInput = Boolean(
+        searchInputRef.current && target === searchInputRef.current
+      );
+      const isOtherFormField =
+        !isSearchInput && Boolean(target?.closest('input, textarea, select'));
+
+      if (e.key === '/' && !e.ctrlKey && !e.altKey && !e.metaKey && !isSearchInput && !isOtherFormField) {
+        e.preventDefault();
+        setFocusSearchTrigger((n) => n + 1);
+        return;
+      }
+
       if (e.key === 'ArrowDown') {
+        if (isOtherFormField) return;
         const rowCount = keyboardAdapterRef.current?.rowCount ?? 0;
         if (rowCount <= 0) return;
         e.preventDefault();
-        setKeyboardNavActive(true);
-        setSelectedRowIndex((i) => Math.min(i + 1, rowCount - 1));
+        if (!keyboardNavActiveRef.current) {
+          setKeyboardNavActive(true);
+          setSelectedRowIndex(0);
+        } else {
+          setSelectedRowIndex((i) => Math.min(i + 1, rowCount - 1));
+        }
       } else if (e.key === 'ArrowUp') {
+        if (isOtherFormField) return;
         const rowCount = keyboardAdapterRef.current?.rowCount ?? 0;
         if (rowCount <= 0) return;
         e.preventDefault();
-        setKeyboardNavActive(true);
-        setSelectedRowIndex((i) => Math.max(0, i - 1));
+        if (!keyboardNavActiveRef.current) {
+          setKeyboardNavActive(true);
+          setSelectedRowIndex(0);
+        } else {
+          setSelectedRowIndex((i) => Math.max(0, i - 1));
+        }
       } else if (e.key === 'Enter') {
-        const target = e.target as HTMLElement | null;
+        if (isSearchInput) {
+          const trimmed = searchQuery.trim();
+          const rowCount = keyboardAdapterRef.current?.rowCount ?? 0;
+          if (trimmed.startsWith('>')) {
+            if (rowCount > 0) {
+              e.preventDefault();
+              executeSelectedRow(e.shiftKey);
+              return;
+            }
+            const parsed = parseQuickCommand(trimmed);
+            if (parsed) {
+              e.preventDefault();
+              executeCommandAction(parsed);
+            }
+            return;
+          }
+          if (trimmed.length > 0 || keyboardNavActiveRef.current) {
+            if (rowCount > 0) {
+              e.preventDefault();
+              executeSelectedRow(e.shiftKey);
+            }
+          }
+          return;
+        }
+
         if (target?.closest('button, a, input, textarea, select')) return;
         const rowCount = keyboardAdapterRef.current?.rowCount ?? 0;
         if (rowCount <= 0) return;
@@ -406,7 +567,14 @@ export function useBeamController({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [panelOpen, navigateView, executeSelectedRow]);
+  }, [
+    bindGlobalHotkeys,
+    panelOpen,
+    searchQuery,
+    navigateView,
+    executeSelectedRow,
+    executeCommandAction,
+  ]);
 
   useEffect(() => {
     if (!panelOpen) return;
@@ -434,7 +602,7 @@ export function useBeamController({
           ? 'music'
           : pillMode === 'shelf_badge'
             ? 'files'
-            : 'home';
+            : 'today';
     navigateView(contextualView);
     setPanelOpen(true);
   }, [navigateView, panelOpen, pillMode]);
@@ -496,10 +664,17 @@ export function useBeamController({
     setPanelOpen,
     activeView,
     navigateView,
-    selectedRowIndex: keyboardNavActive ? selectedRowIndex : -1,
+    searchQuery,
+    setSearchQuery: updateSearchQuery,
+    searchInputRef,
+    focusSearchTrigger,
+    triggerSearchFocus: () => setFocusSearchTrigger((n) => n + 1),
+    selectedRowIndex:
+      searchQuery.trim().length > 0 || keyboardNavActive ? selectedRowIndex : -1,
     clearKeyboardNav: () => setKeyboardNavActive(false),
     registerViewKeyboard,
     executeSelectedRow,
+    executeCommandAction,
     soundEnabled,
     setSoundEnabled,
     quietMode,
@@ -507,6 +682,11 @@ export function useBeamController({
     setAutoFaded,
     settings,
     setSettings,
+    accounts,
+    setAccounts,
+    connectCalendar,
+    connectSpotify,
+    clearClipboardHistory,
     dragPreviewAnchor,
     setDragPreviewAnchor,
     flashMessage,
@@ -551,7 +731,7 @@ export function useBeamController({
         deadlineMs: undefined,
       }));
     },
-    startTimer: handleStartTimer,
+    startTimer,
     shelfItems,
     setShelfItems,
     clipboardItems,

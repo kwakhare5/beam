@@ -81,6 +81,16 @@ export function buildSeedCalendarEvents(baseDate: Date = new Date(SEED_ANCHOR_MS
       location: 'https://teams.microsoft.com/l/meetup-join/beam-critique',
       colorHex: '#286EF9',
     },
+    {
+      id: 'evt-retro',
+      accountEmail: 'karan@beamapp.dev',
+      calendarName: 'work',
+      title: 'Weekly Release Check-in',
+      startIso: toLocalDayIso(baseDate, 3, 15, 0),
+      endIso: toLocalDayIso(baseDate, 3, 15, 30),
+      hangoutLink: 'https://meet.google.com/beam-release-check',
+      colorHex: '#286EF9',
+    },
   ];
 }
 
@@ -290,6 +300,12 @@ export const DEFAULT_BEAM_SETTINGS: BeamSettings = {
   quietFadeSeconds: 5,
   restAnchor: 'bottom-center',
   blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
+};
+
+export const DEFAULT_CONNECTED_ACCOUNTS = {
+  calendarConnected: true,
+  spotifyConnected: true,
+  launchAtStartup: false,
 };
 
 /** Converts dropped or picked browser File objects into ShelfItem entries. */

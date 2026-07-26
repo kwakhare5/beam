@@ -1,8 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { BrandLockup } from '../../components/brand';
 import { BeamShell } from '../../components/beam-shell/BeamShell';
+import { BrandLockup } from '../../components/brand';
 
 export const metadata = {
   title: 'App',
@@ -24,11 +24,16 @@ export default function AppPage() {
         </Link>
       </header>
 
-      <main id="content" className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-5">
-        <BeamShell layout="sandbox" />
+      <main
+        id="content"
+        className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-5"
+      >
+        <BeamShell layout="sandbox" initialOpen />
 
         <p className="mt-2.5 text-center text-[11px] text-muted">
-          <kbd className="kbd-cap text-[10px]">Ctrl + 1–6</kbd> views ·{' '}
+          <kbd className="kbd-cap text-[10px]">/</kbd> Search &amp;{' '}
+          <kbd className="kbd-cap text-[10px]">&gt;</kbd> Commands ·{' '}
+          <kbd className="kbd-cap text-[10px]">Ctrl + 1–5</kbd> tabs ·{' '}
           <kbd className="kbd-cap text-[10px]">↑ / ↓</kbd> +{' '}
           <kbd className="kbd-cap text-[10px]">Enter</kbd> act ·{' '}
           <kbd className="kbd-cap text-[10px]">Esc</kbd> collapse · Right-click pill
