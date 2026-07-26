@@ -50,6 +50,7 @@ interface BeamPillProps {
   // Shelf props
   shelfItems: ShelfItem[];
   onDropFilesOnPill?: (files: FileList) => void;
+  onDropDownloadOnPill?: (dlId: string) => void;
   // Hover upcoming summary, context menu & magnetic drag-snap
   nextEventSummary?: string | null;
   quietMode?: boolean;
@@ -105,6 +106,7 @@ export function BeamPill({
   timer,
   shelfItems,
   onDropFilesOnPill,
+  onDropDownloadOnPill,
   nextEventSummary,
   quietMode = false,
   anchor = 'bottom-center',
@@ -242,17 +244,22 @@ export function BeamPill({
           setMenuOpen((open) => !open);
         }}
         onDragOver={(e) => {
-          if (!onDropFilesOnPill) return;
+          if (!onDropFilesOnPill && !onDropDownloadOnPill) return;
           e.preventDefault();
           setDragOver(true);
         }}
         onDragLeave={() => setDragOver(false)}
         onDrop={(e) => {
-          if (!onDropFilesOnPill) return;
+          if (!onDropFilesOnPill && !onDropDownloadOnPill) return;
           e.preventDefault();
           e.stopPropagation();
           setDragOver(false);
-          if (e.dataTransfer?.files?.length) {
+          const dlId = e.dataTransfer?.getData('application/x-beam-download-id');
+          if (dlId && onDropDownloadOnPill) {
+            onDropDownloadOnPill(dlId);
+            return;
+          }
+          if (e.dataTransfer?.files?.length && onDropFilesOnPill) {
             onDropFilesOnPill(e.dataTransfer.files);
           }
         }}
@@ -271,7 +278,7 @@ export function BeamPill({
             : onDragSnap
               ? 'cursor-grab transition-all duration-150'
               : 'cursor-pointer transition-all duration-150'
-        } ${dragOver ? 'border-dashed border-ink bg-paper px-4' : ''} ${
+        } ${dragOver ? 'border-dashed border-gold bg-paper px-4 ring-2 ring-gold/25' : ''} ${
           isQuiet ? 'opacity-60 hover:opacity-100' : 'opacity-90 hover:opacity-100'
         }`}
       >
@@ -306,7 +313,7 @@ export function BeamPill({
                 className="h-1.5 w-1.5 shrink-0 rounded-full"
                 style={{ backgroundColor: urgencyDotColor }}
               />
-              <span className="max-w-[185px] truncate font-medium text-ink">
+              <span className="max-w-[235px] truncate font-medium text-ink">
                 {activeAlert.title}
               </span>
               {totalAlerts > 1 && (
@@ -387,7 +394,7 @@ export function BeamPill({
         )}
 
         {!dragOver && !flashMessage && mode === 'now_playing' && (
-          <div className="hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               data-pill-action="true"

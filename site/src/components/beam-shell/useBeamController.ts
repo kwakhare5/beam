@@ -34,7 +34,6 @@ import type {
   ActiveTimerState,
   BeamView,
   PillAnchor,
-  QuickCommand,
   ViewKeyboardAdapter,
 } from './types';
 
@@ -56,63 +55,28 @@ const VIEW_ORDER: BeamView[] = [
   'settings',
 ];
 
-const QUICK_COMMANDS: QuickCommand[] = [
-  { id: 'timer', syntax: '> timer 25m', label: 'Start 25m Timer', minutes: 25 },
-  { id: 'test_alert', syntax: '> test alert', label: 'Test Alert Queue' },
-  { id: 'quiet', syntax: '> quiet', label: 'Toggle Quiet Mode' },
-  { id: 'settings', syntax: '> settings', label: 'Open Settings' },
-  { id: 'clear_shelf', syntax: '> clear shelf', label: 'Clear Shelf' },
-];
-
-function matchQuickCommand(raw: string): QuickCommand | null {
-  const trimmed = raw.trim().toLowerCase();
-  if (!trimmed.startsWith('>')) return null;
-  const query = trimmed.slice(1).trim();
-  if (!query) return null;
-
-  const timerMatch = query.match(/^timer(?:\s+(\d+)\s*m?)?$/i);
-  if (timerMatch) {
-    const mins = timerMatch[1] ? Math.min(180, Math.max(1, Number(timerMatch[1]))) : 25;
-    return {
-      id: 'timer',
-      syntax: `> timer ${mins}m`,
-      label: `Start ${mins}m Timer`,
-      minutes: mins,
-    };
-  }
-
-  return (
-    QUICK_COMMANDS.find((c) => c.syntax.slice(2) === query) ??
-    QUICK_COMMANDS.find((c) => c.syntax.slice(2).startsWith(query)) ??
-    QUICK_COMMANDS.find((c) => c.syntax.slice(2).includes(query)) ??
-    null
-  );
-}
-
 /**
  * Deep state controller for `<BeamShell />`: owns clock heartbeat, timer,
- * media playback, alert queue, shelf persistence, keyboard shortcuts, and `>` commands.
+ * media playback, alert queue, shelf persistence, and keyboard shortcuts.
  */
 export function useBeamController({
   layout,
   shellRef,
-  inputRef,
 }: {
   layout: 'hero' | 'sandbox';
   shellRef: React.RefObject<HTMLDivElement | null>;
-  inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
   const [hydrated, setHydrated] = useState(false);
   const [nowMs, setNowMs] = useState<number>(SEED_ANCHOR_MS);
   const [panelOpen, setPanelOpen] = useState(false);
   const [activeView, setActiveView] = useState<BeamView>('home');
   const [selectedRowIndex, setSelectedRowIndex] = useState(0);
+  const [keyboardNavActive, setKeyboardNavActive] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [quietMode, setQuietMode] = useState(false);
   const [autoFaded, setAutoFaded] = useState(false);
   const [settings, setSettings] = useState<BeamSettings>(DEFAULT_BEAM_SETTINGS);
   const [dragPreviewAnchor, setDragPreviewAnchor] = useState<PillAnchor | null>(null);
-  const [barInput, setBarInput] = useState('');
   const [flashMessage, setFlashMessage] = useState<string | null>(null);
   const [shelfBadgeActive, setShelfBadgeActive] = useState(false);
 
@@ -335,13 +299,6 @@ export function useBeamController({
     return `${hh}:${mm} ${upcoming.title}`;
   }, [events, nowMs]);
 
-  const isCommandInput = barInput.trim().startsWith('>');
-  const matchedCommand = useMemo(
-    () => (isCommandInput ? matchQuickCommand(barInput) : null),
-    [isCommandInput, barInput]
-  );
-  const filterQuery = isCommandInput ? '' : barInput;
-
   const triggerTestAlerts = useCallback((kind?: AlertKind) => {
     const now = Date.now();
     lastChimedAlertIdRef.current = null;
@@ -387,41 +344,11 @@ export function useBeamController({
     [flashPill]
   );
 
-  const executeQuickCommand = useCallback(
-    (cmd: QuickCommand) => {
-      setBarInput('');
-      switch (cmd.id) {
-        case 'timer':
-          handleStartTimer(cmd.minutes ?? 25);
-          break;
-        case 'quiet':
-          handleToggleQuietMode();
-          break;
-        case 'test_alert':
-          triggerTestAlerts('time_to_leave');
-          break;
-        case 'settings':
-          setActiveView('settings');
-          setSelectedRowIndex(0);
-          setPanelOpen(true);
-          break;
-        case 'clear_shelf':
-          setShelfItems(clearShelf());
-          flashPill('Shelf cleared');
-          break;
-      }
-    },
-    [handleStartTimer, handleToggleQuietMode, triggerTestAlerts, flashPill]
-  );
-
   const navigateView = useCallback((view: BeamView) => {
     setActiveView(view);
     setSelectedRowIndex(0);
+    setKeyboardNavActive(false);
   }, []);
-
-  useEffect(() => {
-    setSelectedRowIndex(0);
-  }, [filterQuery]);
 
   const executeSelectedRow = useCallback(
     (shiftKey: boolean) => {
@@ -438,14 +365,15 @@ export function useBeamController({
       if (e.altKey && e.code === 'Space') {
         e.preventDefault();
         setAutoFaded(false);
-        setPanelOpen(true);
-        window.setTimeout(() => inputRef.current?.focus(), 30);
+        setKeyboardNavActive(false);
+        setPanelOpen((open) => !open);
         return;
       }
       if (!panelOpen) return;
 
       if (e.key === 'Escape') {
         e.preventDefault();
+        setKeyboardNavActive(false);
         setPanelOpen(false);
         return;
       }
@@ -459,15 +387,16 @@ export function useBeamController({
         const rowCount = keyboardAdapterRef.current?.rowCount ?? 0;
         if (rowCount <= 0) return;
         e.preventDefault();
+        setKeyboardNavActive(true);
         setSelectedRowIndex((i) => Math.min(i + 1, rowCount - 1));
       } else if (e.key === 'ArrowUp') {
         const rowCount = keyboardAdapterRef.current?.rowCount ?? 0;
         if (rowCount <= 0) return;
         e.preventDefault();
+        setKeyboardNavActive(true);
         setSelectedRowIndex((i) => Math.max(0, i - 1));
-      } else if (e.key === 'Enter' && !isCommandInput) {
+      } else if (e.key === 'Enter') {
         const target = e.target as HTMLElement | null;
-        if (target === inputRef.current) return;
         if (target?.closest('button, a, input, textarea, select')) return;
         const rowCount = keyboardAdapterRef.current?.rowCount ?? 0;
         if (rowCount <= 0) return;
@@ -477,12 +406,14 @@ export function useBeamController({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [panelOpen, inputRef, navigateView, isCommandInput, executeSelectedRow]);
+  }, [panelOpen, navigateView, executeSelectedRow]);
 
   useEffect(() => {
     if (!panelOpen) return;
     const onDocPointerDown = (e: MouseEvent) => {
-      if (shellRef.current && !shellRef.current.contains(e.target as Node)) {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-demo-strip="true"]')) return;
+      if (shellRef.current && !shellRef.current.contains(target)) {
         setPanelOpen(false);
       }
     };
@@ -565,7 +496,8 @@ export function useBeamController({
     setPanelOpen,
     activeView,
     navigateView,
-    selectedRowIndex,
+    selectedRowIndex: keyboardNavActive ? selectedRowIndex : -1,
+    clearKeyboardNav: () => setKeyboardNavActive(false),
     registerViewKeyboard,
     executeSelectedRow,
     soundEnabled,
@@ -577,16 +509,11 @@ export function useBeamController({
     setSettings,
     dragPreviewAnchor,
     setDragPreviewAnchor,
-    barInput,
-    setBarInput,
-    isCommandInput,
-    matchedCommand,
-    filterQuery,
-    executeQuickCommand,
     flashMessage,
     flashPill,
     events,
     alerts,
+    activeAlert,
     pillMode,
     nextEventSummary,
     currentTrack,
@@ -645,6 +572,78 @@ export function useBeamController({
     },
     dismissAlert: () => {
       setAlerts((prev) => dismissActiveAlert(prev, Date.now()));
+    },
+    addSampleFileToShelf: () => {
+      const now = Date.now();
+      const sample: ShelfItem = {
+        id: `sample-${now}`,
+        path: 'C:\\Users\\karan\\Desktop\\beam-spec-v2.pdf',
+        name: 'beam-spec-v2.pdf',
+        sizeBytes: 1_420_800,
+        isDir: false,
+        missing: false,
+        addedAtMs: now,
+      };
+      setShelfItems((prev) => addShelfItems(prev, [sample]));
+      setShelfBadgeActive(true);
+      flashPill('Added beam-spec-v2.pdf');
+    },
+    addDownloadToShelfById: (dlId: string) => {
+      const match = downloads.find((d) => d.id === dlId);
+      if (!match) return;
+      const item: ShelfItem = {
+        id: `dl-shelf-${match.id}`,
+        path: match.path,
+        name: match.fileName,
+        sizeBytes: match.sizeBytes,
+        isDir: false,
+        missing: false,
+        addedAtMs: Date.now(),
+      };
+      setShelfItems((prev) => addShelfItems(prev, [item]));
+      setShelfBadgeActive(true);
+      flashPill(`Added ${match.fileName}`);
+    },
+    previewPillPreset: (
+      preset: 'idle' | 'now_playing' | 'timer' | 'alert_meeting' | 'alert_leave' | 'shelf_badge' | 'quiet'
+    ) => {
+      setAutoFaded(false);
+      setPanelOpen(false);
+      setAlertsTriggered(false);
+      setShelfBadgeActive(false);
+      setQuietMode(false);
+      setTimer((prev) => ({ ...prev, running: false, deadlineMs: undefined }));
+      setIsPlaying(false);
+
+      if (preset === 'now_playing') {
+        setHasActiveMedia(true);
+        setIsPlaying(true);
+      } else if (preset === 'timer') {
+        const secs = 25 * 60;
+        completedTimerDeadlineRef.current = null;
+        setTimer({
+          label: 'Focus',
+          remainingSec: secs,
+          totalSec: secs,
+          running: true,
+          deadlineMs: Date.now() + secs * 1000,
+        });
+      } else if (preset === 'alert_meeting' || preset === 'alert_leave') {
+        const now = Date.now();
+        lastChimedAlertIdRef.current = null;
+        const seeded = buildSeedAlerts(now).map((a) => {
+          if (preset === 'alert_leave' && a.id === 'alert-meet-sync') {
+            return { ...a, snoozedUntilMs: now + 10 * 60_000, status: 'queued' as const };
+          }
+          return a;
+        });
+        setAlerts(seeded);
+        setAlertsTriggered(true);
+      } else if (preset === 'shelf_badge') {
+        setShelfBadgeActive(true);
+      } else if (preset === 'quiet') {
+        setQuietMode(true);
+      }
     },
   };
 }
