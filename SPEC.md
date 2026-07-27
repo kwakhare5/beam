@@ -7,8 +7,8 @@ Beam is a local-first Windows 11 Electron desktop utility paired with a static N
 - **Electron Main Process (`src/main/`):** Window lifecycle, bottom-center taskbar anchoring & magnetic snap geometry, fullscreen auto-hide orchestration, global `Alt+Space` hotkey, system tray, SQLite persistence (`%APPDATA%\Beam\beam.db`), DPAPI token encryption (`safeStorage`), serverless PKCE loopback OAuth listener, Google Calendar sync, Spotify Connect API client, OSRM routing client, Downloads directory watcher, Alert Queue scheduler, and `BeamBridge` supervisor.
 - **Preload Bridge (`src/preload/`):** Strict `contextIsolation: true`, `nodeIntegration: false`, typed `window.beam` IPC surface.
 - **Renderer (`src/renderer/`):** Shared monochrome Hardware Paper UI (`<BeamShell />` + `src/components/ui/` primitives) with `34px` adaptive `BeamPill` and `600px × 280px–420px` bounded adaptive panel featuring:
-  - Top **Global Search & `>` Quick-Command Bar** (`Alt+Space` auto-focused)
-  - Single-level horizontal tab strip (**Today**, **Calendar**, **Files**, **Clipboard**, **Music**) + top-right **Settings** gear & Collapse button
+  - `44px` left vertical navigation rail (`Today`, `Calendar`, `Files`, `Clipboard`, `Music`, bottom `Settings`)
+  - Top **Global Search & `>` Quick-Command Bar** (`Alt+Space` auto-focused) + Collapse button
 - **Native Helper (`native/BeamBridge/`):** Windowless `.NET 10` (`net10.0-windows10.0.19041.0`) executable communicating over newline-delimited JSON on stdin/stdout (`MusicWatcher`, `FileClipboard`, `ClipboardWatcher`, `ZoneReader`, `FullscreenWatcher`).
 
 ---

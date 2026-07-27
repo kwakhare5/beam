@@ -52,7 +52,7 @@ All buttons, inputs, and segmented chips use one strict 3-variant system—no ra
   - `8px` (`rounded-lg`): Inner trays, section cards, and group wells.
   - `6px` (`rounded-md`): Every panel button, input, segmented control, tab chip, and keycap (`28px` / `h-7` uniform height; `24px` / `h-6` inside `p-0.5` segmented trays). Website CTAs use `36px` (`h-9`) or `40px` (`h-10`) with `8px` (`rounded-lg`) radius.
   - `rounded-full`: **Strictly** the collapsed `BeamPill` and `4px–6px` status dots.
-- **Navigation:** Single-level top Search & `>` Command bar + horizontal labeled tab strip (`Today`, `Calendar`, `Files`, `Clipboard`, `Music`) + top-right `Settings` gear & Collapse button. Zero mystery icon rails and zero nested sub-tabs hiding Shelf vs Downloads.
+- **Navigation:** `44px` (`w-11`) left vertical icon rail (`Today`, `Calendar`, `Files`, `Clipboard`, `Music`, bottom `Settings`) with status dots + top Search & `>` Command bar + Collapse button in the content header. Zero nested sub-tabs hiding Shelf vs Downloads.
 
 ---
 

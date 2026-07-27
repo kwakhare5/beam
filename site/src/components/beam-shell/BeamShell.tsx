@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import { Button } from '../ui';
 import { BeamHeader } from './BeamHeader';
 import { BeamPill } from './BeamPill';
+import { BeamRail } from './BeamRail';
 import { GlobalSearchResults } from './GlobalSearchResults';
 import type { BeamView } from './types';
 import { useBeamController } from './useBeamController';
@@ -186,42 +187,49 @@ export function BeamShell({
     <div className="beam-scroll w-full max-w-full overflow-x-auto px-1 py-1">
       <div
         onMouseMove={ctrl.clearKeyboardNav}
-        className="panel-paper-shell beam-panel-enter mx-auto flex min-h-[280px] max-h-[420px] w-[600px] shrink-0 flex-col gap-2.5 overflow-hidden rounded-xl p-3 text-ink"
+        className="panel-paper-shell beam-panel-enter mx-auto flex min-h-[280px] max-h-[420px] w-[600px] shrink-0 overflow-hidden rounded-xl text-ink"
       >
-        <BeamHeader
+        <BeamRail
           activeView={ctrl.activeView}
-          searchQuery={ctrl.searchQuery}
-          onSearchChange={ctrl.setSearchQuery}
-          searchInputRef={ctrl.searchInputRef}
-          focusSearchTrigger={ctrl.focusSearchTrigger}
           statusDots={statusDots}
           onNavigate={ctrl.navigateView}
           onCollapse={() => ctrl.setPanelOpen(false)}
+          onDropDownloadOnFiles={ctrl.addDownloadToShelfById}
         />
 
-        <div className="flex min-h-0 flex-auto flex-col overflow-hidden">
-          {isSearching ? (
-            <GlobalSearchResults
-              searchQuery={ctrl.searchQuery}
-              selectedRowIndex={ctrl.selectedRowIndex}
-              events={ctrl.events}
-              shelfItems={ctrl.shelfItems}
-              downloads={ctrl.downloads}
-              clipboardItems={ctrl.clipboardItems}
-              tracks={ctrl.tracks}
-              currentTrackId={ctrl.hasActiveMedia ? ctrl.currentTrack?.id : undefined}
-              isPlaying={ctrl.isPlaying}
-              onExecuteCommand={ctrl.executeCommandAction}
-              onNavigate={ctrl.navigateView}
-              onAddDownloadToShelf={ctrl.addDownloadToShelfById}
-              onSelectTrack={ctrl.selectTrack}
-              onFlashPill={ctrl.flashPill}
-              onCollapse={() => ctrl.setPanelOpen(false)}
-              onRegisterKeyboard={ctrl.registerViewKeyboard}
-            />
-          ) : (
-            renderActiveView()
-          )}
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5 overflow-hidden p-3">
+          <BeamHeader
+            searchQuery={ctrl.searchQuery}
+            onSearchChange={ctrl.setSearchQuery}
+            searchInputRef={ctrl.searchInputRef}
+            focusSearchTrigger={ctrl.focusSearchTrigger}
+            onCollapse={() => ctrl.setPanelOpen(false)}
+          />
+
+          <div className="flex min-h-0 flex-auto flex-col overflow-hidden">
+            {isSearching ? (
+              <GlobalSearchResults
+                searchQuery={ctrl.searchQuery}
+                selectedRowIndex={ctrl.selectedRowIndex}
+                events={ctrl.events}
+                shelfItems={ctrl.shelfItems}
+                downloads={ctrl.downloads}
+                clipboardItems={ctrl.clipboardItems}
+                tracks={ctrl.tracks}
+                currentTrackId={ctrl.hasActiveMedia ? ctrl.currentTrack?.id : undefined}
+                isPlaying={ctrl.isPlaying}
+                onExecuteCommand={ctrl.executeCommandAction}
+                onNavigate={ctrl.navigateView}
+                onAddDownloadToShelf={ctrl.addDownloadToShelfById}
+                onSelectTrack={ctrl.selectTrack}
+                onFlashPill={ctrl.flashPill}
+                onCollapse={() => ctrl.setPanelOpen(false)}
+                onRegisterKeyboard={ctrl.registerViewKeyboard}
+              />
+            ) : (
+              renderActiveView()
+            )}
+          </div>
         </div>
       </div>
     </div>
