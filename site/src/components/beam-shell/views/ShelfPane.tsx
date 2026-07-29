@@ -6,6 +6,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Layers,
   Trash2,
   Undo2,
   Upload,
@@ -128,10 +129,11 @@ export function ShelfPane({
 
       <div className="flex shrink-0 items-center justify-between gap-1.5">
         <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-ink">
-          <span
-            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-              shelfItems.length > 0 ? 'bg-gold' : 'bg-hairline'
+          <Layers
+            className={`h-3.5 w-3.5 shrink-0 ${
+              shelfItems.length > 0 ? 'text-gold' : 'text-muted'
             }`}
+            strokeWidth={1.75}
           />
           <span className="truncate tabular-nums">Shelf ({shelfItems.length})</span>
         </span>

@@ -145,9 +145,6 @@ export function BeamPill({
   const fileReactionBlink =
     dragOver || Boolean(flashMessage && (flashMessage.includes('file') || flashMessage.includes('Added')));
 
-  const urgencyDotColor =
-    activeAlert?.kind === 'meeting_now' ? '#286EF9' : '#FB7C01';
-
   const pillProgressPct =
     mode === 'timer' && timer.totalSec > 0
       ? Math.min(100, Math.max(0, ((timer.totalSec - timer.remainingSec) / timer.totalSec) * 100))
@@ -317,43 +314,43 @@ export function BeamPill({
             </span>
           ) : mode === 'alert' && activeAlert ? (
             <>
-              <span
-                className="h-1.5 w-1.5 shrink-0 rounded-full"
-                style={{ backgroundColor: urgencyDotColor }}
-              />
               <span className="max-w-[235px] truncate font-medium text-ink">
                 {activeAlert.title}
               </span>
               {totalAlerts > 1 && (
-                <span className="shrink-0 text-[10.5px] tabular-nums text-muted">
+                <span
+                  className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                    activeAlert.kind === 'meeting_now'
+                      ? 'bg-cobalt/10 text-cobalt'
+                      : 'bg-orange/10 text-orange'
+                  }`}
+                >
                   1 of {totalAlerts}
                 </span>
               )}
             </>
           ) : mode === 'timer' ? (
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />
               <span className="timer-digits text-[12px] font-semibold text-ink">
                 {formatClock(timer.remainingSec)}
               </span>
-              <span className="max-w-[90px] truncate text-[11px] text-muted">
+              <span className="max-w-[90px] truncate rounded-md bg-orange/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-orange">
                 {timer.label}
               </span>
             </span>
           ) : mode === 'now_playing' ? (
             <span className="inline-flex items-center gap-2">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald" />
               <span className="max-w-[140px] truncate text-[11.5px] font-medium text-ink">
                 {track.title}
               </span>
-              <span className="text-[11px] tabular-nums text-muted">
+              <span className="rounded-md bg-emerald/10 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-emerald">
                 {formatTrackDuration(seekSec)}
               </span>
             </span>
           ) : mode === 'shelf_badge' && validShelfCount > 0 ? (
-            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium tabular-nums text-ink">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-              {validShelfCount} {validShelfCount === 1 ? 'file' : 'files'}
+            <span className="inline-flex items-center gap-1 text-[11.5px] font-medium tabular-nums text-ink">
+              <span className="font-semibold text-gold">{validShelfCount}</span>
+              <span>{validShelfCount === 1 ? 'file' : 'files'}</span>
             </span>
           ) : (
             <span className="inline-flex items-center pr-0.5">
@@ -383,7 +380,11 @@ export function BeamPill({
               size="sm"
               data-pill-action="true"
               onClick={onSnoozeAlert}
-              className="!h-6 !px-2 !text-[11px]"
+              className={`!h-6 !px-2 !text-[11px] ${
+                activeAlert.kind === 'meeting_now'
+                  ? '!border-cobalt/25 hover:!bg-cobalt/10'
+                  : '!border-orange/25 hover:!bg-orange/10'
+              }`}
             >
               Snooze
             </Button>

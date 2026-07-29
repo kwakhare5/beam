@@ -1,6 +1,6 @@
 # TASKS.md — Ordered Build Plan & Tickets
 
-## Wave 1 — Design System, Core Engines & `<BeamShell />` Prototype (`site/` + `src/core/`) [In Progress]
+## Wave 1 — Design System, Core Engines & `<BeamShell />` Prototype (`site/` + `src/core/`) [Done]
 - [x] `W1-1` Configure `site/` Next.js 16 static export, Tailwind CSS v4 tokens, and fonts (`Plus Jakarta Sans`, `Inter`).
 - [x] `W1-2` Implement pure TypeScript core engines (`calendar-logic`, `alert-queue`, `shelf-store`, `clipboard-store`, `downloads-grouping`, `formatters`) with `node --test`.
 - [x] `W1-R1` Lock revamped [DESIGN.md](DESIGN.md), [PRD.md](PRD.md), and [SPEC.md](SPEC.md): strict monochrome Hardware Paper, `600px × 280px–420px` adaptive panel, top global Search/`>` Command bar, single-level top tab strip, and zero-friction flows.
@@ -11,12 +11,13 @@
 - [x] `W1-R6` Delete diverging `site/src/components/bento/` mocks and rebuild `/`, `/app`, `/about`, `/privacy`, and `/changelog` around the real `<BeamShell />` and plain-benefit copy.
 - [x] `W1-R7` Verify `node --test`, `npm --prefix site run build`, and visually inspect updated website and `/app` screenshots.
 
-## Wave 2 — Core Desktop Shell & Native Bridge
-- [ ] `W2-1` Initialize root `package.json`, `tsconfig`, Vite main/preload/renderer configs, and `vitest` test harness.
-- [ ] `W2-2` Scaffold `native/BeamBridge` (`.NET 10`) stdio JSON protocol + port `FullscreenWatcher` and monitor/taskbar geometry helpers.
-- [ ] `W2-3` Implement Electron main window manager: bottom-center pill (`12px` above taskbar), drag + magnetic snap, fullscreen hide, tray menu, `Alt+Space` hotkey.
-- [ ] `W2-4` Port the approved `<BeamShell />` + `ui/` primitives into `src/renderer/` with `600px × 280–420px` adaptive bounds.
-- [ ] `W2-5` Initialize SQLite (`beam.db`) + `safeStorage` DPAPI secret wrapper + Settings persistence.
+## Wave 2 — Core Desktop Shell & Native Bridge [Done]
+- [x] `W2-1` Initialize root `package.json`, `tsconfig`, Vite main/preload/renderer configs, and `vitest` test harness.
+- [x] `W2-2` Scaffold `native/BeamBridge` (`.NET 10`) stdio JSON protocol + port `FullscreenWatcher` and monitor/taskbar geometry helpers.
+- [x] `W2-3` Implement Electron main window manager: bottom-center pill (`12px` above taskbar), drag + magnetic snap, fullscreen hide, tray menu, `Alt+Space` hotkey.
+- [x] `W2-4` Port the approved `<BeamShell />` + `ui/` primitives into `src/renderer/` with `600px × 280–420px` adaptive bounds.
+- [x] `W2-5` Initialize SQLite (`beam.db`) + `safeStorage` DPAPI secret wrapper + Settings persistence.
+- [x] `W2R-1`–`W2R-5` Pixel-pop accents, zero unnecessary dots, frameless web demos, and YC-minimal `#features` + `#privacy` redesign (synced across `DESIGN.md`, `site/`, and `src/renderer/`).
 
 ## Wave 3 — Local Superpowers (Shelf, Clipboard History, Downloads)
 - [ ] `W3-1` Shelf backend + UI: path-only SQLite persistence, existence validator (`Missing` badges), `BeamBridge` `CF_HDROP` Copy All + native OLE drag-out.

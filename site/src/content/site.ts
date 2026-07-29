@@ -9,48 +9,88 @@ export const RELEASE_URL = 'https://github.com/kwakhare/Beam/releases/latest';
 export const REPO_URL = 'https://github.com/kwakhare/Beam';
 export const DOWNLOAD_URL = RELEASE_URL;
 
+export type FeatureAccent = 'orange' | 'cobalt' | 'gold' | 'ink' | 'emerald';
+
 export interface FeatureWalkthrough {
   id: BeamView;
+  tabLabel: string;
   title: string;
   summary: string;
+  compactSummary: string;
   shortcut: string;
+  accent: FeatureAccent;
 }
 
 export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
   {
     id: 'today',
+    tabLabel: 'Today',
     title: 'Today & Quick Timer',
     summary:
       'See your next meeting, active music, recent files, and a sleep-safe countdown timer in one calm view.',
+    compactSummary: 'Next meeting, active music, shelf, and sleep-safe timer.',
     shortcut: '> timer 25m',
+    accent: 'orange',
   },
   {
     id: 'calendar',
+    tabLabel: 'Calendar',
     title: 'Calendar & Leave Alerts',
     summary:
       'Personal and work Google Calendars together, with one-click Meet, Zoom, or Teams links and timely alerts to leave.',
+    compactSummary: 'Multi-account agenda, one-click join links, and leave alerts.',
     shortcut: 'Ctrl + 2',
+    accent: 'cobalt',
   },
   {
     id: 'files',
+    tabLabel: 'Files',
     title: 'Shelf & Downloads',
     summary:
       'Keep files handy across restarts without duplicating them, alongside recent downloads grouped by the website they came from.',
+    compactSummary: 'Restart-proof file shelf and site-grouped downloads.',
     shortcut: 'Ctrl + 3',
+    accent: 'gold',
   },
   {
     id: 'clipboard',
+    tabLabel: 'Clipboard',
     title: 'Clipboard History',
     summary:
       'Search everything you have copied—text, links, and files—see where and when you copied it, pin favorites, and paste right back.',
+    compactSummary: 'Searchable text, link, and file history with quick pins.',
     shortcut: 'Ctrl + 4',
+    accent: 'ink',
   },
   {
     id: 'music',
+    tabLabel: 'Music',
     title: 'Music & Spotify',
     summary:
       'Play, pause, skip, and scrub any audio playing on Windows, or connect Spotify to search and play tracks directly.',
+    compactSummary: 'Universal media controls plus direct Spotify search.',
     shortcut: 'Ctrl + 5',
+    accent: 'emerald',
+  },
+];
+
+export interface PrivacyProof {
+  title: string;
+  body: string;
+}
+
+export const PRIVACY_PROOFS: PrivacyProof[] = [
+  {
+    title: 'Windows DPAPI',
+    body: 'OAuth tokens encrypted by the OS user key.',
+  },
+  {
+    title: 'Local SQLite',
+    body: 'Shelf paths, clips, and calendar cache stay in %APPDATA%\\Beam\\beam.db.',
+  },
+  {
+    title: 'Password-App Guard',
+    body: 'Automatically ignores password managers and sensitive clipboard flags.',
   },
 ];
 

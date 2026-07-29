@@ -74,11 +74,6 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   }
 
-  .dot-grid-bg {
-    background-image: radial-gradient(rgba(28, 29, 34, 0.08) 1px, transparent 1px);
-    background-size: 16px 16px;
-  }
-
   /* Unified Button Grammar (Primary Graphite, Secondary Hairline, Ghost) */
   .btn-graphite {
     background-color: #1c1d22;

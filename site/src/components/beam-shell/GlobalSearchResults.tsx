@@ -69,13 +69,33 @@ const CATEGORY_ORDER: ReadonlyArray<GlobalSearchCategory> = [
 
 const CATEGORY_META: Record<
   GlobalSearchCategory,
-  { groupLabel: string; badge: string }
+  { groupLabel: string; badge: string; badgeClass: string }
 > = {
-  calendar: { groupLabel: 'Calendar', badge: 'Calendar' },
-  clipboard: { groupLabel: 'Clipboard', badge: 'Clip' },
-  shelf: { groupLabel: 'Shelf', badge: 'Shelf' },
-  download: { groupLabel: 'Downloads', badge: 'Download' },
-  music: { groupLabel: 'Music', badge: 'Music' },
+  calendar: {
+    groupLabel: 'Calendar',
+    badge: 'Calendar',
+    badgeClass: 'border-cobalt/20 bg-cobalt/10 text-cobalt',
+  },
+  clipboard: {
+    groupLabel: 'Clipboard',
+    badge: 'Clip',
+    badgeClass: 'border-hairline bg-paper text-ink',
+  },
+  shelf: {
+    groupLabel: 'Shelf',
+    badge: 'Shelf',
+    badgeClass: 'border-gold/30 bg-gold/15 text-ink',
+  },
+  download: {
+    groupLabel: 'Downloads',
+    badge: 'Download',
+    badgeClass: 'border-cobalt/20 bg-cobalt/10 text-cobalt',
+  },
+  music: {
+    groupLabel: 'Music',
+    badge: 'Music',
+    badgeClass: 'border-emerald/20 bg-emerald/10 text-emerald',
+  },
 };
 
 function renderCommandIcon(kind: QuickCommandAction['kind']) {
@@ -355,7 +375,7 @@ export function GlobalSearchResults({
                 primary={
                   <span className="inline-flex items-center gap-2">
                     <span className="truncate">{cmd.title}</span>
-                    <span className="rounded-md border border-hairline bg-paper px-1.5 py-0.5 text-[10.5px] font-semibold text-muted">
+                    <span className="rounded-md border border-orange/20 bg-orange/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-orange">
                       {cmd.command}
                     </span>
                   </span>
@@ -407,7 +427,9 @@ export function GlobalSearchResults({
             {items.map(({ hit, flatIndex }) => {
               const isSelected = flatIndex === selectedRowIndex;
               const badge = (
-                <span className="shrink-0 rounded-md border border-hairline bg-paper px-1.5 py-0.5 text-[10px] font-semibold text-muted">
+                <span
+                  className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${CATEGORY_META[hit.category].badgeClass}`}
+                >
                   {CATEGORY_META[hit.category].badge}
                 </span>
               );

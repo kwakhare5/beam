@@ -97,17 +97,7 @@ export function MusicView({
                   <SourceAppMark app={current.sourceApp} size={18} />
                 </div>
               }
-              primary={
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    aria-hidden="true"
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                      isPlaying ? 'bg-emerald' : 'bg-muted/40'
-                    }`}
-                  />
-                  <span className="truncate font-semibold">{current.title}</span>
-                </span>
-              }
+              primary={<span className="truncate font-semibold">{current.title}</span>}
               secondary={`${current.artist} · ${current.sourceApp} · SMTC`}
               actions={
                 <>
@@ -165,7 +155,7 @@ export function MusicView({
                 aria-label="Seek track position"
                 className="beam-range flex-1 cursor-pointer bg-hairline"
                 style={{
-                  background: `linear-gradient(to right, #1C1D22 ${progressPct}%, #E2E2DA ${progressPct}%)`,
+                  background: `linear-gradient(to right, ${isPlaying ? '#10A760' : '#1C1D22'} ${progressPct}%, #E2E2DA ${progressPct}%)`,
                 }}
               />
               <span className="w-8 text-right text-[11px] font-medium tabular-nums text-muted">
@@ -249,15 +239,15 @@ export function MusicView({
                 secondary={`${track.artist} · ${track.sourceApp}`}
                 actions={
                   active ? (
-                    <span className="inline-flex items-center gap-1.5 px-1 text-[11px] font-semibold text-ink">
-                      <span
-                        aria-hidden="true"
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          isPlaying ? 'bg-emerald' : 'bg-muted/50'
-                        }`}
-                      />
-                      {isPlaying ? 'Playing' : 'Paused'}
-                    </span>
+                    isPlaying ? (
+                      <span className="rounded-md bg-emerald/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald">
+                        Playing
+                      </span>
+                    ) : (
+                      <span className="px-1 text-[11px] font-medium text-muted">
+                        Paused
+                      </span>
+                    )
                   ) : (
                     <span className="inline-flex items-center gap-1.5 px-1 text-[11px] tabular-nums text-muted">
                       {formatTrackDuration(track.durationSec)}

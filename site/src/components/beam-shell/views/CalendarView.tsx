@@ -347,10 +347,6 @@ export function CalendarView({
                     {leave.mode === 'route' ? (
                       <span className="inline-flex items-center gap-1 font-semibold text-orange">
                         <span>·</span>
-                        <span
-                          className="h-1.5 w-1.5 rounded-full bg-orange"
-                          aria-hidden="true"
-                        />
                         <span>
                           Leave {formatShortTime(leave.leaveAtIso)} · {travelMin}m
                         </span>

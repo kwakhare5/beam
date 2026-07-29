@@ -1,9 +1,16 @@
 # DESIGN.md — Beam Design System & Taste
 
-## 1. Visual Philosophy: Strict Monochrome Hardware Paper
-Beam is a light-mode Windows 11 floating utility built on **calm monochrome Hardware Paper** (`#F5F5F3` canvas & recessed trays, `#FFFFFF` shell & interactive rows, `#1C1D22` warm graphite ink, `#E2E2DA` hairlines). Color is **never** used for decorative buttons or per-tab rainbow themes—it is reserved strictly for:
-- **Live status dots & active urgency** (Cobalt `#286EF9` active meeting alert/dot, Orange `#FB7C01` Time-to-Leave / active timer urgency, Emerald `#10A760` active media dot, Gold `#E5A915` shelf drop/missing signal)
-- **Authentic brand & file-type SVG marks** (Google Calendar, Meet, Zoom, Teams, Spotify, app icons, file extensions)
+## 1. Visual Philosophy: Hardware Paper + Crisp Pixel Pops
+Beam is a light-mode Windows 11 floating utility built on **calm Hardware Paper** (`#F5F5F3` canvas & recessed trays, `#FFFFFF` shell & interactive rows, `#1C1D22` warm graphite ink, `#E2E2DA` hairlines). Primary surfaces stay neutral paper while **pixel-pop accents** (`Cobalt #286EF9`, `Orange #FB7C01`, `Emerald #10A760`, `Gold #E5A915`) give crisp visual hierarchy to active tools and live states without rainbow button clutter:
+- **View & Signal Accents:**
+  - **Cobalt `#286EF9`:** Calendar, global search focus, active meeting alert
+  - **Orange `#FB7C01`:** Today / Quick Timer, Time-to-Leave urgency
+  - **Emerald `#10A760`:** Music / live playback, active connected state
+  - **Gold `#E5A915`:** Files / Shelf stash, drag-over target
+  - **Graphite `#1C1D22`:** Clipboard, Settings, primary CTAs
+- **Pixel-Pop Grammar:** Active rail tabs tint their icon (`text-cobalt`, `text-orange`, `text-emerald`, `text-gold`) cleanly on a `#FFFFFF` surface tile, and micro-tint chips (`bg-<accent>/10 text-<accent>`) highlight active badges (`Playing`, `Pinned`, `On Shelf`, `>` commands, active pill chips) without extra edge bars.
+- **Zero Unnecessary Dots:** Never render status dots on the pill, rail, Today, Music, or Settings, nor dot-grid backgrounds or static bullet dots. Dots (`4px`) appear **strictly** under Calendar week-strip dates that have scheduled events.
+- **Authentic brand & file-type SVG marks:** Google Calendar, Meet, Zoom, Teams, Spotify, app icons, file extensions.
 
 ---
 
@@ -57,6 +64,6 @@ All buttons, inputs, and segmented chips use one strict 3-variant system—no ra
 ---
 
 ## 6. Shared Module, Star Mark & Motion
-- **Single Source (`<BeamShell />`):** One self-contained UI module built on shared primitives (`src/components/ui/`) powering the website hero, `/app`, and the Electron desktop shell.
+- **Single Source (`<BeamShell />`):** One self-contained UI module built on shared primitives (`src/components/ui/`) powering the frameless website demos and the Electron desktop shell.
 - **Interactive Star Mark:** [assets/logo/beam-mark-b.svg](assets/logo/beam-mark-b.svg) with smooth cursor-tracking pupils + `120ms` periodic/drop blink (`prefers-reduced-motion` safe).
 - **Audio & Motion:** Zero-asset Web Audio two-note chime (`E5 → B5`, mutable in Settings); crisp `150ms` `cubic-bezier(0.2, 0.8, 0.2, 1)` transitions.

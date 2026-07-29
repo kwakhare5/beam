@@ -149,13 +149,7 @@ export function SettingsView({
             leading={<GoogleCalendarMark size={16} />}
             primary="Google Calendar"
             secondary={
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    accounts.calendarConnected ? 'bg-emerald' : 'bg-muted/40'
-                  }`}
-                />
+              <span className={accounts.calendarConnected ? 'font-medium text-emerald' : ''}>
                 {accounts.calendarConnected
                   ? 'Connected · work & personal'
                   : 'Not connected'}
@@ -181,13 +175,7 @@ export function SettingsView({
             leading={<SpotifyMark size={16} />}
             primary="Spotify"
             secondary={
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    accounts.spotifyConnected ? 'bg-emerald' : 'bg-muted/40'
-                  }`}
-                />
+              <span className={accounts.spotifyConnected ? 'font-medium text-emerald' : ''}>
                 {accounts.spotifyConnected
                   ? 'Connected · playlists & search'
                   : 'Not connected · SMTC active'}
