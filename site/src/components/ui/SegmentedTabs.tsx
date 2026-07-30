@@ -2,33 +2,36 @@
 
 import React from 'react';
 
+export type SegmentedTone = 'ink' | 'cobalt' | 'emerald' | 'orange' | 'gold';
+
 export interface SegmentedTabItem<T extends string> {
   id: T;
   label: string;
-  dotColor?: 'cobalt' | 'orange' | 'emerald' | 'gold';
 }
 
-const DOT_COLOR_CLASS: Record<NonNullable<SegmentedTabItem<string>['dotColor']>, string> = {
-  cobalt: 'bg-cobalt',
-  orange: 'bg-orange',
-  emerald: 'bg-emerald',
-  gold: 'bg-gold',
+const ACTIVE_CHIP_CLASS: Record<SegmentedTone, string> = {
+  ink: 'bg-surface text-ink shadow-xs',
+  cobalt: 'bg-surface text-cobalt shadow-xs ring-1 ring-cobalt/20',
+  emerald: 'bg-surface text-emerald shadow-xs ring-1 ring-emerald/20',
+  orange: 'bg-surface text-orange shadow-xs ring-1 ring-orange/20',
+  gold: 'bg-surface text-ink shadow-xs ring-1 ring-gold/30',
 };
 
 /**
- * Strict 3-tier segmented control: #F5F5F3 tray with #FFFFFF active chip.
- * Never inverted.
+ * Hardware Paper segmented control: #F5F5F3 tray with #FFFFFF active chip and optional semantic tone.
  */
 export function SegmentedTabs<T extends string>({
   items,
   value,
   onChange,
+  tone = 'ink',
   ariaLabel,
   className = '',
 }: {
   items: ReadonlyArray<SegmentedTabItem<T>>;
   value: T;
   onChange: (next: T) => void;
+  tone?: SegmentedTone;
   ariaLabel?: string;
   className?: string;
 }) {
@@ -48,17 +51,9 @@ export function SegmentedTabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(item.id)}
             className={`inline-flex h-6 items-center gap-1.5 rounded-md px-2.5 text-[11.5px] font-semibold whitespace-nowrap transition-colors ${
-              active
-                ? 'bg-surface text-ink shadow-xs'
-                : 'text-muted hover:text-ink'
+              active ? ACTIVE_CHIP_CLASS[tone] : 'text-muted hover:text-ink'
             }`}
           >
-            {item.dotColor && (
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${DOT_COLOR_CLASS[item.dotColor]}`}
-              />
-            )}
             <span>{item.label}</span>
           </button>
         );

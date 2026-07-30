@@ -137,11 +137,11 @@ export function GlobalSearchResults({
   onRegisterKeyboard,
 }: GlobalSearchResultsProps) {
   const trimmed = searchQuery.trim();
-  const isCommandMode = trimmed.startsWith('>');
+  const isCommandMode = trimmed.length === 0 || trimmed.startsWith('>');
 
   const commands = useMemo(
-    () => (isCommandMode ? listQuickCommands(searchQuery) : []),
-    [isCommandMode, searchQuery]
+    () => (isCommandMode ? listQuickCommands(trimmed.length === 0 ? '>' : searchQuery) : []),
+    [isCommandMode, trimmed.length, searchQuery]
   );
 
   const eventMap = useMemo(
@@ -355,7 +355,7 @@ export function GlobalSearchResults({
             Quick Commands
           </span>
           <span className="text-[10.5px] text-muted">
-            Press Enter to run
+            {trimmed.length === 0 ? 'Type to search or pick a command' : 'Press Enter to run'}
           </span>
         </div>
 
@@ -384,6 +384,7 @@ export function GlobalSearchResults({
                 actions={
                   <Button
                     variant={isSelected ? 'primary' : 'secondary'}
+                    tone={isSelected ? 'orange' : 'ink'}
                     size="sm"
                     onClick={() => onExecuteCommand(cmd.action)}
                   >
@@ -463,6 +464,7 @@ export function GlobalSearchResults({
                       join ? (
                         <Button
                           variant="primary"
+                          tone="cobalt"
                           size="sm"
                           onClick={() => executeHit(hit, false)}
                         >
@@ -636,6 +638,7 @@ export function GlobalSearchResults({
                   actions={
                     <Button
                       variant={isCurrent && isPlaying ? 'secondary' : 'primary'}
+                      tone="emerald"
                       size="sm"
                       onClick={() => executeHit(hit, false)}
                     >

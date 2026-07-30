@@ -116,11 +116,11 @@ export const TRUST_POINTS = [
 export const FAQ_ITEMS = [
   {
     q: 'How does Beam stay out of the way while I work?',
-    a: 'Beam rests as a slim pill just above your centered Windows 11 taskbar, clear of browser tabs and window title bars. Click the pill or press Alt + Space to open the 600px adaptive panel, search across everything, or run a > command—then press Esc or click outside to collapse.',
+    a: 'Beam rests as a slim pill just above your centered Windows 11 taskbar, clear of browser tabs and window title bars. Click the pill or press Alt + Space to open the 600px adaptive panel, switch views, or run a > quick command—then press Esc or click outside to collapse.',
   },
   {
     q: 'Why does Beam keep a slim icon rail on the left?',
-    a: 'Every tool—Today, Calendar, Files, Clipboard, Music, and Settings—stays one click or Ctrl+1–5 shortcut away along the left rail without crowding the search bar or forcing nested sub-menus.',
+    a: 'Every tool—Today, Calendar, Files, Clipboard, Music, and Settings—stays one click or Ctrl + 1–5 shortcut away along the left rail without nested sub-menus. Search appears contextually inside Clipboard and Music, while typing > runs quick commands like > timer 25m.',
   },
   {
     q: 'What does "alerts that queue instead of stacking" mean?',
@@ -142,9 +142,9 @@ export const FAQ_ITEMS = [
 
 export const DOWNLOAD_SPECS = [
   { label: 'OS', value: 'Windows 11 (x64)' },
-  { label: 'Display', value: 'DPI aware (100% – 150%+)' },
-  { label: 'Panel Frame', value: '600px adaptive Hardware Paper' },
-  { label: 'Shortcut', value: 'Alt + Space · > Commands' },
-  { label: 'Storage', value: 'Local SQLite + Windows DPAPI' },
-  { label: 'Backend', value: 'None (Direct desktop sign-in)' },
+  { label: 'Display', value: '100–150%+ DPI' },
+  { label: 'Panel Frame', value: '600px adaptive panel' },
+  { label: 'Shortcut', value: 'Alt + Space' },
+  { label: 'Storage', value: 'SQLite + DPAPI' },
+  { label: 'Backend', value: 'No backend' },
 ];

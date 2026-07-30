@@ -12,7 +12,7 @@ import {
 } from '@core/index.ts';
 import { copyToClipboard } from '../../../lib/clipboard-browser';
 import { GoogleCalendarMark, ProviderMark } from '../../icons';
-import { Button, EmptyState, RowItem, SegmentedTabs, SurfaceTray } from '../../ui';
+import { Button, EmptyState, RowItem, SegmentedTabs } from '../../ui';
 import { SEED_EVENT_TRAVEL_MIN } from '../seed-data';
 import type { ViewKeyboardAdapter } from '../types';
 
@@ -161,7 +161,7 @@ export function CalendarView({
           title="Connect Google Calendar"
           description="View your weekly agenda, one-click meeting joins, and leave reminders."
           action={
-            <Button variant="primary" size="sm" onClick={onConnectCalendar}>
+            <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectCalendar}>
               Connect Google Calendar
             </Button>
           }
@@ -177,6 +177,7 @@ export function CalendarView({
           items={ACCOUNT_FILTER_ITEMS}
           value={accountFilter}
           onChange={setAccountFilter}
+          tone="cobalt"
           ariaLabel="Filter calendars"
         />
 
@@ -219,62 +220,64 @@ export function CalendarView({
         </div>
       </div>
 
-      <SurfaceTray className="shrink-0 p-1">
-        <div className="grid grid-cols-7 gap-1" role="listbox" aria-label="Select day">
-          {weekDays.map((day) => {
-            const count = eventCountsByDay.get(day.dateIso) ?? 0;
-            const isToday = day.dateIso === todayIso;
-            const isSelected = day.dateIso === selectedDateIso;
+      <div
+        className="grid shrink-0 grid-cols-7 gap-1 border-b border-hairline pb-2"
+        role="listbox"
+        aria-label="Select day"
+      >
+        {weekDays.map((day) => {
+          const count = eventCountsByDay.get(day.dateIso) ?? 0;
+          const isToday = day.dateIso === todayIso;
+          const isSelected = day.dateIso === selectedDateIso;
 
-            return (
-              <button
-                key={day.dateIso}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => setSelectedDateIso(day.dateIso)}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-md border py-1 transition-colors ${
-                  isSelected
-                    ? 'border-hairline bg-surface font-semibold text-ink shadow-xs'
-                    : 'border-transparent text-muted hover:bg-surface/65 hover:text-ink'
+          return (
+            <button
+              key={day.dateIso}
+              type="button"
+              role="option"
+              aria-selected={isSelected}
+              onClick={() => setSelectedDateIso(day.dateIso)}
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition-colors ${
+                isSelected
+                  ? 'bg-cobalt/10 font-semibold text-cobalt'
+                  : 'text-muted hover:bg-hover/70 hover:text-ink'
+              }`}
+            >
+              <span
+                className={`text-[10px] leading-none ${
+                  isSelected || isToday
+                    ? 'font-semibold text-cobalt'
+                    : 'font-medium text-muted'
                 }`}
               >
-                <span
-                  className={`text-[10px] leading-none ${
-                    isToday ? 'font-semibold text-ink' : 'font-medium text-muted'
-                  }`}
-                >
-                  {day.weekdayLetter}
-                </span>
-                <span
-                  className={`inline-flex h-5 w-5 items-center justify-center rounded-md text-[12px] leading-none tabular-nums ${
-                    isToday
-                      ? 'font-semibold text-ink ring-1 ring-ink/25'
-                      : isSelected
-                        ? 'font-semibold text-ink'
-                        : 'font-medium'
-                  }`}
-                >
-                  {day.dayNumber}
-                </span>
-                <span className="flex h-1.5 items-center justify-center gap-0.5">
-                  {count > 0 ? (
-                    Array.from({ length: Math.min(count, 3) }).map((_, dotIdx) => (
-                      <span
-                        key={dotIdx}
-                        aria-hidden="true"
-                        className="h-1 w-1 rounded-full bg-cobalt"
-                      />
-                    ))
-                  ) : (
-                    <span className="h-1 w-1 opacity-0" aria-hidden="true" />
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </SurfaceTray>
+                {day.weekdayLetter}
+              </span>
+              <span
+                className={`text-[12.5px] leading-none tabular-nums ${
+                  isSelected || isToday
+                    ? 'font-bold text-cobalt'
+                    : 'font-medium text-ink'
+                }`}
+              >
+                {day.dayNumber}
+              </span>
+              <span className="mt-0.5 flex h-1 items-center justify-center gap-0.5">
+                {count > 0 ? (
+                  Array.from({ length: Math.min(count, 3) }).map((_, dotIdx) => (
+                    <span
+                      key={dotIdx}
+                      aria-hidden="true"
+                      className="h-1 w-1 rounded-full bg-cobalt"
+                    />
+                  ))
+                ) : (
+                  <span className="h-1 w-1 opacity-0" aria-hidden="true" />
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       <div className="flex shrink-0 items-center justify-between px-0.5 text-[11px] font-medium text-muted">
         <span>{formatAgendaDateHeading(selectedDateIso, todayIso)}</span>
@@ -362,6 +365,7 @@ export function CalendarView({
                   join ? (
                     <Button
                       variant="primary"
+                      tone="cobalt"
                       size="sm"
                       onClick={() => {
                         onFlashPill(`Joined ${join.provider}`);

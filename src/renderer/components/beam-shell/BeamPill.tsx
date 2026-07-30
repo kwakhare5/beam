@@ -394,6 +394,7 @@ export function BeamPill({
             {activeAlert.joinUrl && (
               <Button
                 variant="primary"
+                tone="cobalt"
                 size="sm"
                 data-pill-action="true"
                 onClick={() => onJoinAlert(activeAlert)}
@@ -456,6 +457,7 @@ export function BeamPill({
           <div className="flex shrink-0 items-center gap-1">
             <Button
               variant="primary"
+              tone="emerald"
               size="icon"
               data-pill-action="true"
               onClick={onTogglePlay}

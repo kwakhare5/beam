@@ -335,29 +335,31 @@ export default function HomePage() {
 
         {/* Section 4: FAQ */}
         <section id="faq" className="border-t border-hairline py-16 sm:py-20">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
                 FAQ
               </span>
-              <h2 className="mt-1.5 text-[28px] font-bold">How Beam works</h2>
-              <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">
-                Quick answers on the command bar, alerts, file references, and privacy.
+              <h2 className="mt-2 text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
+                How Beam works
+              </h2>
+              <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
+                Answers on the floating pill, contextual search, quick commands, and local storage.
               </p>
             </div>
 
             <div className="lg:col-span-8">
-              <div className="card-paper divide-y divide-hairline rounded-2xl px-5 sm:px-6">
+              <div className="divide-y divide-hairline border-t border-hairline">
                 {FAQ_ITEMS.map((item) => (
                   <details key={item.q} className="group">
-                    <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-semibold text-ink sm:text-[16px]">
-                      {item.q}
+                    <summary className="group/summary flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-semibold text-ink transition-colors duration-150 hover:text-cobalt focus-visible:text-cobalt focus-visible:outline-none group-open:text-cobalt sm:text-[15.5px] [&::-webkit-details-marker]:hidden">
+                      <span>{item.q}</span>
                       <Plus
-                        className="h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45"
+                        className="h-4 w-4 shrink-0 text-muted transition-all duration-200 group-hover/summary:scale-110 group-hover/summary:text-cobalt group-open:rotate-45 group-open:text-cobalt"
                         strokeWidth={1.75}
                       />
                     </summary>
-                    <p className="pb-4 text-[14px] leading-relaxed text-muted sm:text-[14.5px]">
+                    <p className="pb-5 pr-8 text-[14px] leading-relaxed text-muted sm:text-[14.5px]">
                       {item.a}
                     </p>
                   </details>
@@ -368,49 +370,50 @@ export default function HomePage() {
         </section>
 
         {/* Section 5: Download */}
-        <section id="download" className="border-t border-hairline py-16 sm:py-20">
-          <div className="card-paper grid grid-cols-1 gap-8 rounded-2xl p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-6">
-              <StarLogo size={42} variant="b" interactive happyBlink={bottomDownloadHover} />
-              <h2 className="mt-4 text-[28px] font-bold sm:text-[32px]">get beam.</h2>
-              <p className="mt-2.5 max-w-md text-[14.5px] leading-relaxed text-muted">
-                Lightweight Windows 11 desktop app with automatic updates, encrypted local storage,
-                and zero background accounts.
-              </p>
+        <section id="download" className="border-t border-hairline py-20 sm:py-24">
+          <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+            <StarLogo size={48} variant="b" interactive happyBlink={bottomDownloadHover} />
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a
-                  href={DOWNLOAD_URL}
-                  onMouseEnter={() => setBottomDownloadHover(true)}
-                  onMouseLeave={() => setBottomDownloadHover(false)}
-                  onFocus={() => setBottomDownloadHover(true)}
-                  onBlur={() => setBottomDownloadHover(false)}
-                  className="btn-graphite group inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
-                >
-                  <Windows11Mark size={16} />
-                  <span>Download Windows 11</span>
-                  <ArrowUpRight
-                    className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    strokeWidth={2}
-                  />
-                </a>
-                <a
-                  href={RELEASE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-hairline inline-flex h-10 items-center rounded-lg px-4 text-[13.5px] font-semibold text-ink"
-                >
-                  Release notes
-                </a>
-              </div>
+            <h2 className="mt-5 text-[32px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[40px]">
+              Ready for Windows 11.
+            </h2>
+
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">
+              Local SQLite storage, Windows encryption, and zero Beam servers.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={DOWNLOAD_URL}
+                onMouseEnter={() => setBottomDownloadHover(true)}
+                onMouseLeave={() => setBottomDownloadHover(false)}
+                onFocus={() => setBottomDownloadHover(true)}
+                onBlur={() => setBottomDownloadHover(false)}
+                className="btn-graphite group inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
+              >
+                <Windows11Mark size={16} />
+                <span>Download for Windows 11</span>
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  strokeWidth={2}
+                />
+              </a>
+              <a
+                href={RELEASE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-hairline inline-flex h-10 items-center rounded-lg px-4 text-[13.5px] font-semibold text-ink"
+              >
+                Release notes
+              </a>
             </div>
 
-            <div className="border-t border-hairline pt-6 lg:col-span-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-5 text-[13px] sm:grid-cols-3">
+            <div className="mt-12 w-full border-t border-hairline pt-6">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[12.5px] sm:grid-cols-3 lg:flex lg:items-center lg:justify-center lg:gap-0 lg:divide-x lg:divide-hairline">
                 {DOWNLOAD_SPECS.map((spec) => (
-                  <div key={spec.label}>
-                    <dt className="text-muted">{spec.label}</dt>
-                    <dd className="mt-1 font-semibold text-ink">{spec.value}</dd>
+                  <div key={spec.label} className="lg:px-4 lg:first:pl-0 lg:last:pr-0">
+                    <dt className="sr-only">{spec.label}</dt>
+                    <dd className="whitespace-nowrap font-medium text-muted">{spec.value}</dd>
                   </div>
                 ))}
               </dl>
