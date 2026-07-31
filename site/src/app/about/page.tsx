@@ -19,21 +19,19 @@ export default function AboutPage() {
         </span>
         <h1 className="mt-2 text-[32px] font-bold">About Beam</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
-          Beam is built for Windows 11 users who want instant access to their schedule, music,
-          files, clipboard, and downloads without alt-tabbing across five heavy apps.
+          Beam is made for Windows 11 so you can check your schedule, control music, grab files,
+          and search your clipboard without jumping between five different apps.
         </p>
 
         <div className="card-paper mt-8 space-y-4 rounded-2xl p-6 text-[14.5px] leading-relaxed text-muted">
           <p>
-            One <kbd className="kbd-cap text-[11px]">Alt + Space</kbd> shortcut opens a calm
-            Hardware Paper panel right above your taskbar—with global search,{' '}
-            <kbd className="kbd-cap text-[11px]">&gt;</kbd> quick commands, and five single-level
-            tabs for Today, Calendar, Files, Clipboard, and Music.
+            Press <kbd className="kbd-cap text-[11px]">Alt + Space</kbd> to open a small panel right
+            above your taskbar — with search, <kbd className="kbd-cap text-[11px]">&gt;</kbd> quick
+            actions, and five simple tabs for Today, Calendar, Files, Clipboard, and Music.
           </p>
           <p>
-            Zero Beam backend servers exist: Google Calendar and Spotify connect straight from your
-            PC using desktop PKCE sign-in with Windows DPAPI encryption, while your shelf and
-            clipboard stay local.
+            There are no Beam servers: Google Calendar and Spotify connect straight from your PC and
+            stay encrypted by Windows, while your files and copied items stay on your computer.
           </p>
         </div>
 

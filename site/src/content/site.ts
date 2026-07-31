@@ -1,9 +1,9 @@
 import type { BeamView } from '../components/beam-shell/types';
 
 export const SITE_URL = 'https://usebeam.app';
-export const SITE_TITLE = 'beam — Floating command pill for Windows 11.';
+export const SITE_TITLE = 'beam — Floating quick bar for Windows 11.';
 export const SITE_DESCRIPTION =
-  'Calendar with meeting and leave alerts, Spotify and Now Playing controls, a restart-proof file shelf, searchable clipboard history, and source-grouped downloads—one Alt + Space away.';
+  'Your calendar, music, saved files, clipboard history, and recent downloads — one Alt + Space away on Windows 11.';
 
 export const RELEASE_URL = 'https://github.com/kwakhare/Beam/releases/latest';
 export const REPO_URL = 'https://github.com/kwakhare/Beam';
@@ -25,10 +25,10 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
   {
     id: 'today',
     tabLabel: 'Today',
-    title: 'Today & Quick Timer',
+    title: 'Today & Timer',
     summary:
-      'See your next meeting, active music, recent files, and a sleep-safe countdown timer in one calm view.',
-    compactSummary: 'Next meeting, active music, shelf, and sleep-safe timer.',
+      'See your next meeting, music, recent files, and a timer in one simple view.',
+    compactSummary: 'Next meeting, music, saved files, and timer.',
     shortcut: '> timer 25m',
     accent: 'orange',
   },
@@ -37,8 +37,8 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     tabLabel: 'Calendar',
     title: 'Calendar & Leave Alerts',
     summary:
-      'Personal and work Google Calendars together, with one-click Meet, Zoom, or Teams links and timely alerts to leave.',
-    compactSummary: 'Multi-account agenda, one-click join links, and leave alerts.',
+      'Personal and work Google Calendars in one place, with one-click meeting joins and alerts when it is time to leave.',
+    compactSummary: 'All your calendars, one-click join, and leave alerts.',
     shortcut: 'Ctrl + 2',
     accent: 'cobalt',
   },
@@ -47,8 +47,8 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     tabLabel: 'Files',
     title: 'Shelf & Downloads',
     summary:
-      'Keep files handy across restarts without duplicating them, alongside recent downloads grouped by the website they came from.',
-    compactSummary: 'Restart-proof file shelf and site-grouped downloads.',
+      'Keep important files close without making copies, right beside your downloads grouped by the website they came from.',
+    compactSummary: 'Saved files and downloads grouped by website.',
     shortcut: 'Ctrl + 3',
     accent: 'gold',
   },
@@ -57,8 +57,8 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     tabLabel: 'Clipboard',
     title: 'Clipboard History',
     summary:
-      'Search everything you have copied—text, links, and files—see where and when you copied it, pin favorites, and paste right back.',
-    compactSummary: 'Searchable text, link, and file history with quick pins.',
+      'Find anything you copied — text, links, or files — pin your favorites, and paste right back where you were typing.',
+    compactSummary: 'Search everything you copied, pin items, and paste fast.',
     shortcut: 'Ctrl + 4',
     accent: 'ink',
   },
@@ -67,8 +67,8 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     tabLabel: 'Music',
     title: 'Music & Spotify',
     summary:
-      'Play, pause, skip, and scrub any audio playing on Windows, or connect Spotify to search and play tracks directly.',
-    compactSummary: 'Universal media controls plus direct Spotify search.',
+      'Control any music or video playing on Windows, or connect Spotify to search and play songs directly.',
+    compactSummary: 'Play/pause any Windows audio plus Spotify search.',
     shortcut: 'Ctrl + 5',
     accent: 'emerald',
   },
@@ -81,70 +81,69 @@ export interface PrivacyProof {
 
 export const PRIVACY_PROOFS: PrivacyProof[] = [
   {
-    title: 'Windows DPAPI',
-    body: 'OAuth tokens encrypted by the OS user key.',
+    title: 'Locked by Windows',
+    body: 'Your account sign-ins are encrypted on your PC using your Windows login.',
   },
   {
-    title: 'Local SQLite',
-    body: 'Shelf paths, clips, and calendar cache stay in %APPDATA%\\Beam\\beam.db.',
+    title: 'Saved only on your PC',
+    body: 'Your shelf, copied items, and calendar live in a private folder on your computer.',
   },
   {
-    title: 'Password-App Guard',
-    body: 'Automatically ignores password managers and sensitive clipboard flags.',
+    title: 'Skips password apps',
+    body: 'Automatically ignores password managers so secrets never enter your clipboard history.',
   },
 ];
 
 export const TRUST_POINTS = [
   {
-    title: 'Zero Beam servers',
-    body: 'Google Calendar and Spotify connect directly from your Windows PC—never through a Beam backend.',
+    title: 'No Beam servers',
+    body: 'Google Calendar and Spotify connect straight from your Windows PC — nothing passes through us.',
   },
   {
     title: 'Encrypted on your PC',
-    body: 'Your shelf, clipboard history, and sign-in tokens stay in local storage protected by Windows encryption.',
+    body: 'Your saved files, clipboard history, and sign-ins stay on your computer and are protected by Windows.',
   },
   {
-    title: 'Password-app guards',
-    body: 'Automatically skips sensitive clipboard entries and blocks password managers so secrets stay out of history.',
+    title: 'Skips passwords',
+    body: 'Automatically skips sensitive items and blocks password managers so secrets stay private.',
   },
   {
     title: 'Out of your way',
-    body: 'Rests quietly as a compact pill above the taskbar, hides during fullscreen apps, and opens when you call it.',
+    body: 'Rests as a small pill above your taskbar, hides during fullscreen apps, and opens when you need it.',
   },
 ];
 
 export const FAQ_ITEMS = [
   {
     q: 'How does Beam stay out of the way while I work?',
-    a: 'Beam rests as a slim pill just above your centered Windows 11 taskbar, clear of browser tabs and window title bars. Click the pill or press Alt + Space to open the 600px adaptive panel, switch views, or run a > quick command—then press Esc or click outside to collapse.',
+    a: 'Beam sits as a tiny pill just above your Windows 11 taskbar, away from browser tabs and window buttons. Click it or press Alt + Space to open, search, or run an action — then press Esc or click outside to close.',
   },
   {
-    q: 'Why does Beam keep a slim icon rail on the left?',
-    a: 'Every tool—Today, Calendar, Files, Clipboard, Music, and Settings—stays one click or Ctrl + 1–5 shortcut away along the left rail without nested sub-menus. Search appears contextually inside Clipboard and Music, while typing > runs quick commands like > timer 25m.',
+    q: 'Why does Beam have a slim side bar on the left?',
+    a: 'Every tool — Today, Calendar, Files, Clipboard, Music, and Settings — stays one click or Ctrl + 1–5 shortcut away without hidden menus. Type > at the top to run quick actions like > timer 25m.',
   },
   {
-    q: 'What does "alerts that queue instead of stacking" mean?',
-    a: 'If a timer ends while a meeting or Time-to-Leave reminder arrives, Beam displays only the single most urgent alert on the pill. Dismissing or snoozing cleanly promotes the next reminder instead of flooding your screen.',
+    q: 'Why do alerts show one at a time instead of stacking?',
+    a: 'If a timer finishes at the same time as a meeting reminder, Beam shows only the most important one on the pill. When you dismiss or snooze it, the next one appears cleanly instead of crowding your screen.',
   },
   {
-    q: 'Does Shelf duplicate my files on disk?',
-    a: 'No. Beam keeps references to your existing files across restarts with zero extra disk space used, and clearly marks an item if the original file is moved or deleted.',
+    q: 'Does Shelf make duplicate copies of my files?',
+    a: 'No. Beam only remembers where your files live on your PC, uses zero extra disk space, and tells you clearly if a file was moved or deleted.',
   },
   {
-    q: 'How does Beam group downloads by where they came from?',
-    a: 'Windows browsers save the source website with each downloaded file. Beam reads that built-in Windows tag locally—with no browser extension required—to group downloads under sites like github.com, drive.google.com, or discord.com.',
+    q: 'How does Beam group downloads by website?',
+    a: 'Windows automatically saves the website name on downloaded files. Beam reads that built-in info right on your PC — no browser extension needed — to group downloads by site like github.com or drive.google.com.',
   },
   {
     q: 'Do I need Spotify Premium?',
-    a: 'Universal playback controls work for any media app on Windows without an account. Searching and starting specific tracks directly through Spotify requires a Spotify Premium account.',
+    a: 'Play, pause, skip, and seek work for any audio app on Windows without an account. Searching and playing specific songs inside Spotify requires Spotify Premium.',
   },
 ];
 
 export const DOWNLOAD_SPECS = [
-  { label: 'OS', value: 'Windows 11 (x64)' },
-  { label: 'Display', value: '100–150%+ DPI' },
-  { label: 'Panel Frame', value: '600px adaptive panel' },
+  { label: 'OS', value: 'Windows 11' },
   { label: 'Shortcut', value: 'Alt + Space' },
-  { label: 'Storage', value: 'SQLite + DPAPI' },
-  { label: 'Backend', value: 'No backend' },
+  { label: 'Storage', value: 'Saved locally on your PC' },
+  { label: 'Privacy', value: 'Encrypted by Windows' },
+  { label: 'Servers', value: 'No Beam servers' },
 ];

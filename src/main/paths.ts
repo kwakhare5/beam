@@ -1,5 +1,5 @@
 import { app } from 'electron';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 export const helperPath = (): string =>
   app.isPackaged
@@ -25,3 +25,5 @@ export const dbPath = (): string => {
   if (override) return override;
   return join(app.getPath('userData'), 'beam.db');
 };
+
+export const clipboardImagesDir = (): string => join(dirname(dbPath()), 'clipboard-images');

@@ -21,10 +21,10 @@
 - [x] `UIR-1`–`UIR-5` Semantic button/tab tones (`cobalt`, `emerald`, `orange`, `gold`), contextual header + on-demand `Quick >` overlay, 2-zone vertical Overview stack, flat Calendar strip, and redesigned `#faq` + `#download` launchpad.
 
 ## Wave 3 — Local Superpowers (Shelf, Clipboard History, Downloads)
-- [ ] `W3-1` Shelf backend + UI: path-only SQLite persistence, existence validator (`Missing` badges), `BeamBridge` `CF_HDROP` Copy All + native OLE drag-out.
-- [ ] `W3-2` Clipboard History (`BeamBridge` monitor + HWND source app/icon + exclusion filter + SQLite 200-item cap + Pin + Search + focus-restored paste-back).
-- [ ] `W3-3` Downloads watcher + `BeamBridge` `Zone.Identifier` ADS reader + source-domain grouping UI + Send-to-Shelf action.
-- [ ] `W3-4` Write unit/integration tests for Shelf store, Clipboard store, and `Zone.Identifier` domain parser; run live Wave 3 verification.
+- [x] `W3-1` Shelf backend + UI: path-only SQLite persistence, existence validator (`Missing` badges), `BeamBridge` `CF_HDROP` Copy All + native OLE drag-out.
+- [x] `W3-2` Clipboard History (`BeamBridge` monitor + HWND source app/icon + exclusion filter + SQLite 200-item cap + Pin + Search + focus-restored paste-back).
+- [x] `W3-3` Downloads watcher + `BeamBridge` `Zone.Identifier` ADS reader + source-domain grouping UI + Send-to-Shelf action.
+- [x] `W3-4` Write unit/integration tests for Shelf store, Clipboard store, and `Zone.Identifier` domain parser; run live Wave 3 verification.
 
 ## Wave 4 — Media (Universal SMTC + Spotify Connect)
 - [ ] `W4-1` Port/upgrade `MusicWatcher` in `BeamBridge` for Windows SMTC metadata, artwork, play/pause, skip, seek, and volume.

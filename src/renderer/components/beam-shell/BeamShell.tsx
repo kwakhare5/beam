@@ -68,8 +68,8 @@ export function BeamShell({
       const panelRect = panelRef.current?.getBoundingClientRect();
       api.syncShellBounds({
         open: ctrl.panelOpen,
-        width: 600,
-        height: panelRect ? Math.round(panelRect.height) : 280,
+        width: 540,
+        height: panelRect ? Math.round(panelRect.height) : 180,
         pillWidth: pillRect ? Math.ceil(pillRect.width) : 92,
         pillHeight: pillRect ? Math.ceil(pillRect.height) : 34,
       });
@@ -121,6 +121,9 @@ export function BeamShell({
             onNextTrack={ctrl.nextTrack}
             shelfItems={ctrl.shelfItems}
             clipboardItems={ctrl.clipboardItems}
+            onCopyAllShelf={() => void ctrl.copyAllShelf()}
+            onPasteClipboard={ctrl.pasteClipboardItem}
+            onCopyClipboard={ctrl.copyClipboardItem}
             onNavigate={ctrl.navigateView}
             onFlashPill={ctrl.flashPill}
             onCollapse={() => ctrl.setPanelOpen(false)}
@@ -147,8 +150,17 @@ export function BeamShell({
             shelfItems={ctrl.shelfItems}
             downloads={ctrl.downloads}
             selectedRowIndex={ctrl.selectedRowIndex}
-            onUpdateShelf={ctrl.setShelfItems}
-            onFlashPill={ctrl.flashPill}
+            onAddFiles={(files) => void ctrl.addFilesToShelf(files, false)}
+            onPickFiles={() => void ctrl.pickFilesForShelf()}
+            onRemoveItem={ctrl.removeShelfById}
+            onRestoreItem={(item, idx) => void ctrl.restoreShelfSnapshot(item, idx)}
+            onClearShelf={() => void ctrl.clearAllShelf()}
+            onCopyAll={ctrl.copyAllShelf}
+            onStartDrag={ctrl.startShelfDrag}
+            onAddDownloadToShelf={ctrl.addDownloadToShelfById}
+            onOpenPath={(path, name) => void ctrl.openFilePath(path, name)}
+            onRevealPath={(path, name) => void ctrl.revealFilePath(path, name)}
+            onCopyPath={(path, name) => void ctrl.copyFilePath(path, name)}
             onRegisterKeyboard={ctrl.registerViewKeyboard}
           />
         );
@@ -158,9 +170,10 @@ export function BeamShell({
             items={ctrl.clipboardItems}
             selectedRowIndex={ctrl.selectedRowIndex}
             nowMs={ctrl.nowMs}
-            onUpdateClipboard={ctrl.setClipboardItems}
-            onFlashPill={ctrl.flashPill}
-            onCollapse={() => ctrl.setPanelOpen(false)}
+            onTogglePin={ctrl.toggleClipboardPin}
+            onCopyClip={ctrl.copyClipboardItem}
+            onPasteClip={ctrl.pasteClipboardItem}
+            onOpenLink={ctrl.openExternalUrl}
             onRegisterKeyboard={ctrl.registerViewKeyboard}
           />
         );
@@ -214,11 +227,11 @@ export function BeamShell({
   const showCommandOverlay = ctrl.commandOpen || ctrl.searchQuery.trim().length > 0;
 
   const panelElement = ctrl.panelOpen ? (
-    <div className={frameless ? 'w-[600px] shrink-0' : 'beam-scroll w-full max-w-full overflow-x-auto px-1 py-1'}>
+    <div className={frameless ? 'w-[540px] shrink-0' : 'beam-scroll w-full max-w-full overflow-x-auto px-1 py-1'}>
       <div
         ref={panelRef}
         onMouseMove={ctrl.clearKeyboardNav}
-        className="panel-paper-shell beam-panel-enter mx-auto flex min-h-[280px] max-h-[420px] w-[600px] shrink-0 overflow-hidden rounded-xl text-ink"
+        className="panel-paper-shell beam-panel-enter mx-auto flex min-h-[180px] max-h-[380px] w-[540px] shrink-0 overflow-hidden rounded-xl text-ink"
       >
         <BeamRail
           activeView={ctrl.activeView}
@@ -228,7 +241,7 @@ export function BeamShell({
           onDropDownloadOnFiles={ctrl.addDownloadToShelfById}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5 overflow-hidden p-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 overflow-hidden p-2.5">
           <BeamHeader
             activeView={ctrl.activeView}
             commandOpen={ctrl.commandOpen}
@@ -256,6 +269,10 @@ export function BeamShell({
                 onExecuteCommand={ctrl.executeCommandAction}
                 onNavigate={ctrl.navigateView}
                 onAddDownloadToShelf={ctrl.addDownloadToShelfById}
+                onOpenFilePath={(path, name) => void ctrl.openFilePath(path, name)}
+                onCopyFilePath={(path, name) => void ctrl.copyFilePath(path, name)}
+                onPasteClipboard={ctrl.pasteClipboardItem}
+                onCopyClipboard={ctrl.copyClipboardItem}
                 onSelectTrack={ctrl.selectTrack}
                 onFlashPill={ctrl.flashPill}
                 onCollapse={() => ctrl.setPanelOpen(false)}

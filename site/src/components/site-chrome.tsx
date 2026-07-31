@@ -72,7 +72,7 @@ export function SiteFooter() {
               beam
             </div>
             <p className="text-[12.5px] text-muted">
-              Floating Windows 11 command pill. Local-first, zero Beam servers.
+              Floating quick bar for Windows 11. Stays on your PC, no servers.
             </p>
           </div>
         </div>

@@ -57,14 +57,14 @@ All buttons, inputs, and segmented chips use a 3-variant system with restrained 
 ---
 
 ## 5. Geometry & Spacing Scale (4px / 8px)
-- **Panel Frame:** **`600px` fixed width × `280px–420px` bounded adaptive height** (`rounded-xl`, `12px` padding).
+- **Panel Frame:** **`540px` fixed width × `180px–380px` bounded adaptive height** (`rounded-xl`, `10px` padding).
 - **Resting Pill (`BeamPill`):** **`34px` height**, `rounded-full` (`#FFFFFF` + `1px solid #E2E2DA`), morphing width smoothly (`150ms`) for one active priority state at a time.
 - **Radius Scale (Strict 3 Steps):**
   - `12px` (`rounded-xl`): Open desktop panel outer shell (`16px` `rounded-2xl` for website sections).
   - `8px` (`rounded-lg`): Inner trays, section cards, and group wells.
   - `6px` (`rounded-md`): Every panel button, input, segmented control, tab chip, and keycap (`28px` / `h-7` uniform height; `24px` / `h-6` inside `p-0.5` segmented trays). Website CTAs use `36px` (`h-9`) or `40px` (`h-10`) with `8px` (`rounded-lg`) radius.
   - `rounded-full`: **Strictly** the collapsed `BeamPill` and `4px–6px` status dots.
-- **Navigation:** `44px` (`w-11`) left vertical icon rail (`Today`, `Calendar`, `Files`, `Clipboard`, `Music`, bottom `Settings`) with status dots + top Search & `>` Command bar + Collapse button in the content header. Zero nested sub-tabs hiding Shelf vs Downloads.
+- **Navigation:** `40px` (`w-10`) left vertical icon rail (`Today`, `Calendar`, `Files`, `Clipboard`, `Music`, bottom `Settings`) with status dots + top Search & `>` Command bar + Collapse button in the content header. Zero nested sub-tabs hiding Shelf vs Downloads.
 
 ---
 

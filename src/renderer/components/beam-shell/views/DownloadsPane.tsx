@@ -8,7 +8,6 @@ import {
   type DownloadItem,
   type ShelfItem,
 } from '@core/index.ts';
-import { copyToClipboard } from '../../../lib/clipboard-browser';
 import { DomainMark, FileTypeMark } from '../../icons';
 import { Button, EmptyState, RowItem, SurfaceTray } from '../../ui';
 import { DOWNLOAD_DRAG_MIME } from './ShelfPane';
@@ -18,12 +17,16 @@ export function DownloadsPane({
   shelfItems,
   downloads,
   onAddToShelf,
-  onFlashPill,
+  onOpenPath,
+  onRevealPath,
+  onCopyPath,
 }: {
   shelfItems: ShelfItem[];
   downloads: DownloadItem[];
   onAddToShelf: (dl: DownloadItem) => void;
-  onFlashPill: (msg: string) => void;
+  onOpenPath: (path: string, name: string) => void;
+  onRevealPath: (path: string, name: string) => void;
+  onCopyPath: (path: string, name: string) => void;
 }) {
   const groups = useMemo(() => groupDownloadsBySource(downloads), [downloads]);
   const [collapsedDomains, setCollapsedDomains] = useState<string[]>([]);
@@ -35,20 +38,20 @@ export function DownloadsPane({
   };
 
   return (
-    <SurfaceTray className="flex h-full min-h-0 flex-col gap-2">
+    <SurfaceTray className="flex h-full min-h-0 flex-col gap-1.5">
       <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
         <span className="text-[12px] font-semibold tabular-nums text-ink">
           Downloads ({downloads.length})
         </span>
-        <span className="text-[11px] text-muted">Click + to stash</span>
+        <span className="text-[11px] text-muted">Click + to add</span>
       </div>
 
-      <div className="beam-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pr-0.5">
+      <div className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
         {groups.length === 0 ? (
           <EmptyState
             icon={<Download className="h-4 w-4" strokeWidth={1.75} />}
             title="No recent downloads"
-            description="Downloads appear here grouped by source site"
+            description="New downloads show up here by site"
             className="h-full border-0 bg-transparent p-3"
           />
         ) : (
@@ -77,7 +80,7 @@ export function DownloadsPane({
                 </button>
 
                 {isOpen && (
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     {group.items.map((dl) => {
                       const normalizedPath = dl.path.trim().toLowerCase();
                       const onShelf = shelfItems.some(
@@ -96,7 +99,7 @@ export function DownloadsPane({
                         >
                           <RowItem
                             title={dl.path}
-                            onClick={() => onFlashPill(`Opened ${dl.fileName}`)}
+                            onClick={() => onOpenPath(dl.path, dl.fileName)}
                             leading={<FileTypeMark fileName={dl.fileName} size={17} />}
                             primary={dl.fileName}
                             secondary={formatBytes(dl.sizeBytes)}
@@ -106,7 +109,7 @@ export function DownloadsPane({
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  onClick={() => onFlashPill(`Revealed ${dl.fileName}`)}
+                                  onClick={() => onRevealPath(dl.path, dl.fileName)}
                                   aria-label={`Reveal ${dl.fileName}`}
                                   title="Reveal in Explorer"
                                 >
@@ -115,10 +118,7 @@ export function DownloadsPane({
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  onClick={() => {
-                                    copyToClipboard(dl.path);
-                                    onFlashPill(`Copied ${dl.fileName}`);
-                                  }}
+                                  onClick={() => onCopyPath(dl.path, dl.fileName)}
                                   aria-label={`Copy path for ${dl.fileName}`}
                                   title="Copy path"
                                 >

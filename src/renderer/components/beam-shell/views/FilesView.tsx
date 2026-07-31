@@ -1,38 +1,43 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { addShelfItems, type DownloadItem, type ShelfItem } from '@core/index.ts';
-import { copyToClipboard } from '../../../lib/clipboard-browser';
+import type { DownloadItem, ShelfItem } from '@core/index.ts';
 import type { ViewKeyboardAdapter } from '../types';
 import { DownloadsPane } from './DownloadsPane';
 import { ShelfPane } from './ShelfPane';
-
-function buildShelfItemFromDownload(dl: DownloadItem): ShelfItem {
-  return {
-    id: `dl-shelf-${dl.id}`,
-    path: dl.path,
-    name: dl.fileName,
-    sizeBytes: dl.sizeBytes,
-    isDir: false,
-    missing: false,
-    addedAtMs: Date.now(),
-  };
-}
 
 /** Side-by-side File Shelf (left) and source-grouped Downloads (right). */
 export function FilesView({
   shelfItems,
   downloads,
   selectedRowIndex,
-  onUpdateShelf,
-  onFlashPill,
+  onAddFiles,
+  onPickFiles,
+  onRemoveItem,
+  onRestoreItem,
+  onClearShelf,
+  onCopyAll,
+  onStartDrag,
+  onAddDownloadToShelf,
+  onOpenPath,
+  onRevealPath,
+  onCopyPath,
   onRegisterKeyboard,
 }: {
   shelfItems: ShelfItem[];
   downloads: DownloadItem[];
   selectedRowIndex: number;
-  onUpdateShelf: React.Dispatch<React.SetStateAction<ShelfItem[]>>;
-  onFlashPill: (msg: string) => void;
+  onAddFiles: (files: FileList) => void;
+  onPickFiles: () => void;
+  onRemoveItem: (id: string) => Promise<{ removed: ShelfItem | null; index: number }>;
+  onRestoreItem: (item: ShelfItem, index?: number) => void;
+  onClearShelf: () => void;
+  onCopyAll: () => Promise<boolean>;
+  onStartDrag: (paths: string[]) => void;
+  onAddDownloadToShelf: (dlId: string) => void;
+  onOpenPath: (path: string, name: string) => void;
+  onRevealPath: (path: string, name: string) => void;
+  onCopyPath: (path: string, name: string) => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
   useEffect(() => {
@@ -42,36 +47,38 @@ export function FilesView({
         const item = shelfItems[idx];
         if (!item || item.missing) return;
         if (shiftKey) {
-          copyToClipboard(item.path);
-          onFlashPill(`Copied ${item.name}`);
+          onCopyPath(item.path, item.name);
         } else {
-          onFlashPill(`Opened ${item.name}`);
+          onOpenPath(item.path, item.name);
         }
       },
     });
     return () => onRegisterKeyboard(null);
-  }, [shelfItems, onRegisterKeyboard, onFlashPill]);
-
-  const handleAddDownloadToShelf = (dl: DownloadItem) => {
-    onUpdateShelf((prev) => addShelfItems(prev, [buildShelfItemFromDownload(dl)]));
-    onFlashPill(`Added ${dl.fileName}`);
-  };
+  }, [shelfItems, onRegisterKeyboard, onCopyPath, onOpenPath]);
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-2 gap-2.5">
+    <div className="grid h-full min-h-0 grid-cols-2 gap-2">
       <ShelfPane
         shelfItems={shelfItems}
         downloads={downloads}
         selectedRowIndex={selectedRowIndex}
-        onUpdateShelf={onUpdateShelf}
-        onAddDownloadToShelf={handleAddDownloadToShelf}
-        onFlashPill={onFlashPill}
+        onAddFiles={onAddFiles}
+        onPickFiles={onPickFiles}
+        onRemoveItem={onRemoveItem}
+        onRestoreItem={onRestoreItem}
+        onClearShelf={onClearShelf}
+        onCopyAll={onCopyAll}
+        onStartDrag={onStartDrag}
+        onOpenPath={onOpenPath}
+        onAddDownloadToShelf={(dl) => onAddDownloadToShelf(dl.id)}
       />
       <DownloadsPane
         shelfItems={shelfItems}
         downloads={downloads}
-        onAddToShelf={handleAddDownloadToShelf}
-        onFlashPill={onFlashPill}
+        onAddToShelf={(dl) => onAddDownloadToShelf(dl.id)}
+        onOpenPath={onOpenPath}
+        onRevealPath={onRevealPath}
+        onCopyPath={onCopyPath}
       />
     </div>
   );

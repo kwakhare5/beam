@@ -12,7 +12,7 @@ export function SurfaceTray({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-lg border border-hairline bg-paper p-2.5 ${className}`}
+      className={`rounded-lg border border-hairline bg-paper p-2 ${className}`}
       {...rest}
     >
       {children}
@@ -62,7 +62,7 @@ export function RowItem({
             }
           : undefined
       }
-      className={`flex items-center justify-between gap-2.5 rounded-lg border px-2.5 py-2 transition-colors ${
+      className={`flex items-center justify-between gap-2 rounded-lg border px-2 py-1.5 transition-colors ${
         onClick ? 'cursor-pointer' : ''
       } ${
         selected
@@ -70,7 +70,7 @@ export function RowItem({
           : 'border-hairline bg-surface hover:border-bevel hover:bg-hover/65'
       } ${muted ? 'opacity-65' : ''} ${className}`}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         {leading && <div className="shrink-0">{leading}</div>}
         <div className="min-w-0 flex-1">
           <div className="truncate text-[12px] font-medium text-ink">{primary}</div>

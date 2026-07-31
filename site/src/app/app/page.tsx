@@ -32,11 +32,11 @@ export default function AppPage() {
 
         <p className="mt-3 text-center text-[11px] text-muted">
           <kbd className="kbd-cap text-[10px]">/</kbd> Search &amp;{' '}
-          <kbd className="kbd-cap text-[10px]">&gt;</kbd> Commands ·{' '}
+          <kbd className="kbd-cap text-[10px]">&gt;</kbd> Actions ·{' '}
           <kbd className="kbd-cap text-[10px]">Ctrl + 1–5</kbd> tabs ·{' '}
           <kbd className="kbd-cap text-[10px]">↑ / ↓</kbd> +{' '}
-          <kbd className="kbd-cap text-[10px]">Enter</kbd> act ·{' '}
-          <kbd className="kbd-cap text-[10px]">Esc</kbd> collapse · Right-click pill
+          <kbd className="kbd-cap text-[10px]">Enter</kbd> open ·{' '}
+          <kbd className="kbd-cap text-[10px]">Esc</kbd> close · Right-click pill
         </p>
       </main>
     </div>

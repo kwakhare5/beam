@@ -59,7 +59,7 @@ export default function HomePage() {
         <section className="pb-12 pt-6 sm:pb-16 sm:pt-8">
           <div className="mx-auto max-w-3xl text-center">
             <div className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-3.5 py-1 text-[12px] font-medium text-muted">
-              <span>Windows 11 · Floating command pill</span>
+              <span>Windows 11 · Floating quick bar</span>
             </div>
 
             <h1 className="mt-4 flex flex-wrap items-center justify-center gap-x-3 text-[clamp(2.35rem,5vw,3.75rem)] font-extrabold leading-[1.04]">
@@ -99,7 +99,7 @@ export default function HomePage() {
                 href="/app"
                 className="btn-hairline inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-[13.5px] font-semibold text-ink"
               >
-                Open Full Sandbox
+                Try It Live
                 <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
               </Link>
             </div>
@@ -117,11 +117,11 @@ export default function HomePage() {
               Features
             </span>
             <h2 className="mt-2 text-[28px] font-bold tracking-[-0.028em] text-ink sm:text-[36px]">
-              Five everyday tools. One calm surface.
+              Five everyday tools. One clean place.
             </h2>
             <p className="mt-2.5 text-[15px] leading-relaxed text-muted">
-              Switch views below—or search and run{' '}
-              <kbd className="kbd-cap text-[11px]">&gt;</kbd> commands right inside Beam.
+              Click a tab below — or type{' '}
+              <kbd className="kbd-cap text-[11px]">&gt;</kbd> inside Beam for quick actions.
             </p>
           </div>
 
@@ -159,7 +159,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-5 overflow-x-auto py-6 sm:py-8">
-            <div className="mx-auto flex min-w-[600px] justify-center">
+            <div className="mx-auto flex min-w-[540px] justify-center">
               <BeamShell
                 layout="hero"
                 initialOpen
@@ -200,8 +200,8 @@ export default function HomePage() {
                 Your data never touches a Beam server.
               </h2>
               <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
-                Beam runs 100% locally on Windows 11 with zero backend servers, zero telemetry on
-                your files or clipboard, and direct OAuth from your PC.
+                Beam runs right on your Windows 11 PC with no Beam servers, no tracking of your
+                files or clipboard, and direct sign-in to your accounts.
               </p>
 
               <dl className="mt-6 divide-y divide-hairline border-y border-hairline">
@@ -218,7 +218,7 @@ export default function HomePage() {
                   href="/privacy"
                   className="btn-hairline inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
                 >
-                  <span>Privacy architecture</span>
+                  <span>How privacy works</span>
                   <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </Link>
               </div>
@@ -228,10 +228,10 @@ export default function HomePage() {
               <div className="rounded-2xl border border-hairline bg-surface p-5 shadow-[inset_0_1px_0_#ffffff,0_1px_2px_rgba(28,29,34,0.03)] sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3.5">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
-                    Local Boundary Schematic
+                    Where your data lives
                   </span>
                   <span className="rounded-md border border-hairline bg-paper px-2 py-0.5 text-[11px] font-semibold text-ink">
-                    Direct PKCE · 0 middlemen
+                    Direct connection · No middlemen
                   </span>
                 </div>
 
@@ -240,7 +240,7 @@ export default function HomePage() {
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span className="text-[12px] font-bold text-ink">On your Windows PC</span>
                       <span className="rounded border border-emerald/25 bg-emerald/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald">
-                        Local &amp; encrypted
+                        Local &amp; locked
                       </span>
                     </div>
 
@@ -248,8 +248,8 @@ export default function HomePage() {
                       <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
                         <Monitor className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.8} />
                         <div className="min-w-0">
-                          <div className="text-[12.5px] font-semibold text-ink">Beam Desktop</div>
-                          <div className="text-[11px] text-muted">Windows 11 process</div>
+                          <div className="text-[12.5px] font-semibold text-ink">Beam App</div>
+                          <div className="text-[11px] text-muted">Runs on Windows 11</div>
                         </div>
                       </div>
 
@@ -257,10 +257,10 @@ export default function HomePage() {
                         <Database className="h-3.5 w-3.5 shrink-0 text-cobalt" strokeWidth={1.8} />
                         <div className="min-w-0">
                           <div className="text-[12.5px] font-semibold text-ink">
-                            beam.db (SQLite)
+                            Private PC Folder
                           </div>
-                          <div className="truncate font-sans text-[10.5px] tabular-nums text-muted">
-                            %APPDATA%\Beam\beam.db
+                          <div className="truncate font-sans text-[10.5px] text-muted">
+                            Files, copied items &amp; schedule
                           </div>
                         </div>
                       </div>
@@ -269,9 +269,9 @@ export default function HomePage() {
                         <KeyRound className="h-3.5 w-3.5 shrink-0 text-emerald" strokeWidth={1.8} />
                         <div className="min-w-0">
                           <div className="text-[12.5px] font-semibold text-ink">
-                            Windows DPAPI Vault
+                            Windows Sign-In Lock
                           </div>
-                          <div className="text-[11px] text-muted">OS user-key encryption</div>
+                          <div className="text-[11px] text-muted">Encrypted by your PC</div>
                         </div>
                       </div>
                     </div>
@@ -284,10 +284,10 @@ export default function HomePage() {
                     />
                     <div className="relative z-10 flex max-w-[116px] flex-col items-center gap-1 rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-center shadow-[0_1px_2px_rgba(28,29,34,0.04)]">
                       <span className="text-[10px] font-semibold leading-tight text-cobalt">
-                        Direct desktop OAuth
+                        Direct sign-in
                       </span>
                       <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-ink">
-                        <span>PKCE</span>
+                        <span>PC only</span>
                         <ArrowRight className="hidden h-3 w-3 text-cobalt md:inline" strokeWidth={2} />
                         <ArrowDown className="inline h-3 w-3 text-cobalt md:hidden" strokeWidth={2} />
                       </span>
@@ -296,22 +296,22 @@ export default function HomePage() {
 
                   <div className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12px] font-bold text-ink">Direct APIs</span>
-                      <span className="text-[10.5px] font-medium text-muted">PC ↔ Host</span>
+                      <span className="text-[12px] font-bold text-ink">Your Services</span>
+                      <span className="text-[10.5px] font-medium text-muted">Straight link</span>
                     </div>
 
                     <div className="mt-3 space-y-2">
                       <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-paper/60 px-2.5 py-2">
                         <span className="text-[12px] font-semibold text-ink">Google Calendar</span>
-                        <span className="kbd-cap text-[10px] text-muted">OAuth</span>
+                        <span className="kbd-cap text-[10px] text-muted">Events</span>
                       </div>
                       <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-paper/60 px-2.5 py-2">
                         <span className="text-[12px] font-semibold text-ink">Spotify</span>
-                        <span className="kbd-cap text-[10px] text-muted">OAuth</span>
+                        <span className="kbd-cap text-[10px] text-muted">Music</span>
                       </div>
                       <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-paper/60 px-2.5 py-2">
-                        <span className="text-[12px] font-semibold text-ink">OSRM</span>
-                        <span className="kbd-cap text-[10px] text-muted">ETA</span>
+                        <span className="text-[12px] font-semibold text-ink">Maps</span>
+                        <span className="kbd-cap text-[10px] text-muted">Travel time</span>
                       </div>
                     </div>
                   </div>
@@ -321,11 +321,11 @@ export default function HomePage() {
                   <div className="flex items-center gap-2">
                     <Ban className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.85} />
                     <span className="text-[12px] font-bold text-ink">
-                      Beam Servers: None (0 bytes relayed)
+                      Beam Servers: None (nothing sent to us)
                     </span>
                   </div>
                   <span className="font-sans text-[10.5px] font-medium tabular-nums text-muted">
-                    Isolated · No cloud sync
+                    Stays on your PC · No cloud sync
                   </span>
                 </div>
               </div>
@@ -344,7 +344,7 @@ export default function HomePage() {
                 How Beam works
               </h2>
               <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
-                Answers on the floating pill, contextual search, quick commands, and local storage.
+                Quick answers about how the pill works, quick actions, and keeping your data on your PC.
               </p>
             </div>
 
@@ -379,7 +379,7 @@ export default function HomePage() {
             </h2>
 
             <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">
-              Local SQLite storage, Windows encryption, and zero Beam servers.
+              Saved on your PC, locked by Windows, and zero Beam servers.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

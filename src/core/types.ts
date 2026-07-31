@@ -76,7 +76,10 @@ export interface ClipboardItem {
   kind: ClipboardKind;
   content: string;
   preview?: string;
+  imagePath?: string;
+  filePaths?: string[];
   sourceApp: string;
+  sourceIconB64?: string;
   sourceColor: string;
   pinned: boolean;
   createdAtMs: number;

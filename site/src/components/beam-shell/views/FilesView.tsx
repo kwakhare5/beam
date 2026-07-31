@@ -58,7 +58,7 @@ export function FilesView({
   };
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-2 gap-2.5">
+    <div className="grid h-full min-h-0 grid-cols-2 gap-2">
       <ShelfPane
         shelfItems={shelfItems}
         downloads={downloads}
