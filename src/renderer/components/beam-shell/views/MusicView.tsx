@@ -215,6 +215,7 @@ export function MusicView({
 
       {totalRows === 0 ? (
         <EmptyState
+          className="min-h-0 flex-1"
           icon={<Music2 className="h-4 w-4" strokeWidth={1.75} />}
           title="No matching songs"
           description="Try another song, artist, or app."

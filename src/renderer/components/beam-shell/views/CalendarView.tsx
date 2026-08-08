@@ -288,6 +288,7 @@ export function CalendarView({
       <div className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
         {dayEvents.length === 0 ? (
           <EmptyState
+            className="h-full"
             icon={<GoogleCalendarMark size={18} />}
             title="Nothing scheduled"
             description={

@@ -107,6 +107,7 @@ export function ClipboardView({
 
       {visibleItems.length === 0 ? (
         <EmptyState
+          className="min-h-0 flex-1"
           icon={<Clipboard className="h-4 w-4" strokeWidth={1.75} />}
           title={items.length === 0 ? 'Nothing copied yet' : 'No matches'}
           description={

@@ -372,9 +372,9 @@ export function TodayView({
   }, [miniTiles, onRegisterKeyboard]);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex h-full min-h-0 flex-col justify-between gap-2">
       {/* Zone 1 — Active Focus Hero */}
-      <SurfaceTray className="flex flex-col justify-between gap-2.5 p-3">
+      <SurfaceTray className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 p-3">
         {heroKind === 'alert' && activeAlert && (
           <>
             <div className="space-y-2">
