@@ -1,4 +1,4 @@
-export const BEAM_SCHEMA_VERSION = 1;
+export const BEAM_SCHEMA_VERSION = 2;
 
 export const BEAM_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS shelf_items (
@@ -30,7 +30,9 @@ CREATE TABLE IF NOT EXISTS calendar_accounts (
   email TEXT NOT NULL,
   display_name TEXT NOT NULL,
   encrypted_tokens_b64 TEXT NOT NULL,
-  enabled INTEGER NOT NULL DEFAULT 1
+  enabled INTEGER NOT NULL DEFAULT 1,
+  account_tag TEXT NOT NULL DEFAULT 'work',
+  last_synced_at INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS calendar_events (
@@ -45,7 +47,10 @@ CREATE TABLE IF NOT EXISTS calendar_events (
   join_url TEXT,
   join_provider TEXT,
   color_hex TEXT,
-  etag TEXT
+  etag TEXT,
+  travel_minutes INTEGER,
+  route_origin TEXT,
+  route_destination TEXT
 );
 
 CREATE TABLE IF NOT EXISTS alert_queue (
@@ -63,6 +68,21 @@ CREATE TABLE IF NOT EXISTS alert_queue (
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS timer_state (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  label TEXT NOT NULL,
+  total_sec INTEGER NOT NULL,
+  remaining_sec INTEGER NOT NULL,
+  running INTEGER NOT NULL DEFAULT 0,
+  deadline_ms INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS oauth_tokens (
+  provider TEXT PRIMARY KEY,
+  encrypted_tokens_b64 TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_shelf_sort ON shelf_items(sort_order, added_at DESC);

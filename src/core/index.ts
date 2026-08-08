@@ -1,16 +1,26 @@
 export type {
+  ActiveTimerState,
   AlertKind,
   BeamSettings,
+  CalendarAccountInfo,
   CalendarEvent,
+  CalendarStateSnapshot,
   ClipboardItem,
   ClipboardKind,
   DownloadItem,
   JoinLinkInfo,
   JoinProvider,
+  MediaSessionInfo,
+  MediaStateSnapshot,
+  MediaTrack,
   PanelTab,
+  PillAnchor,
   PillMode,
   QueuedAlert,
   ShelfItem,
+  ShellView,
+  SpotifyPlaylistSummary,
+  UpdateSnapshot,
 } from './types.ts';
 
 export {

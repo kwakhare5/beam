@@ -1,8 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { BeamShell } from '../../components/beam-shell/BeamShell';
-import { BrandLockup } from '../../components/brand';
+import { BrandLockup } from '@ui/components/brand';
+import { SandboxStage } from '../../components/sandbox-stage';
 
 export const metadata = {
   title: 'App',
@@ -28,7 +28,7 @@ export default function AppPage() {
         id="content"
         className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-6 pt-2"
       >
-        <BeamShell layout="sandbox" initialOpen />
+        <SandboxStage />
 
         <p className="mt-3 text-center text-[11px] text-muted">
           <kbd className="kbd-cap text-[10px]">/</kbd> Search &amp;{' '}

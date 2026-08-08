@@ -1,13 +1,24 @@
-import { app, clipboard, dialog, ipcMain, Menu, nativeImage, screen, shell } from 'electron';
-import { existsSync, readFileSync } from 'node:fs';
+import { app, clipboard, screen, shell } from 'electron';
 import type { BeamSettings, ClipboardItem, DownloadItem, ShelfItem } from '../core/types.ts';
-import { IPC, type ShellBoundsPayload, type ShellView } from '../shared/ipc.ts';
+import { IPC } from '../shared/ipc.ts';
 import { Bridge } from './bridge.ts';
 import { ClipboardService, type ClipboardCaptureInput } from './clipboard-service.ts';
 import { openBeamDatabase, type BeamDatabase } from './db/client.ts';
 import { DownloadsService } from './downloads-service.ts';
-import { rebindHotkey, registerHotkey } from './hotkey.ts';
-import { clipboardImagesDir, dbPath, logoSvgPath } from './paths.ts';
+import { registerHotkey } from './hotkey.ts';
+import { registerCalendarIpc } from './ipc/calendar-ipc.ts';
+import { registerClipboardIpc } from './ipc/clipboard-ipc.ts';
+import { registerFilesIpc } from './ipc/files-ipc.ts';
+import { registerMediaIpc } from './ipc/media-ipc.ts';
+import { registerSettingsIpc } from './ipc/settings-ipc.ts';
+import { registerShellIpc } from './ipc/shell-ipc.ts';
+import { registerTimerAlertIpc } from './ipc/timer-alert-ipc.ts';
+import { clipboardImagesDir, dbPath } from './paths.ts';
+import { AlertService } from './services/alert-service.ts';
+import { CalendarSyncService } from './services/calendar-sync.ts';
+import { MusicService } from './services/music-service.ts';
+import { TimerService } from './services/timer-service.ts';
+import { BeamUpdater } from './services/updater.ts';
 import { SettingsStore } from './settings.ts';
 import { ShelfService } from './shelf-service.ts';
 import { createTray } from './tray.ts';
@@ -28,21 +39,23 @@ if (!app.requestSingleInstanceLock()) {
 function boot(): void {
   const db: BeamDatabase = openBeamDatabase(dbPath());
   const settingsStore = new SettingsStore(db);
-  let settings = settingsStore.getAll();
+  let settings: BeamSettings = settingsStore.getAll();
 
-  const emitShellState = (state: ReturnType<WindowManager['getState']>) => {
+  const sendToRenderer = <T>(channel: string, payload: T) => {
     const win = windowManager.browserWindow;
     if (win && !win.isDestroyed()) {
-      win.webContents.send(IPC.shellStateChanged, state);
-      if (state.open) {
-        win.webContents.send(IPC.shelfChanged, shelfService.refreshMissing());
-      }
+      win.webContents.send(channel, payload);
     }
   };
 
   const windowManager = new WindowManager(
     settings.restAnchor,
-    emitShellState,
+    (state) => {
+      sendToRenderer(IPC.shellStateChanged, state);
+      if (state.open) {
+        sendToRenderer(IPC.shelfChanged, shelfService.refreshMissing());
+      }
+    },
     () => windowManager.collapse(),
   );
 
@@ -53,11 +66,42 @@ function boot(): void {
       windowManager.updatePillBoundsAfterDrag(settled, anchor);
       if (settings.restAnchor !== anchor) {
         settings = settingsStore.update({ restAnchor: anchor });
-        const win = windowManager.browserWindow;
-        if (win && !win.isDestroyed()) {
-          win.webContents.send(IPC.settingsChanged, settings);
-        }
+        sendToRenderer(IPC.settingsChanged, settings);
       }
+    },
+  );
+
+  const openExternalSafe = async (rawUrl: string) => {
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'spotify:') {
+        await shell.openExternal(parsed.toString());
+      }
+    } catch {
+      // ignore invalid URLs
+    }
+  };
+
+  const alertService = new AlertService(
+    db,
+    (alerts) => sendToRenderer(IPC.alertsChanged, alerts),
+    (url) => void openExternalSafe(url),
+  );
+
+  const timerService = new TimerService(
+    db,
+    (state) => sendToRenderer(IPC.timerChanged, state),
+    (label, finishedAtMs) => {
+      alertService.enqueue(
+        {
+          id: `timer-done-${finishedAtMs}`,
+          kind: 'timer_done',
+          title: `${label} complete`,
+          subtitle: 'Timer done',
+          triggerAtMs: finishedAtMs,
+        },
+        finishedAtMs,
+      );
     },
   );
 
@@ -74,17 +118,18 @@ function boot(): void {
         if (res.recorded) {
           emitClipboard(res.items);
         }
+      } else if (event.evt === 'music.changed') {
+        musicService.handleBridgeMusicEvent(event.payload);
       }
     },
     (ok) => {
       windowManager.setHelperOk(ok);
-      const win = windowManager.browserWindow;
-      if (win && !win.isDestroyed()) {
-        win.webContents.send(IPC.bridgeStatusChanged, { ok });
-      }
+      sendToRenderer(IPC.bridgeStatusChanged, { ok });
     },
     () => {
-      void bridge.ping();
+      void bridge.ping().then(() => {
+        void musicService.refreshFromBridge();
+      });
     },
   );
 
@@ -93,13 +138,7 @@ function boot(): void {
     showItemInFolder: (filePath) => shell.showItemInFolder(filePath),
     writeClipboardText: (text) => clipboard.writeText(text),
   });
-
-  const emitShelf = (items: ShelfItem[]) => {
-    const win = windowManager.browserWindow;
-    if (win && !win.isDestroyed()) {
-      win.webContents.send(IPC.shelfChanged, items);
-    }
-  };
+  const emitShelf = (items: ShelfItem[]) => sendToRenderer(IPC.shelfChanged, items);
 
   const clipboardService = new ClipboardService(
     db,
@@ -107,22 +146,45 @@ function boot(): void {
     { collapseWindow: () => windowManager.collapse() },
     clipboardImagesDir(),
   );
+  const emitClipboard = (items: ClipboardItem[]) => sendToRenderer(IPC.clipboardChanged, items);
 
-  const emitClipboard = (items: ClipboardItem[]) => {
-    const win = windowManager.browserWindow;
-    if (win && !win.isDestroyed()) {
-      win.webContents.send(IPC.clipboardChanged, items);
-    }
-  };
-
-  const emitDownloads = (items: DownloadItem[]) => {
-    const win = windowManager.browserWindow;
-    if (win && !win.isDestroyed()) {
-      win.webContents.send(IPC.downloadsChanged, items);
-    }
-  };
-
+  const emitDownloads = (items: DownloadItem[]) => sendToRenderer(IPC.downloadsChanged, items);
   const downloadsService = new DownloadsService(bridge, emitDownloads);
+
+  const musicService = new MusicService(
+    db,
+    bridge,
+    openExternalSafe,
+    () => settings.spotifyClientId || process.env.BEAM_SPOTIFY_CLIENT_ID || '',
+    (state) => sendToRenderer(IPC.mediaChanged, state),
+  );
+
+  const calendarService = new CalendarSyncService(
+    db,
+    openExternalSafe,
+    () => settings,
+    () => ({
+      clientId: settings.googleClientId || process.env.BEAM_GOOGLE_CLIENT_ID || '',
+      clientSecret: settings.googleClientSecret || process.env.BEAM_GOOGLE_CLIENT_SECRET || '',
+    }),
+    (snapshot) => sendToRenderer(IPC.calendarChanged, snapshot),
+    (generated) => {
+      alertService.replaceCalendarAlerts(generated);
+    },
+  );
+
+  const updater = new BeamUpdater({
+    version: app.getVersion(),
+    packaged: app.isPackaged,
+    onChange: (snapshot) => sendToRenderer(IPC.updateChanged, snapshot),
+    onBeforeInstall: async () => {
+      downloadsService.stop();
+      timerService.stop();
+      alertService.stop();
+      calendarService.stop();
+      bridge.stop();
+    },
+  });
 
   const toggleFromHotkey = () => {
     windowManager.toggleOpen(true);
@@ -135,24 +197,57 @@ function boot(): void {
     onResetPosition: () => {
       const anchor = windowManager.resetPosition();
       settings = settingsStore.update({ restAnchor: anchor });
-      const win = windowManager.browserWindow;
-      if (win && !win.isDestroyed()) {
-        win.webContents.send(IPC.settingsChanged, settings);
-      }
+      sendToRenderer(IPC.settingsChanged, settings);
     },
     onToggleHidden: () => {
       const hidden = windowManager.toggleUserHidden();
       updateMenu(hidden);
     },
-    onQuit: () => {
-      app.quit();
+    onQuit: () => app.quit(),
+  });
+
+  registerShellIpc({
+    windowManager,
+    dragController,
+    settingsStore,
+    timerService,
+    getSettings: () => settings,
+    setSettings: (next) => {
+      settings = next;
+    },
+    updateTrayMenu: updateMenu,
+  });
+
+  registerSettingsIpc({
+    windowManager,
+    settingsStore,
+    bridge,
+    updater,
+    getSettings: () => settings,
+    setSettings: (next) => {
+      settings = next;
+    },
+    toggleFromHotkey,
+    onOriginOrBufferChanged: () => {
+      void calendarService.syncAll();
     },
   });
 
+  registerFilesIpc({ windowManager, shelfService, downloadsService, emitShelf });
+  registerClipboardIpc({ clipboardService, emitClipboard });
+  registerTimerAlertIpc({ timerService, alertService });
+  registerMediaIpc(musicService);
+  registerCalendarIpc(calendarService);
+
   windowManager.create();
+  timerService.startMonitor();
+  alertService.startMonitor();
+  calendarService.start();
+  updater.start();
   bridge.start();
   void bridge.ping().then(() => {
     void downloadsService.start();
+    void musicService.refreshFromBridge();
   });
 
   const boundShortcut = registerHotkey(toggleFromHotkey, settings.hotkey);
@@ -174,257 +269,13 @@ function boot(): void {
   });
 
   app.on('before-quit', () => {
+    updater.dispose();
+    calendarService.stop();
+    alertService.stop();
+    timerService.stop();
     downloadsService.stop();
     bridge.stop();
     tray.destroy();
     db.close();
   });
-
-  ipcMain.handle(IPC.shellGetState, () => windowManager.getState());
-
-  ipcMain.on(IPC.shellSyncBounds, (_event, payload: ShellBoundsPayload) => {
-    windowManager.syncBounds(payload);
-  });
-
-  ipcMain.on(
-    IPC.shellOpen,
-    (_event, payload: { tab?: ShellView; focusSearch?: boolean } | undefined) => {
-      windowManager.openPanel(payload?.tab, Boolean(payload?.focusSearch));
-    },
-  );
-
-  ipcMain.on(IPC.shellCollapse, () => {
-    windowManager.collapse();
-  });
-
-  ipcMain.on(IPC.shellDragStart, (_event, payload: { screenX: number; screenY: number }) => {
-    dragController.start(payload.screenX, payload.screenY);
-  });
-
-  ipcMain.on(
-    IPC.shellDragMove,
-    (_event, payload: { screenX: number; screenY: number; bypassSnap?: boolean }) => {
-      dragController.move(payload.screenX, payload.screenY, Boolean(payload.bypassSnap));
-    },
-  );
-
-  ipcMain.on(
-    IPC.shellDragEnd,
-    (_event, payload: { screenX: number; screenY: number; bypassSnap?: boolean }) => {
-      dragController.end(payload.screenX, payload.screenY, Boolean(payload.bypassSnap));
-    },
-  );
-
-  ipcMain.handle(IPC.shellResetPosition, () => {
-    const anchor = windowManager.resetPosition();
-    settings = settingsStore.update({ restAnchor: anchor });
-    return anchor;
-  });
-
-  ipcMain.on(IPC.shellContextMenu, () => {
-    const win = windowManager.browserWindow;
-    if (!win || win.isDestroyed()) return;
-    const menu = Menu.buildFromTemplate([
-      { label: 'Open Search', click: () => windowManager.openPanel(undefined, true) },
-      { label: 'Settings', click: () => windowManager.openPanel('settings', false) },
-      { type: 'separator' },
-      {
-        label: 'Reset Position',
-        click: () => {
-          const anchor = windowManager.resetPosition();
-          settings = settingsStore.update({ restAnchor: anchor });
-          win.webContents.send(IPC.settingsChanged, settings);
-        },
-      },
-      {
-        label: 'Hide Pill',
-        click: () => {
-          const hidden = windowManager.toggleUserHidden();
-          updateMenu(hidden);
-        },
-      },
-      { type: 'separator' },
-      { label: 'Quit Beam', click: () => app.quit() },
-    ]);
-    menu.popup({ window: win });
-  });
-
-  ipcMain.handle(IPC.settingsGet, () => settings);
-
-  ipcMain.handle(IPC.settingsUpdate, (_event, patch: Partial<BeamSettings>) => {
-    const prevAnchor = settings.restAnchor;
-    const prevAutoHide = settings.autoHideFullscreen;
-    settings = settingsStore.update(patch);
-
-    if (patch.restAnchor && patch.restAnchor !== prevAnchor) {
-      windowManager.setRestAnchor(settings.restAnchor);
-    }
-    if (typeof patch.autoHideFullscreen === 'boolean' && patch.autoHideFullscreen !== prevAutoHide) {
-      if (!settings.autoHideFullscreen) {
-        windowManager.setFullscreen(false);
-      } else {
-        void bridge.checkFullscreen().then((active) => windowManager.setFullscreen(active));
-      }
-    }
-
-    const win = windowManager.browserWindow;
-    if (win && !win.isDestroyed()) {
-      win.webContents.send(IPC.settingsChanged, settings);
-    }
-    return settings;
-  });
-
-  ipcMain.handle(IPC.hotkeyRebind, (_event, chord: string) => {
-    const result = rebindHotkey(chord, toggleFromHotkey);
-    if (result.ok) {
-      settings = settingsStore.update({ hotkey: result.shortcut });
-      const win = windowManager.browserWindow;
-      if (win && !win.isDestroyed()) {
-        win.webContents.send(IPC.settingsChanged, settings);
-      }
-    }
-    return result;
-  });
-
-  ipcMain.handle(IPC.appOpenExternal, async (_event, rawUrl: string) => {
-    try {
-      const parsed = new URL(rawUrl);
-      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
-      await shell.openExternal(parsed.toString());
-      return true;
-    } catch {
-      return false;
-    }
-  });
-
-  ipcMain.handle(IPC.bridgePing, () => bridge.ping());
-
-  ipcMain.handle(IPC.shelfList, () => shelfService.refreshMissing());
-
-  ipcMain.handle(IPC.shelfAddPaths, (_event, paths: string[]) => {
-    const res = shelfService.addPaths(Array.isArray(paths) ? paths : []);
-    if (res.addedCount > 0) emitShelf(res.items);
-    return res;
-  });
-
-  ipcMain.handle(IPC.shelfPickFiles, async () => {
-    const win = windowManager.browserWindow;
-    windowManager.setModalDialogOpen(true);
-    try {
-      const dialogResult = win && !win.isDestroyed()
-        ? await dialog.showOpenDialog(win, {
-            title: 'Add files to Beam Shelf',
-            properties: ['openFile', 'multiSelections'],
-          })
-        : await dialog.showOpenDialog({
-            title: 'Add files to Beam Shelf',
-            properties: ['openFile', 'multiSelections'],
-          });
-      if (dialogResult.canceled || dialogResult.filePaths.length === 0) {
-        return { items: shelfService.list(), addedCount: 0 };
-      }
-      const res = shelfService.addPaths(dialogResult.filePaths);
-      if (res.addedCount > 0) emitShelf(res.items);
-      return res;
-    } finally {
-      windowManager.setModalDialogOpen(false);
-    }
-  });
-
-  ipcMain.handle(IPC.shelfRemove, (_event, id: string) => {
-    const res = shelfService.remove(id);
-    if (res.removed) emitShelf(res.items);
-    return res;
-  });
-
-  ipcMain.handle(
-    IPC.shelfRestore,
-    (_event, payload: { item: ShelfItem; index?: number }) => {
-      const items = shelfService.restore(payload.item, payload.index);
-      emitShelf(items);
-      return items;
-    },
-  );
-
-  ipcMain.handle(IPC.shelfClear, () => {
-    const items = shelfService.clear();
-    emitShelf(items);
-    return items;
-  });
-
-  ipcMain.handle(IPC.shelfValidate, () => {
-    const items = shelfService.refreshMissing();
-    emitShelf(items);
-    return items;
-  });
-
-  ipcMain.handle(IPC.shelfCopyAll, async () => {
-    const res = await shelfService.copyAll();
-    emitShelf(res.items);
-    return { ok: res.ok, count: res.count, error: res.error };
-  });
-
-  ipcMain.on(IPC.shelfStartDrag, async (event, paths: string[]) => {
-    const valid = shelfService.getValidDragPaths(Array.isArray(paths) ? paths : []);
-    if (valid.length === 0) return;
-    let icon = nativeImage.createEmpty();
-    try {
-      icon = await app.getFileIcon(valid[0], { size: 'normal' });
-    } catch {
-      // Fallback to Beam logo below
-    }
-    if (icon.isEmpty()) {
-      const svg = logoSvgPath();
-      if (existsSync(svg)) {
-        const dataUrl = `data:image/svg+xml;base64,${Buffer.from(readFileSync(svg, 'utf8'), 'utf8').toString('base64')}`;
-        icon = nativeImage.createFromDataURL(dataUrl).resize({ width: 24, height: 24 });
-      }
-    }
-    if (icon.isEmpty()) {
-      icon = nativeImage.createFromDataURL(
-        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAEUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-      );
-    }
-    event.sender.startDrag({
-      file: valid[0],
-      files: valid,
-      icon,
-    });
-  });
-
-  ipcMain.handle(IPC.filesOpenPath, (_event, filePath: string) =>
-    shelfService.openPath(filePath),
-  );
-
-  ipcMain.handle(IPC.filesRevealPath, (_event, filePath: string) =>
-    shelfService.revealPath(filePath),
-  );
-
-  ipcMain.handle(IPC.filesCopyPath, (_event, text: string) =>
-    shelfService.copyPathText(text),
-  );
-
-  ipcMain.handle(IPC.clipboardList, () => clipboardService.list());
-
-  ipcMain.handle(IPC.clipboardTogglePin, (_event, id: string) => {
-    const items = clipboardService.togglePin(id);
-    emitClipboard(items);
-    return items;
-  });
-
-  ipcMain.handle(IPC.clipboardClear, () => {
-    const items = clipboardService.clear();
-    emitClipboard(items);
-    return items;
-  });
-
-  ipcMain.handle(IPC.clipboardCopy, (_event, id: string) =>
-    clipboardService.copyItem(id),
-  );
-
-  ipcMain.handle(IPC.clipboardPaste, (_event, id: string) =>
-    clipboardService.pasteItem(id),
-  );
-
-  ipcMain.handle(IPC.downloadsList, () => downloadsService.scan());
 }

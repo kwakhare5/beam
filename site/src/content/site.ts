@@ -1,12 +1,12 @@
-import type { BeamView } from '../components/beam-shell/types';
+import type { BeamView } from '@ui/components/beam-shell/types';
 
 export const SITE_URL = 'https://usebeam.app';
 export const SITE_TITLE = 'beam — Floating quick bar for Windows 11.';
 export const SITE_DESCRIPTION =
   'Your calendar, music, saved files, clipboard history, and recent downloads — one Alt + Space away on Windows 11.';
 
-export const RELEASE_URL = 'https://github.com/kwakhare/Beam/releases/latest';
-export const REPO_URL = 'https://github.com/kwakhare/Beam';
+export const RELEASE_URL = 'https://github.com/kwakhare5/beam/releases/latest';
+export const REPO_URL = 'https://github.com/kwakhare5/beam';
 export const DOWNLOAD_URL = RELEASE_URL;
 
 export type FeatureAccent = 'orange' | 'cobalt' | 'gold' | 'ink' | 'emerald';
@@ -26,8 +26,7 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     id: 'today',
     tabLabel: 'Today',
     title: 'Today & Timer',
-    summary:
-      'See your next meeting, music, recent files, and a timer in one simple view.',
+    summary: 'See your next meeting, music, recent files, and a timer in one simple view.',
     compactSummary: 'Next meeting, music, saved files, and timer.',
     shortcut: '> timer 25m',
     accent: 'orange',
@@ -57,7 +56,7 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     tabLabel: 'Clipboard',
     title: 'Clipboard History',
     summary:
-      'Find anything you copied — text, links, or files — pin your favorites, and paste right back where you were typing.',
+      'Find anything you copied — text, links, images, or files — pin your favorites, and paste right back where you were typing.',
     compactSummary: 'Search everything you copied, pin items, and paste fast.',
     shortcut: 'Ctrl + 4',
     accent: 'ink',

@@ -4,6 +4,7 @@ import {
   clampPanelWidth,
   clampToWorkArea,
   computeAnchorBounds,
+  computeExpandedShellLayout,
   computePanelBounds,
   inferRestAnchor,
   PANEL_HEIGHT,
@@ -14,6 +15,7 @@ import {
   PANEL_WIDTH,
   PILL_GAP,
   PILL_HEIGHT,
+  resizeAnchoredPillBounds,
   snapBoundsToWorkArea,
 } from '../geometry.ts';
 
@@ -94,5 +96,51 @@ describe('geometry', () => {
     expect(
       clampToWorkArea({ x: -40, y: 2000, width: 92, height: 34 }, WORK_AREA),
     ).toEqual({ x: 0, y: 1032 - 34, width: 92, height: 34 });
+  });
+
+  it('keeps center or right edge anchored when collapsed pill width changes', () => {
+    const centerPill = { x: 722, y: 770, width: 92, height: 34 };
+    const grownCenter = resizeAnchoredPillBounds(centerPill, 220, 34, 'bottom-center', WORK_AREA);
+    expect(grownCenter.x + grownCenter.width / 2).toBeCloseTo(centerPill.x + centerPill.width / 2, 0);
+    expect(grownCenter.y + grownCenter.height).toBe(centerPill.y + centerPill.height);
+
+    const rightPill = { x: 1816, y: 986, width: 92, height: 34 };
+    const grownRight = resizeAnchoredPillBounds(rightPill, 220, 34, 'bottom-right', WORK_AREA);
+    expect(grownRight.x + grownRight.width).toBe(rightPill.x + rightPill.width);
+    expect(grownRight.y + grownRight.height).toBe(rightPill.y + rightPill.height);
+  });
+
+  it('keeps pill aligned horizontally when panel clamps to workArea edge and flips downward if space above is tight', () => {
+    const smallWorkArea = { x: 0, y: 0, width: 1536, height: 816 };
+    const leftEdgePill = { x: 24, y: 770, width: 86, height: 34 };
+    const edgeLayout = computeExpandedShellLayout(
+      leftEdgePill,
+      smallWorkArea,
+      580,
+      350,
+      8,
+      'bottom-center',
+    );
+    expect(edgeLayout.expandDown).toBe(false);
+    expect(edgeLayout.windowRect.x).toBe(0);
+    expect(edgeLayout.pillLocalRect.x).toBe(leftEdgePill.x - edgeLayout.windowRect.x);
+    expect(edgeLayout.windowRect.y + edgeLayout.pillLocalRect.y).toBe(leftEdgePill.y);
+
+    const upperMidPill = { x: 722, y: 290, width: 86, height: 34 };
+    const flipped = computeExpandedShellLayout(
+      upperMidPill,
+      smallWorkArea,
+      580,
+      350,
+      8,
+      'bottom-center',
+    );
+    expect(flipped.expandDown).toBe(true);
+    expect(flipped.windowRect.y).toBeGreaterThanOrEqual(smallWorkArea.y);
+    expect(flipped.windowRect.y + flipped.windowRect.height).toBeLessThanOrEqual(
+      smallWorkArea.y + smallWorkArea.height,
+    );
+    expect(flipped.pillLocalRect.y).toBe(0);
+    expect(flipped.panelRect.y).toBe(upperMidPill.height + 8);
   });
 });

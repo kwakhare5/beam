@@ -1,0 +1,679 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type BeamSettings,
+  type ClipboardItem,
+  type DownloadItem,
+  type PillMode,
+  type QuickCommandAction,
+  type ShelfItem,
+  type UpdateSnapshot,
+} from '@core/index.ts';
+import type { BeamHostAdapter } from './host-adapter';
+import { useAlertQueue } from './hooks/useAlertQueue';
+import { useCalendarState } from './hooks/useCalendarState';
+import { useMediaState } from './hooks/useMediaState';
+import { usePanelKeyboard } from './hooks/usePanelKeyboard';
+import { useTimerState } from './hooks/useTimerState';
+import type { BeamView, PillAnchor, ViewKeyboardAdapter } from './types';
+
+const DEFAULT_SETTINGS_FALLBACK: BeamSettings = {
+  originAddress: '',
+  defaultLeadBufferMin: 10,
+  hotkey: 'Alt+Space',
+  autoHideFullscreen: true,
+  quietFadeSeconds: 5,
+  restAnchor: 'bottom-center',
+  blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
+  soundEnabled: true,
+  quietMode: false,
+};
+
+export interface UseBeamShellControllerOptions {
+  host: BeamHostAdapter;
+  shellRef: React.RefObject<HTMLDivElement | null>;
+  initialOpen?: boolean;
+  initialView?: BeamView;
+  externalView?: BeamView | null;
+  externalTrigger?: number;
+  bindGlobalHotkeys?: boolean;
+  collapseOnOutsideClick?: boolean;
+}
+
+export function useBeamShellController({
+  host,
+  shellRef,
+  initialOpen = false,
+  initialView = 'today',
+  externalView = null,
+  externalTrigger = 0,
+  bindGlobalHotkeys,
+  collapseOnOutsideClick,
+}: UseBeamShellControllerOptions) {
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [panelOpen, setPanelOpen] = useState(initialOpen);
+  const [shellLayout, setShellLayout] = useState<{ pillOffsetX?: number; expandDown?: boolean }>({});
+  const [activeView, setActiveView] = useState<BeamView>(initialView);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [focusSearchTrigger, setFocusSearchTrigger] = useState(0);
+  const [selectedRowIndex, setSelectedRowIndex] = useState(0);
+  const [keyboardNavActive, setKeyboardNavActive] = useState(false);
+  const [autoFaded, setAutoFaded] = useState(false);
+  const [settings, setSettings] = useState<BeamSettings>(DEFAULT_SETTINGS_FALLBACK);
+  const [launchAtStartup, setLaunchAtStartup] = useState(false);
+  const [updateState, setUpdateState] = useState<UpdateSnapshot | null>(null);
+  const [dragPreviewAnchor, setDragPreviewAnchor] = useState<PillAnchor | null>(null);
+  const [flashMessage, setFlashMessage] = useState<string | null>(null);
+  const [shelfBadgeActive, setShelfBadgeActive] = useState(false);
+
+  const [shelfItems, setShelfItems] = useState<ShelfItem[]>([]);
+  const [clipboardItems, setClipboardItems] = useState<ClipboardItem[]>([]);
+  const [downloads, setDownloads] = useState<DownloadItem[]>([]);
+
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const panelOpenRef = useRef(panelOpen);
+  panelOpenRef.current = panelOpen;
+  const activeViewRef = useRef(activeView);
+  activeViewRef.current = activeView;
+  const keyboardNavActiveRef = useRef(keyboardNavActive);
+  const keyboardAdapterRef = useRef<ViewKeyboardAdapter | null>(null);
+  keyboardNavActiveRef.current = keyboardNavActive;
+
+  const registerViewKeyboard = useCallback((adapter: ViewKeyboardAdapter | null) => {
+    keyboardAdapterRef.current = adapter;
+  }, []);
+
+  const flashPill = useCallback((message: string) => {
+    setFlashMessage(message);
+    setAutoFaded(false);
+  }, []);
+
+  useEffect(() => {
+    if (!flashMessage) return;
+    const t = window.setTimeout(() => setFlashMessage(null), 1300);
+    return () => window.clearTimeout(t);
+  }, [flashMessage]);
+
+  useEffect(() => {
+    if (!shelfBadgeActive) return;
+    const t = window.setTimeout(() => setShelfBadgeActive(false), 4500);
+    return () => window.clearTimeout(t);
+  }, [shelfBadgeActive]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const setPanelOpenSynced = useCallback(
+    (nextOrUpdater: React.SetStateAction<boolean>, tabOverride?: BeamView) => {
+      const prev = panelOpenRef.current;
+      const next = typeof nextOrUpdater === 'function' ? nextOrUpdater(prev) : nextOrUpdater;
+      panelOpenRef.current = next;
+      setPanelOpen(next);
+      if (next !== prev) {
+        if (next) {
+          host.shell.open(tabOverride ?? activeViewRef.current, false);
+        } else {
+          host.shell.collapse();
+        }
+      }
+    },
+    [host],
+  );
+
+  const collapsePanel = useCallback(() => {
+    setPanelOpenSynced(false);
+  }, [setPanelOpenSynced]);
+
+  const updateSettings = useCallback<React.Dispatch<React.SetStateAction<BeamSettings>>>(
+    (updater) => {
+      setSettings((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater;
+        void host.settings.update(next).then(setSettings);
+        return next;
+      });
+    },
+    [host],
+  );
+
+  useEffect(() => {
+    let mounted = true;
+    void host.settings.get().then((loaded) => {
+      if (mounted) setSettings(loaded);
+    });
+    void host.files.listShelf().then((loaded) => {
+      if (mounted) setShelfItems(loaded);
+    });
+    void host.clipboard.list().then((loaded) => {
+      if (mounted) setClipboardItems(loaded);
+    });
+    void host.files.listDownloads().then((loaded) => {
+      if (mounted) setDownloads(loaded);
+    });
+    void host.settings.getStartup?.().then((enabled) => {
+      if (mounted) setLaunchAtStartup(enabled);
+    });
+    void host.settings.getUpdateState?.().then((snapshot) => {
+      if (mounted) setUpdateState(snapshot);
+    });
+    void host.shell.getState().then((state) => {
+      if (!mounted) return;
+      setPanelOpen(state.open);
+      setShellLayout({ pillOffsetX: state.pillOffsetX, expandDown: state.expandDown });
+      if (state.tab) setActiveView(state.tab);
+      if (state.focusSearch) {
+        setCommandOpen(true);
+        setFocusSearchTrigger((n) => n + 1);
+      }
+    });
+
+    const offShell = host.shell.onStateChange?.((state) => {
+      setAutoFaded(false);
+      setKeyboardNavActive(false);
+      setPanelOpen(state.open);
+      setShellLayout({ pillOffsetX: state.pillOffsetX, expandDown: state.expandDown });
+      if (state.tab) setActiveView(state.tab);
+      if (!state.open) {
+        setCommandOpen(false);
+        setSearchQuery('');
+      } else if (state.focusSearch) {
+        setCommandOpen(true);
+        setSearchQuery('');
+        setFocusSearchTrigger((n) => n + 1);
+      }
+    });
+    const offSettings = host.settings.onChange?.(setSettings);
+    const offShelf = host.files.onShelfChange?.(setShelfItems);
+    const offClip = host.clipboard.onChange?.(setClipboardItems);
+    const offDownloads = host.files.onDownloadsChange?.(setDownloads);
+    const offUpdater = host.settings.onUpdateState?.(setUpdateState);
+
+    return () => {
+      mounted = false;
+      offShell?.();
+      offSettings?.();
+      offShelf?.();
+      offClip?.();
+      offDownloads?.();
+      offUpdater?.();
+    };
+  }, [host]);
+
+  useEffect(() => {
+    if (!externalView) return;
+    setAutoFaded(false);
+    setCommandOpen(false);
+    setSearchQuery('');
+    activeViewRef.current = externalView;
+    setActiveView(externalView);
+    setSelectedRowIndex(0);
+    setKeyboardNavActive(false);
+    setPanelOpenSynced(true, externalView);
+  }, [externalView, externalTrigger, setPanelOpenSynced]);
+
+  const handleTimerStarted = useCallback(
+    (msg: string) => {
+      setPanelOpenSynced(false);
+      flashPill(msg);
+    },
+    [setPanelOpenSynced, flashPill],
+  );
+
+  const { timer, startTimer, toggleTimer, resetTimer } = useTimerState(
+    host,
+    nowMs,
+    handleTimerStarted,
+  );
+  const { alerts, activeAlert, joinAlert, snoozeAlert, dismissAlert, triggerTestAlert } =
+    useAlertQueue(host, nowMs, settings.soundEnabled, flashPill, collapsePanel);
+  const {
+    media,
+    togglePlay,
+    nextTrack,
+    prevTrack,
+    stopMedia,
+    seek,
+    selectTrack,
+    switchSession,
+    connectSpotify,
+    disconnectSpotify,
+    searchSpotify,
+  } = useMediaState(host, flashPill);
+  const {
+    calendar,
+    calendarConnected,
+    nextEventSummary,
+    connectAccount: connectCalendarAccount,
+    disconnectAccount: disconnectCalendarAccount,
+    setAccountTag: setCalendarAccountTag,
+    syncNow: syncCalendarNow,
+  } = useCalendarState(host, nowMs, flashPill);
+
+  const validShelfCount = shelfItems.filter((item) => !item.missing).length;
+  const pillMode: PillMode = activeAlert
+    ? 'alert'
+    : timer.running
+      ? 'timer'
+      : media.hasActiveMedia && media.isPlaying
+        ? 'now_playing'
+        : shelfBadgeActive && validShelfCount > 0
+          ? 'shelf_badge'
+          : settings.quietMode || autoFaded
+            ? 'quiet'
+            : 'idle';
+
+  useEffect(() => {
+    if (
+      settings.quietFadeSeconds <= 0 ||
+      panelOpen ||
+      activeAlert ||
+      timer.running ||
+      (media.hasActiveMedia && media.isPlaying)
+    ) {
+      setAutoFaded(false);
+      return;
+    }
+    const timeout = window.setTimeout(() => setAutoFaded(true), settings.quietFadeSeconds * 1000);
+    return () => window.clearTimeout(timeout);
+  }, [settings.quietFadeSeconds, panelOpen, activeAlert, timer.running, media.hasActiveMedia, media.isPlaying]);
+
+  const openCommandBar = useCallback(() => {
+    setCommandOpen(true);
+    setSelectedRowIndex(0);
+    setKeyboardNavActive(false);
+    setFocusSearchTrigger((n) => n + 1);
+  }, []);
+
+  const closeCommandBar = useCallback(() => {
+    setCommandOpen(false);
+    setSearchQuery('');
+    setSelectedRowIndex(0);
+    setKeyboardNavActive(false);
+  }, []);
+
+  const navigateView = useCallback((view: BeamView) => {
+    setCommandOpen(false);
+    setSearchQuery('');
+    setActiveView(view);
+    setSelectedRowIndex(0);
+    setKeyboardNavActive(false);
+  }, []);
+
+  const updateSearchQuery = useCallback((next: string) => {
+    setSearchQuery(next);
+    setSelectedRowIndex(0);
+    setKeyboardNavActive(false);
+  }, []);
+
+  const executeSelectedRow = useCallback(
+    (shiftKey: boolean) => {
+      const adapter = keyboardAdapterRef.current;
+      if (!adapter || adapter.rowCount <= 0) return;
+      const clampedIndex = Math.max(0, Math.min(selectedRowIndex, adapter.rowCount - 1));
+      adapter.onExecute(clampedIndex, { shiftKey });
+    },
+    [selectedRowIndex],
+  );
+
+  const handleToggleQuietMode = useCallback(() => {
+    updateSettings((prev) => {
+      const nextQuiet = !prev.quietMode;
+      flashPill(nextQuiet ? 'Quiet Mode On' : 'Quiet Mode Off');
+      return { ...prev, quietMode: nextQuiet };
+    });
+  }, [updateSettings, flashPill]);
+
+  const executeCommandAction = useCallback(
+    (action: QuickCommandAction) => {
+      switch (action.kind) {
+        case 'timer':
+          closeCommandBar();
+          void startTimer(action.seconds / 60, action.label);
+          return;
+        case 'toggle_quiet':
+          closeCommandBar();
+          handleToggleQuietMode();
+          collapsePanel();
+          return;
+        case 'clear_shelf':
+          closeCommandBar();
+          void host.files.clearShelf().then(setShelfItems);
+          setShelfBadgeActive(false);
+          flashPill('Shelf cleared');
+          return;
+        case 'open_settings':
+          navigateView('settings');
+          return;
+        case 'test_alert':
+          closeCommandBar();
+          void triggerTestAlert('time_to_leave');
+          return;
+      }
+    },
+    [
+      host,
+      closeCommandBar,
+      startTimer,
+      handleToggleQuietMode,
+      collapsePanel,
+      flashPill,
+      navigateView,
+      triggerTestAlert,
+    ],
+  );
+
+  usePanelKeyboard({
+    bindGlobalHotkeys: bindGlobalHotkeys ?? host.capabilities.bindGlobalHotkeys,
+    collapseOnOutsideClick: collapseOnOutsideClick ?? host.capabilities.collapseOnOutsideClick,
+    hasNativeShell: host.capabilities.frameless,
+    shellRef,
+    panelOpen,
+    commandOpen,
+    searchQuery,
+    searchInputRef,
+    keyboardNavActiveRef,
+    keyboardAdapterRef,
+    setAutoFaded,
+    setKeyboardNavActive,
+    setSelectedRowIndex,
+    setSearchQuery: updateSearchQuery,
+    setPanelOpen: setPanelOpenSynced,
+    openCommandBar,
+    closeCommandBar,
+    navigateView,
+    executeSelectedRow,
+    executeCommandAction,
+  });
+
+  const handleTogglePill = useCallback(() => {
+    setAutoFaded(false);
+    if (panelOpen) {
+      setPanelOpenSynced(false);
+      return;
+    }
+    const contextualView: BeamView =
+      pillMode === 'alert'
+        ? 'calendar'
+        : pillMode === 'now_playing'
+          ? 'music'
+          : pillMode === 'shelf_badge'
+            ? 'files'
+            : 'today';
+    navigateView(contextualView);
+    if (host.capabilities.frameless) {
+      host.shell.open(contextualView, false);
+    } else {
+      setPanelOpenSynced(true, contextualView);
+    }
+  }, [host, navigateView, panelOpen, pillMode, setPanelOpenSynced]);
+
+  const addFilesToShelf = useCallback(
+    async (files: FileList, showBadge = false) => {
+      const res = await host.files.addDroppedFiles(files);
+      setShelfItems(res.items);
+      if (res.addedCount > 0) {
+        if (showBadge) setShelfBadgeActive(true);
+        flashPill(`${res.addedCount} ${res.addedCount === 1 ? 'file' : 'files'}`);
+      }
+    },
+    [host, flashPill],
+  );
+
+  const pickFilesForShelf = useCallback(async () => {
+    const res = await host.files.pickShelfFiles();
+    setShelfItems(res.items);
+    if (res.addedCount > 0) {
+      flashPill(`${res.addedCount} added`);
+    }
+  }, [host, flashPill]);
+
+  const removeShelfById = useCallback(
+    async (id: string) => {
+      const res = await host.files.removeShelfItem(id);
+      setShelfItems(res.items);
+      return { removed: res.removed, index: res.index };
+    },
+    [host],
+  );
+
+  const restoreShelfSnapshot = useCallback(
+    async (item: ShelfItem, index?: number) => {
+      const items = await host.files.restoreShelfItem(item, index);
+      setShelfItems(items);
+    },
+    [host],
+  );
+
+  const clearAllShelf = useCallback(async () => {
+    const items = await host.files.clearShelf();
+    setShelfItems(items);
+    setShelfBadgeActive(false);
+  }, [host]);
+
+  const copyAllShelf = useCallback(async (): Promise<boolean> => {
+    const res = await host.files.copyAllShelf();
+    if (res.ok && res.count > 0) {
+      flashPill(`Copied ${res.count} ${res.count === 1 ? 'file' : 'files'}`);
+      return true;
+    }
+    return false;
+  }, [host, flashPill]);
+
+  const addDownloadToShelfById = useCallback(
+    async (dlId: string) => {
+      const res = await host.files.addDownloadToShelf(dlId);
+      setShelfItems(res.items);
+      if (res.addedCount > 0) {
+        setShelfBadgeActive(true);
+        flashPill(res.fileName ? `Added ${res.fileName}` : 'Added to shelf');
+      }
+    },
+    [host, flashPill],
+  );
+
+  const openFilePath = useCallback(
+    async (filePath: string, name: string) => {
+      const ok = await host.files.openPath(filePath);
+      flashPill(ok ? `Opened ${name}` : `Missing ${name}`);
+    },
+    [host, flashPill],
+  );
+
+  const revealFilePath = useCallback(
+    async (filePath: string, name: string) => {
+      const ok = await host.files.revealPath(filePath);
+      flashPill(ok ? `Revealed ${name}` : `Missing ${name}`);
+    },
+    [host, flashPill],
+  );
+
+  const copyFilePath = useCallback(
+    async (filePath: string, name: string) => {
+      await host.files.copyPath(filePath);
+      flashPill(`Copied ${name}`);
+    },
+    [host, flashPill],
+  );
+
+  const clearClipboardHistory = useCallback(async () => {
+    const items = await host.clipboard.clear();
+    setClipboardItems(items);
+    flashPill('Clipboard cleared');
+  }, [host, flashPill]);
+
+  const toggleClipboardPin = useCallback(
+    async (id: string) => {
+      const items = await host.clipboard.togglePin(id);
+      setClipboardItems(items);
+    },
+    [host],
+  );
+
+  const copyClipboardItem = useCallback(
+    async (item: ClipboardItem) => {
+      await host.clipboard.copyItem(item);
+      flashPill('Copied');
+    },
+    [host, flashPill],
+  );
+
+  const pasteClipboardItem = useCallback(
+    async (item: ClipboardItem) => {
+      await host.clipboard.pasteItem(item);
+      flashPill('Pasted');
+      collapsePanel();
+    },
+    [host, flashPill, collapsePanel],
+  );
+
+  const openExternalUrl = useCallback(
+    async (url: string, label?: string) => {
+      await host.app.openExternal(url);
+      if (label) flashPill(label);
+    },
+    [host, flashPill],
+  );
+
+  const copyText = useCallback(
+    async (text: string, label?: string) => {
+      await host.app.copyText(text);
+      if (label) flashPill(label);
+    },
+    [host, flashPill],
+  );
+
+  const toggleStartup = useCallback(async () => {
+    if (!host.settings.setStartup) return;
+    const res = await host.settings.setStartup(!launchAtStartup);
+    setLaunchAtStartup(res.enabled);
+    if (!res.ok && res.error) {
+      flashPill(res.error);
+    }
+  }, [host, launchAtStartup, flashPill]);
+
+  const rebindHotkey = useCallback(
+    async (chord: string) => {
+      if (!host.settings.rebindHotkey) {
+        return { ok: false, shortcut: settings.hotkey, error: 'Unsupported' };
+      }
+      const res = await host.settings.rebindHotkey(chord);
+      if (res.ok) {
+        setSettings((prev) => ({ ...prev, hotkey: res.shortcut }));
+        flashPill(`Shortcut: ${res.shortcut}`);
+      } else {
+        flashPill(res.error || 'Shortcut unavailable');
+      }
+      return res;
+    },
+    [host, settings.hotkey, flashPill],
+  );
+
+  const resetPosition = useCallback(async () => {
+    if (!host.shell.resetPosition) return;
+    const anchor = await host.shell.resetPosition();
+    setSettings((prev) => ({ ...prev, restAnchor: anchor }));
+    flashPill('Position reset');
+  }, [host, flashPill]);
+
+  const checkForUpdates = useCallback(async () => {
+    if (!host.settings.checkForUpdates) return;
+    const snapshot = await host.settings.checkForUpdates();
+    setUpdateState(snapshot);
+  }, [host]);
+
+  const installUpdate = useCallback(async () => {
+    await host.settings.installUpdate?.();
+  }, [host]);
+
+  return {
+    nowMs,
+    panelOpen,
+    shellLayout,
+    setPanelOpen: setPanelOpenSynced,
+    activeView,
+    navigateView,
+    commandOpen,
+    openCommandBar,
+    closeCommandBar,
+    searchQuery,
+    setSearchQuery: updateSearchQuery,
+    searchInputRef,
+    focusSearchTrigger,
+    selectedRowIndex:
+      searchQuery.trim().length > 0 || keyboardNavActive ? selectedRowIndex : -1,
+    clearKeyboardNav: () => setKeyboardNavActive(false),
+    registerViewKeyboard,
+    executeSelectedRow,
+    executeCommandAction,
+    settings,
+    setSettings: updateSettings,
+    launchAtStartup,
+    toggleStartup,
+    rebindHotkey,
+    resetPosition,
+    updateState,
+    checkForUpdates,
+    installUpdate,
+    dragPreviewAnchor,
+    setDragPreviewAnchor,
+    flashMessage,
+    flashPill,
+    autoFaded,
+    setAutoFaded,
+    calendar,
+    calendarConnected,
+    nextEventSummary,
+    connectCalendarAccount,
+    disconnectCalendarAccount,
+    setCalendarAccountTag,
+    syncCalendarNow,
+    alerts,
+    activeAlert,
+    joinAlert,
+    snoozeAlert,
+    dismissAlert,
+    triggerTestAlert,
+    pillMode,
+    media,
+    togglePlay,
+    nextTrack,
+    prevTrack,
+    stopMedia,
+    seek,
+    selectTrack,
+    switchSession,
+    connectSpotify,
+    disconnectSpotify,
+    searchSpotify,
+    timer,
+    startTimer,
+    toggleTimer,
+    resetTimer,
+    shelfItems,
+    addFilesToShelf,
+    pickFilesForShelf,
+    removeShelfById,
+    restoreShelfSnapshot,
+    clearAllShelf,
+    copyAllShelf,
+    startShelfDrag: (paths: string[]) => host.files.startShelfDrag(paths),
+    openFilePath,
+    revealFilePath,
+    copyFilePath,
+    addDownloadToShelfById,
+    downloads,
+    clipboardItems,
+    toggleClipboardPin,
+    copyClipboardItem,
+    pasteClipboardItem,
+    clearClipboardHistory,
+    openExternalUrl,
+    copyText,
+    handleTogglePill,
+    handleDropFilesOnPill: (files: FileList) => void addFilesToShelf(files, true),
+    handleToggleQuietMode,
+  };
+}

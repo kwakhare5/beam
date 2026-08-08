@@ -1,6 +1,20 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import { IPC, type BeamPreloadApi, type ShellStatePayload, type ShellView } from '../shared/ipc.ts';
-import type { BeamSettings, ClipboardItem, DownloadItem, ShelfItem } from '../core/types.ts';
+import {
+  IPC,
+  type ActiveTimerState,
+  type BeamPreloadApi,
+  type BeamSettings,
+  type CalendarStateSnapshot,
+  type ClipboardItem,
+  type DownloadItem,
+  type MediaStateSnapshot,
+  type QueuedAlert,
+  type ShelfItem,
+  type ShellStatePayload,
+  type ShellView,
+  type UpdateSnapshot,
+} from '../shared/ipc.ts';
+import type { AlertKind } from '../core/types.ts';
 
 function subscribe<T>(channel: string, listener: (payload: T) => void): () => void {
   const handler = (_event: Electron.IpcRendererEvent, payload: T) => listener(payload);
@@ -27,6 +41,11 @@ const api: BeamPreloadApi = {
   getSettings: () => ipcRenderer.invoke(IPC.settingsGet),
   updateSettings: (patch: Partial<BeamSettings>) => ipcRenderer.invoke(IPC.settingsUpdate, patch),
   rebindHotkey: (chord: string) => ipcRenderer.invoke(IPC.hotkeyRebind, chord),
+  getStartup: () => ipcRenderer.invoke(IPC.startupGet),
+  setStartup: (enabled: boolean) => ipcRenderer.invoke(IPC.startupSet, enabled),
+  getUpdateState: () => ipcRenderer.invoke(IPC.updateGetState),
+  checkForUpdates: () => ipcRenderer.invoke(IPC.updateCheck),
+  installUpdate: () => ipcRenderer.invoke(IPC.updateInstall),
   openExternal: (url: string) => ipcRenderer.invoke(IPC.appOpenExternal, url),
   pingBridge: () => ipcRenderer.invoke(IPC.bridgePing),
   getPathForFiles: (files: ArrayLike<object> | Iterable<object>) =>
@@ -58,10 +77,41 @@ const api: BeamPreloadApi = {
   copyClipboardItem: (id: string) => ipcRenderer.invoke(IPC.clipboardCopy, id),
   pasteClipboardItem: (id: string) => ipcRenderer.invoke(IPC.clipboardPaste, id),
   listDownloads: () => ipcRenderer.invoke(IPC.downloadsList),
+  getTimer: () => ipcRenderer.invoke(IPC.timerGet),
+  startTimer: (minutes: number, label?: string) =>
+    ipcRenderer.invoke(IPC.timerStart, { minutes, label }),
+  toggleTimer: () => ipcRenderer.invoke(IPC.timerToggle),
+  resetTimer: () => ipcRenderer.invoke(IPC.timerReset),
+  listAlerts: () => ipcRenderer.invoke(IPC.alertsList),
+  joinAlert: (alert: QueuedAlert) => ipcRenderer.invoke(IPC.alertsJoin, alert),
+  snoozeAlert: (minutes?: number) => ipcRenderer.invoke(IPC.alertsSnooze, minutes),
+  dismissAlert: () => ipcRenderer.invoke(IPC.alertsDismiss),
+  triggerTestAlert: (kind?: AlertKind) => ipcRenderer.invoke(IPC.alertsTriggerTest, kind),
+  getMediaState: () => ipcRenderer.invoke(IPC.mediaGetState),
+  mediaTogglePlay: () => ipcRenderer.invoke(IPC.mediaTogglePlay),
+  mediaNext: () => ipcRenderer.invoke(IPC.mediaNext),
+  mediaPrev: () => ipcRenderer.invoke(IPC.mediaPrev),
+  mediaStop: () => ipcRenderer.invoke(IPC.mediaStop),
+  mediaSeek: (sec: number) => ipcRenderer.invoke(IPC.mediaSeek, sec),
+  mediaSelectTrack: (trackId: string) => ipcRenderer.invoke(IPC.mediaSelectTrack, trackId),
+  mediaSwitchSession: (sessionId: string) => ipcRenderer.invoke(IPC.mediaSwitchSession, sessionId),
+  connectSpotify: () => ipcRenderer.invoke(IPC.mediaSpotifyConnect),
+  disconnectSpotify: () => ipcRenderer.invoke(IPC.mediaSpotifyDisconnect),
+  searchSpotify: (query: string) => ipcRenderer.invoke(IPC.mediaSpotifySearch, query),
+  getCalendarState: () => ipcRenderer.invoke(IPC.calendarGetState),
+  connectCalendarAccount: (tag: 'work' | 'personal') =>
+    ipcRenderer.invoke(IPC.calendarConnect, tag),
+  disconnectCalendarAccount: (accountId: string) =>
+    ipcRenderer.invoke(IPC.calendarDisconnect, accountId),
+  setCalendarAccountTag: (accountId: string, tag: 'work' | 'personal') =>
+    ipcRenderer.invoke(IPC.calendarSetTag, { accountId, tag }),
+  syncCalendarNow: () => ipcRenderer.invoke(IPC.calendarSync),
   onShellState: (listener: (state: ShellStatePayload) => void) =>
     subscribe<ShellStatePayload>(IPC.shellStateChanged, listener),
   onSettingsChanged: (listener: (settings: BeamSettings) => void) =>
     subscribe<BeamSettings>(IPC.settingsChanged, listener),
+  onUpdateChanged: (listener: (snapshot: UpdateSnapshot) => void) =>
+    subscribe<UpdateSnapshot>(IPC.updateChanged, listener),
   onBridgeStatus: (listener: (status: { ok: boolean }) => void) =>
     subscribe<{ ok: boolean }>(IPC.bridgeStatusChanged, listener),
   onShelfChanged: (listener: (items: ShelfItem[]) => void) =>
@@ -70,6 +120,14 @@ const api: BeamPreloadApi = {
     subscribe<ClipboardItem[]>(IPC.clipboardChanged, listener),
   onDownloadsChanged: (listener: (items: DownloadItem[]) => void) =>
     subscribe<DownloadItem[]>(IPC.downloadsChanged, listener),
+  onTimerChanged: (listener: (state: ActiveTimerState) => void) =>
+    subscribe<ActiveTimerState>(IPC.timerChanged, listener),
+  onAlertsChanged: (listener: (alerts: QueuedAlert[]) => void) =>
+    subscribe<QueuedAlert[]>(IPC.alertsChanged, listener),
+  onMediaChanged: (listener: (state: MediaStateSnapshot) => void) =>
+    subscribe<MediaStateSnapshot>(IPC.mediaChanged, listener),
+  onCalendarChanged: (listener: (state: CalendarStateSnapshot) => void) =>
+    subscribe<CalendarStateSnapshot>(IPC.calendarChanged, listener),
 };
 
 contextBridge.exposeInMainWorld('beam', api);

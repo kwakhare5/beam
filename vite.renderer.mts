@@ -13,6 +13,7 @@ export default defineConfig({
     alias: {
       '@core': resolve(root, 'src/core'),
       '@shared': resolve(root, 'src/shared'),
+      '@ui': resolve(root, 'src/ui'),
     },
   },
   build: {

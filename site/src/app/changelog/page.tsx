@@ -1,11 +1,35 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { SiteFooter, SiteHeader } from '../../components/site-chrome';
+import { RELEASE_URL } from '../../content/site';
 
 export const metadata = {
   title: 'Changelog',
 };
+
+const RELEASES = [
+  {
+    version: 'v0.2.0',
+    date: 'December 2026',
+    title: 'Hardware Paper Panel, Global Search & Full Integrations',
+    items: [
+      'Fixed pill and panel window bounds, drag-anchor alignment, and dynamic pill resizing across 100%–150% DPI scaling.',
+      'Unified Today, Calendar, Files (Shelf + source-grouped Downloads), Clipboard History, and Music inside one compact left-rail panel.',
+      'Added Windows SMTC media controls, Spotify PKCE connect & search, multi-account Google Calendar sync, and OSRM Time-to-Leave alerts.',
+      'Added persistent main-owned Focus Timer, non-stacking priority Alert Queue, editable ignored clipboard apps, and shortcut rebinding.',
+    ],
+  },
+  {
+    version: 'v0.1.2',
+    date: 'November 2026',
+    title: 'Auto-Updater, Multi-Session SMTC & Native Drag-Out',
+    items: [
+      'Added GitHub Releases automatic updates via electron-updater and Windows Registry startup toggle.',
+      'Ported BeamBridge (.NET 10) for fullscreen auto-hide, CF_HDROP batch copy, and native file drag-out.',
+    ],
+  },
+];
 
 export default function ChangelogPage() {
   return (
@@ -17,44 +41,46 @@ export default function ChangelogPage() {
         </span>
         <h1 className="mt-2 text-[32px] font-bold">What&apos;s New in Beam</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
-          Updates as we build a fast, minimal quick bar for Windows 11.
+          Releases and improvements for the Windows 11 floating quick bar.
         </p>
 
         <div className="mt-8 space-y-4">
-          <div className="card-paper rounded-2xl p-6">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold text-ink">In Progress</span>
-              <span className="text-[12px] text-muted">Clean Redesign</span>
+          {RELEASES.map((release) => (
+            <div key={release.version} className="card-paper rounded-2xl p-6">
+              <div className="flex items-center justify-between">
+                <span className="rounded-md border border-hairline bg-paper px-2 py-0.5 text-[12px] font-semibold text-ink">
+                  {release.version}
+                </span>
+                <span className="text-[12px] text-muted">{release.date}</span>
+              </div>
+              <h2 className="mt-2.5 text-[18px] font-bold">{release.title}</h2>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[14px] text-muted">
+                {release.items.map((entry) => (
+                  <li key={entry}>{entry}</li>
+                ))}
+              </ul>
             </div>
-            <h2 className="mt-2 text-[18px] font-bold">
-              Compact Panel, Quick Search &amp; Alt + Space Actions
-            </h2>
-            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[14px] text-muted">
-              <li>
-                Put every tool inside one compact, light-mode panel with clean spacing and zero extra clutter.
-              </li>
-              <li>
-                Added quick search and <kbd className="kbd-cap text-[11px]">&gt;</kbd> actions so{' '}
-                <kbd className="kbd-cap text-[11px]">Alt + Space</kbd> jumps straight to meetings,
-                copied items, files, or timers.
-              </li>
-              <li>
-                Kept navigation to one simple left bar (Today, Calendar, Files, Clipboard, Music).
-              </li>
-              <li>
-                Connected the live interactive preview right on the homepage to the real Beam UI.
-              </li>
-            </ul>
-          </div>
+          ))}
         </div>
 
-        <Link
-          href="/"
-          className="btn-hairline mt-8 inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
-          Back to Beam
-        </Link>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Link
+            href="/"
+            className="btn-hairline inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Back to Beam
+          </Link>
+          <a
+            href={RELEASE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-hairline inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
+          >
+            GitHub Releases
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </a>
+        </div>
       </main>
       <SiteFooter />
     </div>

@@ -15,12 +15,15 @@
     "types": [],
     "paths": {
       "@core/*": ["./src/core/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@ui/*": ["./src/ui/*"]
     }
   },
   "include": [
     "src/renderer/**/*.ts",
     "src/renderer/**/*.tsx",
+    "src/ui/**/*.ts",
+    "src/ui/**/*.tsx",
     "src/shared/**/*.ts",
     "src/core/**/*.ts"
   ],

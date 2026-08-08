@@ -36,6 +36,16 @@ internal static class Program
             Protocol.Log($"clipboard unavailable: {ex.Message}");
         }
 
+        using var music = new MusicWatcher();
+        try
+        {
+            music.StartAsync().GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+            Protocol.Log($"music watcher unavailable: {ex.Message}");
+        }
+
         try
         {
             while (Console.In.ReadLine() is { } line)
@@ -109,6 +119,22 @@ internal static class Program
                         break;
                     case "zone.read":
                         ReadZones(id, request);
+                        break;
+                    case "music.toggle":
+                    case "music.pause":
+                    case "music.next":
+                    case "music.prev":
+                        CommandMusic(id, cmd, music);
+                        break;
+                    case "music.cycle":
+                        CycleMusic(id, music);
+                        break;
+                    case "music.seek":
+                        SeekMusic(id, request, music);
+                        break;
+                    case "music.snapshot":
+                        music.ForcePublishAsync().GetAwaiter().GetResult();
+                        Protocol.Emit(new JsonObject { ["id"] = id, ["ok"] = true });
                         break;
                     default:
                         Protocol.Emit(new JsonObject
@@ -231,6 +257,42 @@ internal static class Program
             ["ok"] = true,
             ["zones"] = zones,
         });
+    }
+
+    private static void CommandMusic(JsonNode? id, string cmd, MusicWatcher music)
+    {
+        var (ok, error) = music.CommandAsync(cmd).GetAwaiter().GetResult();
+        var reply = new JsonObject { ["id"] = id, ["ok"] = ok };
+        if (!ok && error is not null) reply["error"] = error;
+        Protocol.Emit(reply);
+    }
+
+    private static void CycleMusic(JsonNode? id, MusicWatcher music)
+    {
+        var (ok, error) = music.CycleSessionAsync().GetAwaiter().GetResult();
+        var reply = new JsonObject { ["id"] = id, ["ok"] = ok };
+        if (!ok && error is not null) reply["error"] = error;
+        Protocol.Emit(reply);
+    }
+
+    private static void SeekMusic(JsonNode? id, JsonObject request, MusicWatcher music)
+    {
+        if (request["positionMs"] is not JsonValue value ||
+            !value.TryGetValue<long>(out var positionMs) ||
+            positionMs < 0)
+        {
+            Protocol.Emit(new JsonObject
+            {
+                ["id"] = id,
+                ["ok"] = false,
+                ["error"] = "positionMs must be a non-negative integer",
+            });
+            return;
+        }
+        var (ok, error) = music.SeekAsync(positionMs).GetAwaiter().GetResult();
+        var reply = new JsonObject { ["id"] = id, ["ok"] = ok };
+        if (!ok && error is not null) reply["error"] = error;
+        Protocol.Emit(reply);
     }
 
     private static List<string>? ReadPaths(JsonObject request, string property = "paths")

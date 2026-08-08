@@ -1,0 +1,15 @@
+@theme {
+  --color-paper: #f5f5f3;
+  --color-surface: #ffffff;
+  --color-ink: #1c1d22;
+  --color-muted: #5e616b;
+  --color-hairline: #e2e2da;
+  --color-bevel: #dcdcd4;
+  --color-hover: #ecece7;
+
+  /* Semantic status signals only (never decorative rainbow buttons) */
+  --color-cobalt: #286ef9;
+  --color-orange: #fb7c01;
+  --color-emerald: #10a760;
+  --color-gold: #e5a915;
+}
