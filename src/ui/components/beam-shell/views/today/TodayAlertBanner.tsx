@@ -35,7 +35,7 @@ export function TodayAlertBanner({
               <Bell className="h-4 w-4" strokeWidth={1.85} />
             )}
           </span>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
             {isMeeting
               ? 'Starting now'
               : alert.kind === 'timer_done'

@@ -156,7 +156,7 @@ export function TodayIdleTimerCard({
               onChange={(e) => setCustomMinutes(e.target.value)}
               placeholder="Min"
               aria-label="Custom timer minutes"
-              className="beam-input-no-spin h-7 w-14 rounded-md border border-hairline bg-surface px-2 text-[11.5px] font-medium tabular-nums text-ink placeholder:text-muted/65 focus:border-cobalt/50 focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+              className="beam-input-no-spin h-7 w-14 rounded-md border border-hairline bg-paper px-2 text-[11.5px] font-medium tabular-nums text-ink placeholder:text-muted/65 focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
             />
             <Button
               type="submit"

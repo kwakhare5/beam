@@ -1,12 +1,13 @@
 import type { BeamView } from '@ui/components/beam-shell/types';
 
-export const SITE_URL = 'https://usebeam.app';
+export const SITE_URL = 'https://beamm.vercel.app';
 export const SITE_TITLE = 'Beam for Windows 11';
 export const SITE_DESCRIPTION =
   'Check your calendar, control Windows music, keep files handy, and search your clipboard with Alt+Space.';
 
 export const RELEASE_URL = 'https://github.com/kwakhare5/beam/releases/latest';
 export const REPO_URL = 'https://github.com/kwakhare5/beam';
+export const SUPPORT_URL = `${REPO_URL}/issues`;
 export const DOWNLOAD_URL = RELEASE_URL;
 
 export type FeatureAccent = 'orange' | 'cobalt' | 'gold' | 'ink' | 'emerald';
@@ -128,6 +129,6 @@ export const FAQ_ITEMS = [
 export const DOWNLOAD_SPECS = [
   { label: 'OS', value: 'Windows 11' },
   { label: 'Shortcut', value: 'Alt+Space shortcut' },
-  { label: 'Storage', value: 'Local database' },
-  { label: 'License', value: 'Open source' },
+  { label: 'Storage', value: 'Local storage' },
+  { label: 'Plan', value: 'Free · No account' },
 ];

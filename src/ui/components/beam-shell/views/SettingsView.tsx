@@ -97,10 +97,17 @@ export function SettingsView({
   const [addressDraft, setAddressDraft] = useState(settings.originAddress);
   const [newBlockedApp, setNewBlockedApp] = useState('');
   const [showAppCredentials, setShowAppCredentials] = useState(false);
+  const [clearArmed, setClearArmed] = useState(false);
 
   useEffect(() => {
     setAddressDraft(settings.originAddress);
   }, [settings.originAddress]);
+
+  useEffect(() => {
+    if (!clearArmed) return;
+    const t = window.setTimeout(() => setClearArmed(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [clearArmed]);
 
   useEffect(() => {
     onRegisterKeyboard({ rowCount: 0, onExecute: () => {} });
@@ -406,7 +413,7 @@ export function SettingsView({
                     onUpdateSettings((prev) => ({ ...prev, googleClientId: e.target.value }))
                   }
                   placeholder="Client ID"
-                  className="h-6 w-52 rounded border border-hairline bg-paper px-2 text-[11px] text-ink focus:border-cobalt/50 focus:outline-none"
+                  className="h-7 w-52 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -418,7 +425,7 @@ export function SettingsView({
                     onUpdateSettings((prev) => ({ ...prev, googleClientSecret: e.target.value }))
                   }
                   placeholder="Client secret"
-                  className="h-6 w-52 rounded border border-hairline bg-paper px-2 text-[11px] text-ink focus:border-cobalt/50 focus:outline-none"
+                  className="h-7 w-52 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -430,7 +437,7 @@ export function SettingsView({
                     onUpdateSettings((prev) => ({ ...prev, spotifyClientId: e.target.value }))
                   }
                   placeholder="Spotify client ID"
-                  className="h-6 w-52 rounded border border-hairline bg-paper px-2 text-[11px] text-ink focus:border-cobalt/50 focus:outline-none"
+                  className="h-7 w-52 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
               </div>
             </div>
@@ -456,7 +463,7 @@ export function SettingsView({
                 }}
                 placeholder="Home or office address"
                 aria-label="Start address"
-                className="h-7 w-48 rounded-md border border-hairline bg-surface px-2 text-[11.5px] font-medium text-ink focus:border-cobalt/50 focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                className="h-7 w-48 rounded-md border border-hairline bg-paper px-2 text-[11.5px] font-medium text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
               />
             }
           />
@@ -497,15 +504,14 @@ export function SettingsView({
                   onChange={(e) => setNewBlockedApp(e.target.value)}
                   placeholder="Add app name..."
                   aria-label="Add ignored app"
-                  className="h-6 w-32 rounded border border-hairline bg-paper px-2 text-[11px] text-ink focus:border-cobalt/50 focus:outline-none"
+                  className="h-7 w-32 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
                 <Button
                   type="submit"
                   variant="secondary"
-                  size="icon"
+                  size="xs-icon"
                   disabled={!newBlockedApp.trim()}
                   aria-label="Add ignored app"
-                  className="!h-6 !w-6"
                 >
                   <Plus className="h-3 w-3" strokeWidth={2} />
                 </Button>
@@ -542,8 +548,20 @@ export function SettingsView({
             primary="Clipboard history"
             secondary="Erase saved text, links, images, and files"
             actions={
-              <Button variant="secondary" size="sm" onClick={onClearClipboard}>
-                Clear history
+              <Button
+                variant={clearArmed ? 'primary' : 'secondary'}
+                tone={clearArmed ? 'orange' : 'ink'}
+                size="sm"
+                onClick={() => {
+                  if (!clearArmed) {
+                    setClearArmed(true);
+                    return;
+                  }
+                  setClearArmed(false);
+                  onClearClipboard();
+                }}
+              >
+                {clearArmed ? 'Confirm clear?' : 'Clear history'}
               </Button>
             }
           />

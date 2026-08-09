@@ -294,7 +294,7 @@ export function BeamPill({
                 ? 'cursor-grab transition-all duration-150'
                 : 'cursor-pointer transition-all duration-150'
         } ${dragOver ? 'border-dashed border-gold bg-paper px-4 ring-2 ring-gold/25' : ''} ${
-          isQuiet ? 'opacity-60 hover:opacity-100' : 'opacity-90 hover:opacity-100'
+          isQuiet ? 'opacity-60 hover:opacity-100' : 'opacity-100'
         }`}
       >
         <button
@@ -371,10 +371,9 @@ export function BeamPill({
               <Button
                 variant="primary"
                 tone="cobalt"
-                size="sm"
+                size="xs"
                 data-pill-action="true"
                 onClick={() => onJoinAlert(activeAlert)}
-                className="!h-6 !px-2 !text-[11px]"
               >
                 <Video className="h-3 w-3" strokeWidth={1.75} />
                 Join
@@ -382,20 +381,18 @@ export function BeamPill({
             )}
             <Button
               variant="secondary"
-              size="sm"
+              size="xs"
               data-pill-action="true"
               onClick={onSnoozeAlert}
-              className="!h-6 !px-2 !text-[11px]"
             >
               Snooze
             </Button>
             <Button
               variant="ghost"
-              size="icon"
+              size="xs-icon"
               data-pill-action="true"
               onClick={onDismissAlert}
               aria-label="Dismiss alert"
-              className="!h-6 !w-6"
             >
               <X className="h-3 w-3" strokeWidth={1.75} />
             </Button>
@@ -406,11 +403,10 @@ export function BeamPill({
           <div className="flex shrink-0 items-center">
             <Button
               variant="ghost"
-              size="icon"
+              size="xs-icon"
               data-pill-action="true"
               onClick={onToggleTimer}
               aria-label={timer.running ? 'Pause timer' : 'Resume timer'}
-              className="!h-6 !w-6"
             >
               {timer.running ? (
                 <Pause className="h-3 w-3" strokeWidth={1.75} />
@@ -426,11 +422,10 @@ export function BeamPill({
             <Button
               variant="primary"
               tone="emerald"
-              size="icon"
+              size="xs-icon"
               data-pill-action="true"
               onClick={onTogglePlay}
               aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="!h-6 !w-6"
             >
               {isPlaying ? (
                 <Pause className="h-3 w-3" strokeWidth={1.75} />
@@ -440,11 +435,10 @@ export function BeamPill({
             </Button>
             <Button
               variant="ghost"
-              size="icon"
+              size="xs-icon"
               data-pill-action="true"
               onClick={onNextTrack}
               aria-label="Next track"
-              className="!h-6 !w-6"
             >
               <SkipForward className="h-3 w-3" strokeWidth={1.75} />
             </Button>

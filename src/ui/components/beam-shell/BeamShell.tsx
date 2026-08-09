@@ -85,7 +85,7 @@ export function BeamShell({
   }, [frameless, ctrl.panelOpen]);
 
   const showCommandOverlay = ctrl.commandOpen || ctrl.searchQuery.trim().length > 0;
-  const panelWidth = !showCommandOverlay && ctrl.activeView === 'files' ? 640 : 580;
+  const panelWidth = 600;
 
   useEffect(() => {
     if (!frameless) return;

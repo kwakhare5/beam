@@ -50,7 +50,7 @@ export function FileTypeMark({
   }
 
   const badge = getExtensionBadge(fileName);
-  const accent = badge?.color ?? '#5E616B';
+  const accent = badge?.color ?? '#6e6e73';
 
   return (
     <svg
@@ -62,11 +62,11 @@ export function FileTypeMark({
     >
       <path
         fill="#FFFFFF"
-        stroke="#D4D4CB"
+        stroke="#d2d2d7"
         strokeWidth="1.25"
         d="M5 2.5h9.2L19.5 7.8v13.7a1 1 0 0 1-1 1h-13.5a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1Z"
       />
-      <path fill="#E6E6DE" d="M14.2 2.5v5.3h5.3l-5.3-5.3Z" />
+      <path fill="#e5e5ea" d="M14.2 2.5v5.3h5.3l-5.3-5.3Z" />
       {badge ? (
         <>
           <rect x="2.5" y="12.5" width="14.5" height="7" rx="1.6" fill={accent} />

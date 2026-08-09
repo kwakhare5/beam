@@ -40,13 +40,13 @@ export function TodayMusicHero({
     <>
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
             Now Playing
           </span>
           <button
             type="button"
             onClick={() => onNavigate('music')}
-            className="text-[11px] font-medium text-emerald hover:underline"
+            className="text-[11px] font-medium text-emerald transition-colors hover:text-ink hover:underline"
           >
             Open Music
           </button>
@@ -118,7 +118,7 @@ export function TodayBriefGrid({
             className={`flex min-w-0 flex-col gap-0.5 rounded-lg border p-2 text-left transition-colors ${
               isSelected
                 ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
-                : 'border-hairline bg-paper/80 hover:border-bevel hover:bg-surface'
+                : 'border-hairline bg-paper hover:border-bevel hover:bg-surface'
             }`}
           >
             <div className="flex min-w-0 items-center gap-1.5">

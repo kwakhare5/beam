@@ -10,10 +10,10 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-ink">
+    <div className="paper-grain flex min-h-screen flex-col bg-surface text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
-        <h1 className="text-[32px] font-bold">How Beam protects your data</h1>
+        <h1 className="text-[32px] font-bold tracking-[-0.028em] sm:text-[36px]">How Beam protects your data</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
           Everything you save, copy, or connect stays inside your Windows user folder on your PC.
         </p>

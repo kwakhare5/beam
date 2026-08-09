@@ -272,7 +272,7 @@ export function CalendarView({
               className={`flex flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition-colors ${
                 isSelected
                   ? 'bg-cobalt/10 font-semibold text-cobalt'
-                  : 'text-muted hover:bg-hover/70 hover:text-ink'
+                  : 'text-muted hover:bg-hover hover:text-ink'
               }`}
             >
               <span

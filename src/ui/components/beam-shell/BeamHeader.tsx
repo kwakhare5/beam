@@ -68,7 +68,7 @@ export function BeamHeader({
             onClick={onCloseCommand}
             aria-label="Close search"
             title="Close (Esc)"
-            className="!h-7 !gap-1 !px-2 !text-[11px] font-medium text-muted hover:text-ink"
+            className="gap-1 px-2 text-[11px] font-medium text-muted hover:text-ink"
           >
             <X className="h-3 w-3" strokeWidth={1.75} />
             <span>Esc</span>
@@ -86,7 +86,7 @@ export function BeamHeader({
             onClick={onOpenCommand}
             aria-label="Search or actions"
             title="Search or actions (/)"
-            className="ml-auto !h-7 !gap-1.5 !px-2 !text-[11.5px] !font-medium text-muted hover:text-ink"
+            className="ml-auto px-2 font-medium text-muted hover:text-ink"
           >
             <Search className="h-3 w-3 shrink-0" strokeWidth={1.75} />
             <span>Search</span>

@@ -127,7 +127,7 @@ export function ShelfPane({
         addFilesFromList(e.dataTransfer.files);
       }}
       className={`flex h-full min-h-0 flex-col gap-1.5 transition-colors ${
-        dragOver ? 'border-ink/40 bg-hover/65 ring-1 ring-ink/15' : ''
+        dragOver ? 'border-ink/40 bg-hover ring-1 ring-ink/15' : ''
       }`}
     >
       <input

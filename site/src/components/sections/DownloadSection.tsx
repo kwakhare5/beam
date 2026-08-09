@@ -5,8 +5,8 @@ import { DOWNLOAD_SPECS, DOWNLOAD_URL, RELEASE_URL } from '../../content/site';
 
 export function DownloadSection() {
   return (
-    <section id="download" className="beam-ground-field py-24 sm:py-32">
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-5 text-center sm:px-8">
+    <section id="download" className="border-t border-hairline py-20 sm:py-24">
+      <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
         <StarLogo size={48} />
 
         <h2 className="mt-5 text-[32px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[40px]">
@@ -14,7 +14,7 @@ export function DownloadSection() {
         </h2>
 
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">
-          Free, open source, and stored on your PC.
+          Free for Windows 11, with your data kept on your PC.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -37,8 +37,8 @@ export function DownloadSection() {
           </a>
         </div>
 
-        <div className="mt-12 w-full max-w-4xl border-t border-bevel/70 pt-6">
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[12.5px] sm:grid-cols-4 lg:flex lg:items-center lg:justify-center lg:gap-0 lg:divide-x lg:divide-bevel/70">
+        <div className="mt-12 w-full border-t border-hairline pt-6">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[12.5px] sm:grid-cols-4 lg:flex lg:items-center lg:justify-center lg:gap-0 lg:divide-x lg:divide-hairline">
             {DOWNLOAD_SPECS.map((spec) => (
               <div key={spec.label} className="lg:px-4 lg:first:pl-0 lg:last:pr-0">
                 <dt className="sr-only">{spec.label}</dt>

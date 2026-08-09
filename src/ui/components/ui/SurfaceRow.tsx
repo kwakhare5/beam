@@ -12,7 +12,7 @@ export function SurfaceTray({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-xl border border-hairline bg-paper p-2 shadow-[inset_0_1px_1px_rgba(28,29,34,0.03)] ${className}`}
+      className={`rounded-xl border border-hairline bg-paper p-2 shadow-[inset_0_1px_1px_rgba(29,29,31,0.03)] ${className}`}
       {...rest}
     >
       {children}
@@ -67,7 +67,7 @@ export function RowItem({
       } ${
         selected
           ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
-          : 'border-hairline bg-surface shadow-[0_1px_1px_rgba(29,29,31,0.03)] hover:border-bevel hover:bg-hover/65'
+          : 'border-hairline bg-surface shadow-[0_1px_1px_rgba(29,29,31,0.03)] hover:border-bevel hover:bg-hover'
       } ${muted ? 'opacity-65' : ''} ${className}`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">

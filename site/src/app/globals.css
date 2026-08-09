@@ -48,49 +48,16 @@
     background-color: var(--color-surface);
   }
 
-  /* design-taste-frontend backgrounds.css: fine film noise + dealt software grounds (halo, stage, field) */
-  .beam-ground-halo {
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-  }
-
-  .beam-ground-halo::before {
+  .paper-grain::before {
     content: "";
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 20;
     pointer-events: none;
-    background:
-      radial-gradient(36% 42% at 50% 34%, color-mix(in oklab, var(--color-cobalt) 10%, transparent), transparent),
-      radial-gradient(72% 76% at 50% 36%, color-mix(in oklab, var(--color-cobalt) 5%, transparent), transparent),
-      radial-gradient(34% 38% at 68% 48%, color-mix(in oklab, #e8dcc8 45%, transparent), transparent);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 120px, #000 calc(100% - 120px), transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 120px, #000 calc(100% - 120px), transparent);
-  }
-
-  .beam-ground-stage {
-    position: relative;
-    background-color: #d9ccb7;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0.3' intercept='0.35'/%3E%3CfeFuncG type='linear' slope='0.3' intercept='0.35'/%3E%3CfeFuncB type='linear' slope='0.3' intercept='0.35'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-      radial-gradient(58% 78% at 10% 4%, rgba(255, 255, 255, 0.85), transparent 72%),
-      radial-gradient(48% 70% at 90% 12%, rgba(220, 230, 245, 0.88), transparent 74%),
-      radial-gradient(70% 90% at 78% 112%, rgba(212, 198, 174, 0.92), transparent 74%),
-      radial-gradient(46% 62% at 4% 100%, rgba(236, 231, 221, 0.72), transparent 72%);
-    background-blend-mode: soft-light, normal, normal, normal, normal;
-  }
-
-  .beam-ground-field {
-    position: relative;
-    isolation: isolate;
-    background-color: #efedf1;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0.3' intercept='0.35'/%3E%3CfeFuncG type='linear' slope='0.3' intercept='0.35'/%3E%3CfeFuncB type='linear' slope='0.3' intercept='0.35'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-      linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, 0.36) 50%, transparent 62%),
-      radial-gradient(58% 86% at 8% 0%, rgba(255, 255, 255, 0.72), transparent),
-      radial-gradient(54% 80% at 82% 6%, rgba(217, 227, 242, 0.65), transparent),
-      radial-gradient(60% 96% at 100% 100%, rgba(232, 223, 210, 0.55), transparent);
-    background-blend-mode: soft-light, normal, normal, normal, normal;
+    opacity: 0.02;
+    mix-blend-mode: multiply;
+    background-repeat: repeat;
+    background-size: 160px 160px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   }
 }
