@@ -39,7 +39,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex items-center gap-0.5 rounded-lg border border-bevel bg-paper p-0.5 shadow-inner ${className}`}
+      className={`inline-flex items-center gap-0.5 rounded-lg border border-hairline bg-paper p-0.5 ${className}`}
     >
       {items.map((item) => {
         const active = item.id === value;
