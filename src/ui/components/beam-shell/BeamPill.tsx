@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Bell,
   Check,
   EyeOff,
   Maximize2,
@@ -85,7 +84,7 @@ function resolveSnapAnchor(
 
 export function BeamPill({
   mode,
-  logoVariant,
+  logoVariant: _logoVariant,
   panelOpen,
   flashMessage,
   onTogglePanel,
@@ -109,7 +108,7 @@ export function BeamPill({
   anchor = 'bottom-center',
   onOpenBeam,
   onStart25mTimer,
-  onTestAlertQueue,
+  onTestAlertQueue: _onTestAlertQueue,
   onToggleQuietMode,
   onDragSnap,
   onDragPreviewAnchor,
@@ -307,16 +306,16 @@ export function BeamPill({
         <button
           type="button"
           aria-expanded={panelOpen}
-          aria-label={`Beam pill (${mode}) — click to ${panelOpen ? 'collapse' : 'expand'}`}
+          aria-label={`Beam pill — click to ${panelOpen ? 'collapse' : 'open'}`}
           title={!hasInlineButtons && nextEventSummary ? nextEventSummary : undefined}
           onClick={handleActivatePill}
           className="inline-flex min-w-0 items-center gap-2 text-left focus:outline-none"
         >
-          <span className="inline-flex shrink-0 items-center transition-transform duration-150 group-hover:rotate-[6deg] group-hover:scale-105">
+          <span className="inline-flex shrink-0 items-center transition-transform duration-150 group-hover:rotate-[6deg] group-hover:scale-110">
             <StarLogo
               size={16}
-              variant={logoVariant}
-              interactive={logoVariant === 'b'}
+              variant="b"
+              interactive
               happyBlink={fileReactionBlink}
             />
           </span>
@@ -509,20 +508,6 @@ export function BeamPill({
             <Timer className="h-3 w-3 text-muted" strokeWidth={1.75} />
             Start 25m Timer
           </button>
-          {onTestAlertQueue && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setMenuOpen(false);
-                onTestAlertQueue();
-              }}
-              className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[11.5px] font-medium text-ink transition-colors hover:bg-hover"
-            >
-              <Bell className="h-3 w-3 text-muted" strokeWidth={1.75} />
-              Test alert
-            </button>
-          )}
           <div className="my-1 border-t border-hairline" />
           <button
             type="button"
