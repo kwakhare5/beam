@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { SiteFooter, SiteHeader } from '../../components/site-chrome';
 import { RELEASE_URL } from '../../content/site';
 
@@ -17,7 +17,7 @@ const RELEASES = [
       'Refined pill and panel sizing, drag-to-dock snapping, and crisp layout across Windows display scaling.',
       'Brought Today, Calendar, Files, Clipboard History, and Music together behind a compact side rail.',
       'Added universal Windows media controls, Spotify sign-in and song search, multi-account Google Calendar sync, and Time-to-Leave alerts.',
-      'Added a persistent Focus Timer, a non-stacking alert queue, editable ignored clipboard apps, and custom global shortcuts.',
+      'Added a persistent timer, alerts that appear one at a time, an ignored clipboard apps list, and custom global shortcuts.',
     ],
   },
   {
@@ -36,10 +36,7 @@ export default function ChangelogPage() {
     <div className="paper-grain flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
-        <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">
-          Roadmap &amp; Releases
-        </span>
-        <h1 className="mt-2 text-[32px] font-bold">What&apos;s New in Beam</h1>
+        <h1 className="text-[32px] font-bold">Changelog</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
           Releases and updates for Beam on Windows 11.
         </p>
@@ -75,10 +72,9 @@ export default function ChangelogPage() {
             href={RELEASE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-hairline inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
+            className="btn-hairline inline-flex h-9 items-center rounded-lg px-3.5 text-[13px] font-semibold text-ink"
           >
             GitHub Releases
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
           </a>
         </div>
       </main>

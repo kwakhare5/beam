@@ -63,8 +63,6 @@ export function createWebDemoHostAdapter(options: {
     tab: options.initialView ?? 'today',
     focusSearch: false,
     restAnchor: settings.restAnchor,
-    helperOk: true,
-    fullscreenActive: false,
   };
 
   let timer: ActiveTimerState = {
@@ -243,8 +241,8 @@ export function createWebDemoHostAdapter(options: {
           alerts = enqueueAlert(alerts, {
             id: `test-timer-${t}`,
             kind: 'timer_done',
-            title: '25m Focus Complete',
-            subtitle: 'Timer done',
+            title: '25m timer is up',
+            subtitle: 'Timer finished',
             triggerAtMs: t - 500,
           });
         }
@@ -265,7 +263,7 @@ export function createWebDemoHostAdapter(options: {
           ...calendarAccounts,
           {
             id,
-            email: tag === 'work' ? 'karan@beamapp.dev' : 'karan.personal@gmail.com',
+            email: tag === 'work' ? 'alex@studio.co' : 'alex.personal@gmail.com',
             displayName: tag === 'work' ? 'Work' : 'Personal',
             tag,
             enabled: true,
@@ -501,8 +499,8 @@ export function createWebDemoHostAdapter(options: {
       shelfItems = addShelfItems(shelfItems, [
         {
           id: `sample-${t}`,
-          path: 'C:\\Users\\karan\\Desktop\\beam-spec-v2.pdf',
-          name: 'beam-spec-v2.pdf',
+          path: 'C:\\Users\\alex\\Desktop\\project-notes.pdf',
+          name: 'project-notes.pdf',
           sizeBytes: 1_420_800,
           isDir: false,
           missing: false,

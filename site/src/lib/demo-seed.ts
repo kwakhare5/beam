@@ -1,13 +1,14 @@
-import type {
-  BeamSettings,
-  CalendarAccountInfo,
-  CalendarEvent,
-  ClipboardItem,
-  DownloadItem,
-  MediaTrack,
-  QueuedAlert,
-  ShelfItem,
-  SpotifyPlaylistSummary,
+import {
+  DEFAULT_BEAM_SETTINGS,
+  type BeamSettings,
+  type CalendarAccountInfo,
+  type CalendarEvent,
+  type ClipboardItem,
+  type DownloadItem,
+  type MediaTrack,
+  type QueuedAlert,
+  type ShelfItem,
+  type SpotifyPlaylistSummary,
 } from '@core/index.ts';
 
 export const DEMO_ANCHOR_MS = Date.UTC(2026, 11, 17, 11, 30, 0);
@@ -52,7 +53,6 @@ export function buildDemoCalendarEvents(baseDate: Date = new Date()): CalendarEv
       startIso: toLocalDayIso(baseDate, 0, 11, 45),
       endIso: toLocalDayIso(baseDate, 0, 12, 15),
       hangoutLink: 'https://meet.google.com/abc-defg-hij',
-      colorHex: '#286EF9',
     },
     {
       id: 'evt-coffee',
@@ -62,7 +62,6 @@ export function buildDemoCalendarEvents(baseDate: Date = new Date()): CalendarEv
       startIso: toLocalDayIso(baseDate, 0, 14, 0),
       endIso: toLocalDayIso(baseDate, 0, 14, 45),
       location: 'Blue Bottle Coffee, Mission St',
-      colorHex: '#FB7C01',
     },
     {
       id: 'evt-zoom',
@@ -72,7 +71,6 @@ export function buildDemoCalendarEvents(baseDate: Date = new Date()): CalendarEv
       startIso: toLocalDayIso(baseDate, 0, 16, 30),
       endIso: toLocalDayIso(baseDate, 0, 17, 15),
       description: 'Join Zoom Meeting: https://zoom.us/j/9421882104',
-      colorHex: '#286EF9',
     },
     {
       id: 'evt-teams',
@@ -82,7 +80,6 @@ export function buildDemoCalendarEvents(baseDate: Date = new Date()): CalendarEv
       startIso: toLocalDayIso(baseDate, 1, 10, 30),
       endIso: toLocalDayIso(baseDate, 1, 11, 15),
       location: 'https://teams.microsoft.com/l/meetup-join/design-critique',
-      colorHex: '#286EF9',
     },
     {
       id: 'evt-retro',
@@ -92,7 +89,6 @@ export function buildDemoCalendarEvents(baseDate: Date = new Date()): CalendarEv
       startIso: toLocalDayIso(baseDate, 3, 15, 0),
       endIso: toLocalDayIso(baseDate, 3, 15, 30),
       hangoutLink: 'https://meet.google.com/sprint-wrap',
-      colorHex: '#286EF9',
     },
   ];
 }
@@ -208,7 +204,6 @@ export function buildDemoClipboardItems(nowMs: number = Date.now()): ClipboardIt
       kind: 'link',
       content: 'https://meet.google.com/abc-defg-hij',
       sourceApp: 'Chrome',
-      sourceColor: '#1C1D22',
       pinned: true,
       createdAtMs: nowMs - 2 * 60_000,
     },
@@ -217,7 +212,6 @@ export function buildDemoClipboardItems(nowMs: number = Date.now()): ClipboardIt
       kind: 'text',
       content: 'Updated deck link and Q4 timeline ready for tomorrow’s review',
       sourceApp: 'Slack',
-      sourceColor: '#1C1D22',
       pinned: false,
       createdAtMs: nowMs - 14 * 60_000,
     },
@@ -226,7 +220,6 @@ export function buildDemoClipboardItems(nowMs: number = Date.now()): ClipboardIt
       kind: 'text',
       content: 'Brand palette · #F5F5F3 / #FFFFFF / #1C1D22',
       sourceApp: 'Figma',
-      sourceColor: '#1C1D22',
       pinned: false,
       createdAtMs: nowMs - 65 * 60_000,
     },
@@ -235,7 +228,6 @@ export function buildDemoClipboardItems(nowMs: number = Date.now()): ClipboardIt
       kind: 'text',
       content: '425 Market St, Suite 400, San Francisco, CA',
       sourceApp: 'Edge',
-      sourceColor: '#1C1D22',
       pinned: false,
       createdAtMs: nowMs - 26 * 3_600_000,
     },
@@ -253,7 +245,6 @@ export function buildDemoDownloads(nowMs: number = Date.now()): DownloadItem[] {
       zoneIdentifierRaw:
         '[ZoneTransfer]\nZoneId=3\nHostUrl=https://github.com/acme-studio/brand-kit/releases/latest/download/design-system-v3.zip',
       sourceDomain: 'github.com',
-      category: 'Archive',
     },
     {
       id: 'dl-2',
@@ -264,7 +255,6 @@ export function buildDemoDownloads(nowMs: number = Date.now()): DownloadItem[] {
       zoneIdentifierRaw:
         '[ZoneTransfer]\nZoneId=3\nReferrerUrl=https://drive.google.com/drive/my-drive',
       sourceDomain: 'drive.google.com',
-      category: 'Document',
     },
     {
       id: 'dl-3',
@@ -275,7 +265,6 @@ export function buildDemoDownloads(nowMs: number = Date.now()): DownloadItem[] {
       zoneIdentifierRaw:
         '[ZoneTransfer]\nZoneId=3\nHostUrl=https://drive.google.com/uc?id=1AbC&export=download',
       sourceDomain: 'drive.google.com',
-      category: 'Document',
     },
     {
       id: 'dl-4',
@@ -286,21 +275,14 @@ export function buildDemoDownloads(nowMs: number = Date.now()): DownloadItem[] {
       zoneIdentifierRaw:
         '[ZoneTransfer]\nZoneId=3\nHostUrl=https://cdn.discord.com/attachments/100/hero-mockup.png',
       sourceDomain: 'discord.com',
-      category: 'Image',
     },
   ];
 }
 
 export const DEMO_DEFAULT_SETTINGS: BeamSettings = {
+  ...DEFAULT_BEAM_SETTINGS,
   originAddress: 'Mission District, San Francisco',
-  defaultLeadBufferMin: 10,
-  hotkey: 'Alt+Space',
-  autoHideFullscreen: true,
-  quietFadeSeconds: 5,
-  restAnchor: 'bottom-center',
   blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
-  soundEnabled: true,
-  quietMode: false,
 };
 
 export function filesToDemoShelfItems(files: FileList, idPrefix = 'drop'): ShelfItem[] {

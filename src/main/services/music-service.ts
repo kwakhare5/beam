@@ -124,7 +124,6 @@ export class MusicService {
           id: `smtc:${appName}:${title}`,
           title,
           artist: artist || appName,
-          album: typeof p.album === 'string' ? p.album : undefined,
           durationSec,
           sourceApp: appName,
           artworkDataUrl,
@@ -285,7 +284,6 @@ export class MusicService {
         uri: t.uri,
         title: t.name,
         artist: (t.artists ?? []).map((a) => a.name).join(', ') || 'Spotify',
-        album: t.album?.name,
         durationSec: Math.round((t.duration_ms ?? 0) / 1000),
         sourceApp: 'Spotify',
       }));

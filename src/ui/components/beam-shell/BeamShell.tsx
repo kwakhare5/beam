@@ -356,7 +356,6 @@ export function BeamShell({
     >
       <BeamPill
         mode={ctrl.pillMode}
-        logoVariant="b"
         panelOpen={ctrl.panelOpen}
         flashMessage={ctrl.flashMessage}
         onTogglePanel={ctrl.handleTogglePill}
@@ -383,9 +382,6 @@ export function BeamShell({
           ctrl.setPanelOpen(true);
         }}
         onStart25mTimer={() => void ctrl.startTimer(25)}
-        onTestAlertQueue={
-          host.alerts.triggerTest ? () => void ctrl.triggerTestAlert('time_to_leave') : undefined
-        }
         onToggleQuietMode={ctrl.handleToggleQuietMode}
         onDragSnap={
           !frameless

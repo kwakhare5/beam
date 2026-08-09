@@ -14,13 +14,10 @@ export default function AboutPage() {
     <div className="paper-grain flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
-        <StarLogo size={40} variant="b" interactive />
-        <span className="mt-5 block text-[12px] font-semibold uppercase tracking-wider text-muted">
-          About
-        </span>
-        <h1 className="mt-2 text-[32px] font-bold">About Beam</h1>
+        <StarLogo size={40} interactive />
+        <h1 className="mt-5 text-[32px] font-bold">About Beam</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
-          An open-source Windows 11 quick bar for your calendar, music, files, and clipboard.
+          An open-source Windows 11 bar for your calendar, music, files, and clipboard.
         </p>
 
         <div className="card-paper mt-8 grid grid-cols-1 gap-5 rounded-2xl p-6 sm:grid-cols-2">

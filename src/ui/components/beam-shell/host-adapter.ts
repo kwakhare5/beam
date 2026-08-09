@@ -54,8 +54,6 @@ export interface BeamHostAdapter {
     checkForUpdates?: () => Promise<UpdateSnapshot>;
     installUpdate?: () => Promise<boolean>;
     onUpdateState?: (listener: (snapshot: UpdateSnapshot) => void) => () => void;
-    pingBridge?: () => Promise<{ ok: boolean; version?: string; error?: string }>;
-    onBridgeStatus?: (listener: (status: { ok: boolean }) => void) => () => void;
   };
 
   timer: {

@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 export interface StarProps {
   size?: number;
-  variant?: 'b' | 'c';
   interactive?: boolean;
   float?: boolean;
   happyBlink?: boolean;
@@ -125,10 +124,10 @@ function StarMarkB({
 
   useEffect(() => {
     if (!interactive) return;
-    if (prevHappyRef.current !== happyBlink) {
-      prevHappyRef.current = happyBlink;
+    if (happyBlink && !prevHappyRef.current) {
       triggerBlink();
     }
+    prevHappyRef.current = happyBlink;
   }, [interactive, happyBlink, triggerBlink]);
 
   useEffect(() => {
@@ -284,7 +283,6 @@ function StarMarkB({
  */
 export function StarLogo({
   size = 28,
-  variant: _variant = 'b',
   interactive = true,
   float,
   happyBlink,
@@ -321,7 +319,7 @@ export function BrandLockup({
     <span
       className={`inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-[19px] font-bold tracking-[-0.03em] text-ink ${className}`.trim()}
     >
-      <StarLogo size={size} variant="b" interactive={interactive} float={float} />
+      <StarLogo size={size} interactive={interactive} float={float} />
       <span>beam</span>
     </span>
   );

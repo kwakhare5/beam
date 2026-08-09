@@ -1,139 +1,162 @@
 @layer components {
   .btn-graphite {
-    background-color: #1c1d22;
-    border: 1px solid #16171b;
+    background: linear-gradient(180deg, #2b2d36 0%, #191b20 100%);
+    border: 1px solid #121317;
+    border-bottom: 2px solid #090a0c;
     color: #ffffff;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 1px 2px rgba(28, 29, 34, 0.12);
-    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease, box-shadow 140ms ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 2px 6px -1px rgba(23, 24, 28, 0.28);
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background 140ms ease, box-shadow 140ms ease;
   }
 
   .btn-graphite:hover:not(:disabled) {
-    background-color: #2a2c34;
+    background: linear-gradient(180deg, #343742 0%, #1f2128 100%);
+    transform: translateY(-0.5px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      0 3px 10px -4px rgba(28, 29, 34, 0.22);
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 4px 12px -2px rgba(23, 24, 28, 0.34);
   }
 
   .btn-graphite:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: translateY(1px) scale(0.985);
+    border-bottom-width: 1px;
   }
 
   .btn-cobalt {
-    background-color: #286ef9;
-    border: 1px solid #1e5be0;
+    background: linear-gradient(180deg, #3779ff 0%, #2466ef 100%);
+    border: 1px solid #1953d1;
+    border-bottom: 2px solid #1240a8;
     color: #ffffff;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 1px 2px rgba(40, 110, 249, 0.18);
-    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease, box-shadow 140ms ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      0 2px 6px -1px rgba(40, 110, 249, 0.28);
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background 140ms ease, box-shadow 140ms ease;
   }
 
   .btn-cobalt:hover:not(:disabled) {
-    background-color: #1f62ea;
+    background: linear-gradient(180deg, #4382ff 0%, #1e5de2 100%);
+    transform: translateY(-0.5px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 3px 10px -4px rgba(40, 110, 249, 0.34);
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 4px 12px -2px rgba(40, 110, 249, 0.36);
   }
 
   .btn-cobalt:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: translateY(1px) scale(0.985);
+    border-bottom-width: 1px;
   }
 
   .btn-emerald {
-    background-color: #10a760;
-    border: 1px solid #0d9254;
+    background: linear-gradient(180deg, #16b56a 0%, #0e9c58 100%);
+    border: 1px solid #0a8248;
+    border-bottom: 2px solid #076638;
     color: #ffffff;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 1px 2px rgba(16, 167, 96, 0.18);
-    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease, box-shadow 140ms ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 2px 6px -1px rgba(16, 167, 96, 0.26);
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background 140ms ease, box-shadow 140ms ease;
   }
 
   .btn-emerald:hover:not(:disabled) {
-    background-color: #0e9656;
+    background: linear-gradient(180deg, #19c171 0%, #0c8e4f 100%);
+    transform: translateY(-0.5px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 3px 10px -4px rgba(16, 167, 96, 0.32);
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 4px 12px -2px rgba(16, 167, 96, 0.34);
   }
 
   .btn-emerald:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: translateY(1px) scale(0.985);
+    border-bottom-width: 1px;
   }
 
   .btn-orange {
-    background-color: #fb7c01;
-    border: 1px solid #e06d00;
+    background: linear-gradient(180deg, #ff8914 0%, #eb7200 100%);
+    border: 1px solid #cc6000;
+    border-bottom: 2px solid #a84d00;
     color: #ffffff;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 1px 2px rgba(251, 124, 1, 0.18);
-    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease, box-shadow 140ms ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      0 2px 6px -1px rgba(251, 124, 1, 0.28);
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background 140ms ease, box-shadow 140ms ease;
   }
 
   .btn-orange:hover:not(:disabled) {
-    background-color: #eb7300;
+    background: linear-gradient(180deg, #ff9329 0%, #dd6a00 100%);
+    transform: translateY(-0.5px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 3px 10px -4px rgba(251, 124, 1, 0.34);
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 4px 12px -2px rgba(251, 124, 1, 0.36);
   }
 
   .btn-orange:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: translateY(1px) scale(0.985);
+    border-bottom-width: 1px;
   }
 
   .btn-gold {
-    background-color: #d99b08;
-    border: 1px solid #c28a06;
+    background: linear-gradient(180deg, #ebb21e 0%, #cf9205 100%);
+    border: 1px solid #b07a03;
+    border-bottom: 2px solid #8f6102;
     color: #ffffff;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 1px 2px rgba(217, 155, 8, 0.18);
-    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease, box-shadow 140ms ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      0 2px 6px -1px rgba(217, 155, 8, 0.28);
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background 140ms ease, box-shadow 140ms ease;
   }
 
   .btn-gold:hover:not(:disabled) {
-    background-color: #c88e07;
+    background: linear-gradient(180deg, #f2bc2e 0%, #c08604 100%);
+    transform: translateY(-0.5px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 3px 10px -4px rgba(217, 155, 8, 0.34);
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 4px 12px -2px rgba(217, 155, 8, 0.36);
   }
 
   .btn-gold:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: translateY(1px) scale(0.985);
+    border-bottom-width: 1px;
   }
 
   .btn-hairline {
-    background-color: #ffffff;
-    border: 1px solid #dcdcd4;
-    color: #1c1d22;
+    background: linear-gradient(180deg, #ffffff 0%, #f7f6f1 100%);
+    border: 1px solid #bfbdb0;
+    border-bottom: 2px solid #aba99b;
+    color: #17181c;
     box-shadow:
       inset 0 1px 0 #ffffff,
-      0 1px 2px rgba(28, 29, 34, 0.04);
-    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 140ms ease, background-color 140ms ease;
+      0 2px 4px -1px rgba(23, 24, 28, 0.12);
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
   }
 
   .btn-hairline:hover:not(:disabled) {
-    background-color: #fafaf8;
-    border-color: #c8c8be;
+    background: linear-gradient(180deg, #ffffff 0%, #f0efe8 100%);
+    border-color: #a8a698;
+    border-bottom-color: #949283;
+    transform: translateY(-0.5px);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 4px 8px -2px rgba(23, 24, 28, 0.15);
   }
 
   .btn-hairline:active:not(:disabled) {
-    transform: scale(0.98);
-    background-color: #ecece7;
+    transform: translateY(1px) scale(0.985);
+    background: #eae9e1;
+    border-bottom-width: 1px;
   }
 
   .btn-ghost {
     background-color: transparent;
     border: 1px solid transparent;
-    color: #5e616b;
-    transition: background-color 140ms ease, color 140ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    color: #52555f;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .btn-ghost:hover:not(:disabled) {
-    background-color: #ecece7;
-    color: #1c1d22;
+    background-color: #e5e3da;
+    border-color: #cfcdc0;
+    color: #17181c;
   }
 
   .btn-ghost:active:not(:disabled) {
@@ -142,20 +165,32 @@
 
   .card-paper {
     background-color: #ffffff;
-    border: 1px solid #e2e2da;
-    box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(28, 29, 34, 0.03);
+    border: 1px solid #bfbdb0;
+    border-bottom-width: 2px;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 8px 20px -10px rgba(23, 24, 28, 0.14);
   }
 
   .panel-paper-shell {
     background-color: #ffffff;
-    border: 1px solid #e2e2da;
-    box-shadow: inset 0 1px 0 #ffffff;
+    background-image: radial-gradient(rgba(23, 24, 28, 0.045) 1px, transparent 1px);
+    background-size: 14px 14px;
+    border: 1.5px solid #b5b3a6;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 2px 0 #d5d4c8,
+      0 22px 46px -14px rgba(23, 24, 28, 0.26),
+      0 4px 12px rgba(23, 24, 28, 0.1);
   }
 
   .pill-paper-shell {
     background-color: #ffffff;
-    border: 1px solid #e2e2da;
-    box-shadow: inset 0 1px 0 #ffffff;
+    border: 1.5px solid #b3b1a3;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 2px 0 #cfcec2,
+      0 10px 24px -8px rgba(23, 24, 28, 0.24);
   }
 
   @keyframes beamPanelEnter {
@@ -175,16 +210,17 @@
     display: inline-flex;
     align-items: center;
     border-radius: 0.375rem;
-    border: 1px solid #dcdcd4;
-    background-color: #ffffff;
-    padding: 0.2rem 0.42rem;
+    border: 1px solid #bfbdb0;
+    border-bottom: 2.5px solid #a4a294;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f3ed 100%);
+    padding: 0.2rem 0.44rem;
     font-size: 0.72rem;
     line-height: 1;
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     color: var(--color-ink);
-    box-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgba(28, 29, 34, 0.04);
+    box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(23, 24, 28, 0.08);
   }
 
   @keyframes beamStarFloat {

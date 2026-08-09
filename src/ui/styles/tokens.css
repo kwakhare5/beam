@@ -1,11 +1,11 @@
 @theme {
-  --color-paper: #f5f5f3;
+  --color-paper: #eeede7;
   --color-surface: #ffffff;
-  --color-ink: #1c1d22;
-  --color-muted: #5e616b;
-  --color-hairline: #e2e2da;
-  --color-bevel: #dcdcd4;
-  --color-hover: #ecece7;
+  --color-ink: #17181c;
+  --color-muted: #52555f;
+  --color-hairline: #cac8bc;
+  --color-bevel: #b3b1a3;
+  --color-hover: #e5e3da;
 
   /* Semantic status signals only (never decorative rainbow buttons) */
   --color-cobalt: #286ef9;

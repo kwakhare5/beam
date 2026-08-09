@@ -39,15 +39,12 @@ export function FeaturesSection() {
   return (
     <section id="features" className="border-t border-hairline py-16 sm:py-20">
       <div className="mx-auto max-w-2xl text-center">
-        <span className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
-          Features
-        </span>
-        <h2 className="mt-2 text-[28px] font-bold tracking-[-0.028em] text-ink sm:text-[36px]">
-          Everything you need, one bar away.
+        <h2 className="text-[28px] font-bold tracking-[-0.028em] text-ink sm:text-[36px]">
+          Five everyday tools in one bar.
         </h2>
         <p className="mt-2.5 text-[15px] leading-relaxed text-muted">
-          Pick a view below, or type <kbd className="kbd-cap text-[11px]">&gt;</kbd> inside Beam for
-          quick actions.
+          Pick a tab below, or open Search and type <kbd className="kbd-cap text-[11px]">&gt;</kbd>{' '}
+          for actions.
         </p>
       </div>
 
@@ -84,7 +81,7 @@ export function FeaturesSection() {
         </div>
       </div>
 
-      <div className="mt-6 w-full overflow-x-auto py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-hidden md:py-8">
+      <div className="mt-6 w-full overflow-x-auto py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:py-8">
         <div className="mx-auto w-fit">
           <BeamShell
             host={host}

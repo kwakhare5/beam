@@ -35,7 +35,6 @@ export interface ShellBoundsPayload {
   height: number;
   pillWidth?: number;
   pillHeight?: number;
-  quiet?: boolean;
 }
 
 export interface ShellStatePayload {

@@ -10,11 +10,11 @@ export interface SegmentedTabItem<T extends string> {
 }
 
 const ACTIVE_CHIP_CLASS: Record<SegmentedTone, string> = {
-  ink: 'bg-surface text-ink shadow-xs',
-  cobalt: 'bg-surface text-cobalt shadow-xs ring-1 ring-cobalt/20',
-  emerald: 'bg-surface text-emerald shadow-xs ring-1 ring-emerald/20',
-  orange: 'bg-surface text-orange shadow-xs ring-1 ring-orange/20',
-  gold: 'bg-surface text-ink shadow-xs ring-1 ring-gold/30',
+  ink: 'border border-bevel bg-surface text-ink shadow-xs',
+  cobalt: 'border border-cobalt/35 bg-surface text-cobalt shadow-xs',
+  emerald: 'border border-emerald/35 bg-surface text-emerald shadow-xs',
+  orange: 'border border-orange/35 bg-surface text-orange shadow-xs',
+  gold: 'border border-gold/45 bg-surface text-ink shadow-xs',
 };
 
 /**
@@ -39,7 +39,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex items-center gap-0.5 rounded-lg border border-hairline bg-paper p-0.5 ${className}`}
+      className={`inline-flex items-center gap-0.5 rounded-lg border border-bevel bg-paper p-0.5 shadow-inner ${className}`}
     >
       {items.map((item) => {
         const active = item.id === value;
