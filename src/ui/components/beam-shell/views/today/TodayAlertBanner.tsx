@@ -39,8 +39,10 @@ export function TodayAlertBanner({
             {isMeeting
               ? 'Starting now'
               : alert.kind === 'timer_done'
-                ? 'Timer complete'
-                : 'Active alert'}
+                ? 'Timer finished'
+                : alert.kind === 'time_to_leave'
+                  ? 'Time to leave'
+                  : 'Upcoming'}
           </span>
         </div>
 

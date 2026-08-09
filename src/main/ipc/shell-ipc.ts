@@ -5,6 +5,7 @@ import type { SettingsStore } from '../settings.ts';
 import type { TimerService } from '../services/timer-service.ts';
 import type { WindowDragController } from '../window-drag.ts';
 import type { WindowManager } from '../window-manager.ts';
+import { emitSettings } from './settings-ipc.ts';
 
 export function registerShellIpc(deps: {
   windowManager: WindowManager;
@@ -24,13 +25,6 @@ export function registerShellIpc(deps: {
     setSettings,
     updateTrayMenu,
   } = deps;
-
-  const emitSettings = (next: BeamSettings) => {
-    const win = windowManager.browserWindow;
-    if (win && !win.isDestroyed()) {
-      win.webContents.send(IPC.settingsChanged, next);
-    }
-  };
 
   ipcMain.handle(IPC.shellGetState, () => windowManager.getState());
 
@@ -71,7 +65,7 @@ export function registerShellIpc(deps: {
     const anchor = windowManager.resetPosition();
     const next = settingsStore.update({ restAnchor: anchor });
     setSettings(next);
-    emitSettings(next);
+    emitSettings(windowManager, next);
     return anchor;
   });
 
@@ -85,7 +79,7 @@ export function registerShellIpc(deps: {
       {
         label: 'Start 25m Timer',
         click: () => {
-          timerService.start(25, '25m Focus');
+          timerService.start(25, '25m timer');
         },
       },
       {
@@ -95,7 +89,7 @@ export function registerShellIpc(deps: {
         click: () => {
           const next = settingsStore.update({ quietMode: !getSettings().quietMode });
           setSettings(next);
-          emitSettings(next);
+          emitSettings(windowManager, next);
         },
       },
       { type: 'separator' },
@@ -106,7 +100,7 @@ export function registerShellIpc(deps: {
           const anchor = windowManager.resetPosition();
           const next = settingsStore.update({ restAnchor: anchor });
           setSettings(next);
-          emitSettings(next);
+          emitSettings(windowManager, next);
         },
       },
       {

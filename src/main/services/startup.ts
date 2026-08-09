@@ -38,20 +38,24 @@ export function setStartupEnabled(enabled: boolean): { ok: boolean; enabled: boo
         });
       } catch {
         const current = isStartupEnabled();
-        return { ok: !current, enabled: current, error: current ? 'reg delete failed' : undefined };
+        return {
+          ok: !current,
+          enabled: current,
+          error: current ? 'Could not update startup setting' : undefined,
+        };
       }
     }
     const actual = isStartupEnabled();
     return {
       ok: actual === enabled,
       enabled: actual,
-      error: actual === enabled ? undefined : 'Startup setting did not change',
+      error: actual === enabled ? undefined : 'Could not update startup setting',
     };
-  } catch (error) {
+  } catch {
     return {
       ok: false,
       enabled: isStartupEnabled(),
-      error: error instanceof Error ? error.message : String(error),
+      error: 'Could not update startup setting',
     };
   }
 }

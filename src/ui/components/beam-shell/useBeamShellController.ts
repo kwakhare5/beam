@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  DEFAULT_BEAM_SETTINGS,
   type BeamSettings,
   type ClipboardItem,
   type DownloadItem,
@@ -16,19 +17,11 @@ import { useCalendarState } from './hooks/useCalendarState';
 import { useMediaState } from './hooks/useMediaState';
 import { usePanelKeyboard } from './hooks/usePanelKeyboard';
 import { useTimerState } from './hooks/useTimerState';
-import type { BeamView, PillAnchor, ViewKeyboardAdapter } from './types';
+import type { BeamView, ViewKeyboardAdapter } from './types';
 
-const DEFAULT_SETTINGS_FALLBACK: BeamSettings = {
-  originAddress: '',
-  defaultLeadBufferMin: 10,
-  hotkey: 'Alt+Space',
-  autoHideFullscreen: true,
-  quietFadeSeconds: 5,
-  restAnchor: 'bottom-center',
-  blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
-  soundEnabled: true,
-  quietMode: false,
-};
+function formatAddedShelfFlash(addedCount: number): string {
+  return addedCount === 1 ? 'Added to shelf' : `Added ${addedCount} files`;
+}
 
 export interface UseBeamShellControllerOptions {
   host: BeamHostAdapter;
@@ -61,10 +54,9 @@ export function useBeamShellController({
   const [selectedRowIndex, setSelectedRowIndex] = useState(0);
   const [keyboardNavActive, setKeyboardNavActive] = useState(false);
   const [autoFaded, setAutoFaded] = useState(false);
-  const [settings, setSettings] = useState<BeamSettings>(DEFAULT_SETTINGS_FALLBACK);
+  const [settings, setSettings] = useState<BeamSettings>(DEFAULT_BEAM_SETTINGS);
   const [launchAtStartup, setLaunchAtStartup] = useState(false);
   const [updateState, setUpdateState] = useState<UpdateSnapshot | null>(null);
-  const [dragPreviewAnchor, setDragPreviewAnchor] = useState<PillAnchor | null>(null);
   const [flashMessage, setFlashMessage] = useState<string | null>(null);
   const [shelfBadgeActive, setShelfBadgeActive] = useState(false);
 
@@ -321,7 +313,7 @@ export function useBeamShellController({
   const handleToggleQuietMode = useCallback(() => {
     updateSettings((prev) => {
       const nextQuiet = !prev.quietMode;
-      flashPill(nextQuiet ? 'Quiet Mode On' : 'Quiet Mode Off');
+      flashPill(nextQuiet ? 'Dim pill on' : 'Dim pill off');
       return { ...prev, quietMode: nextQuiet };
     });
   }, [updateSettings, flashPill]);
@@ -416,7 +408,7 @@ export function useBeamShellController({
       setShelfItems(res.items);
       if (res.addedCount > 0) {
         if (showBadge) setShelfBadgeActive(true);
-        flashPill(`${res.addedCount} ${res.addedCount === 1 ? 'file' : 'files'}`);
+        flashPill(formatAddedShelfFlash(res.addedCount));
       }
     },
     [host, flashPill],
@@ -426,7 +418,7 @@ export function useBeamShellController({
     const res = await host.files.pickShelfFiles();
     setShelfItems(res.items);
     if (res.addedCount > 0) {
-      flashPill(`${res.addedCount} added`);
+      flashPill(formatAddedShelfFlash(res.addedCount));
     }
   }, [host, flashPill]);
 
@@ -468,7 +460,7 @@ export function useBeamShellController({
       setShelfItems(res.items);
       if (res.addedCount > 0) {
         setShelfBadgeActive(true);
-        flashPill(res.fileName ? `Added ${res.fileName}` : 'Added to shelf');
+        flashPill('Added to shelf');
       }
     },
     [host, flashPill],
@@ -485,7 +477,7 @@ export function useBeamShellController({
   const revealFilePath = useCallback(
     async (filePath: string, name: string) => {
       const ok = await host.files.revealPath(filePath);
-      flashPill(ok ? `Revealed ${name}` : `Missing ${name}`);
+      flashPill(ok ? 'Opened folder' : `Missing ${name}`);
     },
     [host, flashPill],
   );
@@ -493,7 +485,7 @@ export function useBeamShellController({
   const copyFilePath = useCallback(
     async (filePath: string, name: string) => {
       await host.files.copyPath(filePath);
-      flashPill(`Copied ${name}`);
+      flashPill(`Copied ${name} path`);
     },
     [host, flashPill],
   );
@@ -557,7 +549,7 @@ export function useBeamShellController({
   const rebindHotkey = useCallback(
     async (chord: string) => {
       if (!host.settings.rebindHotkey) {
-        return { ok: false, shortcut: settings.hotkey, error: 'Unsupported' };
+        return { ok: false, shortcut: settings.hotkey, error: 'Not available here' };
       }
       const res = await host.settings.rebindHotkey(chord);
       if (res.ok) {
@@ -617,8 +609,6 @@ export function useBeamShellController({
     updateState,
     checkForUpdates,
     installUpdate,
-    dragPreviewAnchor,
-    setDragPreviewAnchor,
     flashMessage,
     flashPill,
     autoFaded,

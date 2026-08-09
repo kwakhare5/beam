@@ -8,7 +8,12 @@ import type {
 } from '../../core/types.ts';
 import type { BeamDatabase } from '../db/client.ts';
 import { decryptSecret, encryptSecret } from '../security/secrets.ts';
-import { exchangeTokenForm, runLoopbackPkceFlow, type StoredOAuthTokens } from './oauth-pkce.ts';
+import {
+  exchangeTokenForm,
+  runLoopbackPkceFlow,
+  toOAuthErrorMessage,
+  type StoredOAuthTokens,
+} from './oauth-pkce.ts';
 import { RoutingOsrmService } from './routing-osrm.ts';
 
 interface AccountRow {
@@ -149,7 +154,7 @@ export class CalendarSyncService {
     if (!clientId.trim()) {
       return {
         ok: false,
-        error: 'Add a Google Client ID in Settings → Accounts → OAuth keys first',
+        error: 'Add your Google Client ID in Settings first',
       };
     }
 
@@ -180,7 +185,7 @@ export class CalendarSyncService {
         headers: { Authorization: `Bearer ${tokens.accessToken}` },
       });
       if (!profileResp.ok) {
-        throw new Error('Failed to load Google profile');
+        throw new Error('Could not load your Google profile');
       }
       const profile = (await profileResp.json()) as {
         id?: string;
@@ -195,7 +200,10 @@ export class CalendarSyncService {
       await this.syncAll();
       return { ok: true };
     } catch (error) {
-      return { ok: false, error: error instanceof Error ? error.message : String(error) };
+      return {
+        ok: false,
+        error: toOAuthErrorMessage(error, 'Could not connect Google Calendar'),
+      };
     }
   }
 
@@ -247,7 +255,10 @@ export class CalendarSyncService {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!resp.ok) {
-          this.lastError = `Google Calendar sync error (${resp.status})`;
+          this.lastError =
+            resp.status === 401
+              ? `Sign-in expired for ${acc.email}`
+              : 'Could not reach Google Calendar';
           continue;
         }
 
@@ -293,7 +304,7 @@ export class CalendarSyncService {
               `${acc.id}:${entry.item.id}`,
               acc.id,
               'primary',
-              entry.item.summary || '(Untitled)',
+              entry.item.summary || 'Untitled event',
               entry.startIso,
               entry.endIso,
               entry.allDay ? 1 : 0,
@@ -314,8 +325,8 @@ export class CalendarSyncService {
         tx();
       }
       this.rebuildAlertsFromCache();
-    } catch (error) {
-      this.lastError = error instanceof Error ? error.message : String(error);
+    } catch {
+      this.lastError = 'Could not reach Google Calendar';
     } finally {
       this.syncing = false;
       this.onChanged(this.getState());
@@ -358,7 +369,7 @@ export class CalendarSyncService {
           id: `cal-leave-${evt.id}`,
           kind: 'time_to_leave',
           title: `Leave for ${evt.title}`,
-          subtitle: `${travelMin}m drive · +${bufferMin}m buffer`,
+          subtitle: `${travelMin}m drive · +${bufferMin}m early`,
           triggerAtMs: new Date(leave.leaveAtIso).getTime(),
         });
       } else {

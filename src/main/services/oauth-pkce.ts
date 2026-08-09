@@ -29,7 +29,7 @@ const ERROR_HTML = `<!doctype html>
 <style>body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f3;color:#1c1d22;display:grid;place-items:center;height:100vh;margin:0}
 .card{background:#fff;border:1px solid #e2e2da;border-radius:12px;padding:24px 28px;text-align:center;max-width:340px}
 h1{font-size:17px;margin:0 0 6px}p{font-size:13px;color:#5e616b;margin:0}</style></head>
-<body><div class="card"><h1>Sign-in not completed</h1><p>You can close this tab and retry in Beam.</p></div></body></html>`;
+<body><div class="card"><h1>Sign-in didn't finish</h1><p>You can close this tab and try again in Beam.</p></div></body></html>`;
 
 export async function runLoopbackPkceFlow(options: {
   authEndpoint: string;
@@ -83,11 +83,11 @@ export async function runLoopbackPkceFlow(options: {
       server.close();
 
       if (error) {
-        reject(new Error(`OAuth failed: ${error}`));
+        reject(new Error("Sign-in didn't finish"));
         return;
       }
       if (!code || returnedState !== state) {
-        reject(new Error('OAuth callback missing code or state mismatch'));
+        reject(new Error("Sign-in didn't finish"));
         return;
       }
       resolve({
@@ -131,12 +131,12 @@ export async function runLoopbackPkceFlow(options: {
       }, timeoutMs);
       timer.unref();
 
-      void options.openExternal(url.toString()).catch((err) => {
+      void options.openExternal(url.toString()).catch(() => {
         if (settled) return;
         settled = true;
         if (timer) clearTimeout(timer);
         server.close();
-        reject(err instanceof Error ? err : new Error(String(err)));
+        reject(new Error('Could not open browser for sign-in'));
       });
     });
   });
@@ -146,6 +146,12 @@ export interface StoredOAuthTokens {
   accessToken: string;
   refreshToken?: string;
   expiresAtMs: number;
+}
+
+/** Converts an OAuth/network error into a brief user-facing message. */
+export function toOAuthErrorMessage(error: unknown, fallback: string): string {
+  const msg = error instanceof Error ? error.message.trim() : '';
+  return msg && !/fetch|enotfound|econn/i.test(msg) ? msg : fallback;
 }
 
 export async function exchangeTokenForm(
@@ -159,8 +165,7 @@ export async function exchangeTokenForm(
     body,
   });
   if (!resp.ok) {
-    const text = await resp.text().catch(() => '');
-    throw new Error(`Token exchange failed (${resp.status}): ${text.slice(0, 160)}`);
+    throw new Error("Sign-in didn't finish");
   }
   const data = (await resp.json()) as {
     access_token?: string;
@@ -168,7 +173,7 @@ export async function exchangeTokenForm(
     expires_in?: number;
   };
   if (!data.access_token) {
-    throw new Error('Token response missing access_token');
+    throw new Error("Sign-in didn't finish");
   }
   return {
     accessToken: data.access_token,
