@@ -14,7 +14,7 @@ export function FaqSection() {
             How Beam works
           </h2>
           <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
-            Quick answers about how the pill works, quick actions, and keeping your data on your PC.
+            Quick answers about Beam.
           </p>
         </div>
 
