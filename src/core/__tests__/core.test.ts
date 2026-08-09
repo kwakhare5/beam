@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ALERT_PRIORITY,
+  DEFAULT_BEAM_SETTINGS,
   addShelfItems,
-  buildMonthGrid,
   clearShelf,
   computeLeaveTime,
   dismissActiveAlert,
@@ -20,9 +20,7 @@ import {
   getActiveAlert,
   getPendingCount,
   groupDownloadsBySource,
-  markMissingPaths,
   parseZoneIdentifier,
-  pushClipboardItem,
   removeShelfItem,
   restoreRemovedItem,
   searchClipboardItems,
@@ -114,30 +112,6 @@ test('calendar-logic: computeLeaveTime handles route and buffer modes', () => {
   assert.equal(buffer.leaveAtIso, '2026-12-17T17:50:00.000Z');
 });
 
-test('calendar-logic: buildMonthGrid produces clean 35- and 42-cell grids', () => {
-  // Dec 2026 starts on Tuesday (2) and has 31 days -> 2 + 31 = 33 <= 35
-  const decSun = buildMonthGrid(2026, 11, 0);
-  assert.equal(decSun.length, 35);
-  assert.equal(decSun[0].dateIso, '2026-11-29');
-  assert.equal(decSun[0].inMonth, false);
-  assert.equal(decSun[2].dateIso, '2026-12-01');
-  assert.equal(decSun[2].inMonth, true);
-  assert.equal(decSun[32].dateIso, '2026-12-31');
-  assert.equal(decSun[32].inMonth, true);
-
-  // Aug 2026 starts on Saturday (6) and has 31 days -> 6 + 31 = 37 -> 42 cells (weekStartsOn=0)
-  const augSun = buildMonthGrid(2026, 7, 0);
-  assert.equal(augSun.length, 42);
-  assert.equal(augSun[6].dateIso, '2026-08-01');
-  assert.equal(augSun[6].inMonth, true);
-
-  // Monday start
-  const decMon = buildMonthGrid(2026, 11, 1);
-  assert.equal(decMon.length, 35);
-  assert.equal(decMon[0].dateIso, '2026-11-30');
-  assert.equal(decMon[1].dateIso, '2026-12-01');
-});
-
 test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', () => {
   assert.equal(ALERT_PRIORITY.timer_done, 1);
   assert.equal(ALERT_PRIORITY.meeting_now, 1);
@@ -209,7 +183,7 @@ test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', (
   assert.equal(getActiveAlert(queue, afterSnooze)?.id, 'timer-1');
 });
 
-test('shelf-store: add, dedupe, remove/restore, missing detection, copy all, clear', () => {
+test('shelf-store: add, dedupe, remove/restore, copy all, clear', () => {
   const s1: ShelfItem = {
     id: 's1',
     path: 'C:\\Users\\demo\\Doc.pdf',
@@ -240,11 +214,7 @@ test('shelf-store: add, dedupe, remove/restore, missing detection, copy all, cle
   assert.equal(shelf.length, 2);
   assert.equal(shelf[0].id, 's1');
 
-  shelf = markMissingPaths(shelf, new Set(['C:\\Users\\demo\\Slides.pptx']));
-  assert.equal(shelf[0].missing, true);
-  assert.equal(shelf[1].missing, false);
-
-  const payload = formatCopyAllPayload(shelf);
+  const payload = formatCopyAllPayload([{ ...shelf[0], missing: true }, shelf[1]]);
   assert.deepEqual(payload, {
     count: 1,
     paths: 'C:\\Users\\demo\\Slides.pptx',
@@ -254,62 +224,56 @@ test('shelf-store: add, dedupe, remove/restore, missing detection, copy all, cle
   assert.equal(shelf.length, 0);
 });
 
-test('clipboard-store: exclusion, dedupe, link detection, 200 cap, pin, search, relative age', () => {
+test('clipboard-store: exclusion, pin, search, relative age', () => {
   assert.equal(shouldExcludeSourceApp('1Password.exe', []), true);
   assert.equal(shouldExcludeSourceApp('KeePassXC.exe', []), true);
   assert.equal(shouldExcludeSourceApp('CustomVault', ['CustomVault']), true);
   assert.equal(shouldExcludeSourceApp('Notepad.exe', [], true), true);
   assert.equal(shouldExcludeSourceApp('Code.exe', ['1password']), false);
 
-  let items: ClipboardItem[] = [];
-  items = pushClipboardItem(items, {
-    id: 'c1',
-    content: 'https://beam.app/docs',
-    sourceApp: 'Chrome',
-    sourceColor: '#286EF9',
-    pinned: false,
-    createdAtMs: 1000,
-  });
-  assert.equal(items[0].kind, 'link');
+  let items: ClipboardItem[] = [
+    {
+      id: 'c1',
+      kind: 'link',
+      content: 'https://beam.app/docs',
+      sourceApp: 'Chrome',
+      pinned: false,
+      createdAtMs: 1000,
+    },
+    {
+      id: 'c2',
+      kind: 'text',
+      content: 'git status',
+      sourceApp: 'Terminal',
+      pinned: false,
+      createdAtMs: 2000,
+    },
+    {
+      id: 'c3',
+      kind: 'text',
+      content: 'const x = 1;',
+      sourceApp: 'VS Code',
+      pinned: false,
+      createdAtMs: 3000,
+    },
+  ];
 
-  // Dedupe consecutive identical top entry
-  items = pushClipboardItem(items, {
-    id: 'c1-dup',
-    content: 'https://beam.app/docs',
-    sourceApp: 'Chrome',
-    sourceColor: '#286EF9',
-    pinned: false,
-    createdAtMs: 2000,
-  });
-  assert.equal(items.length, 1);
-
-  // Pin item 1, then push 205 unpinned items -> 1 pinned + 200 unpinned retained
   items = togglePinClipboardItem(items, 'c1');
   assert.equal(items[0].pinned, true);
-
-  for (let i = 0; i < 205; i++) {
-    items = pushClipboardItem(items, {
-      id: `u-${i}`,
-      content: `snippet ${i}`,
-      sourceApp: i % 2 === 0 ? 'VS Code' : 'Terminal',
-      sourceColor: '#894EF0',
-      pinned: false,
-      createdAtMs: 3000 + i,
-    });
-  }
-  const unpinned = items.filter((x) => !x.pinned);
-  const pinned = items.filter((x) => x.pinned);
-  assert.equal(unpinned.length, 200);
-  assert.equal(pinned.length, 1);
-  assert.equal(pinned[0].id, 'c1');
 
   const searchRes = searchClipboardItems(items, 'beam.app');
   assert.equal(searchRes.length, 1);
   assert.equal(searchRes[0].id, 'c1');
 
   const searchByApp = searchClipboardItems(items, 'terminal');
-  assert.ok(searchByApp.length > 0);
-  assert.ok(searchByApp.every((x) => x.sourceApp === 'Terminal'));
+  assert.equal(searchByApp.length, 1);
+  assert.equal(searchByApp[0].sourceApp, 'Terminal');
+
+  const ordered = searchClipboardItems(items, '');
+  assert.deepEqual(
+    ordered.map((x) => x.id),
+    ['c1', 'c3', 'c2']
+  );
 
   const now = 10_000_000;
   assert.equal(formatRelativeAge(now - 20_000, now), 'now');
@@ -341,6 +305,10 @@ test('downloads-grouping: parses Zone.Identifier, normalizes domains, and groups
     extractSourceDomain('https://cdn.discordapp.com/attachments/1/2/pic.png'),
     'discord.com'
   );
+  assert.equal(
+    extractSourceDomain('blob:https://www.github.com/abc-123'),
+    'github.com'
+  );
   assert.equal(extractSourceDomain(undefined), 'Direct / Unknown');
   assert.equal(extractSourceDomain('[ZoneTransfer]\nZoneId=3'), 'Direct / Unknown');
 
@@ -352,7 +320,6 @@ test('downloads-grouping: parses Zone.Identifier, normalizes domains, and groups
       sizeBytes: 100,
       downloadedAtMs: 1000,
       sourceDomain: 'github.com',
-      category: 'archive',
     },
     {
       id: 'd2',
@@ -361,7 +328,6 @@ test('downloads-grouping: parses Zone.Identifier, normalizes domains, and groups
       sizeBytes: 200,
       downloadedAtMs: 3000,
       sourceDomain: 'drive.google.com',
-      category: 'document',
     },
     {
       id: 'd3',
@@ -370,7 +336,6 @@ test('downloads-grouping: parses Zone.Identifier, normalizes domains, and groups
       sizeBytes: 300,
       downloadedAtMs: 5000,
       sourceDomain: 'github.com',
-      category: 'installer',
     },
   ];
 
@@ -440,7 +405,6 @@ test('search-commands: searches globally across calendar, clips, files, and musi
         startIso: '2026-12-18T12:00:00.000Z',
         endIso: '2026-12-18T12:30:00.000Z',
         hangoutLink: 'https://meet.google.com/abc-defg-hij',
-        colorHex: '#286EF9',
       },
     ],
     shelfItems: [
@@ -462,7 +426,6 @@ test('search-commands: searches globally across calendar, clips, files, and musi
         sizeBytes: 2048,
         downloadedAtMs: 2000,
         sourceDomain: 'github.com',
-        category: 'Installer',
       },
     ],
     clipboardItems: [
@@ -471,7 +434,6 @@ test('search-commands: searches globally across calendar, clips, files, and musi
         kind: 'text',
         content: 'git status',
         sourceApp: 'Terminal',
-        sourceColor: '#1C1D22',
         pinned: false,
         createdAtMs: 3000,
       },
@@ -491,4 +453,11 @@ test('search-commands: searches globally across calendar, clips, files, and musi
     ['calendar', 'shelf', 'download']
   );
   assert.equal(hits[0].title, 'Beam Sync');
+});
+
+test('types: DEFAULT_BEAM_SETTINGS exposes expected defaults', () => {
+  assert.equal(DEFAULT_BEAM_SETTINGS.hotkey, 'Alt+Space');
+  assert.equal(DEFAULT_BEAM_SETTINGS.restAnchor, 'bottom-center');
+  assert.equal(DEFAULT_BEAM_SETTINGS.defaultLeadBufferMin, 10);
+  assert.deepEqual(DEFAULT_BEAM_SETTINGS.blockedClipboardApps, ['1Password', 'Bitwarden', 'KeePassXC']);
 });

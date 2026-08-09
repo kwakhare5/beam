@@ -60,7 +60,7 @@ internal sealed class FullscreenWatcher : IDisposable
         }
     }
 
-    public (bool Active, RECT? Rect) Snapshot()
+    internal (bool Active, RECT? Rect) Snapshot()
     {
         var hwnd = GetForegroundWindow();
         if (hwnd == IntPtr.Zero || !TryGetFrame(hwnd, out var frame))
@@ -262,7 +262,7 @@ internal sealed class FullscreenWatcher : IDisposable
     private delegate IntPtr WndProcDelegate(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
 
     [StructLayout(LayoutKind.Sequential)]
-    public struct RECT
+    internal struct RECT
     {
         public int Left;
         public int Top;

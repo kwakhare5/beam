@@ -94,14 +94,8 @@ internal static class Program
                     case "fullscreen.check":
                         ReplyFullscreen(id, fullscreen);
                         break;
-                    case "display.geometry":
-                        ReplyDisplayGeometry(id, request);
-                        break;
                     case "files.copy":
                         CopyFiles(id, request);
-                        break;
-                    case "files.paste":
-                        PasteFiles(id);
                         break;
                     case "clipboard.copy":
                         WriteClipboard(id, request, clipboard, pasteAfter: false);
@@ -176,15 +170,6 @@ internal static class Program
         });
     }
 
-    private static void ReplyDisplayGeometry(JsonNode? id, JsonObject request)
-    {
-        int? x = request["x"] is JsonValue xv && xv.TryGetValue<int>(out var xInt) ? xInt : null;
-        int? y = request["y"] is JsonValue yv && yv.TryGetValue<int>(out var yInt) ? yInt : null;
-        var reply = MonitorGeometry.GetSnapshot(x, y);
-        reply["id"] = id;
-        Protocol.Emit(reply);
-    }
-
     private static void CopyFiles(JsonNode? id, JsonObject request)
     {
         var paths = ReadPaths(request);
@@ -202,20 +187,6 @@ internal static class Program
         if (FileClipboard.Copy(paths, out var error))
         {
             Protocol.Emit(new JsonObject { ["id"] = id, ["ok"] = true });
-        }
-        else
-        {
-            Protocol.Emit(new JsonObject { ["id"] = id, ["ok"] = false, ["error"] = error });
-        }
-    }
-
-    private static void PasteFiles(JsonNode? id)
-    {
-        if (FileClipboard.Paste(out var paths, out var error))
-        {
-            var array = new JsonArray();
-            foreach (var path in paths) array.Add(path);
-            Protocol.Emit(new JsonObject { ["id"] = id, ["ok"] = true, ["paths"] = array });
         }
         else
         {

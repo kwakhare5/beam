@@ -1,4 +1,4 @@
-import type { ClipboardItem, ClipboardKind } from './types.ts';
+import type { ClipboardItem } from './types.ts';
 
 export const BUILTIN_EXCLUDED_CLIPBOARD_APPS = [
   '1password',
@@ -38,56 +38,6 @@ export function shouldExcludeSourceApp(
     (pattern) =>
       normalizedApp === pattern || normalizedApp.includes(pattern)
   );
-}
-
-function resolveClipboardKind(
-  content: string,
-  explicitKind?: ClipboardKind
-): ClipboardKind {
-  if (explicitKind && explicitKind !== 'text') {
-    return explicitKind;
-  }
-  const trimmed = content.trim();
-  if (/^https?:\/\/\S+$/i.test(trimmed)) {
-    return 'link';
-  }
-  return explicitKind ?? 'text';
-}
-
-/**
- * Prepends a clipboard item, deduplicates consecutive top matches, auto-detects links,
- * and caps unpinned items at maxUnpinned while preserving all pinned items.
- */
-export function pushClipboardItem(
-  items: ClipboardItem[],
-  incoming: Omit<ClipboardItem, 'kind'> & { kind?: ClipboardKind },
-  maxUnpinned: number = 200
-): ClipboardItem[] {
-  const resolvedKind = resolveClipboardKind(incoming.content, incoming.kind);
-  const nextItem: ClipboardItem = {
-    ...incoming,
-    kind: resolvedKind,
-  };
-
-  if (
-    items.length > 0 &&
-    items[0].kind === nextItem.kind &&
-    items[0].content === nextItem.content
-  ) {
-    return [...items];
-  }
-
-  const combined = [nextItem, ...items];
-  const cap = Math.max(0, maxUnpinned);
-  let unpinnedCount = 0;
-
-  return combined.filter((item) => {
-    if (item.pinned) {
-      return true;
-    }
-    unpinnedCount += 1;
-    return unpinnedCount <= cap;
-  });
 }
 
 /**

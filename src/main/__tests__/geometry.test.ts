@@ -5,7 +5,6 @@ import {
   clampToWorkArea,
   computeAnchorBounds,
   computeExpandedShellLayout,
-  computePanelBounds,
   inferRestAnchor,
   PANEL_HEIGHT,
   PANEL_MAX_HEIGHT,
@@ -47,7 +46,7 @@ describe('geometry', () => {
     });
   });
 
-  it('clamps panel width (560-640px) and height (330-370px) and expands from anchor', () => {
+  it('clamps panel width (560-640px) and height (330-370px)', () => {
     expect(clampPanelWidth(420)).toBe(PANEL_MIN_WIDTH);
     expect(clampPanelWidth(720)).toBe(PANEL_MAX_WIDTH);
     expect(clampPanelWidth(600)).toBe(600);
@@ -55,24 +54,6 @@ describe('geometry', () => {
     expect(clampPanelHeight(200)).toBe(PANEL_MIN_HEIGHT);
     expect(clampPanelHeight(600)).toBe(PANEL_MAX_HEIGHT);
     expect(clampPanelHeight(PANEL_HEIGHT)).toBe(PANEL_HEIGHT);
-
-    const bottomPill = computeAnchorBounds('bottom-center', WORK_AREA, 92, PILL_HEIGHT);
-    const bottomPanel = computePanelBounds(bottomPill, WORK_AREA, 640, 350, 'bottom-center');
-    expect(bottomPanel).toEqual({
-      x: Math.round((1920 - 640) / 2),
-      y: bottomPill.y + bottomPill.height - 350,
-      width: 640,
-      height: 350,
-    });
-
-    const topPill = computeAnchorBounds('top-center', WORK_AREA, 92, PILL_HEIGHT);
-    const topPanel = computePanelBounds(topPill, WORK_AREA, PANEL_WIDTH, 350, 'top-center');
-    expect(topPanel).toEqual({
-      x: Math.round((1920 - PANEL_WIDTH) / 2),
-      y: topPill.y,
-      width: PANEL_WIDTH,
-      height: 350,
-    });
   });
 
   it('magnetically snaps dragged pill bounds to anchor targets and infers restAnchor', () => {

@@ -114,10 +114,6 @@ export class Bridge {
     }
   }
 
-  async getDisplayGeometry(x?: number, y?: number): Promise<BridgeReply> {
-    return this.request('display.geometry', x !== undefined && y !== undefined ? { x, y } : {});
-  }
-
   async copyFiles(paths: string[]): Promise<{ ok: boolean; error?: string }> {
     try {
       const reply = await this.request('files.copy', { paths });
@@ -127,22 +123,6 @@ export class Bridge {
       };
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : String(error) };
-    }
-  }
-
-  async pasteFiles(): Promise<{ ok: boolean; paths: string[]; error?: string }> {
-    try {
-      const reply = await this.request('files.paste');
-      const paths = Array.isArray(reply.paths)
-        ? reply.paths.filter((item): item is string => typeof item === 'string')
-        : [];
-      return {
-        ok: Boolean(reply.ok),
-        paths,
-        error: typeof reply.error === 'string' ? reply.error : undefined,
-      };
-    } catch (error) {
-      return { ok: false, paths: [], error: error instanceof Error ? error.message : String(error) };
     }
   }
 

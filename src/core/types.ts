@@ -6,8 +6,6 @@ export type ShellView =
   | 'music'
   | 'settings';
 
-export type PanelTab = ShellView;
-
 export type PillAnchor = 'bottom-center' | 'top-center' | 'bottom-right';
 
 export type PillMode =
@@ -29,7 +27,6 @@ export interface CalendarEvent {
   location?: string;
   description?: string;
   hangoutLink?: string;
-  colorHex: string;
 }
 
 export type JoinProvider =
@@ -79,13 +76,11 @@ export interface ClipboardItem {
   id: string;
   kind: ClipboardKind;
   content: string;
-  preview?: string;
   imagePath?: string;
   imageDataUrl?: string;
   filePaths?: string[];
   sourceApp: string;
   sourceIconB64?: string;
-  sourceColor: string;
   pinned: boolean;
   createdAtMs: number;
 }
@@ -98,7 +93,6 @@ export interface DownloadItem {
   downloadedAtMs: number;
   zoneIdentifierRaw?: string;
   sourceDomain: string;
-  category: string;
 }
 
 export interface BeamSettings {
@@ -116,6 +110,18 @@ export interface BeamSettings {
   spotifyClientId?: string;
 }
 
+export const DEFAULT_BEAM_SETTINGS: BeamSettings = {
+  originAddress: '',
+  defaultLeadBufferMin: 10,
+  hotkey: 'Alt+Space',
+  autoHideFullscreen: true,
+  quietFadeSeconds: 5,
+  restAnchor: 'bottom-center',
+  blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
+  soundEnabled: true,
+  quietMode: false,
+};
+
 export interface ActiveTimerState {
   label: string;
   remainingSec: number;
@@ -128,7 +134,6 @@ export interface MediaTrack {
   id: string;
   title: string;
   artist: string;
-  album?: string;
   durationSec: number;
   sourceApp: string;
   artworkDataUrl?: string;
@@ -168,7 +173,6 @@ export interface CalendarAccountInfo {
   displayName: string;
   tag: 'work' | 'personal';
   enabled: boolean;
-  lastSyncedAtMs?: number;
 }
 
 export interface CalendarStateSnapshot {

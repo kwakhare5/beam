@@ -20,22 +20,6 @@ export interface DownloadsBridgePort {
   readZones(paths: string[]): Promise<Record<string, string | null>>;
 }
 
-function classifyCategory(fileName: string): string {
-  const ext = extname(fileName).toLowerCase();
-  if (ext === '.exe' || ext === '.msi' || ext === '.msix') return 'Installer';
-  if (ext === '.zip' || ext === '.rar' || ext === '.7z' || ext === '.tar' || ext === '.gz') {
-    return 'Archive';
-  }
-  if (ext === '.pdf' || ext === '.doc' || ext === '.docx' || ext === '.txt' || ext === '.md') {
-    return 'Document';
-  }
-  if (ext === '.png' || ext === '.jpg' || ext === '.jpeg' || ext === '.webp' || ext === '.svg') {
-    return 'Image';
-  }
-  if (ext === '.mp4' || ext === '.mov' || ext === '.mp3' || ext === '.wav') return 'Media';
-  return 'File';
-}
-
 function stableDownloadId(filePath: string): string {
   return `dl-${createHash('sha1').update(filePath.toLowerCase()).digest('hex').slice(0, 12)}`;
 }
@@ -59,10 +43,6 @@ export class DownloadsService {
     this.resolvedDir = options.watchDir ?? null;
     this.maxItems = options.maxItems ?? 50;
     this.settleDelayMs = options.settleDelayMs ?? 350;
-  }
-
-  get currentItems(): DownloadItem[] {
-    return this.items;
   }
 
   async resolveDirectory(): Promise<string> {
@@ -120,7 +100,6 @@ export class DownloadsService {
         downloadedAtMs: c.downloadedAtMs,
         zoneIdentifierRaw: rawZone,
         sourceDomain: extractSourceDomain(rawZone),
-        category: classifyCategory(c.fileName),
       };
     });
 

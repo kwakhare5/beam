@@ -5,7 +5,7 @@ import { shouldExcludeSourceApp } from '../core/clipboard-store.ts';
 import type { ClipboardItem, ClipboardKind } from '../core/types.ts';
 import type { BeamDatabase } from './db/client.ts';
 
-export const CLIPBOARD_UNPINNED_CAP = 200;
+const CLIPBOARD_UNPINNED_CAP = 200;
 
 export interface ClipboardBridgePort {
   copyClipboard(payload: {
@@ -97,7 +97,6 @@ function toClipboardItem(row: ClipboardRow): ClipboardItem {
     filePaths,
     sourceApp: row.source_app || 'Windows',
     sourceIconB64: row.source_icon_b64 ?? undefined,
-    sourceColor: '#1C1D22',
     pinned: row.pinned === 1,
     createdAtMs: row.created_at,
   };

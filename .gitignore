@@ -3,7 +3,6 @@ dist/
 out/
 **/.next/
 site/out/
-site/public/demo/
 release/
 native/**/bin/
 native/**/obj/

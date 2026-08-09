@@ -60,7 +60,8 @@ export function extractUrlHostname(raw: string): string | null {
   const trimmed = raw.trim();
   if (!/^https?:\/\//i.test(trimmed)) return null;
   try {
-    return new URL(trimmed).hostname.replace(/^www\./i, '');
+    const host = new URL(trimmed).hostname.replace(/^www\./i, '');
+    return host || null;
   } catch {
     return null;
   }

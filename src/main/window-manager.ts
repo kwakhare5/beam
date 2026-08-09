@@ -28,8 +28,6 @@ export class WindowManager {
   private expandDown: boolean | undefined;
   private hiddenByFullscreen = false;
   private hiddenByUser = false;
-  private helperOk = true;
-  private fullscreenActive = false;
   private ignoreBlurUntil = 0;
   private modalDialogOpen = false;
 
@@ -47,10 +45,6 @@ export class WindowManager {
 
   get isOpen(): boolean {
     return this.open;
-  }
-
-  get isHiddenByUser(): boolean {
-    return this.hiddenByUser;
   }
 
   create(): BrowserWindow {
@@ -116,16 +110,12 @@ export class WindowManager {
       tab: tab ?? this.activeTab,
       focusSearch,
       restAnchor: this.restAnchor,
-      helperOk: this.helperOk,
-      fullscreenActive: this.fullscreenActive,
       pillOffsetX: this.pillOffsetX,
       expandDown: this.expandDown,
     };
   }
 
-  setHelperOk(ok: boolean): void {
-    this.helperOk = ok;
-  }
+  setHelperOk(_ok: boolean): void {}
 
   setModalDialogOpen(open: boolean): void {
     this.modalDialogOpen = open;
@@ -135,7 +125,6 @@ export class WindowManager {
   }
 
   setFullscreen(active: boolean): void {
-    this.fullscreenActive = active;
     this.hiddenByFullscreen = active;
     if (active && this.open) {
       this.collapse();

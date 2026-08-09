@@ -10,7 +10,7 @@ export interface BridgeEvent {
   payload?: Record<string, unknown>;
 }
 
-export type ParsedBridgeLine =
+type ParsedBridgeLine =
   | { kind: 'reply'; id: number; payload: BridgeReply }
   | { kind: 'event'; evt: string; payload?: Record<string, unknown> }
   | { kind: 'invalid'; reason: 'malformed' | 'unknown' };

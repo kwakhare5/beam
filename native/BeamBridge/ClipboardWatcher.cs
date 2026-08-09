@@ -18,7 +18,6 @@ internal sealed class ClipboardWatcher : IDisposable
     private const uint CF_DIB = 8;
     private const uint CF_UNICODETEXT = 13;
     private const uint CF_HDROP = 15;
-    private const uint GMEM_MOVEABLE = 0x0002;
     private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
     private const uint TH32CS_SNAPPROCESS = 0x00000002;
     private const int MaxTextLength = 512 * 1024;
@@ -286,7 +285,7 @@ internal sealed class ClipboardWatcher : IDisposable
         var sourceHwnd = ResolveSourceHwnd();
         var (sourceApp, exeName, exePath) = ResolveAppIdentity(sourceHwnd);
 
-        if (!OpenClipboardWithRetry(out _)) return;
+        if (!FileClipboard.OpenClipboardWithRetry(out _)) return;
 
         string? kind = null;
         string? textContent = null;
@@ -332,7 +331,7 @@ internal sealed class ClipboardWatcher : IDisposable
         }
         finally
         {
-            CloseClipboard();
+            FileClipboard.Close();
         }
 
         if (!windowsExcludeHint && kind is null) return;
@@ -521,64 +520,13 @@ internal sealed class ClipboardWatcher : IDisposable
 
     private bool WriteBytesToClipboard(uint format, byte[] bytes, out string error)
     {
-        var memory = GlobalAlloc(GMEM_MOVEABLE, (UIntPtr)bytes.Length);
-        if (memory == IntPtr.Zero)
+        return FileClipboard.WriteBytes(format, bytes, out error, () =>
         {
-            error = new Win32Exception(Marshal.GetLastWin32Error()).Message;
-            return false;
-        }
-
-        var target = GlobalLock(memory);
-        if (target == IntPtr.Zero)
-        {
-            error = new Win32Exception(Marshal.GetLastWin32Error()).Message;
-            GlobalFree(memory);
-            return false;
-        }
-
-        try
-        {
-            Marshal.Copy(bytes, 0, target, bytes.Length);
-        }
-        finally
-        {
-            GlobalUnlock(memory);
-        }
-
-        if (!OpenClipboardWithRetry(out error))
-        {
-            GlobalFree(memory);
-            return false;
-        }
-
-        try
-        {
-            if (!EmptyClipboard())
-            {
-                error = new Win32Exception(Marshal.GetLastWin32Error()).Message;
-                GlobalFree(memory);
-                return false;
-            }
-
-            if (SetClipboardData(format, memory) == IntPtr.Zero)
-            {
-                error = new Win32Exception(Marshal.GetLastWin32Error()).Message;
-                GlobalFree(memory);
-                return false;
-            }
-
             lock (gate)
             {
                 suppressedSequence = GetClipboardSequenceNumber();
             }
-        }
-        finally
-        {
-            CloseClipboard();
-        }
-
-        error = string.Empty;
-        return true;
+        });
     }
 
     private IntPtr ResolveSourceHwnd()
@@ -729,21 +677,6 @@ internal sealed class ClipboardWatcher : IDisposable
         },
     };
 
-    private static bool OpenClipboardWithRetry(out string error)
-    {
-        for (var attempt = 0; attempt < 5; attempt++)
-        {
-            if (OpenClipboard(IntPtr.Zero))
-            {
-                error = string.Empty;
-                return true;
-            }
-            Thread.Sleep(50);
-        }
-        error = new Win32Exception(Marshal.GetLastWin32Error()).Message;
-        return false;
-    }
-
     private delegate IntPtr WndProcDelegate(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
     private delegate void WinEventDelegate(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
 
@@ -891,18 +824,6 @@ internal sealed class ClipboardWatcher : IDisposable
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
 
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool OpenClipboard(IntPtr owner);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool EmptyClipboard();
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern IntPtr SetClipboardData(uint format, IntPtr memory);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool CloseClipboard();
-
     [DllImport("user32.dll")]
     private static extern bool IsClipboardFormatAvailable(uint format);
 
@@ -911,9 +832,6 @@ internal sealed class ClipboardWatcher : IDisposable
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern uint DragQueryFileW(IntPtr hDrop, uint iFile, StringBuilder? lpszFile, uint cch);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern IntPtr GlobalAlloc(uint flags, UIntPtr bytes);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr GlobalLock(IntPtr memory);
