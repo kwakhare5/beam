@@ -117,7 +117,7 @@ export function TodayBriefGrid({
             onClick={(e) => tile.onExecute(e.shiftKey)}
             className={`flex min-w-0 flex-col gap-0.5 rounded-lg border p-2 text-left transition-colors ${
               isSelected
-                ? 'border-bevel bg-hover shadow-[inset_2px_0_0_#1C1D22]'
+                ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
                 : 'border-hairline bg-paper/80 hover:border-bevel hover:bg-surface'
             }`}
           >

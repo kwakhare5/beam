@@ -13,7 +13,7 @@ export function HeroSection() {
   return (
     <section className="pb-16 pt-12 sm:pb-24 sm:pt-20">
       <div className="mx-auto max-w-3xl text-center">
-        <div className="inline-flex items-center rounded-lg border border-hairline bg-surface px-3 py-1 text-[12px] font-medium text-muted">
+        <div className="inline-flex items-center rounded-lg border border-hairline bg-paper px-3 py-1 text-[12px] font-medium text-muted">
           <span>Windows 11</span>
         </div>
 

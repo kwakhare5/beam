@@ -52,7 +52,7 @@ export function FeaturesSection() {
         <div
           role="tablist"
           aria-label="Beam features"
-          className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-hairline bg-surface p-1 shadow-[0_1px_2px_rgba(28,29,34,0.03)]"
+          className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-hairline bg-paper p-1 shadow-[inset_0_1px_1px_rgba(28,29,34,0.02)]"
         >
           {FEATURE_WALKTHROUGHS.map((feature) => {
             const isActive = activeFeatureView === feature.id;
@@ -65,7 +65,7 @@ export function FeaturesSection() {
                 onClick={() => handleSelectFeature(feature.id)}
                 className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition-all duration-150 ${
                   isActive
-                    ? `border-hairline bg-paper shadow-[0_1px_2px_rgba(28,29,34,0.04)] ${FEATURE_ACCENT_TEXT[feature.accent]}`
+                    ? `border-hairline bg-surface shadow-xs ${FEATURE_ACCENT_TEXT[feature.accent]}`
                     : 'border-transparent text-muted hover:bg-hover/70 hover:text-ink'
                 }`}
               >

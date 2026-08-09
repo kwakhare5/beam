@@ -44,11 +44,11 @@ export function PrivacySection() {
             </div>
 
             <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,0.85fr)] md:items-stretch">
-              <div className="flex flex-col justify-between rounded-xl border border-hairline bg-paper p-3.5">
+              <div className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-3.5">
                 <span className="text-[12px] font-bold text-ink">On your PC</span>
 
                 <div className="mt-3 space-y-2">
-                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-paper/75 px-3 py-2">
                     <Monitor className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.8} />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-semibold text-ink">Beam App</div>
@@ -56,7 +56,7 @@ export function PrivacySection() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-paper/75 px-3 py-2">
                     <Database className="h-3.5 w-3.5 shrink-0 text-cobalt" strokeWidth={1.8} />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-semibold text-ink">Local Folder</div>
@@ -66,7 +66,7 @@ export function PrivacySection() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-paper/75 px-3 py-2">
                     <KeyRound className="h-3.5 w-3.5 shrink-0 text-emerald" strokeWidth={1.8} />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-semibold text-ink">Windows Lock</div>
@@ -108,7 +108,7 @@ export function PrivacySection() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-bevel bg-paper px-3.5 py-2.5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-bevel bg-surface px-3.5 py-2.5">
               <div className="flex items-center gap-2">
                 <Ban className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.85} />
                 <span className="text-[12px] font-bold text-ink">Direct connection only</span>

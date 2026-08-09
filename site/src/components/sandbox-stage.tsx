@@ -32,7 +32,7 @@ export function SandboxStage() {
   const renderTopBar = (ctrl: BeamShellController) => (
     <div
       data-demo-strip="true"
-      className="mx-auto mb-2.5 flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3 py-1.5"
+      className="mx-auto mb-2.5 flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-paper px-3 py-1.5"
     >
       <div className="flex flex-wrap items-center gap-1">
         <span className="mr-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
