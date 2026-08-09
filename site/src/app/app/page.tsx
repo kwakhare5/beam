@@ -10,10 +10,10 @@ export const metadata = {
 
 export default function AppPage() {
   return (
-    <div className="paper-grain flex min-h-screen flex-col bg-surface text-ink">
+    <div className="flex min-h-screen flex-col bg-surface text-ink">
       <header className="mx-auto flex h-14 w-full max-w-6xl shrink-0 items-center justify-between px-5 sm:px-8">
         <Link href="/" className="transition-opacity hover:opacity-80">
-          <BrandLockup size={24} interactive />
+          <BrandLockup size={24} />
         </Link>
         <Link
           href="/"

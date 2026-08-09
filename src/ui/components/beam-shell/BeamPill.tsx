@@ -134,8 +134,6 @@ export function BeamPill({
     ((mode === 'alert' && Boolean(activeAlert)) ||
       (mode === 'timer' && Boolean(onToggleTimer)) ||
       (mode === 'now_playing' && Boolean(track)));
-  const fileReactionBlink =
-    dragOver || Boolean(flashMessage && (flashMessage.includes('file') || flashMessage.includes('Added')));
 
   const pillProgressPct =
     mode === 'timer' && timer.totalSec > 0
@@ -308,11 +306,7 @@ export function BeamPill({
           className="inline-flex min-w-0 items-center gap-2 text-left focus:outline-none"
         >
           <span className="inline-flex shrink-0 items-center">
-            <StarLogo
-              size={16}
-              interactive
-              happyBlink={fileReactionBlink}
-            />
+            <StarLogo size={16} />
           </span>
 
           {dragOver ? (

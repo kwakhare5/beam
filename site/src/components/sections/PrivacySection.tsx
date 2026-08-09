@@ -5,8 +5,8 @@ import { PRIVACY_PROOFS } from '../../content/site';
 
 export function PrivacySection() {
   return (
-    <section id="privacy" className="border-t border-hairline py-16 sm:py-20">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+    <section id="privacy" className="bg-paper py-20 sm:py-28">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="lg:col-span-5">
           <h2 className="text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
             Your data stays on Windows 11.
@@ -35,7 +35,7 @@ export function PrivacySection() {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="card-paper rounded-2xl p-5 sm:p-6">
+          <div className="rounded-2xl border border-hairline bg-surface p-5 shadow-[inset_0_1px_0_#ffffff,0_8px_24px_-12px_rgba(29,29,31,0.08)] sm:p-6">
             <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3.5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
                 Where your data lives
@@ -44,11 +44,11 @@ export function PrivacySection() {
             </div>
 
             <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,0.85fr)] md:items-stretch">
-              <div className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-3.5">
+              <div className="flex flex-col justify-between rounded-xl border border-hairline bg-paper/75 p-3.5">
                 <span className="text-[12px] font-bold text-ink">On your PC</span>
 
                 <div className="mt-3 space-y-2">
-                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-paper/75 px-3 py-2">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
                     <Monitor className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.8} />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-semibold text-ink">Beam App</div>
@@ -56,7 +56,7 @@ export function PrivacySection() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-paper/75 px-3 py-2">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
                     <Database className="h-3.5 w-3.5 shrink-0 text-cobalt" strokeWidth={1.8} />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-semibold text-ink">Local Folder</div>
@@ -66,7 +66,7 @@ export function PrivacySection() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-paper/75 px-3 py-2">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
                     <KeyRound className="h-3.5 w-3.5 shrink-0 text-emerald" strokeWidth={1.8} />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-semibold text-ink">Windows Lock</div>
@@ -108,7 +108,7 @@ export function PrivacySection() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-bevel bg-surface px-3.5 py-2.5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-bevel bg-paper/60 px-3.5 py-2.5">
               <div className="flex items-center gap-2">
                 <Ban className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.85} />
                 <span className="text-[12px] font-bold text-ink">Direct connection only</span>

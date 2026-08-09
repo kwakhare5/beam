@@ -5,11 +5,9 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 export interface StarProps {
   size?: number;
   interactive?: boolean;
-  float?: boolean;
   happyBlink?: boolean;
   className?: string;
   style?: React.CSSProperties;
-  onClick?: React.MouseEventHandler<SVGSVGElement>;
 }
 
 type PointerSubscriber = (clientX: number, clientY: number) => void;
@@ -53,19 +51,15 @@ const PERIODIC_BLINK_MS = 5000;
 function StarMarkB({
   size,
   interactive,
-  float,
   happyBlink,
   className,
   style,
-  onClick,
 }: {
   size: number;
   interactive: boolean;
-  float?: boolean;
   happyBlink?: boolean;
   className: string;
   style?: React.CSSProperties;
-  onClick?: React.MouseEventHandler<SVGSVGElement>;
 }) {
   const uid = useId().replace(/:/g, '');
   const gradId = `beam-b-grad-${uid}`;
@@ -81,10 +75,8 @@ function StarMarkB({
   const [isBlinking, setIsBlinking] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  const shouldFloat = float ?? (interactive && size >= 20);
-
   useEffect(() => {
-    if ((!interactive && !shouldFloat) || typeof window === 'undefined' || !window.matchMedia) {
+    if (!interactive || typeof window === 'undefined' || !window.matchMedia) {
       setReducedMotion(false);
       return;
     }
@@ -93,7 +85,7 @@ function StarMarkB({
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
-  }, [interactive, shouldFloat]);
+  }, [interactive]);
 
   const triggerBlink = useCallback(() => {
     if (!interactive || reducedMotion) return;
@@ -203,15 +195,6 @@ function StarMarkB({
     };
   }, [interactive, reducedMotion]);
 
-  const svgClassName = [
-    'select-none',
-    shouldFloat && !reducedMotion ? 'beam-star-float' : '',
-    interactive && !reducedMotion ? 'beam-star-interactive' : '',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
   return (
     <svg
       ref={svgRef}
@@ -222,16 +205,7 @@ function StarMarkB({
       fill="none"
       aria-hidden="true"
       style={style}
-      className={svgClassName}
-      onMouseEnter={interactive ? () => triggerBlink() : undefined}
-      onClick={
-        interactive
-          ? (e) => {
-              triggerBlink();
-              onClick?.(e);
-            }
-          : onClick
-      }
+      className={`select-none ${className}`.trim()}
     >
       <defs>
         <linearGradient id={gradId} x1="25" y1="16" x2="95" y2="104" gradientUnits="userSpaceOnUse">
@@ -283,22 +257,18 @@ function StarMarkB({
  */
 export function StarLogo({
   size = 28,
-  interactive = true,
-  float,
+  interactive = false,
   happyBlink,
   className = '',
   style,
-  onClick,
 }: StarProps) {
   return (
     <StarMarkB
       size={size}
       interactive={interactive}
-      float={float}
       happyBlink={happyBlink}
       className={className}
       style={style}
-      onClick={onClick}
     />
   );
 }
@@ -306,20 +276,18 @@ export function StarLogo({
 /** Horizontal brand lockup combining the Beam star mark with the display wordmark. */
 export function BrandLockup({
   size = 26,
-  interactive = true,
-  float,
+  interactive = false,
   className = '',
 }: {
   size?: number;
   interactive?: boolean;
-  float?: boolean;
   className?: string;
 }) {
   return (
     <span
       className={`inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-[19px] font-bold tracking-[-0.03em] text-ink ${className}`.trim()}
     >
-      <StarLogo size={size} interactive={interactive} float={float} />
+      <StarLogo size={size} interactive={interactive} />
       <span>beam</span>
     </span>
   );

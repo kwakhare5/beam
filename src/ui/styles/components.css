@@ -198,18 +198,6 @@
     box-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgba(29, 29, 31, 0.04);
   }
 
-  @keyframes beamStarFloat {
-    0%,
-    100% {
-      translate: 0 0;
-      rotate: -1deg;
-    }
-    50% {
-      translate: 0 -2.5px;
-      rotate: 1.5deg;
-    }
-  }
-
   .timer-digits {
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
@@ -274,46 +262,11 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @layer components {
-    .beam-star-float {
-      animation: beamStarFloat 3.6s ease-in-out infinite;
-      transform-origin: center;
-      will-change: transform, translate, rotate;
-    }
-
-    .beam-star-interactive {
-      cursor: pointer;
-      transform-origin: center;
-      transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    .beam-star-interactive:hover {
-      transform: scale(1.08) rotate(-4deg);
-    }
-
-    .beam-star-interactive:active {
-      transform: scale(0.94);
-    }
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
-  }
-
-  .beam-star-float {
-    animation: none !important;
-    translate: none !important;
-    rotate: none !important;
-  }
-
-  .beam-star-interactive:hover,
-  .beam-star-interactive:active {
-    transform: none !important;
   }
 }
