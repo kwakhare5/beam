@@ -35,8 +35,8 @@ export function TodayActiveTimerCard({
       <div className="space-y-3">
         <div className="flex items-baseline justify-between gap-3">
           <div className="space-y-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-              {timer.running ? 'Active Focus' : 'Focus Paused'}
+            <div className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+              Timer
             </div>
             <div
               className={`timer-digits text-[28px] font-bold leading-none tabular-nums ${
@@ -46,7 +46,13 @@ export function TodayActiveTimerCard({
               {formatClock(timer.remainingSec)}
             </div>
           </div>
-          <span className="text-[12px] font-medium text-muted">{timer.label}</span>
+          <span
+            className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+              timer.running ? 'bg-orange/10 text-orange' : 'bg-hover text-muted'
+            }`}
+          >
+            {timer.label}
+          </span>
         </div>
 
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline">
@@ -143,13 +149,14 @@ export function TodayIdleTimerCard({
           <form onSubmit={handleStartCustomTimer} className="flex items-center gap-1.5 pl-1">
             <input
               type="number"
+              inputMode="numeric"
               min={1}
               max={180}
               value={customMinutes}
               onChange={(e) => setCustomMinutes(e.target.value)}
               placeholder="Min"
               aria-label="Custom timer minutes"
-              className="h-7 w-14 rounded-md border border-hairline bg-surface px-2 text-[11.5px] font-medium tabular-nums text-ink placeholder:text-muted/65 focus:border-cobalt/50 focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+              className="beam-input-no-spin h-7 w-14 rounded-md border border-hairline bg-surface px-2 text-[11.5px] font-medium tabular-nums text-ink placeholder:text-muted/65 focus:border-cobalt/50 focus:outline-none focus:ring-2 focus:ring-cobalt/15"
             />
             <Button
               type="submit"

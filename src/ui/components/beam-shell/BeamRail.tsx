@@ -53,6 +53,7 @@ export function BeamRail({
   onDropDownloadOnFiles?: (dlId: string) => void;
 }) {
   const [filesDragOver, setFilesDragOver] = useState(false);
+  const [starBlink, setStarBlink] = useState(false);
 
   return (
     <aside
@@ -62,18 +63,25 @@ export function BeamRail({
       <div className="flex flex-1 flex-col items-center gap-1.5">
         <button
           type="button"
+          onMouseEnter={() => setStarBlink((b) => !b)}
           onClick={() => {
+            setStarBlink((b) => !b);
             if (activeView !== 'today') {
               onNavigate('today');
             } else {
               onCollapse();
             }
           }}
-          title={activeView === 'today' ? 'Collapse Beam (Esc)' : 'Return to Today (Ctrl+1)'}
+          title={activeView === 'today' ? 'Collapse (Esc)' : 'Today (Ctrl+1)'}
           aria-label={activeView === 'today' ? 'Collapse Beam' : 'Return to Today'}
           className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-hover"
         >
-          <StarLogo size={18} variant="b" interactive />
+          <StarLogo
+            size={18}
+            variant="b"
+            interactive
+            happyBlink={starBlink !== filesDragOver}
+          />
         </button>
 
         <div className="h-px w-5 bg-hairline" />

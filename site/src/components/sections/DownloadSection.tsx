@@ -15,11 +15,11 @@ export function DownloadSection() {
         <StarLogo size={48} variant="b" interactive happyBlink={bottomDownloadHover} />
 
         <h2 className="mt-5 text-[32px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[40px]">
-          Ready for Windows 11.
+          Try Beam on Windows 11.
         </h2>
 
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">
-          Saved on your PC, locked by Windows, and zero Beam servers.
+          Free, open source, and stored locally on your PC.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -51,7 +51,7 @@ export function DownloadSection() {
         </div>
 
         <div className="mt-12 w-full border-t border-hairline pt-6">
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[12.5px] sm:grid-cols-3 lg:flex lg:items-center lg:justify-center lg:gap-0 lg:divide-x lg:divide-hairline">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[12.5px] sm:grid-cols-4 lg:flex lg:items-center lg:justify-center lg:gap-0 lg:divide-x lg:divide-hairline">
             {DOWNLOAD_SPECS.map((spec) => (
               <div key={spec.label} className="lg:px-4 lg:first:pl-0 lg:last:pr-0">
                 <dt className="sr-only">{spec.label}</dt>

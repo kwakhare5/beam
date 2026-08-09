@@ -6,7 +6,12 @@ import type {
 } from '../../core/types.ts';
 import type { BeamDatabase } from '../db/client.ts';
 import { decryptSecret, encryptSecret } from '../security/secrets.ts';
-import { exchangeTokenForm, runLoopbackPkceFlow, type StoredOAuthTokens } from './oauth-pkce.ts';
+import {
+  exchangeTokenForm,
+  runLoopbackPkceFlow,
+  toOAuthErrorMessage,
+  type StoredOAuthTokens,
+} from './oauth-pkce.ts';
 
 export interface MusicBridgePort {
   musicCommand(
@@ -192,7 +197,7 @@ export class MusicService {
     if (!clientId) {
       return {
         ok: false,
-        error: 'Add a Spotify Client ID in Settings → Accounts → OAuth keys first',
+        error: 'Add your Spotify Client ID in Settings first',
       };
     }
 
@@ -224,7 +229,7 @@ export class MusicService {
     } catch (error) {
       return {
         ok: false,
-        error: error instanceof Error ? error.message : String(error),
+        error: toOAuthErrorMessage(error, 'Could not connect Spotify'),
       };
     }
   }

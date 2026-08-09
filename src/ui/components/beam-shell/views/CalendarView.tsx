@@ -175,11 +175,11 @@ export function CalendarView({
       <div className="flex h-full min-h-0 flex-col justify-center">
         <EmptyState
           icon={<GoogleCalendarMark size={20} />}
-          title="Connect Google Calendar"
+          title="No calendar connected"
           description="See your week, join meetings in one click, and get leave reminders."
           action={
             <Button variant="primary" tone="cobalt" size="sm" onClick={() => onConnectCalendar('work')}>
-              Connect Google Calendar
+              Connect Google
             </Button>
           }
         />

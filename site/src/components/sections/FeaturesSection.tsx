@@ -43,11 +43,11 @@ export function FeaturesSection() {
           Features
         </span>
         <h2 className="mt-2 text-[28px] font-bold tracking-[-0.028em] text-ink sm:text-[36px]">
-          Five everyday tools. One clean place.
+          Everything you need, one bar away.
         </h2>
         <p className="mt-2.5 text-[15px] leading-relaxed text-muted">
-          Click a tab below — or type <kbd className="kbd-cap text-[11px]">&gt;</kbd> inside Beam
-          for quick actions.
+          Pick a view below, or type <kbd className="kbd-cap text-[11px]">&gt;</kbd> inside Beam for
+          quick actions.
         </p>
       </div>
 
@@ -84,8 +84,8 @@ export function FeaturesSection() {
         </div>
       </div>
 
-      <div className="beam-scroll mt-5 overflow-x-auto px-4 py-8 sm:py-10">
-        <div className="mx-auto flex w-fit min-w-full justify-center">
+      <div className="mt-6 w-full overflow-x-auto py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-hidden md:py-8">
+        <div className="mx-auto w-fit">
           <BeamShell
             host={host}
             initialOpen
@@ -96,20 +96,6 @@ export function FeaturesSection() {
             externalTrigger={trigger}
           />
         </div>
-      </div>
-
-      <div className="mt-4 grid grid-cols-1 divide-y divide-hairline border-t border-hairline sm:grid-cols-2 sm:gap-x-6 sm:divide-y-0 lg:grid-cols-5 lg:gap-x-0 lg:divide-x">
-        {FEATURE_WALKTHROUGHS.map((feature) => (
-          <div key={feature.id} className="py-5 lg:px-5 lg:first:pl-0 lg:last:pr-0">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[13.5px] font-bold text-ink">{feature.tabLabel}</h3>
-              <kbd className="kbd-cap text-[10px] text-muted">{feature.shortcut}</kbd>
-            </div>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
-              {feature.compactSummary}
-            </p>
-          </div>
-        ))}
       </div>
     </section>
   );

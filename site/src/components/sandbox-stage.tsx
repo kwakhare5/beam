@@ -12,7 +12,7 @@ const PILL_PRESETS: ReadonlyArray<[DemoPresetId, string]> = [
   ['timer', 'Timer'],
   ['alert_meeting', 'Meeting Alert'],
   ['alert_leave', 'Leave Alert'],
-  ['quiet', 'Quiet'],
+  ['quiet', 'Dim pill'],
 ];
 
 export function SandboxStage() {
@@ -80,59 +80,57 @@ export function SandboxStage() {
           onClick={demo.togglePanel}
           className="!h-6 !px-2.5 !text-[11px]"
         >
-          {ctrl.panelOpen ? 'Collapse' : 'Open Panel'}
+          {ctrl.panelOpen ? 'Collapse' : 'Open Beam'}
         </Button>
       </div>
     </div>
   );
 
   return (
-    <div ref={stageRef} className="beam-scroll w-full overflow-x-auto">
-      <div className="min-w-[660px]">
-        <BeamShell
-          host={host}
-          initialOpen
-          bindGlobalHotkeys
-          collapseOnOutsideClick
-          onDragPreviewAnchor={setDragPreviewAnchor}
-          dragBoundsRef={stageRef}
-          renderTopBar={renderTopBar}
-          stageClassName="min-h-[430px] px-4 pb-6 pt-4 sm:px-6"
-          stageOverlay={() =>
-            dragPreviewAnchor ? (
-              <>
-                <div
-                  className={`pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-lg border border-dashed px-3 py-1 text-[11px] font-medium transition-colors ${
-                    dragPreviewAnchor === 'top-center'
-                      ? 'border-cobalt bg-surface text-cobalt'
-                      : 'border-hairline bg-paper/80 text-muted'
-                  }`}
-                >
-                  top-center
-                </div>
-                <div
-                  className={`pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg border border-dashed px-3 py-1 text-[11px] font-medium transition-colors ${
-                    dragPreviewAnchor === 'bottom-center'
-                      ? 'border-cobalt bg-surface text-cobalt'
-                      : 'border-hairline bg-paper/80 text-muted'
-                  }`}
-                >
-                  bottom-center
-                </div>
-                <div
-                  className={`pointer-events-none absolute bottom-4 right-4 rounded-lg border border-dashed px-3 py-1 text-[11px] font-medium transition-colors ${
-                    dragPreviewAnchor === 'bottom-right'
-                      ? 'border-cobalt bg-surface text-cobalt'
-                      : 'border-hairline bg-paper/80 text-muted'
-                  }`}
-                >
-                  bottom-right
-                </div>
-              </>
-            ) : null
-          }
-        />
-      </div>
+    <div ref={stageRef} className="w-full">
+      <BeamShell
+        host={host}
+        initialOpen
+        bindGlobalHotkeys
+        collapseOnOutsideClick
+        onDragPreviewAnchor={setDragPreviewAnchor}
+        dragBoundsRef={stageRef}
+        renderTopBar={renderTopBar}
+        stageClassName="min-h-[430px] px-2 pb-6 pt-4 sm:px-6"
+        stageOverlay={() =>
+          dragPreviewAnchor ? (
+            <>
+              <div
+                className={`pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-lg border border-dashed px-3 py-1 text-[11px] font-medium transition-colors ${
+                  dragPreviewAnchor === 'top-center'
+                    ? 'border-cobalt bg-surface text-cobalt'
+                    : 'border-hairline bg-paper/80 text-muted'
+                }`}
+              >
+                Top
+              </div>
+              <div
+                className={`pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg border border-dashed px-3 py-1 text-[11px] font-medium transition-colors ${
+                  dragPreviewAnchor === 'bottom-center'
+                    ? 'border-cobalt bg-surface text-cobalt'
+                    : 'border-hairline bg-paper/80 text-muted'
+                }`}
+              >
+                Bottom
+              </div>
+              <div
+                className={`pointer-events-none absolute bottom-4 right-4 rounded-lg border border-dashed px-3 py-1 text-[11px] font-medium transition-colors ${
+                  dragPreviewAnchor === 'bottom-right'
+                    ? 'border-cobalt bg-surface text-cobalt'
+                    : 'border-hairline bg-paper/80 text-muted'
+                }`}
+              >
+                Right
+              </div>
+            </>
+          ) : null
+        }
+      />
     </div>
   );
 }

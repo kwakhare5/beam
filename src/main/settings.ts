@@ -1,19 +1,9 @@
 import { safeStorage } from 'electron';
-import type { BeamSettings } from '../core/types.ts';
+import { DEFAULT_BEAM_SETTINGS, type BeamSettings } from '@core/index.ts';
 import type { BeamDatabase } from './db/client.ts';
 import { decryptSecret, encryptSecret, type SafeStorageLike } from './security/secrets.ts';
 
-export const DEFAULT_BEAM_SETTINGS: BeamSettings = {
-  originAddress: '',
-  defaultLeadBufferMin: 10,
-  hotkey: 'Alt+Space',
-  autoHideFullscreen: true,
-  quietFadeSeconds: 5,
-  restAnchor: 'bottom-center',
-  blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
-  soundEnabled: true,
-  quietMode: false,
-};
+export { DEFAULT_BEAM_SETTINGS };
 
 const VALID_ANCHORS = new Set<BeamSettings['restAnchor']>([
   'bottom-center',
@@ -134,7 +124,7 @@ export class SettingsStore {
         }
       }
 
-      // Store googleClientSecret DPAPI-encrypted when available; clear plaintext key.
+      // Store googleClientSecret encrypted when available; clear plaintext key.
       this.deleteStmt.run(SECRET_KEY);
       if (values.googleClientSecret) {
         if (this.secretBackend?.isEncryptionAvailable()) {

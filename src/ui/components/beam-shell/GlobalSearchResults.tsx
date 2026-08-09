@@ -182,7 +182,7 @@ export function GlobalSearchResults({
           const dl = downloadMap.get(hit.payloadId);
           if (dl && shelfPathSet.has(dl.path.trim().toLowerCase())) {
             onNavigate('files');
-            onFlashPill(`${dl.fileName} already on Shelf`);
+            onFlashPill('Already on shelf');
             return;
           }
           onAddDownloadToShelf(hit.payloadId);
@@ -268,7 +268,7 @@ export function GlobalSearchResults({
         <EmptyState
           icon={<Search className="h-4 w-4" strokeWidth={1.75} />}
           title={`No matches for "${trimmed}"`}
-          description="Search meetings, files, copied items, or songs — or type >"
+          description="Search calendar, files, clipboard, or music, or type >"
         />
       </div>
     );

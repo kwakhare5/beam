@@ -1,13 +1,16 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 export interface StarProps {
   size?: number;
   variant?: 'b' | 'c';
   interactive?: boolean;
+  float?: boolean;
   happyBlink?: boolean;
   className?: string;
+  style?: React.CSSProperties;
+  onClick?: React.MouseEventHandler<SVGSVGElement>;
 }
 
 type PointerSubscriber = (clientX: number, clientY: number) => void;
@@ -51,13 +54,19 @@ const PERIODIC_BLINK_MS = 5000;
 function StarMarkB({
   size,
   interactive,
+  float,
   happyBlink,
   className,
+  style,
+  onClick,
 }: {
   size: number;
   interactive: boolean;
+  float?: boolean;
   happyBlink?: boolean;
   className: string;
+  style?: React.CSSProperties;
+  onClick?: React.MouseEventHandler<SVGSVGElement>;
 }) {
   const uid = useId().replace(/:/g, '');
   const gradId = `beam-b-grad-${uid}`;
@@ -73,20 +82,23 @@ function StarMarkB({
   const [isBlinking, setIsBlinking] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
+  const shouldFloat = float ?? (interactive && size >= 20);
+
   useEffect(() => {
-    if (!interactive || typeof window === 'undefined' || !window.matchMedia) return;
+    if ((!interactive && !shouldFloat) || typeof window === 'undefined' || !window.matchMedia) {
+      setReducedMotion(false);
+      return;
+    }
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => setReducedMotion(mq.matches);
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
-  }, [interactive]);
+  }, [interactive, shouldFloat]);
 
-  const triggerBlink = React.useCallback(() => {
+  const triggerBlink = useCallback(() => {
     if (!interactive || reducedMotion) return;
-    if (blinkTimerRef.current !== null) {
-      window.clearTimeout(blinkTimerRef.current);
-    }
+    if (blinkTimerRef.current !== null) return;
     setIsBlinking(true);
     blinkTimerRef.current = window.setTimeout(() => {
       setIsBlinking(false);
@@ -192,6 +204,15 @@ function StarMarkB({
     };
   }, [interactive, reducedMotion]);
 
+  const svgClassName = [
+    'select-none',
+    shouldFloat && !reducedMotion ? 'beam-star-float' : '',
+    interactive && !reducedMotion ? 'beam-star-interactive' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <svg
       ref={svgRef}
@@ -201,7 +222,17 @@ function StarMarkB({
       height={size}
       fill="none"
       aria-hidden="true"
-      className={className}
+      style={style}
+      className={svgClassName}
+      onMouseEnter={interactive ? () => triggerBlink() : undefined}
+      onClick={
+        interactive
+          ? (e) => {
+              triggerBlink();
+              onClick?.(e);
+            }
+          : onClick
+      }
     >
       <defs>
         <linearGradient id={gradId} x1="25" y1="16" x2="95" y2="104" gradientUnits="userSpaceOnUse">
@@ -247,56 +278,29 @@ function StarMarkB({
   );
 }
 
-function StarMarkC({ size, className }: { size: number; className: string }) {
-  const uid = useId().replace(/:/g, '');
-  const gradId = `beam-c-grad-${uid}`;
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 120 120"
-      width={size}
-      height={size}
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
-      <defs>
-        <linearGradient id={gradId} x1="25" y1="16" x2="95" y2="104" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#E5A915" />
-          <stop offset="100%" stopColor="#FB7C01" />
-        </linearGradient>
-      </defs>
-      <path d={BEAM_STAR_PATH} fill={`url(#${gradId})`} />
-      <ellipse cx="49.5" cy="61" rx="7" ry="10.5" fill="#FFFFFF" />
-      <ellipse cx="70.5" cy="61" rx="7" ry="10.5" fill="#FFFFFF" />
-      <ellipse cx="50.5" cy="61.5" rx="3.8" ry="6" fill="#111318" />
-      <ellipse cx="71.5" cy="61.5" rx="3.8" ry="6" fill="#111318" />
-      <circle cx="49.2" cy="58.5" r="1.5" fill="#FFFFFF" />
-      <circle cx="70.2" cy="58.5" r="1.5" fill="#FFFFFF" />
-    </svg>
-  );
-}
-
 /**
  * Beam star brand mark. Always renders inline SVG so it works identically in both
  * Electron (`file://`) and Next.js static export without root-relative image paths.
  */
 export function StarLogo({
   size = 28,
-  variant = 'b',
-  interactive = false,
+  variant: _variant = 'b',
+  interactive = true,
+  float,
   happyBlink,
   className = '',
+  style,
+  onClick,
 }: StarProps) {
-  if (variant === 'c') {
-    return <StarMarkC size={size} className={className} />;
-  }
   return (
     <StarMarkB
       size={size}
       interactive={interactive}
+      float={float}
       happyBlink={happyBlink}
       className={className}
+      style={style}
+      onClick={onClick}
     />
   );
 }
@@ -304,14 +308,20 @@ export function StarLogo({
 /** Horizontal brand lockup combining the Beam star mark with the display wordmark. */
 export function BrandLockup({
   size = 26,
-  interactive = false,
+  interactive = true,
+  float,
+  className = '',
 }: {
   size?: number;
   interactive?: boolean;
+  float?: boolean;
+  className?: string;
 }) {
   return (
-    <span className="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-[19px] font-bold tracking-[-0.03em] text-ink">
-      <StarLogo size={size} variant="b" interactive={interactive} />
+    <span
+      className={`inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-[19px] font-bold tracking-[-0.03em] text-ink ${className}`.trim()}
+    >
+      <StarLogo size={size} variant="b" interactive={interactive} float={float} />
       <span>beam</span>
     </span>
   );
