@@ -38,9 +38,9 @@ export function DownloadSection() {
         </div>
 
         <div className="mt-12 w-full border-t border-hairline pt-6">
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[12.5px] sm:grid-cols-4 lg:flex lg:items-center lg:justify-center lg:gap-0 lg:divide-x lg:divide-hairline">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-[12.5px] sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-0 sm:divide-x sm:divide-hairline">
             {DOWNLOAD_SPECS.map((spec) => (
-              <div key={spec.label} className="lg:px-4 lg:first:pl-0 lg:last:pr-0">
+              <div key={spec.label} className="sm:px-4 sm:first:pl-0 sm:last:pr-0">
                 <dt className="sr-only">{spec.label}</dt>
                 <dd className="whitespace-nowrap font-medium text-muted">{spec.value}</dd>
               </div>

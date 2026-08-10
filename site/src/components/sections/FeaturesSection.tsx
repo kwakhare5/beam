@@ -81,17 +81,19 @@ export function FeaturesSection() {
         </div>
       </div>
 
-      <div className="card-paper mt-6 w-full overflow-x-auto rounded-2xl p-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible sm:p-6">
-        <div className="mx-auto w-fit">
-          <BeamShell
-            host={host}
-            initialOpen
-            bare
-            bindGlobalHotkeys={false}
-            collapseOnOutsideClick={false}
-            externalView={activeFeatureView}
-            externalTrigger={trigger}
-          />
+      <div className="card-paper mt-6 w-full rounded-2xl p-3 sm:p-6">
+        <div className="beam-scroll w-full overflow-x-auto md:overflow-visible">
+          <div className="mx-auto w-fit">
+            <BeamShell
+              host={host}
+              initialOpen
+              bare
+              bindGlobalHotkeys={false}
+              collapseOnOutsideClick={false}
+              externalView={activeFeatureView}
+              externalTrigger={trigger}
+            />
+          </div>
         </div>
       </div>
     </section>
