@@ -31,29 +31,9 @@ export default function AppPage() {
 
       <main
         id="content"
-        className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-6 pt-2"
+        className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 pb-8 pt-4"
       >
         <SandboxStage />
-
-        <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11.5px] text-muted">
-          <span>
-            <kbd className="kbd-cap text-[10px]">/</kbd> Search
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <kbd className="kbd-cap text-[10px]">&gt;</kbd> Actions
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <kbd className="kbd-cap text-[10px]">Ctrl+1–5</kbd> Views
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <kbd className="kbd-cap text-[10px]">Esc</kbd> Close
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>Right-click pill</span>
-        </p>
       </main>
     </div>
   );
