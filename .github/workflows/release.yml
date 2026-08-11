@@ -33,6 +33,10 @@ jobs:
           npm test
 
       - name: Build native bridge and Electron bundle
+        env:
+          BEAM_GOOGLE_CLIENT_ID: ${{ secrets.BEAM_GOOGLE_CLIENT_ID }}
+          BEAM_GOOGLE_CLIENT_SECRET: ${{ secrets.BEAM_GOOGLE_CLIENT_SECRET }}
+          BEAM_SPOTIFY_CLIENT_ID: ${{ secrets.BEAM_SPOTIFY_CLIENT_ID }}
         run: |
           npm run build:bridge
           npm run build
@@ -40,4 +44,5 @@ jobs:
       - name: Package and publish NSIS installer
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --win --publish always

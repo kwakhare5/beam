@@ -3,7 +3,7 @@ interface Coords {
   lon: number;
 }
 
-const USER_AGENT = 'BeamDesktop/0.2 (https://github.com/kwakhare5/beam)';
+const USER_AGENT = 'BeamDesktop/0.1 (https://github.com/kwakhare5/beam)';
 
 /**
  * Resolves driving travel minutes between originAddress and destination via

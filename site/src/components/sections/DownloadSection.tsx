@@ -20,8 +20,7 @@ export function DownloadSection() {
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
             href={DOWNLOAD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            download="Beam-Setup.exe"
             className="btn-graphite inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
           >
             <Windows11Mark size={16} />

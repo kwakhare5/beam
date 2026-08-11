@@ -25,6 +25,17 @@ import { createTray } from './tray.ts';
 import { WindowDragController } from './window-drag.ts';
 import { WindowManager } from './window-manager.ts';
 
+declare const __BEAM_GOOGLE_CLIENT_ID__: string | undefined;
+declare const __BEAM_GOOGLE_CLIENT_SECRET__: string | undefined;
+declare const __BEAM_SPOTIFY_CLIENT_ID__: string | undefined;
+
+const bundledGoogleClientId =
+  typeof __BEAM_GOOGLE_CLIENT_ID__ === 'string' ? __BEAM_GOOGLE_CLIENT_ID__ : '';
+const bundledGoogleClientSecret =
+  typeof __BEAM_GOOGLE_CLIENT_SECRET__ === 'string' ? __BEAM_GOOGLE_CLIENT_SECRET__ : '';
+const bundledSpotifyClientId =
+  typeof __BEAM_SPOTIFY_CLIENT_ID__ === 'string' ? __BEAM_SPOTIFY_CLIENT_ID__ : '';
+
 app.disableHardwareAcceleration();
 app.setAppUserModelId('com.beam.app');
 
@@ -152,7 +163,7 @@ function boot(): void {
     db,
     bridge,
     openExternalSafe,
-    () => settings.spotifyClientId || process.env.BEAM_SPOTIFY_CLIENT_ID || '',
+    () => settings.spotifyClientId || process.env.BEAM_SPOTIFY_CLIENT_ID || bundledSpotifyClientId,
     (state) => sendToRenderer(IPC.mediaChanged, state),
   );
 
@@ -161,8 +172,11 @@ function boot(): void {
     openExternalSafe,
     () => settings,
     () => ({
-      clientId: settings.googleClientId || process.env.BEAM_GOOGLE_CLIENT_ID || '',
-      clientSecret: settings.googleClientSecret || process.env.BEAM_GOOGLE_CLIENT_SECRET || '',
+      clientId: settings.googleClientId || process.env.BEAM_GOOGLE_CLIENT_ID || bundledGoogleClientId,
+      clientSecret:
+        settings.googleClientSecret ||
+        process.env.BEAM_GOOGLE_CLIENT_SECRET ||
+        bundledGoogleClientSecret,
     }),
     (snapshot) => sendToRenderer(IPC.calendarChanged, snapshot),
     (generated) => {

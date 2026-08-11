@@ -50,8 +50,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           </a>
           <a
             href={DOWNLOAD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            download="Beam-Setup.exe"
             className="btn-graphite hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold text-white md:inline-flex"
           >
             <Windows11Mark size={15} />
@@ -94,8 +93,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             </a>
             <a
               href={DOWNLOAD_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              download="Beam-Setup.exe"
               className="btn-graphite mt-1 inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold text-white"
             >
               <Windows11Mark size={15} />
