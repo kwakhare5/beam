@@ -19,14 +19,14 @@ export interface LoopbackAuthCodeResult {
 
 const SUCCESS_HTML = `<!doctype html>
 <html><head><meta charset="utf-8"><title>Beam Sign-In</title>
-<style>body{font-family:system-ui,-apple-system,sans-serif;background:#f2f2f7;color:#1d1d1f;display:grid;place-items:center;height:100vh;margin:0}
+<style>body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f7;color:#1d1d1f;display:grid;place-items:center;height:100vh;margin:0}
 .card{background:#fff;border:1px solid #d2d2d7;border-radius:12px;padding:24px 28px;text-align:center;max-width:340px}
 h1{font-size:17px;margin:0 0 6px}p{font-size:13px;color:#6e6e73;margin:0}</style></head>
 <body><div class="card"><h1>Signed in to Beam</h1><p>You can close this tab and return to Beam.</p></div></body></html>`;
 
 const ERROR_HTML = `<!doctype html>
 <html><head><meta charset="utf-8"><title>Beam Sign-In</title>
-<style>body{font-family:system-ui,-apple-system,sans-serif;background:#f2f2f7;color:#1d1d1f;display:grid;place-items:center;height:100vh;margin:0}
+<style>body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f7;color:#1d1d1f;display:grid;place-items:center;height:100vh;margin:0}
 .card{background:#fff;border:1px solid #d2d2d7;border-radius:12px;padding:24px 28px;text-align:center;max-width:340px}
 h1{font-size:17px;margin:0 0 6px}p{font-size:13px;color:#6e6e73;margin:0}</style></head>
 <body><div class="card"><h1>Sign-in didn't finish</h1><p>You can close this tab and try again in Beam.</p></div></body></html>`;

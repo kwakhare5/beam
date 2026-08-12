@@ -90,7 +90,7 @@ export function BeamHeader({
           >
             <Search className="h-3 w-3 shrink-0" strokeWidth={1.75} />
             <span>Search</span>
-            <kbd className="rounded border border-hairline bg-paper px-1 py-0.5 text-[10px] font-semibold leading-none text-muted">
+            <kbd className="rounded border border-bevel bg-surface px-1 py-0.5 text-[10px] font-semibold leading-none text-muted shadow-[inset_0_1px_0_#ffffff]">
               &gt;
             </kbd>
           </Button>

@@ -3,16 +3,8 @@
 import React, { useMemo, useState } from 'react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
 import type { BeamView } from '@ui/components/beam-shell/types';
-import { FEATURE_WALKTHROUGHS, type FeatureAccent } from '../../content/site';
+import { FEATURE_WALKTHROUGHS } from '../../content/site';
 import { createWebDemoHostAdapter } from '../../lib/web-host';
-
-const FEATURE_ACCENT_TEXT: Record<FeatureAccent, string> = {
-  orange: 'text-orange',
-  cobalt: 'text-cobalt',
-  gold: 'text-gold',
-  ink: 'text-ink',
-  emerald: 'text-emerald',
-};
 
 export function FeaturesSection() {
   const [activeFeatureView, setActiveFeatureView] = useState<BeamView>('today');
@@ -52,7 +44,7 @@ export function FeaturesSection() {
         <div
           role="tablist"
           aria-label="Beam features"
-          className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-hairline bg-paper p-1 shadow-[inset_0_1px_1px_rgba(29,29,31,0.03)]"
+          className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-hairline bg-hover p-1 shadow-[inset_0_1px_1px_rgba(29,29,31,0.03)]"
         >
           {FEATURE_WALKTHROUGHS.map((feature) => {
             const isActive = activeFeatureView === feature.id;
@@ -65,8 +57,8 @@ export function FeaturesSection() {
                 onClick={() => handleSelectFeature(feature.id)}
                 className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition-all duration-150 ${
                   isActive
-                    ? `border-hairline bg-surface shadow-xs ${FEATURE_ACCENT_TEXT[feature.accent]}`
-                    : 'border-transparent text-muted hover:bg-hover hover:text-ink'
+                    ? 'tab-tactile-active text-cobalt'
+                    : 'border-transparent text-muted hover:bg-surface/80 hover:text-ink'
                 }`}
               >
                 <span>{feature.tabLabel}</span>

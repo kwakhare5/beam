@@ -40,7 +40,7 @@ const RAIL_PRIMARY_VIEWS: RailViewMeta[] = [
   { id: 'music', label: 'Music', shortcut: 'Ctrl+5', icon: Music2 },
 ];
 
-/** 40px left vertical navigation rail inside the Hardware Paper panel. */
+/** 40px left vertical navigation rail inside the layered-white panel. */
 export function BeamRail({
   activeView,
   onNavigate,
@@ -122,7 +122,7 @@ export function BeamRail({
                   isFilesTarget && filesDragOver
                     ? 'border-gold bg-gold/15 text-ink'
                     : isActive
-                      ? 'border-hairline bg-surface text-ink shadow-xs'
+                      ? 'tab-tactile-active text-ink'
                       : 'border-transparent text-muted hover:bg-hover hover:text-ink'
                 }`}
               >
@@ -148,7 +148,7 @@ export function BeamRail({
             onClick={() => onNavigate('settings')}
             className={`mt-auto flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
               activeView === 'settings'
-                ? 'border-hairline bg-surface text-ink shadow-xs'
+                ? 'tab-tactile-active text-ink'
                 : 'border-transparent text-muted hover:bg-hover hover:text-ink'
             }`}
           >

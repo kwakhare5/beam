@@ -11,15 +11,12 @@ export const REPO_URL = 'https://github.com/kwakhare5/beam';
 export const SUPPORT_URL = `${REPO_URL}/issues`;
 export const DOWNLOAD_URL = `${RELEASE_URL}/download/Beam-Setup.exe`;
 
-export type FeatureAccent = 'orange' | 'cobalt' | 'gold' | 'ink' | 'emerald';
-
 export interface FeatureWalkthrough {
   id: BeamView;
   tabLabel: string;
   title: string;
   summary: string;
   shortcut: string;
-  accent: FeatureAccent;
 }
 
 export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
@@ -29,7 +26,6 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     title: 'Today & Timer',
     summary: 'See your next meeting, active track, saved files, and timer in one view.',
     shortcut: '> timer 25m',
-    accent: 'orange',
   },
   {
     id: 'calendar',
@@ -37,7 +33,6 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     title: 'Calendar & Leave Alerts',
     summary: 'Connect work and personal Google Calendars, join calls in one click, and get leave reminders.',
     shortcut: 'Ctrl+2',
-    accent: 'cobalt',
   },
   {
     id: 'files',
@@ -45,7 +40,6 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     title: 'Shelf & Downloads',
     summary: 'Pin file shortcuts beside your recent downloads, grouped by source website.',
     shortcut: 'Ctrl+3',
-    accent: 'gold',
   },
   {
     id: 'clipboard',
@@ -53,7 +47,6 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     title: 'Clipboard History',
     summary: 'Search text, links, images, and files you copied, pin favorites, and paste back fast.',
     shortcut: 'Ctrl+4',
-    accent: 'ink',
   },
   {
     id: 'music',
@@ -61,7 +54,6 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     title: 'Music & Spotify',
     summary: 'Control any Windows audio app, or connect Spotify to search and play songs.',
     shortcut: 'Ctrl+5',
-    accent: 'emerald',
   },
 ];
 

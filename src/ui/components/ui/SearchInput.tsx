@@ -3,7 +3,7 @@
 import React from 'react';
 import { Search, X } from 'lucide-react';
 
-/** Recessed #F2F2F7 search/filter input with consistent 28px or 32px sizing. */
+/** Recessed #F5F5F7 search/filter input with consistent 28px or 32px sizing. */
 export function SearchInput({
   inputRef,
   value,

@@ -10,15 +10,15 @@ export interface SegmentedTabItem<T extends string> {
 }
 
 const ACTIVE_CHIP_CLASS: Record<SegmentedTone, string> = {
-  ink: 'border border-bevel bg-surface text-ink shadow-xs',
-  cobalt: 'border border-cobalt/35 bg-surface text-cobalt shadow-xs',
-  emerald: 'border border-emerald/35 bg-surface text-emerald shadow-xs',
-  orange: 'border border-orange/35 bg-surface text-orange shadow-xs',
-  gold: 'border border-gold/45 bg-surface text-ink shadow-xs',
+  ink: 'tab-tactile-active border-bevel text-ink',
+  cobalt: 'tab-tactile-active border-cobalt/35 text-cobalt',
+  emerald: 'tab-tactile-active border-emerald/35 text-emerald',
+  orange: 'tab-tactile-active border-orange/35 text-orange',
+  gold: 'tab-tactile-active border-gold/45 text-ink',
 };
 
 /**
- * Apple neutral segmented control: #F2F2F7 tray with #FFFFFF active chip and optional semantic tone.
+ * Apple layered-white segmented control: #F5F5F7 well with tactile #FFFFFF active chip.
  */
 export function SegmentedTabs<T extends string>({
   items,
@@ -39,7 +39,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex items-center gap-0.5 rounded-lg border border-hairline bg-paper p-0.5 ${className}`}
+      className={`inline-flex items-center gap-0.5 rounded-lg border border-hairline bg-hover p-0.5 ${className}`}
     >
       {items.map((item) => {
         const active = item.id === value;
