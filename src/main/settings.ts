@@ -91,6 +91,9 @@ export class SettingsStore {
     const merged: Record<string, unknown> = { ...DEFAULT_BEAM_SETTINGS };
     for (const row of rows) {
       try {
+        if (row.key === SECRET_KEY) {
+          continue;
+        }
         if (row.key === SECRET_ENC_KEY) {
           const enc = JSON.parse(row.value_json) as unknown;
           if (
@@ -124,19 +127,18 @@ export class SettingsStore {
         }
       }
 
-      // Store googleClientSecret encrypted when available; clear plaintext key.
+      // Only modify encrypted secret when googleClientSecret is explicitly in patch,
+      // so unrelated updates while DPAPI is unavailable never wipe stored secrets.
       this.deleteStmt.run(SECRET_KEY);
-      if (values.googleClientSecret) {
-        if (this.secretBackend?.isEncryptionAvailable()) {
+      if (Object.prototype.hasOwnProperty.call(patch, SECRET_KEY)) {
+        if (values.googleClientSecret) {
           this.upsertStmt.run(
             SECRET_ENC_KEY,
             JSON.stringify(encryptSecret(values.googleClientSecret, this.secretBackend)),
           );
         } else {
-          this.upsertStmt.run(SECRET_KEY, JSON.stringify(values.googleClientSecret));
+          this.deleteStmt.run(SECRET_ENC_KEY);
         }
-      } else {
-        this.deleteStmt.run(SECRET_ENC_KEY);
       }
     });
     write(next);

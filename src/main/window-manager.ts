@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { BrowserWindow, screen } from 'electron';
 import type { RestAnchor, ShellBoundsPayload, ShellStatePayload, ShellView } from '../shared/ipc.ts';
 import {
@@ -81,6 +82,22 @@ export class WindowManager {
     });
 
     win.setAlwaysOnTop(true, 'screen-saver');
+
+    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+
+    const allowedRendererHref = pathToFileURL(rendererHtmlPath()).href;
+    win.webContents.on('will-navigate', (event, targetUrl) => {
+      try {
+        const parsed = new URL(targetUrl);
+        parsed.hash = '';
+        parsed.search = '';
+        if (parsed.href !== allowedRendererHref) {
+          event.preventDefault();
+        }
+      } catch {
+        event.preventDefault();
+      }
+    });
 
     win.on('blur', () => {
       if (this.open && !this.modalDialogOpen && Date.now() >= this.ignoreBlurUntil) {

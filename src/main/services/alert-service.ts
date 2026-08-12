@@ -45,6 +45,8 @@ export class AlertService {
   private readonly clearCalendarPrefixStmt;
   private ticker: ReturnType<typeof setInterval> | null = null;
   private lastEmittedActiveId: string | null = null;
+  private cachedAlerts: QueuedAlert[] = [];
+  private hasPendingAlerts = false;
 
   constructor(
     private readonly db: BeamDatabase,
@@ -61,12 +63,14 @@ export class AlertService {
     this.insertStmt = this.db.prepare(
       'INSERT INTO alert_queue (id, kind, priority, title, subtitle, join_url, trigger_at, snoozed_until, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
     );
+    this.list();
   }
 
   startMonitor(): void {
     if (this.ticker) return;
     this.ticker = setInterval(() => {
-      const current = this.list();
+      if (!this.hasPendingAlerts) return;
+      const current = this.cachedAlerts;
       const active = getActiveAlert(current, Date.now());
       const activeId = active?.id ?? null;
       if (activeId !== this.lastEmittedActiveId) {
@@ -86,7 +90,9 @@ export class AlertService {
 
   list(): QueuedAlert[] {
     const rows = this.listStmt.all() as AlertRow[];
-    return rows.map(toAlert);
+    const alerts = rows.map(toAlert);
+    this.updateCache(alerts);
+    return alerts;
   }
 
   enqueue(
@@ -128,7 +134,6 @@ export class AlertService {
       );
     }
 
-    this.clearCalendarPrefixStmt.run();
     this.replaceAll(next);
     this.emit(next, nowMs);
     return next;
@@ -138,7 +143,16 @@ export class AlertService {
     if (alert.joinUrl) {
       this.openExternal(alert.joinUrl);
     }
-    return this.dismiss(nowMs);
+    const existing = this.list();
+    if (!existing.some((a) => a.id === alert.id)) {
+      return this.dismiss(nowMs);
+    }
+    const next = existing.map((a) =>
+      a.id === alert.id ? { ...a, status: 'dismissed' as const } : a,
+    );
+    this.replaceAll(next);
+    this.emit(next, nowMs);
+    return next;
   }
 
   snooze(minutes: number = 5, nowMs: number = Date.now()): QueuedAlert[] {
@@ -189,6 +203,11 @@ export class AlertService {
     this.onChanged(alerts);
   }
 
+  private updateCache(alerts: QueuedAlert[]): void {
+    this.cachedAlerts = alerts;
+    this.hasPendingAlerts = alerts.some((item) => item.status !== 'dismissed');
+  }
+
   private replaceAll(alerts: QueuedAlert[]): void {
     const tx = this.db.transaction((rows: QueuedAlert[]) => {
       this.clearStmt.run();
@@ -207,5 +226,6 @@ export class AlertService {
       }
     });
     tx(alerts);
+    this.updateCache(alerts);
   }
 }

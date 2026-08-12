@@ -6,6 +6,9 @@ import type { ClipboardItem, ClipboardKind } from '../core/types.ts';
 import type { BeamDatabase } from './db/client.ts';
 
 const CLIPBOARD_UNPINNED_CAP = 200;
+const DEFAULT_THUMB_MAX_BYTES = 16 * 1024;
+const FALLBACK_PREVIEW_MAX_BYTES = 64 * 1024;
+const MAX_THUMB_READ_BYTES = 2 * 1024 * 1024;
 
 export interface ClipboardBridgePort {
   copyClipboard(payload: {
@@ -70,36 +73,26 @@ function parseFilePaths(json: string | null): string[] | undefined {
   }
 }
 
-function loadImagePreview(imagePath: string | null): string | undefined {
-  if (!imagePath || !existsSync(imagePath)) return undefined;
+function thumbnailPathFor(imagePath: string): string {
+  return /\.png$/i.test(imagePath)
+    ? imagePath.replace(/\.png$/i, '.thumb.png')
+    : `${imagePath}.thumb.png`;
+}
+
+function defaultCreateThumbnail(pngBuffer: Buffer): Buffer | null {
+  return pngBuffer.length <= DEFAULT_THUMB_MAX_BYTES ? pngBuffer : null;
+}
+
+function readPngDataUrl(filePath: string, maxBytes: number): string | undefined {
+  if (!existsSync(filePath)) return undefined;
   try {
-    const stat = statSync(imagePath);
-    if (stat.size <= 0 || stat.size > 2 * 1024 * 1024) return undefined;
-    const b64 = readFileSync(imagePath).toString('base64');
+    const stat = statSync(filePath);
+    if (stat.size <= 0 || stat.size > maxBytes) return undefined;
+    const b64 = readFileSync(filePath).toString('base64');
     return `data:image/png;base64,${b64}`;
   } catch {
     return undefined;
   }
-}
-
-function toClipboardItem(row: ClipboardRow): ClipboardItem {
-  const filePaths = parseFilePaths(row.file_paths_json);
-  const content =
-    row.text_content ??
-    (filePaths ? filePaths.map((p) => basename(p) || p).join(', ') : row.image_path ? 'Image' : '');
-
-  return {
-    id: row.id,
-    kind: (row.kind as ClipboardKind) || 'text',
-    content,
-    imagePath: row.image_path ?? undefined,
-    imageDataUrl: row.kind === 'image' ? loadImagePreview(row.image_path) : undefined,
-    filePaths,
-    sourceApp: row.source_app || 'Windows',
-    sourceIconB64: row.source_icon_b64 ?? undefined,
-    pinned: row.pinned === 1,
-    createdAtMs: row.created_at,
-  };
 }
 
 function computeContentHash(kind: ClipboardKind, contentKey: string): string {
@@ -120,6 +113,7 @@ export class ClipboardService {
   private readonly deleteByIdStmt;
   private readonly selectImagesStmt;
   private readonly clearStmt;
+  private readonly previewCache = new Map<string, string>();
 
   constructor(
     private readonly db: BeamDatabase,
@@ -127,6 +121,7 @@ export class ClipboardService {
     private readonly shellPort: ClipboardShellPort,
     private readonly imageDir: string,
     private readonly maxUnpinned: number = CLIPBOARD_UNPINNED_CAP,
+    private readonly createThumbnail: (pngBuffer: Buffer) => Buffer | null = defaultCreateThumbnail,
   ) {
     this.listStmt = this.db.prepare(
       'SELECT id, kind, text_content, image_path, file_paths_json, source_app, source_icon_b64, pinned, content_hash, created_at FROM clipboard_items ORDER BY pinned DESC, created_at DESC',
@@ -155,7 +150,44 @@ export class ClipboardService {
 
   list(): ClipboardItem[] {
     const rows = this.listStmt.all() as ClipboardRow[];
-    return rows.map(toClipboardItem);
+    return rows.map((row) => this.toClipboardItem(row));
+  }
+
+  private loadImagePreview(id: string, imagePath: string | null): string | undefined {
+    if (!imagePath) return undefined;
+    const cached = this.previewCache.get(id);
+    if (cached !== undefined) return cached;
+
+    const dataUrl =
+      readPngDataUrl(thumbnailPathFor(imagePath), MAX_THUMB_READ_BYTES) ??
+      readPngDataUrl(imagePath, FALLBACK_PREVIEW_MAX_BYTES);
+    if (dataUrl) {
+      this.previewCache.set(id, dataUrl);
+    }
+    return dataUrl;
+  }
+
+  private toClipboardItem(row: ClipboardRow, includePreview = true): ClipboardItem {
+    const filePaths = parseFilePaths(row.file_paths_json);
+    const content =
+      row.text_content ??
+      (filePaths ? filePaths.map((p) => basename(p) || p).join(', ') : row.image_path ? 'Image' : '');
+
+    return {
+      id: row.id,
+      kind: (row.kind as ClipboardKind) || 'text',
+      content,
+      imagePath: row.image_path ?? undefined,
+      imageDataUrl:
+        includePreview && row.kind === 'image'
+          ? this.loadImagePreview(row.id, row.image_path)
+          : undefined,
+      filePaths,
+      sourceApp: row.source_app || 'Windows',
+      sourceIconB64: row.source_icon_b64 ?? undefined,
+      pinned: row.pinned === 1,
+      createdAtMs: row.created_at,
+    };
   }
 
   recordCapture(
@@ -211,9 +243,20 @@ export class ClipboardService {
     if (kind === 'image' && capture.imageBase64) {
       mkdirSync(this.imageDir, { recursive: true });
       imagePath = join(this.imageDir, `${id}.png`);
-      writeFileSync(imagePath, Buffer.from(capture.imageBase64, 'base64'));
+      const pngBuffer = Buffer.from(capture.imageBase64, 'base64');
+      writeFileSync(imagePath, pngBuffer);
+      try {
+        const thumbBuffer = this.createThumbnail(pngBuffer);
+        if (thumbBuffer && thumbBuffer.length > 0) {
+          writeFileSync(thumbnailPathFor(imagePath), thumbBuffer);
+          this.previewCache.set(id, `data:image/png;base64,${thumbBuffer.toString('base64')}`);
+        }
+      } catch {
+        // Ignore thumbnail generation errors
+      }
     }
 
+    const removedIds: string[] = [];
     const removedImages: string[] = [];
     const tx = this.db.transaction(() => {
       this.insertStmt.run(
@@ -235,16 +278,23 @@ export class ClipboardService {
       }>;
       for (const old of overflow) {
         this.deleteByIdStmt.run(old.id);
+        removedIds.push(old.id);
         if (old.image_path) removedImages.push(old.image_path);
       }
     });
     tx();
 
+    for (const oldId of removedIds) {
+      this.previewCache.delete(oldId);
+    }
+
     for (const oldImg of removedImages) {
-      try {
-        rmSync(oldImg, { force: true });
-      } catch {
-        // Ignore cleanup errors
+      for (const target of [oldImg, thumbnailPathFor(oldImg)]) {
+        try {
+          rmSync(target, { force: true });
+        } catch {
+          // Ignore cleanup errors
+        }
       }
     }
 
@@ -259,11 +309,14 @@ export class ClipboardService {
   clear(): ClipboardItem[] {
     const imgs = this.selectImagesStmt.all() as Array<{ image_path: string }>;
     this.clearStmt.run();
+    this.previewCache.clear();
     for (const row of imgs) {
-      try {
-        rmSync(row.image_path, { force: true });
-      } catch {
-        // Ignore cleanup errors
+      for (const target of [row.image_path, thumbnailPathFor(row.image_path)]) {
+        try {
+          rmSync(target, { force: true });
+        } catch {
+          // Ignore cleanup errors
+        }
       }
     }
     return [];
@@ -272,7 +325,7 @@ export class ClipboardService {
   async copyItem(id: string): Promise<boolean> {
     const row = this.getByIdStmt.get(id) as ClipboardRow | undefined;
     if (!row) return false;
-    const item = toClipboardItem(row);
+    const item = this.toClipboardItem(row, false);
     const res = await this.bridge.copyClipboard({
       kind: item.kind,
       textContent: item.kind === 'text' || item.kind === 'link' ? item.content : undefined,
@@ -285,7 +338,7 @@ export class ClipboardService {
   async pasteItem(id: string): Promise<boolean> {
     const row = this.getByIdStmt.get(id) as ClipboardRow | undefined;
     if (!row) return false;
-    const item = toClipboardItem(row);
+    const item = this.toClipboardItem(row, false);
     this.shellPort.collapseWindow();
     const res = await this.bridge.pasteClipboard({
       kind: item.kind,

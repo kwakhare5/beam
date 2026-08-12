@@ -210,6 +210,7 @@ export class MusicService {
           'playlist-read-private',
           'playlist-read-collaborative',
         ],
+        preferredPorts: [43821],
         openExternal: this.openExternal,
       });
 

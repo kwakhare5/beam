@@ -1,4 +1,4 @@
-import { app, clipboard, screen, shell } from 'electron';
+import { app, clipboard, nativeImage, screen, shell } from 'electron';
 import type { BeamSettings, ClipboardItem, DownloadItem, ShelfItem } from '../core/types.ts';
 import { IPC } from '../shared/ipc.ts';
 import { Bridge } from './bridge.ts';
@@ -153,6 +153,17 @@ function boot(): void {
     bridge,
     { collapseWindow: () => windowManager.collapse() },
     clipboardImagesDir(),
+    undefined,
+    (buf) => {
+      try {
+        const img = nativeImage.createFromBuffer(buf);
+        if (img.isEmpty()) return null;
+        const resized = img.resize({ width: 56, height: 56 }).toPNG();
+        return resized.length > 0 ? resized : null;
+      } catch {
+        return null;
+      }
+    },
   );
   const emitClipboard = (items: ClipboardItem[]) => sendToRenderer(IPC.clipboardChanged, items);
 
@@ -173,10 +184,11 @@ function boot(): void {
     () => settings,
     () => ({
       clientId: settings.googleClientId || process.env.BEAM_GOOGLE_CLIENT_ID || bundledGoogleClientId,
-      clientSecret:
-        settings.googleClientSecret ||
-        process.env.BEAM_GOOGLE_CLIENT_SECRET ||
-        bundledGoogleClientSecret,
+      clientSecret: settings.googleClientId
+        ? settings.googleClientSecret || ''
+        : settings.googleClientSecret ||
+          process.env.BEAM_GOOGLE_CLIENT_SECRET ||
+          bundledGoogleClientSecret,
     }),
     (snapshot) => sendToRenderer(IPC.calendarChanged, snapshot),
     (generated) => {

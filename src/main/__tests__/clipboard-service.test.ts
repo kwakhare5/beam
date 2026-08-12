@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -163,6 +163,102 @@ describe('ClipboardService (SQLite + exclusion + 200 cap + paste seam)', () => {
 
     expect(svc2.clear()).toEqual([]);
     expect(existsSync(imgItem!.imagePath!)).toBe(false);
+    db2.close();
+  });
+
+  it('stores <id>.thumb.png via createThumbnail, caches list() previews, and deletes both full-res and .thumb.png on prune and clear()', async () => {
+    const dir = makeTempDir();
+    const dbPath = join(dir, 'beam.db');
+    const imageDir = join(dir, 'images');
+    const copiedImagePaths: Array<string | undefined> = [];
+
+    const bridge: ClipboardBridgePort = {
+      copyClipboard: async (payload) => {
+        copiedImagePaths.push(payload.imagePath);
+        return { ok: true };
+      },
+      pasteClipboard: async (payload) => {
+        copiedImagePaths.push(payload.imagePath);
+        return { ok: true };
+      },
+    };
+    const shellPort: ClipboardShellPort = { collapseWindow: () => {} };
+
+    const thumbBytes = Buffer.from('thumb-bytes');
+    const fullPngB64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+    const db1 = openBeamDatabase(dbPath);
+    const svc1 = new ClipboardService(db1, bridge, shellPort, imageDir, 2, () => thumbBytes);
+
+    const first = svc1.recordCapture(
+      {
+        kind: 'image',
+        imageBase64: fullPngB64,
+        imageWidth: 100,
+        imageHeight: 100,
+        sourceApp: 'Snipping Tool',
+      },
+      [],
+      1000,
+    );
+    expect(first.recorded).toBe(true);
+    const item1 = first.items[0];
+    expect(item1.imagePath).toBeTruthy();
+    const fullPath1 = item1.imagePath!;
+    const thumbPath1 = fullPath1.replace(/\.png$/i, '.thumb.png');
+
+    expect(existsSync(fullPath1)).toBe(true);
+    expect(existsSync(thumbPath1)).toBe(true);
+    expect(readFileSync(fullPath1)).toEqual(Buffer.from(fullPngB64, 'base64'));
+    expect(readFileSync(thumbPath1)).toEqual(thumbBytes);
+
+    const expectedPreview = `data:image/png;base64,${thumbBytes.toString('base64')}`;
+    expect(item1.imageDataUrl).toBe(expectedPreview);
+
+    // copyItem / pasteItem keep pointing at full-res <id>.png
+    expect(await svc1.copyItem(item1.id)).toBe(true);
+    expect(await svc1.pasteItem(item1.id)).toBe(true);
+    expect(copiedImagePaths).toEqual([fullPath1, fullPath1]);
+    db1.close();
+
+    // Reopen service: first list() reads .thumb.png into in-memory cache; repeated list() hits cache
+    const db2 = openBeamDatabase(dbPath);
+    const svc2 = new ClipboardService(db2, bridge, shellPort, imageDir, 2, () => thumbBytes);
+    const listed1 = svc2.list();
+    expect(listed1[0].imageDataUrl).toBe(expectedPreview);
+
+    // Removing .thumb.png on disk proves subsequent list() serves from in-memory cache without re-reading disk
+    rmSync(thumbPath1, { force: true });
+    const listed2 = svc2.list();
+    expect(listed2[0].imageDataUrl).toBe(expectedPreview);
+
+    // Capture 2 more items with maxUnpinned=2 so item1 is pruned (both full-res and .thumb.png cleaned up)
+    const second = svc2.recordCapture(
+      {
+        kind: 'image',
+        imageBase64: Buffer.from('second-image').toString('base64'),
+        sourceApp: 'Paint',
+      },
+      [],
+      2000,
+    );
+    const fullPath2 = second.items[0].imagePath!;
+    const thumbPath2 = fullPath2.replace(/\.png$/i, '.thumb.png');
+    expect(existsSync(thumbPath2)).toBe(true);
+
+    svc2.recordCapture(
+      { kind: 'text', textContent: 'newest-text', sourceApp: 'Notepad' },
+      [],
+      3000,
+    );
+    expect(existsSync(fullPath1)).toBe(false);
+    expect(existsSync(thumbPath1)).toBe(false);
+
+    // clear() removes both remaining full-res and .thumb.png
+    expect(svc2.clear()).toEqual([]);
+    expect(existsSync(fullPath2)).toBe(false);
+    expect(existsSync(thumbPath2)).toBe(false);
     db2.close();
   });
 });
