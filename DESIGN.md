@@ -8,7 +8,7 @@ Beam is a light-mode Windows 11 floating utility and website built on **two surf
   - **Emerald `#10A760`:** Music / live playback, active connected state
   - **Gold `#E5A915`:** Files / Shelf stash, drag-over target
   - **Graphite `#1D1D1F`:** Clipboard, Settings, primary CTAs (`Download`, `Paste`)
-- **Pixel-Pop Grammar:** Active rail tabs tint their icon (`text-cobalt`, `text-orange`, `text-emerald`, `text-gold`) cleanly on a `#FFFFFF` surface tile, and micro-tint chips (`bg-<accent>/10 text-<accent>`) highlight active badges (`Playing`, `Pinned`, `On Shelf`, `>` commands, active pill chips) without extra edge bars.
+- **Pixel-Pop Grammar:** Active rail tabs tint their icon (`text-cobalt`, `text-orange`, `text-emerald`, `text-gold`) cleanly on a `#FFFFFF` surface tile, and micro-tint chips (`bg-<accent>/10 text-<accent>`) highlight active badges (`Playing`, `Pinned`, `On Shelf`, `>` commands, active pill chips) without extra edge bars. `Emerald`, `Orange`, and `Gold` appear strictly on tiny live status chips and rail icons—never on buttons, links, or card body text.
 - **Zero Unnecessary Dots:** Never render status dots on the pill, rail, Today, Music, or Settings, nor dot-grid backgrounds or static bullet dots. Dots (`4px`) appear **strictly** under Calendar week-strip dates that have scheduled events.
 - **Authentic brand & file-type SVG marks:** Google Calendar, Meet, Zoom, Teams, Spotify, app icons, file extensions.
 
@@ -36,15 +36,12 @@ Every screen across both the desktop panel and marketing website follows one inv
 ---
 
 ## 3. Unified Button & Control Grammar
-All buttons, inputs, and segmented chips use a 3-variant system with restrained semantic tones for primary actions—no arbitrary rainbow styling:
-- **Primary (`Button variant="primary"`):** Hardware-beveled action CTA (`1px` border + subtle vertical gradient + `inset 0 1px 0` highlight) with `tone`:
-  - `ink` (default `#1D1D1F`): Clipboard `Paste`, `Download`
-  - `cobalt` (`#0071E3`): Meeting `Join`, `Connect`
-  - `emerald` (`#10A760`): Music `Play / Pause`
-  - `orange` (`#FB7C01`): Timer `Go / Resume`, urgent Leave actions
-  - `gold` (`#D99B08`): Shelf `Copy all`, File stash actions
-- **Secondary (`Button variant="secondary"`):** Tactile White `#FFFFFF` (`btn-hairline`), `1px solid #D2D2D7`, `#1D1D1F` text, shifting to `#F5F5F7` on hover. Used for secondary actions (`Snooze`, `Add`, `Clear`, `Presets`).
-- **Ghost Icon (`Button variant="ghost"`):** Transparent → `#F5F5F7` on hover, `28×28px`, `#6E6E73` → `#1D1D1F` on hover. Used for `Pin`, `Copy`, `Open`, `Dismiss`, `Settings`.
+All buttons, inputs, and segmented chips use a 3-variant system with strictly neutral/cobalt primary actions—zero orange, gold, or emerald button variants:
+- **Primary (`Button variant="primary"`):** Hardware-beveled action CTA (`1px` border + subtle vertical gradient + `inset 0 1px 0` highlight) with `tone` strictly limited to:
+  - `ink` (`#1D1D1F`, `.btn-graphite` default primary): Clipboard `Paste`, Music `Play / Pause`, Timer `Go / Resume`, Shelf `Copy all`, `Download`
+  - `cobalt` (`#0071E3`, `.btn-cobalt`): Meeting `Join`, `Connect`, `Install update`
+- **Secondary (`Button variant="secondary"`):** Tactile White `#FFFFFF` (`.btn-hairline`), `1px solid #D2D2D7`, `#1D1D1F` text with a translucent ink hover wash. Used for secondary actions (`Snooze`, `Add`, `Clear`, `Presets`).
+- **Ghost Icon (`Button variant="ghost"`):** Transparent → `rgba(29,29,31,0.06)` hover wash, `28×28px`, `#424245` → `#1D1D1F` text on hover. Used for `Pin`, `Copy`, `Open`, `Dismiss`, `Settings`.
 - **Action Visibility:** Primary row actions are **never hidden behind `opacity-0` hover**. Row click triggers the primary action directly (`Paste` on Clipboard, `Play` on Music, `Open` on Shelf/Download), with secondary icons visibly aligned on the right.
 
 ---

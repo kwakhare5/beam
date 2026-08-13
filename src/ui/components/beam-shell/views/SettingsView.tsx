@@ -209,7 +209,7 @@ export function SettingsView({
               supportsHotkeyRebind ? (
                 <Button
                   variant={capturingShortcut ? 'primary' : 'secondary'}
-                  tone="cobalt"
+                  tone={capturingShortcut ? 'cobalt' : 'ink'}
                   size="sm"
                   data-setting="shortcut"
                   onClick={() => setCapturingShortcut((s) => !s)}
@@ -252,11 +252,11 @@ export function SettingsView({
 
           <RowItem
             primary="Dim when idle"
-            secondary="Fade the pill when not in use"
+            secondary="Fade the pill after 5s when idle"
             actions={
               <Button
                 variant={quietAutoFadeOn ? 'primary' : 'secondary'}
-                tone={quietAutoFadeOn ? 'emerald' : 'ink'}
+                tone="ink"
                 size="sm"
                 aria-pressed={quietAutoFadeOn}
                 onClick={() =>
@@ -266,7 +266,7 @@ export function SettingsView({
                   }))
                 }
               >
-                {quietAutoFadeOn ? `On (${settings.quietFadeSeconds}s)` : 'Off'}
+                {quietAutoFadeOn ? 'On' : 'Off'}
               </Button>
             }
           />
@@ -277,7 +277,7 @@ export function SettingsView({
             actions={
               <Button
                 variant={settings.soundEnabled ? 'primary' : 'secondary'}
-                tone={settings.soundEnabled ? 'emerald' : 'ink'}
+                tone="ink"
                 size="sm"
                 aria-pressed={settings.soundEnabled}
                 onClick={() =>
@@ -298,7 +298,7 @@ export function SettingsView({
             actions={
               <Button
                 variant={settings.autoHideFullscreen ? 'primary' : 'secondary'}
-                tone={settings.autoHideFullscreen ? 'emerald' : 'ink'}
+                tone="ink"
                 size="sm"
                 aria-pressed={settings.autoHideFullscreen}
                 onClick={() =>
@@ -320,7 +320,7 @@ export function SettingsView({
               actions={
                 <Button
                   variant={launchAtStartup ? 'primary' : 'secondary'}
-                  tone={launchAtStartup ? 'emerald' : 'ink'}
+                  tone="ink"
                   size="sm"
                   aria-pressed={launchAtStartup}
                   onClick={onToggleStartup}
@@ -421,9 +421,13 @@ export function SettingsView({
             leading={<SpotifyMark size={16} />}
             primary="Spotify"
             secondary={
-              <span className={spotifyConnected ? 'font-medium text-emerald' : ''}>
-                {spotifyConnected ? 'Connected' : 'Not connected · system media controls still work'}
-              </span>
+              spotifyConnected ? (
+                <span className="inline-flex rounded-md bg-emerald/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald">
+                  Connected
+                </span>
+              ) : (
+                <span>Not connected · system media controls still work</span>
+              )
             }
             actions={
               spotifyConnected ? (
@@ -431,7 +435,7 @@ export function SettingsView({
                   Disconnect
                 </Button>
               ) : (
-                <Button variant="primary" tone="emerald" size="sm" onClick={onConnectSpotify}>
+                <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectSpotify}>
                   Connect
                 </Button>
               )
@@ -451,7 +455,7 @@ export function SettingsView({
                     if (e.key === 'Enter') commitGoogleId();
                   }}
                   placeholder="Client ID"
-                  className="h-7 w-52 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                  className="h-7 w-52 rounded-md border border-bevel bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -465,7 +469,7 @@ export function SettingsView({
                     if (e.key === 'Enter') commitGoogleSecret();
                   }}
                   placeholder="Client secret"
-                  className="h-7 w-52 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                  className="h-7 w-52 rounded-md border border-bevel bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -479,11 +483,11 @@ export function SettingsView({
                     if (e.key === 'Enter') commitSpotifyId();
                   }}
                   placeholder="Spotify client ID"
-                  className="h-7 w-52 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                  className="h-7 w-52 rounded-md border border-bevel bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
               </div>
               <p className="text-[10.5px] text-muted">
-                Redirect URI: <code className="font-mono text-ink">http://127.0.0.1:43821/callback</code>
+                Redirect URI: <span className="font-medium text-ink">http://127.0.0.1:43821/callback</span>
               </p>
             </div>
           )}
@@ -508,7 +512,7 @@ export function SettingsView({
                 }}
                 placeholder="Home or office address"
                 aria-label="Start address"
-                className="h-7 w-48 rounded-md border border-hairline bg-paper px-2 text-[11.5px] font-medium text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                className="h-7 w-48 rounded-md border border-bevel bg-paper px-2 text-[11.5px] font-medium text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
               />
             }
           />
@@ -549,7 +553,7 @@ export function SettingsView({
                   onChange={(e) => setNewBlockedApp(e.target.value)}
                   placeholder="Add app name..."
                   aria-label="Add ignored app"
-                  className="h-7 w-32 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                  className="h-7 w-32 rounded-md border border-bevel bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
                 <Button
                   type="submit"
@@ -595,7 +599,7 @@ export function SettingsView({
             actions={
               <Button
                 variant={clearArmed ? 'primary' : 'secondary'}
-                tone={clearArmed ? 'orange' : 'ink'}
+                tone="ink"
                 size="sm"
                 onClick={() => {
                   if (!clearArmed) {

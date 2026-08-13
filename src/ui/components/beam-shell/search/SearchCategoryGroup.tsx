@@ -168,7 +168,9 @@ export function SearchCategoryGroup({
                 secondary={hit.subtitle}
                 actions={
                   missing ? (
-                    <span className="px-1.5 text-[10.5px] font-semibold text-gold">Missing</span>
+                    <span className="rounded-md bg-orange/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-orange">
+                      Missing
+                    </span>
                   ) : (
                     <>
                       <Button
@@ -238,7 +240,7 @@ export function SearchCategoryGroup({
               actions={
                 <Button
                   variant={isCurrent && isPlaying ? 'secondary' : 'primary'}
-                  tone="emerald"
+                  tone="ink"
                   size="sm"
                   onClick={() => onExecuteHit(hit, false)}
                 >

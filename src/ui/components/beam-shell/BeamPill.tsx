@@ -421,7 +421,7 @@ export function BeamPill({
           <div className="flex shrink-0 items-center gap-1">
             <Button
               variant="primary"
-              tone="emerald"
+              tone="ink"
               size="xs-icon"
               data-pill-action="true"
               onClick={onTogglePlay}

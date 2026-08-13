@@ -12,7 +12,7 @@ import {
   type CalendarEvent,
 } from '@core/index.ts';
 import { GoogleCalendarMark, ProviderMark } from '@ui/components/icons';
-import { Button, EmptyState, RowItem, SegmentedTabs } from '@ui/components/ui';
+import { Button, EmptyState, RowItem, SegmentedTabs, SurfaceTray } from '@ui/components/ui';
 import type { ViewKeyboardAdapter } from '../types';
 
 type CalendarFilter = 'all' | 'work' | 'personal';
@@ -211,7 +211,7 @@ export function CalendarView({
               onClick={onSyncCalendar}
             >
               <RefreshCw
-                className={`h-3 w-3 ${syncing ? 'animate-spin text-cobalt' : ''}`}
+                className={`h-3 w-3 ${syncing ? 'animate-spin text-ink' : ''}`}
                 strokeWidth={1.75}
               />
             </Button>
@@ -253,7 +253,7 @@ export function CalendarView({
       </div>
 
       <div
-        className="grid shrink-0 grid-cols-7 gap-1 border-b border-hairline pb-2"
+        className="grid shrink-0 grid-cols-7 gap-1 rounded-xl border border-hairline bg-paper p-1"
         role="listbox"
         aria-label="Select day"
       >
@@ -269,10 +269,10 @@ export function CalendarView({
               role="option"
               aria-selected={isSelected}
               onClick={() => setSelectedDateIso(day.dateIso)}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition-colors ${
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 transition-colors ${
                 isSelected
-                  ? 'bg-cobalt/10 font-semibold text-cobalt'
-                  : 'text-muted hover:bg-hover hover:text-ink'
+                  ? 'tab-tactile-active border text-cobalt font-semibold'
+                  : 'border border-transparent text-muted hover:bg-[rgba(29,29,31,0.05)] hover:text-ink'
               }`}
             >
               <span
@@ -314,25 +314,25 @@ export function CalendarView({
         </span>
       </div>
 
-      <div className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
-        {dayEvents.length === 0 ? (
-          <EmptyState
-            className="h-full"
-            icon={<GoogleCalendarMark size={18} />}
-            title="Nothing scheduled"
-            description={
-              accountFilter !== 'all' ? 'No events match this filter.' : 'Your day is clear.'
-            }
-            action={
-              accountFilter !== 'all' ? (
-                <Button variant="secondary" size="sm" onClick={() => setAccountFilter('all')}>
-                  Show all
-                </Button>
-              ) : undefined
-            }
-          />
-        ) : (
-          dayEvents.map((evt, idx) => {
+      {dayEvents.length === 0 ? (
+        <EmptyState
+          className="min-h-0 flex-1"
+          icon={<GoogleCalendarMark size={18} />}
+          title="Nothing scheduled"
+          description={
+            accountFilter !== 'all' ? 'No events match this filter.' : 'Your day is clear.'
+          }
+          action={
+            accountFilter !== 'all' ? (
+              <Button variant="secondary" size="sm" onClick={() => setAccountFilter('all')}>
+                Show all
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : (
+        <SurfaceTray className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto">
+          {dayEvents.map((evt, idx) => {
             const join = extractJoinLink(evt);
             const travelMin = travelMinutesByEventId[evt.id] ?? null;
             const leave = computeLeaveTime(
@@ -358,7 +358,7 @@ export function CalendarView({
                   join ? (
                     <ProviderMark provider={join.provider} size={16} />
                   ) : leave.mode === 'route' ? (
-                    <MapPin className="h-4 w-4 text-orange" strokeWidth={1.75} />
+                    <MapPin className="h-4 w-4 text-ink" strokeWidth={1.75} />
                   ) : (
                     <GoogleCalendarMark size={16} />
                   )
@@ -372,11 +372,8 @@ export function CalendarView({
                         : `${formatShortTime(evt.startIso)} – ${formatShortTime(evt.endIso)}`}
                     </span>
                     {leave.mode === 'route' ? (
-                      <span className="inline-flex items-center gap-1 font-semibold text-orange">
-                        <span>·</span>
-                        <span>
-                          Leave {formatShortTime(leave.leaveAtIso)} · {travelMin}m
-                        </span>
+                      <span className="inline-flex items-center rounded-md bg-orange/10 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-orange">
+                        Leave {formatShortTime(leave.leaveAtIso)} · {travelMin}m
                       </span>
                     ) : evt.location && !join ? (
                       <span className="truncate">· {evt.location}</span>
@@ -403,9 +400,9 @@ export function CalendarView({
                 }
               />
             );
-          })
-        )}
-      </div>
+          })}
+        </SurfaceTray>
+      )}
     </div>
   );
 }

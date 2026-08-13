@@ -1,13 +1,10 @@
 'use client';
 
 import React, { useEffect, useMemo } from 'react';
-import { Clipboard, Clock, Layers, Music2 } from 'lucide-react';
+import { Clipboard, Layers, Music2 } from 'lucide-react';
 import {
-  computeLeaveTime,
   extractJoinLink,
-  formatClock,
   formatCopyAllPayload,
-  formatRelativeAge,
   formatShortTime,
   type BeamSettings,
   type CalendarEvent,
@@ -59,10 +56,8 @@ export interface TodayViewProps {
 /** 2-zone Today overview: single Active Focus hero block + compact Quick Strip. */
 export function TodayView({
   events,
-  travelMinutesByEventId,
   selectedRowIndex,
   nowMs,
-  settings,
   calendarConnected,
   activeAlert,
   onJoinAlert,
@@ -96,10 +91,6 @@ export function TodayView({
   }, [calendarConnected, events, nowMs]);
 
   const nextJoin = nextEvent ? extractJoinLink(nextEvent) : null;
-  const nextTravelMin = nextEvent ? (travelMinutesByEventId[nextEvent.id] ?? null) : null;
-  const nextLeave = nextEvent
-    ? computeLeaveTime(nextEvent.startIso, nextTravelMin, settings.defaultLeadBufferMin)
-    : null;
 
   const currentTrack = media.currentTrack;
   const shelfPayload = useMemo(() => formatCopyAllPayload(shelfItems), [shelfItems]);
@@ -115,8 +106,6 @@ export function TodayView({
         ? 'music'
         : 'fallback';
 
-  const isMeetingAlert = activeAlert?.kind === 'meeting_now';
-
   const miniTiles = useMemo<MiniTileItem[]>(() => {
     const meetingTile: MiniTileItem = {
       id: 'meeting',
@@ -125,14 +114,12 @@ export function TodayView({
       ) : (
         <GoogleCalendarMark size={14} />
       ),
-      label: nextEvent ? nextEvent.title : 'Calendar',
+      label: 'Calendar',
       status: nextEvent
-        ? nextJoin
-          ? `Join · ${formatShortTime(nextEvent.startIso)}`
-          : `Next · ${formatShortTime(nextEvent.startIso)}`
+        ? `${nextEvent.title} · ${formatShortTime(nextEvent.startIso)}`
         : calendarConnected
-          ? 'Next · Clear'
-          : 'Connect',
+          ? 'No upcoming meetings'
+          : 'Connect Google',
       title: nextEvent
         ? `${nextEvent.title} (${formatShortTime(nextEvent.startIso)})`
         : 'Open Calendar',
@@ -152,39 +139,18 @@ export function TodayView({
       },
     };
 
-    const timerTile: MiniTileItem = {
-      id: 'timer',
-      icon: <Clock className="h-3.5 w-3.5 text-orange" strokeWidth={1.75} />,
-      label: isTimerActive ? formatClock(timer.remainingSec) : 'Timer',
-      status: timer.running
-        ? 'Timer · Running'
-        : isTimerActive
-          ? 'Timer · Paused'
-          : 'Timer · 25m',
-      title: isTimerActive ? 'Pause or resume timer' : 'Start 25m timer',
-      onExecute: () => {
-        if (isTimerActive) {
-          onToggleTimer();
-        } else {
-          onStartTimer(25, '25m timer');
-        }
-      },
-    };
-
     const musicTile: MiniTileItem = {
       id: 'music',
       icon: currentTrack ? (
         <SourceAppMark app={currentTrack.sourceApp} size={14} />
       ) : (
-        <Music2 className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
+        <Music2 className="h-3.5 w-3.5 text-ink" strokeWidth={1.75} />
       ),
-      label: media.hasActiveMedia && currentTrack ? currentTrack.title : 'Music',
+      label: 'Music',
       status:
         media.hasActiveMedia && currentTrack
-          ? media.isPlaying
-            ? 'Music · Playing'
-            : 'Music · Paused'
-          : 'Music · Idle',
+          ? `${currentTrack.title} · ${media.isPlaying ? 'Playing' : 'Paused'}`
+          : 'Idle',
       title: currentTrack ? `${currentTrack.title} - ${currentTrack.artist}` : 'Open Music',
       onExecute: (shiftKey) => {
         if (shiftKey && currentTrack) {
@@ -201,15 +167,15 @@ export function TodayView({
       id: 'shelf',
       icon: (
         <Layers
-          className={`h-3.5 w-3.5 ${shelfPayload.count > 0 ? 'text-gold' : 'text-muted'}`}
+          className={`h-3.5 w-3.5 ${shelfPayload.count > 0 ? 'text-ink' : 'text-muted'}`}
           strokeWidth={1.75}
         />
       ),
-      label: firstValidShelf ? firstValidShelf.name : 'Shelf',
+      label: 'Files',
       status:
         shelfPayload.count > 0
-          ? `${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
-          : 'Empty',
+          ? `${firstValidShelf?.name ?? 'Shelf'} (${shelfPayload.count})`
+          : 'Shelf empty',
       title: shelfPayload.count > 0 ? 'Copy shelf paths' : 'Open Files',
       onExecute: () => {
         if (shelfPayload.count > 0) {
@@ -227,8 +193,8 @@ export function TodayView({
       ) : (
         <Clipboard className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
       ),
-      label: latestClip ? latestClip.content : 'Clipboard',
-      status: latestClip ? formatRelativeAge(latestClip.createdAtMs, nowMs) : 'Empty',
+      label: 'Clipboard',
+      status: latestClip ? latestClip.content : 'Empty',
       title: latestClip ? 'Click to paste · Shift+Click to copy' : 'Open Clipboard',
       onExecute: (shiftKey) => {
         if (!latestClip) {
@@ -241,33 +207,16 @@ export function TodayView({
       },
     };
 
-    const tiles: MiniTileItem[] = [];
-    if (!(heroKind === 'alert' && isMeetingAlert)) {
-      tiles.push(meetingTile);
-    }
-    if (heroKind !== 'timer' && heroKind !== 'fallback' && !(heroKind === 'alert' && !isMeetingAlert)) {
-      tiles.push(timerTile);
-    } else if (heroKind === 'alert' && isMeetingAlert) {
-      tiles.push(timerTile);
-    }
-    if (heroKind !== 'music') {
-      tiles.push(musicTile);
-    }
-    tiles.push(shelfTile, clipboardTile);
-    return tiles;
+    return [meetingTile, musicTile, shelfTile, clipboardTile];
   }, [
     calendarConnected,
     currentTrack,
     firstValidShelf,
-    heroKind,
-    isMeetingAlert,
-    isTimerActive,
     latestClip,
     media.hasActiveMedia,
     media.isPlaying,
     nextEvent,
     nextJoin,
-    nowMs,
     onCollapse,
     onCopyAllShelf,
     onCopyClipboard,
@@ -275,12 +224,8 @@ export function TodayView({
     onNavigate,
     onOpenExternal,
     onPasteClipboard,
-    onStartTimer,
     onTogglePlay,
-    onToggleTimer,
     shelfPayload.count,
-    timer.remainingSec,
-    timer.running,
   ]);
 
   useEffect(() => {
@@ -326,18 +271,7 @@ export function TodayView({
         )}
 
         {heroKind === 'fallback' && (
-          <TodayIdleTimerCard
-            timer={timer}
-            onStartTimer={onStartTimer}
-            nextEvent={nextEvent}
-            nextJoin={nextJoin}
-            nextLeave={nextLeave}
-            onJoinEvent={(url, provider) => {
-              onOpenExternal(url, `Joined ${provider}`);
-              onCollapse();
-            }}
-            onNavigate={onNavigate}
-          />
+          <TodayIdleTimerCard timer={timer} onStartTimer={onStartTimer} />
         )}
       </SurfaceTray>
 

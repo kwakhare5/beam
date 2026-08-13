@@ -2,7 +2,7 @@
 
 import React from 'react';
 
-export type SegmentedTone = 'ink' | 'cobalt' | 'emerald' | 'orange' | 'gold';
+export type SegmentedTone = 'ink' | 'cobalt';
 
 export interface SegmentedTabItem<T extends string> {
   id: T;
@@ -11,10 +11,7 @@ export interface SegmentedTabItem<T extends string> {
 
 const ACTIVE_CHIP_CLASS: Record<SegmentedTone, string> = {
   ink: 'tab-tactile-active border-bevel text-ink',
-  cobalt: 'tab-tactile-active border-cobalt/35 text-cobalt',
-  emerald: 'tab-tactile-active border-emerald/35 text-emerald',
-  orange: 'tab-tactile-active border-orange/35 text-orange',
-  gold: 'tab-tactile-active border-gold/45 text-ink',
+  cobalt: 'tab-tactile-active border-bevel text-cobalt',
 };
 
 /**

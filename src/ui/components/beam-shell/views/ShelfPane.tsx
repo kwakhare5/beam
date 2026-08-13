@@ -145,68 +145,68 @@ export function ShelfPane({
         <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-ink">
           <Layers
             className={`h-3.5 w-3.5 shrink-0 ${
-              shelfItems.length > 0 ? 'text-gold' : 'text-muted'
+              shelfItems.length > 0 ? 'text-ink' : 'text-muted'
             }`}
             strokeWidth={1.75}
           />
           <span className="truncate tabular-nums">Shelf ({shelfItems.length})</span>
         </span>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <Button
-            variant="secondary"
-            size="icon"
-            onClick={handleOpenPicker}
-            aria-label="Add files to shelf"
-            title="Add files to shelf"
-            data-add-files
-          >
-            <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </Button>
-          <Button
-            variant="secondary"
-            size={clearArmed ? 'sm' : 'icon'}
-            onClick={() => {
-              if (!clearArmed) {
-                setClearArmed(true);
-                return;
-              }
-              onClearShelf();
-              setClearArmed(false);
-            }}
-            disabled={shelfItems.length === 0}
-            aria-label={clearArmed ? 'Confirm clear shelf' : 'Clear shelf'}
-            title="Clear shelf"
-            className="text-muted hover:text-ink"
-          >
-            {clearArmed ? 'Confirm?' : <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
-          </Button>
-          <Button
-            variant="primary"
-            tone="gold"
-            size="sm"
-            title="Copy all file paths"
-            onClick={() => {
-              if (payload.count === 0) return;
-              void onCopyAll().then((ok) => {
-                if (ok) setCopiedAll(true);
-              });
-            }}
-            disabled={payload.count === 0}
-          >
-            {copiedAll ? (
-              <>
-                <Check className="h-3 w-3" strokeWidth={2.25} />
-                Copied
-              </>
-            ) : (
-              <>
-                <Copy className="h-3 w-3" strokeWidth={1.75} />
-                Copy paths
-              </>
-            )}
-          </Button>
-        </div>
+        {shelfItems.length > 0 && (
+          <div className="flex shrink-0 items-center gap-1">
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={handleOpenPicker}
+              aria-label="Add files to shelf"
+              title="Add files to shelf"
+              data-add-files
+            >
+              <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </Button>
+            <Button
+              variant="secondary"
+              size={clearArmed ? 'sm' : 'icon'}
+              onClick={() => {
+                if (!clearArmed) {
+                  setClearArmed(true);
+                  return;
+                }
+                onClearShelf();
+                setClearArmed(false);
+              }}
+              aria-label={clearArmed ? 'Confirm clear shelf' : 'Clear shelf'}
+              title="Clear shelf"
+            >
+              {clearArmed ? 'Confirm?' : <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
+            </Button>
+            <Button
+              variant="primary"
+              tone="ink"
+              size="sm"
+              title="Copy all file paths"
+              onClick={() => {
+                if (payload.count === 0) return;
+                void onCopyAll().then((ok) => {
+                  if (ok) setCopiedAll(true);
+                });
+              }}
+              disabled={payload.count === 0}
+            >
+              {copiedAll ? (
+                <>
+                  <Check className="h-3 w-3" strokeWidth={2.25} />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3 w-3" strokeWidth={1.75} />
+                  Copy paths
+                </>
+              )}
+            </Button>
+          </div>
+        )}
       </div>
 
       {undoSnapshot && (
@@ -270,7 +270,7 @@ export function ShelfPane({
                     <>
                       <span>{formatBytes(item.sizeBytes)}</span>
                       {item.missing && (
-                        <span className="inline-flex items-center gap-0.5 font-semibold text-orange">
+                        <span className="inline-flex items-center gap-0.5 rounded-md bg-orange/10 px-1.5 py-0.5 text-[10px] font-semibold text-orange">
                           <AlertTriangle className="h-3 w-3" strokeWidth={1.75} />
                           Missing
                         </span>

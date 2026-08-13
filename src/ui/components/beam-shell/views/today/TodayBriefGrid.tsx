@@ -4,11 +4,11 @@ import React from 'react';
 import { Pause, SkipBack, SkipForward } from 'lucide-react';
 import { formatTrackDuration, type MediaTrack } from '@core/index.ts';
 import { SourceAppMark } from '@ui/components/icons';
-import { Button } from '@ui/components/ui';
+import { Button, SurfaceTray } from '@ui/components/ui';
 import type { BeamView } from '../../types';
 
 export interface MiniTileItem {
-  id: 'meeting' | 'timer' | 'music' | 'shelf' | 'clipboard';
+  id: 'meeting' | 'music' | 'shelf' | 'clipboard';
   icon: React.ReactNode;
   label: string;
   status: string;
@@ -46,7 +46,7 @@ export function TodayMusicHero({
           <button
             type="button"
             onClick={() => onNavigate('music')}
-            className="text-[11px] font-medium text-emerald transition-colors hover:text-ink hover:underline"
+            className="text-[11px] font-medium text-ink transition-colors hover:text-cobalt hover:underline"
           >
             Open Music
           </button>
@@ -71,7 +71,7 @@ export function TodayMusicHero({
         <div className="space-y-1">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline">
             <div
-              className="h-full bg-emerald transition-[width] duration-300"
+              className="h-full bg-ink transition-[width] duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -86,7 +86,7 @@ export function TodayMusicHero({
         <Button variant="secondary" size="icon" aria-label="Previous track" onClick={onPrevTrack}>
           <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
         </Button>
-        <Button variant="primary" tone="emerald" size="md" onClick={onTogglePlay}>
+        <Button variant="primary" tone="ink" size="md" onClick={onTogglePlay}>
           <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
           Pause
         </Button>
@@ -106,7 +106,7 @@ export function TodayBriefGrid({
   selectedRowIndex: number;
 }) {
   return (
-    <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:grid-cols-4">
+    <SurfaceTray className="grid shrink-0 grid-cols-2 gap-1.5 p-1.5 sm:grid-cols-4">
       {tiles.map((tile, idx) => {
         const isSelected = idx === selectedRowIndex;
         return (
@@ -117,8 +117,8 @@ export function TodayBriefGrid({
             onClick={(e) => tile.onExecute(e.shiftKey)}
             className={`flex min-w-0 flex-col gap-0.5 rounded-lg border p-2 text-left transition-colors ${
               isSelected
-                ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
-                : 'border-hairline bg-paper hover:border-bevel hover:bg-surface'
+                ? 'border-bevel bg-surface shadow-[inset_2px_0_0_var(--color-ink)]'
+                : 'border-hairline bg-surface shadow-[0_1px_1px_rgba(29,29,31,0.03)] hover:border-bevel hover:bg-[rgba(29,29,31,0.03)]'
             }`}
           >
             <div className="flex min-w-0 items-center gap-1.5">
@@ -129,6 +129,6 @@ export function TodayBriefGrid({
           </button>
         );
       })}
-    </div>
+    </SurfaceTray>
   );
 }
