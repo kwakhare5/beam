@@ -9,7 +9,7 @@ import {
   type ShelfItem,
 } from '@core/index.ts';
 import { DomainMark, FileTypeMark } from '@ui/components/icons';
-import { Button, EmptyState, RowItem, SurfaceTray } from '@ui/components/ui';
+import { Button, EmptyState, RowItem, SurfaceList } from '@ui/components/ui';
 import { DOWNLOAD_DRAG_MIME } from '../BeamRail';
 
 /** Right-column source-grouped Downloads tray with one-click + stash to Shelf. */
@@ -38,15 +38,14 @@ export function DownloadsPane({
   };
 
   return (
-    <SurfaceTray className="flex h-full min-h-0 flex-col gap-1.5">
-      <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-hairline bg-surface">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-paper px-2.5 py-2">
         <span className="text-[12px] font-semibold tabular-nums text-ink">
           Downloads ({downloads.length})
         </span>
-        <span className="text-[11px] text-muted">Click + to add</span>
       </div>
 
-      <div className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+      <div className="beam-scroll min-h-0 flex-1 divide-y divide-hairline overflow-y-auto">
         {groups.length === 0 ? (
           <EmptyState
             icon={<Download className="h-4 w-4" strokeWidth={1.75} />}
@@ -58,11 +57,13 @@ export function DownloadsPane({
           groups.map((group) => {
             const isOpen = !collapsedDomains.includes(group.domain);
             return (
-              <div key={group.domain} className="space-y-1">
+              <div key={group.domain}>
                 <button
                   type="button"
                   onClick={() => toggleDomain(group.domain)}
-                  className="flex h-6 w-full items-center justify-between rounded-md px-1 text-left transition-colors hover:bg-[rgba(29,29,31,0.06)]"
+                  className={`flex w-full items-center justify-between bg-paper/60 px-2.5 py-1.5 text-left transition-colors hover:bg-[rgba(29,29,31,0.06)] ${
+                    isOpen ? 'border-b border-hairline' : ''
+                  }`}
                 >
                   <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-ink">
                     <DomainMark domain={group.domain} size={14} />
@@ -80,7 +81,7 @@ export function DownloadsPane({
                 </button>
 
                 {isOpen && (
-                  <div className="space-y-1">
+                  <SurfaceList className="rounded-none border-0">
                     {group.items.map((dl) => {
                       const normalizedPath = dl.path.trim().toLowerCase();
                       const onShelf = shelfItems.some(
@@ -154,13 +155,13 @@ export function DownloadsPane({
                         </div>
                       );
                     })}
-                  </div>
+                  </SurfaceList>
                 )}
               </div>
             );
           })
         )}
       </div>
-    </SurfaceTray>
+    </div>
   );
 }

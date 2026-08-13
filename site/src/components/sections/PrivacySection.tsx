@@ -5,11 +5,15 @@ import { PRIVACY_PROOFS } from '../../content/site';
 
 export function PrivacySection() {
   return (
-    <section id="privacy" className="border-t border-hairline py-16 sm:py-20">
+    <section id="privacy" className="relative px-5 py-16 sm:px-8 sm:py-20">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="lg:col-span-5">
-          <h2 className="text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
-            Your data stays on Windows 11.
+          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-cobalt">
+            02 / Privacy
+          </div>
+          <h2 className="mt-2.5 text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
+            Your data stays on Windows 11.{' '}
+            <span className="text-muted">Zero Beam servers.</span>
           </h2>
           <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
             Everything runs on your PC with zero Beam servers or tracking.
@@ -43,7 +47,7 @@ export function PrivacySection() {
               <span className="text-[11px] font-medium text-muted">Windows 11</span>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,0.85fr)] md:items-stretch">
+            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.2fr)_5.5rem_minmax(0,0.85fr)] md:items-stretch">
               <div className="flex flex-col justify-between rounded-xl border border-hairline bg-paper p-3.5">
                 <span className="text-[12px] font-bold text-ink">On your PC</span>
 
@@ -79,8 +83,14 @@ export function PrivacySection() {
               <div className="relative flex items-center justify-center py-2 md:px-1.5 md:py-0">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-0 top-1/2 h-px border-t border-dashed border-bevel md:inset-x-auto md:inset-y-0 md:left-1/2 md:h-auto md:w-px md:border-l md:border-t-0"
+                  className="absolute inset-x-0 top-1/2 h-px overflow-hidden bg-hairline md:inset-x-auto md:inset-y-0 md:left-1/2 md:h-auto md:w-px"
                 />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-0.5 -translate-y-1/2 overflow-hidden md:block"
+                >
+                  <span className="beam-pulse-x block h-0.5 w-4 rounded-full bg-cobalt" />
+                </div>
                 <div className="relative z-10 inline-flex items-center gap-1 rounded-lg border border-bevel bg-surface px-2.5 py-1.5 text-[10.5px] font-semibold text-ink shadow-[inset_0_1px_0_#ffffff,0_1px_2px_rgba(29,29,31,0.04)]">
                   <span>Direct</span>
                   <ArrowRight className="hidden h-3 w-3 text-cobalt md:inline" strokeWidth={2} />

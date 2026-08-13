@@ -19,7 +19,7 @@ import {
   type ShelfItem,
 } from '@core/index.ts';
 import { FileTypeMark } from '@ui/components/icons';
-import { Button, EmptyState, RowItem, SurfaceTray } from '@ui/components/ui';
+import { Button, EmptyState, RowItem, SurfaceList } from '@ui/components/ui';
 import { DOWNLOAD_DRAG_MIME } from '../BeamRail';
 
 /** Left-column persistent File Shelf tray supporting file and download drops. */
@@ -103,7 +103,7 @@ export function ShelfPane({
   const payload = formatCopyAllPayload(shelfItems);
 
   return (
-    <SurfaceTray
+    <div
       onDragOver={(e) => {
         e.preventDefault();
         if (!dragOver) setDragOver(true);
@@ -126,8 +126,8 @@ export function ShelfPane({
         }
         addFilesFromList(e.dataTransfer.files);
       }}
-      className={`flex h-full min-h-0 flex-col gap-1.5 transition-colors ${
-        dragOver ? 'border-ink/40 bg-hover ring-1 ring-ink/15' : ''
+      className={`flex h-full min-h-0 flex-col overflow-hidden rounded-xl border bg-surface transition-colors ${
+        dragOver ? 'border-dashed border-gold bg-gold/5' : 'border-hairline'
       }`}
     >
       <input
@@ -141,7 +141,7 @@ export function ShelfPane({
         }}
       />
 
-      <div className="flex shrink-0 items-center justify-between gap-1.5">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-paper px-2.5 py-2">
         <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-ink">
           <Layers
             className={`h-3.5 w-3.5 shrink-0 ${
@@ -210,7 +210,7 @@ export function ShelfPane({
       </div>
 
       {undoSnapshot && (
-        <div className="flex shrink-0 items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-2.5 py-1 text-[11px]">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-paper/60 px-2.5 py-1 text-[11px]">
           <span className="truncate text-muted">Removed {undoSnapshot.item.name}</span>
           <Button
             variant="secondary"
@@ -227,7 +227,7 @@ export function ShelfPane({
         </div>
       )}
 
-      <div className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
+      <div className="beam-scroll flex-1 min-h-0 overflow-y-auto">
         {shelfItems.length === 0 ? (
           <EmptyState
             icon={<Upload className="h-4 w-4" strokeWidth={1.75} />}
@@ -242,71 +242,73 @@ export function ShelfPane({
             className="h-full border-0 bg-transparent p-3"
           />
         ) : (
-          shelfItems.map((item, idx) => {
-            const isSelected = idx === selectedRowIndex;
-            return (
-              <div
-                key={item.id}
-                draggable={!item.missing}
-                onDragStart={(e) => {
-                  if (item.missing) return;
-                  if (hasNativeDrag) {
-                    e.preventDefault();
-                    onStartDrag([item.path]);
-                    return;
-                  }
-                  e.dataTransfer.setData('text/plain', item.path);
-                  e.dataTransfer.effectAllowed = 'copy';
-                }}
-              >
-                <RowItem
-                  selected={isSelected}
-                  muted={item.missing}
-                  title={item.path}
-                  onClick={item.missing ? undefined : () => onOpenPath(item.path, item.name)}
-                  leading={<FileTypeMark fileName={item.name} isDir={item.isDir} size={17} />}
-                  primary={item.name}
-                  secondary={
-                    <>
-                      <span>{formatBytes(item.sizeBytes)}</span>
-                      {item.missing && (
-                        <span className="inline-flex items-center gap-0.5 rounded-md bg-orange/10 px-1.5 py-0.5 text-[10px] font-semibold text-orange">
-                          <AlertTriangle className="h-3 w-3" strokeWidth={1.75} />
-                          Missing
-                        </span>
-                      )}
-                    </>
-                  }
-                  actions={
-                    <>
-                      {!item.missing && (
+          <SurfaceList className="rounded-none border-0">
+            {shelfItems.map((item, idx) => {
+              const isSelected = idx === selectedRowIndex;
+              return (
+                <div
+                  key={item.id}
+                  draggable={!item.missing}
+                  onDragStart={(e) => {
+                    if (item.missing) return;
+                    if (hasNativeDrag) {
+                      e.preventDefault();
+                      onStartDrag([item.path]);
+                      return;
+                    }
+                    e.dataTransfer.setData('text/plain', item.path);
+                    e.dataTransfer.effectAllowed = 'copy';
+                  }}
+                >
+                  <RowItem
+                    selected={isSelected}
+                    muted={item.missing}
+                    title={item.path}
+                    onClick={item.missing ? undefined : () => onOpenPath(item.path, item.name)}
+                    leading={<FileTypeMark fileName={item.name} isDir={item.isDir} size={17} />}
+                    primary={item.name}
+                    secondary={
+                      <>
+                        <span>{formatBytes(item.sizeBytes)}</span>
+                        {item.missing && (
+                          <span className="inline-flex items-center gap-0.5 rounded-md bg-orange/10 px-1.5 py-0.5 text-[10px] font-semibold text-orange">
+                            <AlertTriangle className="h-3 w-3" strokeWidth={1.75} />
+                            Missing
+                          </span>
+                        )}
+                      </>
+                    }
+                    actions={
+                      <>
+                        {!item.missing && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => onOpenPath(item.path, item.name)}
+                            aria-label={`Open ${item.name}`}
+                            title={`Open ${item.name}`}
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => onOpenPath(item.path, item.name)}
-                          aria-label={`Open ${item.name}`}
-                          title={`Open ${item.name}`}
+                          onClick={() => void handleRemove(item.id)}
+                          aria-label={`Remove ${item.name}`}
+                          title={`Remove ${item.name}`}
                         >
-                          <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <X className="h-3.5 w-3.5" strokeWidth={1.75} />
                         </Button>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => void handleRemove(item.id)}
-                        aria-label={`Remove ${item.name}`}
-                        title={`Remove ${item.name}`}
-                      >
-                        <X className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      </Button>
-                    </>
-                  }
-                />
-              </div>
-            );
-          })
+                      </>
+                    }
+                  />
+                </div>
+              );
+            })}
+          </SurfaceList>
         )}
       </div>
-    </SurfaceTray>
+    </div>
   );
 }

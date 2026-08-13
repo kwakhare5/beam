@@ -5,12 +5,12 @@ import { DOWNLOAD_SPECS, DOWNLOAD_URL, RELEASE_URL } from '../../content/site';
 
 export function DownloadSection() {
   return (
-    <section id="download" className="border-t border-hairline py-20 sm:py-24">
+    <section id="download" className="studio-halo border-t border-hairline px-5 py-20 sm:px-8 sm:py-24">
       <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
         <StarLogo size={48} />
 
         <h2 className="mt-5 text-[32px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[40px]">
-          Ready for Windows 11.
+          Ready for Windows 11. <span className="text-muted">Free forever.</span>
         </h2>
 
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">

@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { ScrollFloatingPill } from '../components/floating-pill';
 import { DownloadSection } from '../components/sections/DownloadSection';
 import { FaqSection } from '../components/sections/FaqSection';
 import { FeaturesSection } from '../components/sections/FeaturesSection';
@@ -27,6 +28,25 @@ const FAQ_JSON_LD = {
   })),
 };
 
+function RailCrosshairs() {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-[5px] -top-[7px] hidden select-none text-[11px] font-medium leading-none text-bevel sm:block"
+      >
+        +
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-[5px] -top-[7px] hidden select-none text-[11px] font-medium leading-none text-bevel sm:block"
+      >
+        +
+      </span>
+    </>
+  );
+}
+
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface text-ink">
@@ -36,14 +56,33 @@ export default function HomePage() {
       />
       <SiteHeader home />
 
-      <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-5 sm:px-8">
-        <HeroSection />
-        <FeaturesSection />
-        <PrivacySection />
-        <FaqSection />
-        <DownloadSection />
+      <main id="content" className="flex-1">
+        <div className="relative mx-auto w-full max-w-6xl border-x border-hairline">
+          <HeroSection />
+        </div>
+
+        <div className="relative">
+          <div className="relative z-10 mx-auto max-w-6xl border-x border-transparent">
+            <RailCrosshairs />
+          </div>
+          <FeaturesSection />
+        </div>
+
+        <div className="relative mx-auto w-full max-w-6xl border-x border-hairline">
+          <RailCrosshairs />
+          <PrivacySection />
+          <div className="relative">
+            <RailCrosshairs />
+            <FaqSection />
+          </div>
+          <div className="relative">
+            <RailCrosshairs />
+            <DownloadSection />
+          </div>
+        </div>
       </main>
 
+      <ScrollFloatingPill />
       <SiteFooter />
     </div>
   );
