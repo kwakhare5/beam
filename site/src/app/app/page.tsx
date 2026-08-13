@@ -33,6 +33,9 @@ export default function AppPage() {
         id="content"
         className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 pb-8 pt-4"
       >
+        <p className="mb-4 w-full rounded-lg border border-hairline bg-surface px-4 py-3 text-sm text-ink">
+          <strong>Demo:</strong> This experience uses sample data and simulated actions.
+        </p>
         <SandboxStage />
       </main>
     </div>

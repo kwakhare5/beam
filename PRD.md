@@ -1,5 +1,14 @@
 # PRD.md — Beam (Revamp)
 
+> **Status:** This is a product direction and historical target, not a verified feature inventory. The approved redesign requirements below are planned/in progress; existing behavior must be checked before implementation or release claims. They supersede conflicting flows below.
+
+## Approved redesign requirements (in progress)
+- Retain the existing light token palette, Inter and Plus Jakarta Sans; use orange with restraint and blue for functional emphasis ([DESIGN.md](DESIGN.md)).
+- Evaluate labelled navigation against the icon rail for discoverability, accessibility, and compactness. Remember the last selected view across launches; specify how contextual entry points and an unavailable or invalid saved view behave.
+- Clipboard and downloads monitoring must each require an explicit opt-in for every user, including existing users after upgrade. An unset choice must not start monitoring. Explain what each monitors and provide controls to change the choice.
+- Preserve existing history, downloads-related data, settings, and other user data during the transition. Disabling monitoring must not silently erase stored data; offer explicit privacy choices for retention, clearing, and clipboard exclusions as applicable, with confirmation before destructive actions.
+- Complete the documented features in dependency order and distinguish implemented, partial, and planned behavior using verification rather than assumptions. Website demos must label sample data and avoid presenting planned or simulated integrations as live.
+
 ## 1. Executive Summary
 Beam is a lightweight, light-mode Windows 11 floating utility pill and compact command panel that keeps `Alt+Space` global search & commands, calendar events, Spotify & universal media controls, a persistent file shelf, searchable clipboard history, and source-grouped downloads one shortcut or click away—with zero Beam backend servers.
 

@@ -1,5 +1,15 @@
 # DESIGN.md — Beam Design System & Taste
 
+> **Status:** The approved redesign direction below is planned, not completed. The remaining sections describe a prior design baseline and targets, not verified current behavior; where they conflict, this direction takes precedence.
+
+## Approved redesign direction (in progress)
+- Keep the existing light palette in `src/ui/styles/tokens.css`: paper/hover `#F5F5F7`, surface `#FFFFFF`, ink `#1D1D1F`, muted `#6E6E73`, hairline `#E5E5EA`, bevel `#D2D2D7`, cobalt `#0071E3`, orange `#FB7C01`, emerald `#10A760`, and gold `#E5A915`.
+- Keep Inter for UI and Plus Jakarta Sans for display. Use orange sparingly; reserve blue for functional emphasis such as links, focus, and actions. Do not introduce decorative color proliferation.
+- Evaluate labelled navigation against the current icon-rail proposal for clarity, space, and keyboard accessibility before selecting the layout. Preserve clear labels or accessible names and visible focus regardless of the outcome.
+- Design a remembered last view, with intentional contextual entry points and a clear fallback; the interaction and persistence are planned.
+- Design explicit opt-in controls for clipboard and downloads monitoring, including existing users, with understandable privacy options and no loss of previously stored data.
+- The website must distinguish sample data and demonstrations from live integrations; do not imply unfinished features work.
+
 ## 1. Visual Philosophy: 2-Surface Apple Minimal + Tactile Controls
 Beam is a light-mode Windows 11 floating utility and website built on **two surface colors** (`#FFFFFF` primary canvas, panel shell, rows, buttons, and active tabs; `#F5F5F7` secondary trays, rail, tab wells, and hover fills) with `#1D1D1F` near-black ink, `#E5E5EA` hairlines, `#D2D2D7` tactile bevels, and **clean hardware bevels** (no full-page paper grain noise). Website chrome stays monochrome + Apple Blue (`#0071E3`), while inside `<BeamShell />` restrained **semantic accents** (`Cobalt #0071E3`, `Orange #FB7C01`, `Emerald #10A760`, `Gold #E5A915`) signal active tools and live states without rainbow button clutter:
 - **View & Signal Accents (inside `<BeamShell />`):**
@@ -60,7 +70,7 @@ All buttons, inputs, and segmented chips use a 3-variant system with strictly ne
   - `8px` (`rounded-lg`): Inner trays, section cards, and group wells.
   - `6px` (`rounded-md`): Every panel button, input, segmented control, tab chip, and keycap (`28px` / `h-7` uniform height; `24px` / `h-6` inside `p-0.5` segmented trays). Website CTAs use `36px` (`h-9`) or `40px` (`h-10`) with `8px` (`rounded-lg`) radius.
   - `rounded-full`: **Strictly** the collapsed `BeamPill` and `4px–6px` status dots.
-- **Navigation:** `40px` (`w-10`) left vertical icon rail (`Today`, `Calendar`, `Files`, `Clipboard`, `Music`, bottom `Settings`) with status dots + top Search & `>` Command bar + Collapse button in the content header. Zero nested sub-tabs hiding Shelf vs Downloads.
+- **Prior navigation proposal (under evaluation):** `40px` (`w-10`) left vertical icon rail (`Today`, `Calendar`, `Files`, `Clipboard`, `Music`, bottom `Settings`) with top Search & `>` Command bar + Collapse button in the content header. Zero nested sub-tabs hiding Shelf vs Downloads.
 
 ---
 

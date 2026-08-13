@@ -1,6 +1,26 @@
 # TASKS.md — Ordered Build Plan & Tickets
 
-## Wave 1 — Design System, Core Engines & `<BeamShell />` Prototype (`site/` + `src/core/`) [Done]
+## Approved redesign — ordered work (planned / in progress)
+- [ ] `R1` Audit existing behavior and the historical tickets below; record which documented features are implemented, partial, or planned using evidence.
+- [ ] `R2` Evaluate labelled navigation versus the icon rail for discoverability, accessibility, and compactness; decide contextual-open precedence and fallback for remembered views.
+- [ ] `R3` Apply the approved light-token palette and Inter / Plus Jakarta Sans typography, with restrained orange and functional blue; implement the selected navigation and remembered last view.
+- [ ] `R4` Add independent explicit opt-ins for clipboard and downloads monitoring for new and existing users, defaulting unset choices off; preserve existing data and verify upgrades, restart, and consent changes. **Blocked:** the unintegrated attempt has consent-transition races; do not integrate it as-is.
+- [ ] `R5` Complete privacy controls for monitoring, retention, explicit confirmed clearing, and clipboard exclusions; verify disabling monitoring does not silently delete stored data.
+- [ ] `R6` Complete and verify remaining documented features in dependency order, updating their status based on evidence.
+- [ ] `R7` Update website copy and demos to identify sample data and simulated behavior, and verify claims against implemented functionality.
+- [ ] `R8` Run relevant automated and manual checks, including accessibility, data preservation, and website claims.
+
+## R4 — Consent recovery tickets (ordered)
+- [ ] `R4-1` Agree and implement the single-owner consent state model in [SPEC.md](SPEC.md), separating persisted user choice from confirmed monitor state; preserve existing data and default absent choices to off.
+- [ ] `R4-2` After R4-1, serialize consent and unrelated settings updates; prove delayed responses cannot restore an older consent choice.
+- [ ] `R4-3` After R4-1, gate clipboard reads at the native helper; confirm stop before reporting off, preserve revocation on failure, and suppress clipboard content copied during pause.
+- [ ] `R4-4` After R4-1, gate Downloads scans and queued metadata reads; confirm stop, recover from helper failures, and avoid permanently caching an incorrect Downloads path.
+- [ ] `R4-5` After R4-2–R4-4, implement understandable opt-in, stopping, active and failure states; reconcile monitors safely on startup and helper restart.
+- [ ] `R4-6` After R4-5, independently review and test upgrade, concurrency, timeout, restart and data preservation. Native clipboard end-to-end testing requires separate approval.
+
+## Historical tickets — statuses not independently verified
+
+## Wave 1 — Design System, Core Engines & `<BeamShell />` Prototype (`site/` + `src/core/`)
 - [x] `W1-1` Configure `site/` Next.js 16 static export, Tailwind CSS v4 tokens, and fonts (`Plus Jakarta Sans`, `Inter`).
 - [x] `W1-2` Implement pure TypeScript core engines (`calendar-logic`, `alert-queue`, `shelf-store`, `clipboard-store`, `downloads-grouping`, `formatters`) with `node --test`.
 - [x] `W1-R1` Lock revamped [DESIGN.md](DESIGN.md), [PRD.md](PRD.md), and [SPEC.md](SPEC.md): strict monochrome Hardware Paper, `580px`/`640px × 330px–370px` panel (`580px` default, `640px` Files), `40px` left rail, top Search/`>` overlay, and zero-friction flows.
@@ -11,7 +31,7 @@
 - [x] `W1-R6` Delete diverging `site/src/components/bento/` mocks and rebuild `/`, `/app`, `/about`, `/privacy`, and `/changelog` around the real `<BeamShell />` and plain-benefit copy.
 - [x] `W1-R7` Verify `node --test`, `npm --prefix site run build`, and visually inspect updated website and `/app` screenshots.
 
-## Wave 2 — Core Desktop Shell & Native Bridge [Done]
+## Wave 2 — Core Desktop Shell & Native Bridge
 - [x] `W2-1` Initialize root `package.json`, `tsconfig`, Vite main/preload/renderer configs, and `vitest` test harness.
 - [x] `W2-2` Scaffold `native/BeamBridge` (`.NET 10`) stdio JSON protocol + port `FullscreenWatcher` and monitor/taskbar geometry helpers.
 - [x] `W2-3` Implement Electron main window manager: bottom-center pill (`12px` above taskbar), drag + magnetic snap, fullscreen hide, tray menu, `Alt+Space` hotkey.
