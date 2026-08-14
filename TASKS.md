@@ -7,7 +7,7 @@
 - [ ] `R4` Add independent explicit opt-ins for clipboard and downloads monitoring for new and existing users, defaulting unset choices off; preserve existing data and verify upgrades, restart, and consent changes. **Blocked:** the unintegrated attempt has consent-transition races; do not integrate it as-is.
 - [ ] `R5` Complete privacy controls for monitoring, retention, explicit confirmed clearing, and clipboard exclusions; verify disabling monitoring does not silently delete stored data.
 - [ ] `R6` Complete and verify remaining documented features in dependency order, updating their status based on evidence.
-- [ ] `R7` Update website copy and demos to identify sample data and simulated behavior, and verify claims against implemented functionality.
+- [ ] `R7` Update website copy and demos to identify sample data and simulated behavior, and verify claims against implemented functionality. Mobile guided preview and privacy wording are in progress; live feature and release claims remain unverified.
 - [ ] `R8` Run relevant automated and manual checks, including accessibility, data preservation, and website claims.
 
 ## R4 — Consent recovery tickets (ordered)

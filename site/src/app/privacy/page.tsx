@@ -18,7 +18,8 @@ export default function PrivacyPage() {
       <main id="content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
         <h1 className="text-[32px] font-bold tracking-[-0.028em] sm:text-[36px]">How Beam protects your data</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
-          Everything you save, copy, or connect stays inside your Windows user folder on your PC.
+          Beam stores its history and account tokens locally. Connected services and optional travel
+          estimates send information to their respective providers.
         </p>
 
         <div className="card-paper mt-8 space-y-5 rounded-2xl p-6 text-[14.5px] leading-relaxed text-muted">
@@ -26,14 +27,15 @@ export default function PrivacyPage() {
             <h2 className="text-[16px] font-bold text-ink">Direct account sign-in</h2>
             <p className="mt-1">
               Google Calendar and Spotify connect straight from your computer in your browser.
-              Your sign-ins live in a local database locked by your Windows login.
+              Account tokens are encrypted using Windows protection before they are stored locally.
             </p>
           </div>
           <div>
             <h2 className="text-[16px] font-bold text-ink">Password manager protection</h2>
             <p className="mt-1">
-              Beam skips sensitive Windows copies, ignores 1Password, Bitwarden, and KeePassXC,
-              and lets you exclude any other app from clipboard history.
+              Beam filters copies marked as sensitive by Windows and includes a blocklist for
+              password managers. You can add apps to the blocklist; no filter can guarantee every
+              sensitive copy will be detected.
             </p>
           </div>
           <div>

@@ -131,7 +131,13 @@ export function FeaturesSection() {
           aria-labelledby={`site-tab-${activeFeatureView}`}
           className="mt-6 w-full"
         >
-          <div className="beam-scroll w-full overflow-x-auto md:overflow-visible">
+          <div className="rounded-xl border border-hairline bg-surface p-4 sm:hidden">
+            <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Feature preview</p>
+            <h3 className="mt-2 text-lg font-bold text-ink">{activeFeature.title}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted">{activeFeature.summary}</p>
+            <p className="mt-3 text-xs text-muted">Beam runs on Windows 11. Preview uses sample data.</p>
+          </div>
+          <div className="beam-scroll hidden w-full overflow-x-auto sm:block md:overflow-visible">
             <div className="mx-auto w-fit">
               <BeamShell
                 host={host}
@@ -147,7 +153,7 @@ export function FeaturesSection() {
         </div>
 
         {/* Interactive tactile keycap & command strip */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5">
+        <div className="mt-6 hidden flex-wrap items-center justify-center gap-1.5 sm:flex">
           {QUICK_COMMANDS.map((cmd) => (
             <button
               key={cmd.label}

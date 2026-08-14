@@ -72,8 +72,8 @@ export const PRIVACY_PROOFS: PrivacyProof[] = [
     body: 'Your file shelf, clipboard history, and saved events stay on your PC.',
   },
   {
-    title: 'Skips password managers',
-    body: 'Beam ignores 1Password, Bitwarden, KeePassXC, and sensitive Windows copies.',
+    title: 'Clipboard exclusions',
+    body: 'Beam filters listed password managers and Windows copies marked as sensitive.',
   },
 ];
 
@@ -84,11 +84,11 @@ export const TRUST_POINTS = [
   },
   {
     title: 'Encrypted on Windows',
-    body: 'Your logins and local database stay protected by Windows 11.',
+    body: 'Your account tokens are encrypted using Windows protection.',
   },
   {
-    title: 'Password safe',
-    body: 'Beam skips password managers and lets you exclude extra apps.',
+    title: 'Clipboard controls',
+    body: 'Beam filters known password managers and lets you exclude extra apps.',
   },
   {
     title: 'Stays tucked away',
@@ -115,7 +115,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Do I need Spotify Premium?',
-    a: 'Play, pause, skip, and seek work on any Windows audio app for free. Searching and starting tracks in Spotify needs Spotify Premium.',
+    a: 'Beam can control compatible Windows media sessions without Spotify. Searching and starting tracks in Spotify needs Spotify Premium.',
   },
 ];
 
