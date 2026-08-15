@@ -198,6 +198,7 @@ export function BeamShell({
             downloads={ctrl.downloads}
             selectedRowIndex={ctrl.selectedRowIndex}
             supportsFilePicker={host.capabilities.supportsFilePicker}
+            simulatedActions={Boolean(host.capabilities.simulatedActions)}
             hasNativeDrag={host.capabilities.hasNativeDrag}
             onAddFiles={(files) => void ctrl.addFilesToShelf(files, false)}
             onPickFiles={() => void ctrl.pickFilesForShelf()}

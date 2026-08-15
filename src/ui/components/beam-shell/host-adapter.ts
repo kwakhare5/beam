@@ -14,6 +14,7 @@ import type {
 import type { BeamView, ShellBoundsSnapshot, ShellStateSnapshot } from './types';
 
 export interface BeamHostCapabilities {
+  simulatedActions?: boolean;
   frameless: boolean;
   bindGlobalHotkeys: boolean;
   collapseOnOutsideClick: boolean;

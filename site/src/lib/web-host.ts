@@ -20,7 +20,6 @@ import {
 } from '@core/index.ts';
 import type { BeamHostAdapter } from '@ui/components/beam-shell/host-adapter';
 import type { BeamView, ShellStateSnapshot } from '@ui/components/beam-shell/types';
-import { copyToClipboard } from '@ui/lib/clipboard-browser';
 import {
   buildDemoAlerts,
   buildDemoCalendarEvents,
@@ -129,6 +128,7 @@ export function createWebDemoHostAdapter(options: {
 
   const host: BeamHostAdapter = {
     capabilities: {
+      simulatedActions: true,
       frameless: false,
       bindGlobalHotkeys: options.bindGlobalHotkeys ?? true,
       collapseOnOutsideClick: options.collapseOnOutsideClick ?? true,
@@ -216,10 +216,7 @@ export function createWebDemoHostAdapter(options: {
 
     alerts: {
       list: async () => [...alerts],
-      join: async (alert) => {
-        if (alert.joinUrl && typeof window !== 'undefined') {
-          window.open(alert.joinUrl, '_blank', 'noopener,noreferrer');
-        }
+      join: async () => {
         alerts = dismissActiveAlert(alerts, Date.now());
         emitAlerts();
         return [...alerts];
@@ -373,7 +370,6 @@ export function createWebDemoHostAdapter(options: {
       },
       copyAllShelf: async () => {
         const payload = formatCopyAllPayload(shelfItems);
-        if (payload.count > 0) copyToClipboard(payload.paths);
         return { ok: payload.count > 0, count: payload.count };
       },
       startShelfDrag: () => {},
@@ -402,10 +398,7 @@ export function createWebDemoHostAdapter(options: {
       },
       openPath: async () => true,
       revealPath: async () => true,
-      copyPath: async (text) => {
-        copyToClipboard(text);
-        return true;
-      },
+      copyPath: async () => true,
       onShelfChange: (fn) => {
         shelfListeners.add(fn);
         return () => shelfListeners.delete(fn);
@@ -424,14 +417,8 @@ export function createWebDemoHostAdapter(options: {
         emitClip();
         return [];
       },
-      copyItem: async (item) => {
-        copyToClipboard(item.content);
-        return true;
-      },
-      pasteItem: async (item) => {
-        copyToClipboard(item.content);
-        return true;
-      },
+      copyItem: async () => true,
+      pasteItem: async () => true,
       onChange: (fn) => {
         clipListeners.add(fn);
         return () => clipListeners.delete(fn);
@@ -439,16 +426,8 @@ export function createWebDemoHostAdapter(options: {
     },
 
     app: {
-      openExternal: async (url) => {
-        if (typeof window !== 'undefined') {
-          window.open(url, '_blank', 'noopener,noreferrer');
-        }
-        return true;
-      },
-      copyText: async (text) => {
-        copyToClipboard(text);
-        return true;
-      },
+      openExternal: async () => true,
+      copyText: async () => true,
     },
   };
 

@@ -12,6 +12,6 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/main/**/__tests__/**/*.test.ts', 'src/shared/**/__tests__/**/*.test.ts'],
+    include: ['src/main/**/__tests__/**/*.test.ts', 'src/shared/**/__tests__/**/*.test.ts', 'site/src/**/__tests__/**/*.test.ts'],
   },
 });

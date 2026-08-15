@@ -28,6 +28,7 @@ export function ShelfPane({
   downloads,
   selectedRowIndex,
   supportsFilePicker,
+  simulatedActions,
   hasNativeDrag,
   onAddFiles,
   onPickFiles,
@@ -43,6 +44,7 @@ export function ShelfPane({
   downloads: DownloadItem[];
   selectedRowIndex: number;
   supportsFilePicker: boolean;
+  simulatedActions: boolean;
   hasNativeDrag: boolean;
   onAddFiles: (files: FileList) => void;
   onPickFiles: () => void;
@@ -196,7 +198,7 @@ export function ShelfPane({
               {copiedAll ? (
                 <>
                   <Check className="h-3 w-3" strokeWidth={2.25} />
-                  Copied
+                  {simulatedActions ? 'Demo: Copied' : 'Copied'}
                 </>
               ) : (
                 <>

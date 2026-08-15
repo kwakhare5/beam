@@ -80,9 +80,9 @@ export function useBeamShellController({
   }, []);
 
   const flashPill = useCallback((message: string) => {
-    setFlashMessage(message);
+    setFlashMessage(host.capabilities.simulatedActions ? `Demo: ${message}` : message);
     setAutoFaded(false);
-  }, []);
+  }, [host]);
 
   useEffect(() => {
     if (!flashMessage) return;

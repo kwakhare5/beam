@@ -12,6 +12,7 @@ export function FilesView({
   downloads,
   selectedRowIndex,
   supportsFilePicker,
+  simulatedActions,
   hasNativeDrag,
   onAddFiles,
   onPickFiles,
@@ -30,6 +31,7 @@ export function FilesView({
   downloads: DownloadItem[];
   selectedRowIndex: number;
   supportsFilePicker: boolean;
+  simulatedActions: boolean;
   hasNativeDrag: boolean;
   onAddFiles: (files: FileList) => void;
   onPickFiles: () => void;
@@ -67,6 +69,7 @@ export function FilesView({
         downloads={downloads}
         selectedRowIndex={selectedRowIndex}
         supportsFilePicker={supportsFilePicker}
+        simulatedActions={simulatedActions}
         hasNativeDrag={hasNativeDrag}
         onAddFiles={onAddFiles}
         onPickFiles={onPickFiles}
