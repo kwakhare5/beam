@@ -14,7 +14,7 @@ export function DownloadSection() {
         </h2>
 
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">
-          Free for Windows 11, with your data kept on your PC.
+          Available for Windows 11. Beam stores its local history on your PC.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

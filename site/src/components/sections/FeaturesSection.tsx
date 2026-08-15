@@ -81,7 +81,7 @@ export function FeaturesSection() {
             Five everyday tools. <span className="text-muted">In one bar.</span>
           </h2>
           <p className="mt-2.5 text-[15px] leading-relaxed text-muted">
-            Pick a view below, or click any shortcut chip to jump inside the bar.
+            Explore each view with sample data. This preview simulates actions and may differ from the current release.
           </p>
         </div>
 

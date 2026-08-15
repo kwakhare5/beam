@@ -67,7 +67,7 @@ export function HeroStage() {
             })}
           </div>
           <span className="text-[11.5px] text-muted">
-            Click a state above, or click the pill to open Beam
+            Simulated preview with sample data. Click a state above or the pill to explore.
           </span>
         </div>
 

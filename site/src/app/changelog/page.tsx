@@ -13,12 +13,11 @@ export const metadata = {
 const RELEASES = [
   {
     version: 'v0.1.0',
-    date: 'December 2026',
-    title: 'First release for Windows 11',
+    date: 'December 18, 2026',
+    title: 'Initial Windows release',
     items: [
-      'Floating pill above the taskbar with drag-to-dock snapping, fullscreen auto-hide, and Alt+Space global shortcut.',
-      'Today & Timer, multi-account Google Calendar with Time-to-Leave alerts, Files Shelf & Downloads grouping, Clipboard History, and Windows/Spotify Music.',
-      'Local SQLite storage with Windows-encrypted sign-ins, password manager exclusion, and automatic GitHub Releases updates.',
+      'The Windows installer and release notes are available on GitHub.',
+      'The website preview may include features that differ from the released version.',
     ],
   },
 ];

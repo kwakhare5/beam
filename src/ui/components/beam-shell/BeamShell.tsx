@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { BeamHeader } from './BeamHeader';
 import { BeamPill } from './BeamPill';
 import { BeamRail } from './BeamRail';
@@ -63,6 +63,7 @@ export function BeamShell({
   stageOverlay,
 }: BeamShellProps) {
   const shellRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const pillWrapRef = useRef<HTMLDivElement>(null);
 
@@ -85,7 +86,7 @@ export function BeamShell({
   }, [frameless, ctrl.panelOpen]);
 
   const showCommandOverlay = ctrl.commandOpen || ctrl.searchQuery.trim().length > 0;
-  const panelWidth = ctrl.activeView === 'files' ? 576 : 540;
+  const panelWidth = ctrl.activeView === 'files' ? 648 : 612;
 
   useEffect(() => {
     if (!frameless) return;
@@ -285,7 +286,7 @@ export function BeamShell({
         ref={panelRef}
         onMouseMove={ctrl.clearKeyboardNav}
         style={{ width: panelWidth }}
-        className={`panel panel-paper-shell beam-panel-enter mx-auto flex h-[346px] min-h-[310px] max-h-[366px] min-w-[480px] max-w-[580px] shrink-0 overflow-hidden rounded-xl text-ink ${
+        className={`panel panel-paper-shell beam-panel-enter mx-auto flex h-[346px] min-h-[310px] max-h-[366px] min-w-[480px] max-w-[660px] shrink-0 overflow-hidden rounded-xl text-ink ${
           frameless ? '' : 'transition-[width] duration-150'
         }`}
       >
@@ -294,6 +295,7 @@ export function BeamShell({
           onNavigate={ctrl.navigateView}
           onCollapse={() => ctrl.setPanelOpen(false)}
           onDropDownloadOnFiles={(id) => void ctrl.addDownloadToShelfById(id)}
+          panelId={panelId}
         />
 
         <div className="flex min-w-0 flex-1 flex-col gap-2 overflow-hidden p-2.5">
@@ -309,7 +311,12 @@ export function BeamShell({
             onCollapse={() => ctrl.setPanelOpen(false)}
           />
 
-          <div className="flex min-h-0 flex-auto flex-col overflow-hidden">
+          <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={`${panelId}-tab-${ctrl.activeView}`}
+            className="flex min-h-0 flex-auto flex-col overflow-hidden"
+          >
             {showCommandOverlay ? (
               <GlobalSearchResults
                 searchQuery={ctrl.searchQuery}

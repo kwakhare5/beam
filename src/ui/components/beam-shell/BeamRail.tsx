@@ -40,26 +40,42 @@ const RAIL_PRIMARY_VIEWS: RailViewMeta[] = [
   { id: 'music', label: 'Music', shortcut: 'Ctrl+5', icon: Music2 },
 ];
 
-/** 40px left vertical navigation rail inside the layered-white panel. */
 export function BeamRail({
   activeView,
   onNavigate,
   onCollapse,
   onDropDownloadOnFiles,
+  panelId,
 }: {
   activeView: BeamView;
   onNavigate: (view: BeamView) => void;
   onCollapse: () => void;
   onDropDownloadOnFiles?: (dlId: string) => void;
+  panelId: string;
 }) {
   const [filesDragOver, setFilesDragOver] = useState(false);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    const views: BeamView[] = [...RAIL_PRIMARY_VIEWS.map((view) => view.id), 'settings'];
+    const current = views.indexOf(activeView);
+    let next: number;
+    if (event.key === 'ArrowDown') next = (current + 1) % views.length;
+    else if (event.key === 'ArrowUp') next = (current - 1 + views.length) % views.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = views.length - 1;
+    else return;
+    event.preventDefault();
+    const view = views[next]!;
+    onNavigate(view);
+    event.currentTarget.querySelector<HTMLButtonElement>(`[data-view="${view}"]`)?.focus();
+  };
 
   return (
     <aside
       aria-label="Beam navigation"
-      className="flex w-10 shrink-0 flex-col items-center justify-between border-r border-hairline bg-paper py-2"
+      className="flex w-28 shrink-0 flex-col border-r border-hairline bg-paper px-2 py-2"
     >
-      <div className="flex flex-1 flex-col items-center gap-1.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5">
         <button
           type="button"
           onClick={() => {
@@ -71,18 +87,20 @@ export function BeamRail({
           }}
           title={activeView === 'today' ? 'Collapse (Esc)' : 'Today (Ctrl+1)'}
           aria-label={activeView === 'today' ? 'Collapse Beam' : 'Return to Today'}
-          className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-hover"
+          className="flex h-8 items-center gap-2 rounded-md px-2 text-xs font-bold text-ink transition-colors hover:bg-hover"
         >
           <StarLogo size={18} />
+          <span>beam</span>
         </button>
 
-        <div className="h-px w-5 bg-hairline" />
+        <div className="h-px w-full bg-hairline" />
 
         <nav
           role="tablist"
           aria-orientation="vertical"
           aria-label="Beam views"
-          className="flex flex-1 flex-col items-center gap-1.5"
+          onKeyDown={handleKeyDown}
+          className="flex flex-1 flex-col gap-1"
         >
           {RAIL_PRIMARY_VIEWS.map((view) => {
             const Icon = view.icon;
@@ -92,11 +110,14 @@ export function BeamRail({
             return (
               <button
                 key={view.id}
-                id={`tab-${view.id}`}
+                id={`${panelId}-tab-${view.id}`}
+                data-view={view.id}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                aria-controls={panelId}
                 aria-label={view.label}
+                tabIndex={isActive ? 0 : -1}
                 title={`${view.label} (${view.shortcut})`}
                 onClick={() => onNavigate(view.id)}
                 onDragOver={
@@ -118,7 +139,7 @@ export function BeamRail({
                       }
                     : undefined
                 }
-                className={`relative flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
+                className={`relative flex h-8 items-center gap-2 rounded-md border px-2 text-xs font-medium transition-colors ${
                   isFilesTarget && filesDragOver
                     ? 'border-gold bg-gold/15 text-ink'
                     : isActive
@@ -134,19 +155,23 @@ export function BeamRail({
                   }`}
                   strokeWidth={1.75}
                 />
+                <span>{view.label}</span>
               </button>
             );
           })}
 
           <button
-            id="tab-settings"
+            id={`${panelId}-tab-settings`}
+            data-view="settings"
             type="button"
             role="tab"
             aria-selected={activeView === 'settings'}
+            aria-controls={panelId}
             aria-label="Settings"
+            tabIndex={activeView === 'settings' ? 0 : -1}
             title="Settings (Ctrl+,)"
             onClick={() => onNavigate('settings')}
-            className={`mt-auto flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
+            className={`mt-auto flex h-8 items-center gap-2 rounded-md border px-2 text-xs font-medium transition-colors ${
               activeView === 'settings'
                 ? 'tab-tactile-active text-ink'
                 : 'border-transparent text-muted hover:bg-hover hover:text-ink'
@@ -158,6 +183,7 @@ export function BeamRail({
               }`}
               strokeWidth={1.75}
             />
+            <span>Settings</span>
           </button>
         </nav>
       </div>

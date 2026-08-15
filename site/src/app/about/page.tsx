@@ -20,7 +20,7 @@ export default function AboutPage() {
         <StarLogo size={48} />
         <h1 className="mt-5 text-[32px] font-bold tracking-[-0.028em] sm:text-[36px]">About Beam</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
-          An open-source Windows 11 bar for your calendar, music, files, and clipboard.
+          A Windows 11 bar for your calendar, music, files, and clipboard, with source on GitHub.
         </p>
 
         <div className="card-paper mt-8 grid grid-cols-1 gap-5 rounded-2xl p-6 sm:grid-cols-2">
