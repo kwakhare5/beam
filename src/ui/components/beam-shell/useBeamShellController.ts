@@ -245,15 +245,16 @@ export function useBeamShellController({
     syncNow: syncCalendarNow,
   } = useCalendarState(host, nowMs, flashPill);
 
+  const hasActiveAlert = Boolean(activeAlert);
   useEffect(() => {
     if (panelOpen) {
       setNowMs(Date.now());
     }
-    const intervalMs = timer.running || Boolean(activeAlert) ? 1000 : panelOpen ? 30_000 : 0;
+    const intervalMs = timer.running || hasActiveAlert ? 1000 : panelOpen ? 30_000 : 0;
     if (intervalMs === 0) return;
     const id = window.setInterval(() => setNowMs(Date.now()), intervalMs);
     return () => window.clearInterval(id);
-  }, [panelOpen, timer.running, activeAlert]);
+  }, [panelOpen, timer.running, hasActiveAlert]);
 
   const validShelfCount = shelfItems.filter((item) => !item.missing).length;
   const pillMode: PillMode = activeAlert
