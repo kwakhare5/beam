@@ -1,19 +1,32 @@
 # TASKS.md — Ordered Build Plan & Tickets
 
-## Approved redesign — ordered work (planned / in progress)
-- [ ] `R1` Audit existing behavior; record which documented features are implemented, partial, or planned using evidence.
-- [ ] `R2` Evaluate labelled navigation versus the icon rail for discoverability, accessibility, and compactness; decide contextual-open precedence and fallback for remembered views. A labeled rail is implemented in the shared shell and browser-tested; Windows sizing and remembered-view behavior remain unverified.
-- [ ] `R3` Apply the approved light-token palette and Inter / Plus Jakarta Sans typography, with restrained orange and functional blue; implement the selected navigation and remembered last view.
-- [ ] `R4` Add independent explicit opt-ins for clipboard and downloads monitoring for new and existing users, defaulting unset choices off; preserve existing data and verify upgrades, restart, and consent changes. **Blocked:** the unintegrated attempt has consent-transition races; do not integrate it as-is.
-- [ ] `R5` Complete privacy controls for monitoring, retention, explicit confirmed clearing, and clipboard exclusions; verify disabling monitoring does not silently delete stored data.
-- [ ] `R6` Complete and verify the features in [PRD.md](PRD.md) in dependency order, updating their status based on evidence.
-- [ ] `R7` Update website copy and demos to identify sample data and simulated behavior, and verify claims against implemented functionality. Mobile guided preview and privacy wording are in progress. GitHub release v0.1.0 and its installer were verified; live integrations and installed-release behavior remain unverified.
-- [ ] `R8` Run relevant automated and manual checks, including accessibility, data preservation, and website claims.
+## Approved work — in order
+- [ ] `R1` Reconcile uncommitted work; resolve remaining shortcut navigation findings and verify restart and data preservation. Sample checks pass for idle-pill startup, search preserving the open view, and Settings dismissing search. Native startup search loss and stale bounds overwriting a newer view remain reproduced and unfixed; Windows restart and data preservation remain unverified.
+- [ ] `R2` Complete the feature inventory and cleanup audit. Static checks found no confirmed obsolete whole files; two approved unused prepared statements were removed. Present further deletion candidates before removing them.
+- [x] `R3` Show a clickable visual direction using sample data: app shell, representative screens, website landing page and mobile layout.
+- [ ] `R4` Redesign the app foundation: pill, panel, navigation, search and shared controls, preserving behavior and data. Shell styling started; Windows fit remains unverified.
+## App screens — cover applicable normal, empty, loading, offline and error states; run relevant checks for each
+- [ ] `R5-1` Today and timer. Active meeting, music or alert now has the main area, with timer controls at the side and quick actions below. The meeting-alert update loop was reproduced and fixed; sample repro passes. Offline and real Windows behavior remain unverified.
+- [ ] `R5-2` Calendar. Next-event and agenda styling updated; normal sample layout inspected, other states unverified.
+- [ ] `R5-3` Files, Shelf and Downloads. Guidance updated; normal sample layout inspected, behavior unverified.
+- [ ] `R5-4` Clipboard. Paste/Copy controls and guidance updated; normal sample layout inspected, behavior unverified.
+- [ ] `R5-5` Music. Session and optional-connection labels updated, including the Premium requirement in the empty state; normal sample layout inspected, other states unverified.
+- [ ] `R5-6` Settings. Labels and monitoring explanation updated; normal sample layout inspected, behavior unverified.
 
-## R4 — Consent recovery tickets (ordered)
-- [ ] `R4-1` Agree and implement the single-owner consent state model in [SPEC.md](SPEC.md), separating persisted user choice from confirmed monitor state; preserve existing data and default absent choices to off.
-- [ ] `R4-2` After R4-1, serialize consent and unrelated settings updates; prove delayed responses cannot restore an older consent choice.
-- [ ] `R4-3` After R4-1, gate clipboard reads at the native helper; confirm stop before reporting off, preserve revocation on failure, and suppress clipboard content copied during pause.
-- [ ] `R4-4` After R4-1, gate Downloads scans and queued metadata reads; confirm stop, recover from helper failures, and avoid permanently caching an incorrect Downloads path.
-- [ ] `R4-5` After R4-2–R4-4, implement understandable opt-in, stopping, active and failure states; reconcile monitors safely on startup and helper restart.
-- [ ] `R4-6` After R4-5, independently review and test upgrade, concurrency, timeout, restart and data preservation. Native clipboard end-to-end testing requires separate approval.
+## Website — verify sample-data and simulated-action labels where applicable
+- [ ] `R6-1` Landing page. Hero and mobile sample preview updated; 390px page overflow check passed. Intermediate-width hero and claims need further verification.
+- [ ] `R6-2` Demo and mobile guided preview. Sample-data labels, mobile controls and example cards added; responsive keyboard and width repros pass, and demo copy/open actions no longer access browser APIs. Visual layout and action review remain open.
+- [ ] `R6-3` About. Visual refresh started; mobile layout needs verification.
+- [ ] `R6-4` Privacy. Visual refresh started and website analytics disclosed; 390px page overflow check passed, other layout and claims need verification.
+- [ ] `R6-5` Changelog. Visual refresh started; mobile layout and claims need verification.
+
+## Integrated verification — record anything not verified
+- [ ] `R7-1` App and website builds, tests and review. Typecheck, 40 tests, both builds and diff check passed for the local working tree; review findings remain open.
+- [ ] `R7-2` Windows behavior and restart.
+- [ ] `R7-3` Keyboard focus, scaling, smaller displays and reduced motion.
+- [ ] `R7-4` Data preservation.
+- [ ] `R7-5` Website claims. Removed an unverified perpetual-pricing claim; release availability and remaining claims still need checking.
+
+## Feature improvement
+- [ ] `R8` Audit each documented feature as working, partial or planned, including monitoring, privacy, calendar, search, files, clipboard, music and timers. Known gap: clearing clipboard history currently removes pinned clips despite the PRD's preserve-by-default requirement. Review also flagged a possible clipboard Enter double-action; the first sample-data reproduction did not reproduce it.
+- [ ] `R9` Propose ordered feature and UX improvements from the audit; implement the approved scope and verify installed-release behavior, integrations and website claims where permitted.

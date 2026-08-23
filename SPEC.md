@@ -2,17 +2,9 @@
 
 Requirements here are planned or in progress, not a claim of completed behavior. Beam uses Electron, a React renderer, a typed preload bridge, a Windows native helper and a shared website UI. Google, Spotify and optional routing connect to external providers; Windows protects locally stored account tokens.
 ## Approved redesign specification (in progress)
+- Audit and redesign the app and website UI first, then audit feature status and propose ordered product and UX improvement tickets for approval.
 - Use the existing `src/ui/styles/tokens.css` light tokens and the Inter / Plus Jakarta Sans type pairing. Orange is restrained; cobalt blue is functional emphasis, including focus and links.
 - Validate the labeled navigation for compactness, discoverability, accessible names, keyboard access and focus. Persist the last selected view across launches, use Today as fallback, and prioritize contextual pill opens.
-- Treat clipboard monitoring and downloads monitoring as independent, explicit opt-ins. For new and existing users, an absent or unknown consent choice means off; do not infer consent from prior monitoring. Gate watcher startup and restart on the corresponding persisted choice, and allow changing it in privacy settings.
-- Upgrade without deleting or overwriting existing user data. Turning a monitor off stops future collection without silently clearing stored data. Provide understandable retention and explicit, confirmed clearing controls, plus clipboard exclusion options; verify upgrade, restart, and consent transitions against preserved data.
+- Start clipboard and Downloads monitoring automatically, including after helper restart, without consent settings or monitoring switches.
+- Upgrade without deleting or overwriting existing user data. Keep clipboard exclusions and explicit, confirmed clearing controls; verify startup and restart against preserved data.
 - Audit documented functionality against the implementation, then complete and verify remaining work. Website demonstrations must identify sample data and simulated behavior, and must not claim unverified integrations are live.
-
-### Monitoring consent recovery plan (proposed, not implemented)
-- **Architecture choice:** A main-process coordinator owns consent and helper reconciliation. A renderer-only queue cannot control helper lifecycle, while filtering events only in Electron would still let the native helper read clipboard data. Restarting the helper on every toggle is a fallback, not the normal path.
-- **State:** Persist the user's desired choice independently for each monitor; track confirmed runtime state separately as unknown, disabled or enabled, tied to the current helper instance. A restart invalidates prior confirmation.
-- **Ordering:** Serialize changes in the coordinator, with a revision for each intent. Reconcile the latest desired value after each response; stale acknowledgments and unrelated settings edits must never restore an older consent choice. Close the Electron capture gate as soon as revocation is requested.
-- **Failure:** Persist revocation without rollback. If native stop cannot be confirmed, show stopping or error rather than off; attempt to terminate the helper and only report it stopped after confirmation. Never silently re-enable on restart.
-- On startup, reconnect, or helper restart, begin with native monitoring disabled and reconcile against the persisted choice. An unrelated settings edit must not change consent. Resume must not capture a clipboard value copied while paused.
-- Drain or cancel queued Downloads metadata work before reporting stopped. Resolve the Windows Downloads location again after helper failure instead of permanently caching a fallback; report a monitor that cannot start rather than showing it as active.
-- Verify consent transitions through the agreed service and IPC interfaces, including delayed or failed acknowledgments, concurrent settings edits, restart, legacy settings, preservation of existing data, and queued work. Native clipboard end-to-end testing requires separate permission before touching the user's clipboard.
