@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { Bell, Clock, Layers, Music2, Sparkles } from 'lucide-react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
 import { Windows11Mark } from '@ui/components/icons';
@@ -38,7 +39,17 @@ export function HeroStage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <div className="studio-halo rounded-2xl border border-hairline bg-surface px-4 pb-0 pt-7 shadow-[0_12px_36px_-18px_rgba(29,29,31,0.08)] sm:px-8 sm:pt-9">
+      <div className="rounded-2xl border border-hairline bg-paper p-5 lg:hidden">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-cobalt">A look inside · Sample data</p>
+        <div className="mt-3 rounded-xl border border-hairline bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Up next · Calendar</p>
+          <p className="mt-1 font-semibold text-ink">Project catch-up</p>
+          <p className="mt-1 text-xs text-muted">2:30 PM · Sample meeting</p>
+        </div>
+        <p className="mt-3 text-sm leading-relaxed text-muted">Explore Beam's views in the sample preview.</p>
+        <Link href="/app" className="btn-hairline mt-3 inline-flex h-9 items-center rounded-lg px-3.5 text-sm font-semibold">Explore the demo</Link>
+      </div>
+      <div className="studio-halo hidden rounded-2xl border border-hairline bg-surface px-4 pb-0 pt-7 shadow-[0_12px_36px_-18px_rgba(29,29,31,0.08)] lg:block sm:px-8 sm:pt-9">
         <div className="mb-5 flex flex-col items-center gap-2">
           <div
             role="group"
