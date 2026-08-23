@@ -95,7 +95,8 @@ export function MusicView({
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
       {media.hasActiveMedia && current ? (
-        <SurfaceList className="shrink-0">
+        <SurfaceList className="shrink-0 overflow-hidden">
+          <div className="border-b border-hairline bg-paper px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
           <RowItem
             leading={
               <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-md border border-hairline bg-paper">
@@ -187,7 +188,8 @@ export function MusicView({
           {!media.spotifyConnected && totalRows > 0 && (
             <RowItem
               leading={<SpotifyMark size={16} />}
-              primary="Connect Spotify for playlists and playback"
+              primary="Spotify playlists"
+              secondary="Optional · Spotify Premium needed to start tracks"
               actions={
                 <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectSpotify}>
                   Connect Spotify
@@ -205,7 +207,7 @@ export function MusicView({
               </div>
             }
             primary="Nothing playing"
-            secondary="Play music in Spotify, your browser, or any Windows app"
+            secondary="Play music in a compatible Windows media app"
             actions={
               media.tracks.length > 0 ? (
                 <Button
@@ -224,7 +226,8 @@ export function MusicView({
           {!media.spotifyConnected && (
             <RowItem
               leading={<SpotifyMark size={16} />}
-              primary="Connect Spotify for playlists and playback"
+              primary="Spotify playlists"
+              secondary="Optional · Spotify Premium needed to start tracks"
               actions={
                 <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectSpotify}>
                   Connect Spotify
@@ -248,6 +251,7 @@ export function MusicView({
           ) : (
             <span className="text-[12px] font-semibold text-ink">Tracks</span>
           )}
+          <span className="text-[11px] tabular-nums text-muted">{totalRows} {totalRows === 1 ? 'item' : 'items'}</span>
         </div>
       )}
 
@@ -267,7 +271,7 @@ export function MusicView({
               ? 'Your Spotify playlists appear here once loaded.'
               : media.spotifyConnected
                 ? 'Use Search above or start playback in Spotify.'
-                : 'Start playback in any app or connect Spotify.'
+                : 'Start playback in a compatible app, or connect Spotify. Starting Spotify tracks requires Premium.'
           }
           action={
             isPlaylistFilter ? (
