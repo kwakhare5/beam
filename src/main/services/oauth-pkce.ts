@@ -12,11 +12,6 @@ export function createPkcePair(): { verifier: string; challenge: string; state: 
   return { verifier, challenge, state };
 }
 
-export interface LoopbackAuthCodeResult {
-  code: string;
-  redirectUri: string;
-}
-
 const SUCCESS_HTML = `<!doctype html>
 <html><head><meta charset="utf-8"><title>Beam Sign-In</title>
 <style>body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f7;color:#1d1d1f;display:grid;place-items:center;height:100vh;margin:0}
@@ -211,6 +206,13 @@ export interface StoredOAuthTokens {
   expiresAtMs: number;
 }
 
+export class OAuthGrantRejectedError extends Error {
+  constructor() {
+    super("Sign-in didn't finish");
+    this.name = 'OAuthGrantRejectedError';
+  }
+}
+
 /** Converts an OAuth/network error into a brief user-facing message. */
 export function toOAuthErrorMessage(error: unknown, fallback: string): string {
   const msg = error instanceof Error ? error.message.trim() : '';
@@ -228,6 +230,10 @@ export async function exchangeTokenForm(
     body,
   });
   if (!resp.ok) {
+    const body: unknown = await resp.json().catch(() => null);
+    if (resp.status === 400 && typeof body === 'object' && body !== null && 'error' in body && body.error === 'invalid_grant') {
+      throw new OAuthGrantRejectedError();
+    }
     throw new Error("Sign-in didn't finish");
   }
   const data = (await resp.json()) as {

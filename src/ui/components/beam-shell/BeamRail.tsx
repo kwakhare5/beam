@@ -12,7 +12,7 @@ import {
 import { StarLogo } from '@ui/components/brand';
 import type { BeamView } from './types';
 
-export const DOWNLOAD_DRAG_MIME = 'application/x-beam-download-id';
+import { DOWNLOAD_DRAG_MIME } from './types';
 
 export type PrimaryBeamView = Exclude<BeamView, 'settings'>;
 
@@ -21,14 +21,16 @@ interface RailViewMeta {
   label: string;
   shortcut: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  accent: string;
+  active: string;
 }
 
 const RAIL_PRIMARY_VIEWS: RailViewMeta[] = [
-  { id: 'today', label: 'Today', shortcut: 'Ctrl+1', icon: LayoutGrid },
-  { id: 'calendar', label: 'Calendar', shortcut: 'Ctrl+2', icon: Calendar },
-  { id: 'files', label: 'Files', shortcut: 'Ctrl+3', icon: Layers },
-  { id: 'clipboard', label: 'Clipboard', shortcut: 'Ctrl+4', icon: Clipboard },
-  { id: 'music', label: 'Music', shortcut: 'Ctrl+5', icon: Music2 },
+  { id: 'today', label: 'Today', shortcut: 'Ctrl+1', icon: LayoutGrid, accent: 'text-feature-today', active: 'bg-feature-today-bg text-feature-today' },
+  { id: 'calendar', label: 'Calendar', shortcut: 'Ctrl+2', icon: Calendar, accent: 'text-feature-calendar', active: 'bg-feature-calendar-bg text-feature-calendar' },
+  { id: 'files', label: 'Files', shortcut: 'Ctrl+3', icon: Layers, accent: 'text-feature-files', active: 'bg-feature-files-bg text-feature-files' },
+  { id: 'clipboard', label: 'Clipboard', shortcut: 'Ctrl+4', icon: Clipboard, accent: 'text-feature-clipboard', active: 'bg-feature-clipboard-bg text-feature-clipboard' },
+  { id: 'music', label: 'Music', shortcut: 'Ctrl+5', icon: Music2, accent: 'text-feature-music', active: 'bg-feature-music-bg text-feature-music' },
 ];
 
 export function BeamRail({
@@ -78,7 +80,7 @@ export function BeamRail({
           }}
           title={activeView === 'today' ? 'Collapse (Esc)' : 'Today (Ctrl+1)'}
           aria-label={activeView === 'today' ? 'Collapse Beam' : 'Return to Today'}
-          className="flex h-9 items-center gap-2 rounded-lg px-2 font-[family-name:var(--font-display)] text-[13px] font-bold text-ink transition-colors hover:bg-hover"
+          className="flex h-9 items-center gap-2 rounded-lg px-2 font-[family-name:var(--font-display)] text-[14px] font-extrabold tracking-tight text-ink transition-colors hover:bg-hover"
         >
           <StarLogo size={18} />
           <span>beam</span>
@@ -130,20 +132,16 @@ export function BeamRail({
                       }
                     : undefined
                 }
-                className={`relative flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors ${
+                className={`relative flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors motion-reduce:transition-none ${
                   isFilesTarget && filesDragOver
                     ? 'border-gold bg-gold/15 text-ink'
                     : isActive
-                      ? 'tab-tactile-active text-ink'
+                      ? `border-transparent font-semibold ${view.active}`
                       : 'border-transparent text-muted hover:bg-hover hover:text-ink'
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 ${
-                    isActive && !(isFilesTarget && filesDragOver)
-                      ? 'text-cobalt'
-                      : ''
-                  }`}
+                  className={`h-4 w-4 ${isActive ? view.accent : 'text-muted'}`}
                   strokeWidth={1.75}
                 />
                 <span>{view.label}</span>
@@ -162,9 +160,9 @@ export function BeamRail({
             tabIndex={activeView === 'settings' ? 0 : -1}
             title="Settings (Ctrl+,)"
             onClick={() => onNavigate('settings')}
-            className={`mt-auto flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors ${
+            className={`mt-auto flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors motion-reduce:transition-none ${
               activeView === 'settings'
-                ? 'tab-tactile-active text-ink'
+                ? 'border-cobalt/15 bg-surface font-semibold text-ink shadow-sm'
                 : 'border-transparent text-muted hover:bg-hover hover:text-ink'
             }`}
           >

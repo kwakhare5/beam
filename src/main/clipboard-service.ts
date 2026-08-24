@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { shouldExcludeSourceApp } from '../core/clipboard-store.ts';
+import { clipboardSnapshotMatches, shouldExcludeSourceApp } from '../core/clipboard-store.ts';
 import type { ClipboardItem, ClipboardKind } from '../core/types.ts';
 import type { BeamDatabase } from './db/client.ts';
 
@@ -113,6 +113,8 @@ export class ClipboardService {
   private readonly deleteByIdStmt;
   private readonly selectImagesStmt;
   private readonly clearStmt;
+  private readonly clearUnpinnedStmt;
+  private readonly selectUnpinnedImagesStmt;
   private readonly previewCache = new Map<string, string>();
 
   constructor(
@@ -146,6 +148,8 @@ export class ClipboardService {
       'SELECT image_path FROM clipboard_items WHERE image_path IS NOT NULL',
     );
     this.clearStmt = this.db.prepare('DELETE FROM clipboard_items');
+    this.clearUnpinnedStmt = this.db.prepare('DELETE FROM clipboard_items WHERE pinned = 0');
+    this.selectUnpinnedImagesStmt = this.db.prepare('SELECT image_path FROM clipboard_items WHERE image_path IS NOT NULL AND pinned = 0');
   }
 
   list(): ClipboardItem[] {
@@ -306,9 +310,15 @@ export class ClipboardService {
     return this.list();
   }
 
-  clear(): ClipboardItem[] {
-    const imgs = this.selectImagesStmt.all() as Array<{ image_path: string }>;
-    this.clearStmt.run();
+  clearAllIfUnchanged(expected: string[]): { cleared: boolean; items: ClipboardItem[] } {
+    const items = this.list();
+    if (!clipboardSnapshotMatches(items, expected)) return { cleared: false, items };
+    return { cleared: true, items: this.clear(true) };
+  }
+
+  clear(includePinned = false): ClipboardItem[] {
+    const imgs = (includePinned ? this.selectImagesStmt : this.selectUnpinnedImagesStmt).all() as Array<{ image_path: string }>;
+    (includePinned ? this.clearStmt : this.clearUnpinnedStmt).run();
     this.previewCache.clear();
     for (const row of imgs) {
       for (const target of [row.image_path, thumbnailPathFor(row.image_path)]) {
@@ -319,7 +329,7 @@ export class ClipboardService {
         }
       }
     }
-    return [];
+    return this.list();
   }
 
   async copyItem(id: string): Promise<boolean> {

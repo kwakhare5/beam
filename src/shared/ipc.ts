@@ -88,6 +88,7 @@ export const IPC = {
   clipboardList: 'beam:clipboard:list',
   clipboardTogglePin: 'beam:clipboard:toggle-pin',
   clipboardClear: 'beam:clipboard:clear',
+  clipboardClearAll: 'beam:clipboard:clear-all',
   clipboardCopy: 'beam:clipboard:copy',
   clipboardPaste: 'beam:clipboard:paste',
   clipboardChanged: 'beam:clipboard:changed',
@@ -114,7 +115,6 @@ export const IPC = {
   mediaSwitchSession: 'beam:media:switch-session',
   mediaSpotifyConnect: 'beam:media:spotify-connect',
   mediaSpotifyDisconnect: 'beam:media:spotify-disconnect',
-  mediaSpotifySearch: 'beam:media:spotify-search',
   mediaChanged: 'beam:media:changed',
   calendarGetState: 'beam:calendar:get-state',
   calendarConnect: 'beam:calendar:connect',
@@ -159,6 +159,7 @@ export interface BeamPreloadApi {
   listClipboard: () => Promise<ClipboardItem[]>;
   toggleClipboardPin: (id: string) => Promise<ClipboardItem[]>;
   clearClipboard: () => Promise<ClipboardItem[]>;
+  clearAllClipboard: (expected: string[]) => Promise<{ cleared: boolean; items: ClipboardItem[] }>;
   copyClipboardItem: (id: string) => Promise<boolean>;
   pasteClipboardItem: (id: string) => Promise<boolean>;
   listDownloads: () => Promise<DownloadItem[]>;
@@ -167,7 +168,7 @@ export interface BeamPreloadApi {
   toggleTimer: () => Promise<ActiveTimerState>;
   resetTimer: () => Promise<ActiveTimerState>;
   listAlerts: () => Promise<QueuedAlert[]>;
-  joinAlert: (alert: QueuedAlert) => Promise<QueuedAlert[]>;
+  joinAlert: (alert: QueuedAlert) => Promise<{ joined: boolean; alerts: QueuedAlert[] }>;
   snoozeAlert: (minutes?: number) => Promise<QueuedAlert[]>;
   dismissAlert: () => Promise<QueuedAlert[]>;
   triggerTestAlert: (kind?: AlertKind) => Promise<QueuedAlert[]>;
@@ -181,7 +182,6 @@ export interface BeamPreloadApi {
   mediaSwitchSession: (sessionId: string) => Promise<void>;
   connectSpotify: () => Promise<{ ok: boolean; error?: string }>;
   disconnectSpotify: () => Promise<void>;
-  searchSpotify: (query: string) => Promise<void>;
   getCalendarState: () => Promise<CalendarStateSnapshot>;
   connectCalendarAccount: (tag: 'work' | 'personal') => Promise<{ ok: boolean; error?: string }>;
   disconnectCalendarAccount: (accountId: string) => Promise<void>;

@@ -23,6 +23,12 @@ export function registerClipboardIpc(deps: {
     return items;
   });
 
+  ipcMain.handle(IPC.clipboardClearAll, (_event, expected: string[]) => {
+    const result = clipboardService.clearAllIfUnchanged(expected);
+    emitClipboard(result.items);
+    return result;
+  });
+
   ipcMain.handle(IPC.clipboardCopy, (_event, id: string) => clipboardService.copyItem(id));
   ipcMain.handle(IPC.clipboardPaste, (_event, id: string) => clipboardService.pasteItem(id));
 }

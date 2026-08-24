@@ -1,6 +1,7 @@
 import {
   addShelfItems,
   clearShelf,
+  clipboardSnapshotMatches,
   dismissActiveAlert,
   enqueueAlert,
   formatCopyAllPayload,
@@ -216,10 +217,13 @@ export function createWebDemoHostAdapter(options: {
 
     alerts: {
       list: async () => [...alerts],
-      join: async () => {
-        alerts = dismissActiveAlert(alerts, Date.now());
+      join: async (alert) => {
+        if (!alerts.some((item) => item.id === alert.id && item.status !== 'dismissed')) {
+          return { joined: false, alerts: [...alerts] };
+        }
+        alerts = alerts.map((item) => item.id === alert.id ? { ...item, status: 'dismissed' as const } : item);
         emitAlerts();
-        return [...alerts];
+        return { joined: true, alerts: [...alerts] };
       },
       snooze: async (minutes = 5) => {
         alerts = snoozeActiveAlert(alerts, minutes, Date.now());
@@ -413,9 +417,15 @@ export function createWebDemoHostAdapter(options: {
         return [...clipboardItems];
       },
       clear: async () => {
+        clipboardItems = clipboardItems.filter((item) => item.pinned);
+        emitClip();
+        return [...clipboardItems];
+      },
+      clearAll: async (expected) => {
+        if (!clipboardSnapshotMatches(clipboardItems, expected)) return { cleared: false, items: [...clipboardItems] };
         clipboardItems = [];
         emitClip();
-        return [];
+        return { cleared: true, items: [] };
       },
       copyItem: async () => true,
       pasteItem: async () => true,

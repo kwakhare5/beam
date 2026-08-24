@@ -2,11 +2,10 @@
 
 ## Approved redesign direction (in progress)
 - Redesign the app shell and screens, then the website, before the product and feature improvement phase. Preserve existing behavior and data during the UI work.
-- Keep the existing light palette in `src/ui/styles/tokens.css`: paper/hover `#F5F5F7`, surface `#FFFFFF`, ink `#1D1D1F`, muted `#6E6E73`, hairline `#E5E5EA`, bevel `#D2D2D7`, cobalt `#0071E3`, orange `#FB7C01`, emerald `#10A760`, and gold `#E5A915`.
-- Keep Inter for UI and Plus Jakarta Sans for display. Use orange sparingly; reserve blue for functional emphasis such as links, focus, and actions. Do not introduce decorative color proliferation.
-- A labeled rail is implemented in the shared shell and browser-tested; validate its layout on Windows and smaller displays. Preserve accessible names and visible focus.
-- Design a remembered last view, with intentional contextual entry points and a clear fallback; the interaction and persistence are planned.
-- Clipboard and Downloads monitoring start automatically without opt-in switches; communicate this clearly and preserve existing data.
-- The website must distinguish sample data and demonstrations from live integrations; do not imply unfinished features work.
+- Use white and soft grey as the main surfaces, with occasional purposeful color. Do not assign a strong color to every feature merely for decoration; keep text and focus states accessible.
+- Keep Inter for UI and Plus Jakarta Sans for display. Beam should feel subtle, playful and polished, using its own original visual language and existing star. Reference sites inform the overall feeling only; do not copy their pixel style, colors or design. Keep practical controls clean; the website can be more expressive while the app stays compact and fast.
+- Reassess navigation and layouts for discoverability and compactness rather than assuming the current rail must remain. Preserve accessible names, keyboard access and visible focus.
+- Keep navigation compact, discoverable and clear; the product's remembered-view and contextual-entry requirements are in [PRD.md](PRD.md).
+- Use short, everyday website copy and a realistic, clearly labeled product preview early on the page. Interactions should explain the product; use quick, occasional motion and touch-friendly mobile alternatives. Do not imply unfinished features work.
 
 Use comfortable spacing, clear primary actions, subtle motion and layouts that adapt to available screen space. The app prioritizes quick tasks; the website explains the product and shows the preview prominently.

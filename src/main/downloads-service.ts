@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, statSync, watch, type FSWatcher } from 'node:fs';
 import { homedir } from 'node:os';
-import { extname, join } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import { extractSourceDomain } from '../core/downloads-grouping.ts';
 import type { DownloadItem } from '../core/types.ts';
 
@@ -29,6 +29,9 @@ function stableDownloadId(filePath: string): string {
  */
 export class DownloadsService {
   private watcher: FSWatcher | null = null;
+  private parentWatcher: FSWatcher | null = null;
+  private recoveryTimer: ReturnType<typeof setInterval> | null = null;
+  private generation = 0;
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
   private resolvedDir: string | null = null;
   private items: DownloadItem[] = [];
@@ -107,23 +110,26 @@ export class DownloadsService {
   }
 
   async start(): Promise<DownloadItem[]> {
+    const generation = ++this.generation;
     const dir = await this.resolveDirectory();
     const initial = await this.scan();
+    if (generation !== this.generation) return initial;
     this.onChanged(initial);
-
-    if (!this.watcher && existsSync(dir)) {
-      try {
-        this.watcher = watch(dir, { persistent: false }, () => {
-          this.scheduleScan();
-        });
-      } catch {
-        // Directory watch unavailable; scan() remains callable on open
-      }
+    this.ensureWatchers(dir);
+    this.scheduleScan();
+    if (!this.recoveryTimer) {
+      this.recoveryTimer = setInterval(() => this.ensureWatchers(dir), 500);
+      this.recoveryTimer.unref?.();
     }
     return initial;
   }
 
   stop(): void {
+    this.generation += 1;
+    if (this.recoveryTimer) {
+      clearInterval(this.recoveryTimer);
+      this.recoveryTimer = null;
+    }
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer);
       this.debounceTimer = null;
@@ -131,6 +137,43 @@ export class DownloadsService {
     if (this.watcher) {
       this.watcher.close();
       this.watcher = null;
+    }
+    if (this.parentWatcher) {
+      this.parentWatcher.close();
+      this.parentWatcher = null;
+    }
+  }
+
+  private ensureWatchers(dir: string): void {
+    if (!this.parentWatcher && existsSync(dirname(dir))) {
+      try {
+        this.parentWatcher = watch(dirname(dir), { persistent: false }, (_event, name) => {
+          if (name && name.toString().toLowerCase() !== dir.split(/[\\/]/).pop()?.toLowerCase()) return;
+          this.watcher?.close();
+          this.watcher = null;
+          this.watchDirectory(dir);
+          this.scheduleScan();
+        });
+      } catch {
+        // Periodic recovery will retry if watching is unavailable.
+      }
+    }
+    if (this.watcher && !existsSync(dir)) {
+      this.watcher.close();
+      this.watcher = null;
+    }
+    if (!this.watcher && existsSync(dir)) {
+      this.watchDirectory(dir);
+      if (this.watcher) this.scheduleScan();
+    }
+  }
+
+  private watchDirectory(dir: string): void {
+    if (this.watcher || !existsSync(dir)) return;
+    try {
+      this.watcher = watch(dir, { persistent: false }, () => this.scheduleScan());
+    } catch {
+      // Directory watch unavailable; scan() remains callable on open.
     }
   }
 
@@ -140,7 +183,10 @@ export class DownloadsService {
     }
     this.debounceTimer = setTimeout(() => {
       this.debounceTimer = null;
-      void this.scan().then((next) => this.onChanged(next));
+      const generation = this.generation;
+      void this.scan().then((next) => {
+        if (generation === this.generation) this.onChanged(next);
+      });
     }, this.settleDelayMs);
     this.debounceTimer.unref?.();
   }

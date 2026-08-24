@@ -390,6 +390,9 @@ test('search-commands: parses > quick commands and returns suggestions', () => {
 
   const allSuggestions = listQuickCommands('>');
   assert.ok(allSuggestions.length >= 5);
+  for (const command of ['> timer 25m', '> 15m', '> quiet', '> clear shelf', '> settings']) {
+    assert.ok(allSuggestions.some((suggestion) => suggestion.command === command));
+  }
   const timerSuggestions = listQuickCommands('> tim');
   assert.equal(timerSuggestions[0].id, 'timer');
 });

@@ -87,7 +87,6 @@ export function createElectronHostAdapter(): BeamHostAdapter {
       switchSession: (sessionId) => api.mediaSwitchSession(sessionId),
       connectSpotify: () => api.connectSpotify(),
       disconnectSpotify: () => api.disconnectSpotify(),
-      searchSpotify: (query) => api.searchSpotify(query),
       onChange: (listener) => api.onMediaChanged(listener),
     },
 
@@ -136,6 +135,7 @@ export function createElectronHostAdapter(): BeamHostAdapter {
       list: () => api.listClipboard(),
       togglePin: (id) => api.toggleClipboardPin(id),
       clear: () => api.clearClipboard(),
+      clearAll: (expected) => api.clearAllClipboard(expected),
       copyItem: (item) => api.copyClipboardItem(item.id),
       pasteItem: (item) => api.pasteClipboardItem(item.id),
       onChange: (listener) => api.onClipboardChanged(listener),

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -101,6 +101,8 @@ describe('ShelfService (SQLite + real fs + bridge seam)', () => {
 
     expect(shelf.clear()).toEqual([]);
     expect(shelf.list()).toEqual([]);
+    expect(readFileSync(fileA, 'utf8')).toBe('1');
+    expect(readFileSync(fileB, 'utf8')).toBe('2');
     db.close();
   });
 });

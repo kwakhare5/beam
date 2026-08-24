@@ -20,7 +20,7 @@ import {
 } from '@core/index.ts';
 import { FileTypeMark } from '@ui/components/icons';
 import { Button, EmptyState, RowItem, SurfaceList } from '@ui/components/ui';
-import { DOWNLOAD_DRAG_MIME } from '../BeamRail';
+import { DOWNLOAD_DRAG_MIME } from '../types';
 
 /** Left-column persistent File Shelf tray supporting file and download drops. */
 export function ShelfPane({
@@ -128,8 +128,8 @@ export function ShelfPane({
         }
         addFilesFromList(e.dataTransfer.files);
       }}
-      className={`flex h-full min-h-0 flex-col overflow-hidden rounded-xl border bg-surface transition-colors ${
-        dragOver ? 'border-dashed border-gold bg-gold/5' : 'border-hairline'
+      className={`flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-surface shadow-sm transition-colors motion-reduce:transition-none ${
+        dragOver ? 'border-dashed border-cobalt bg-hover' : 'border-hairline'
       }`}
     >
       <input
@@ -143,15 +143,14 @@ export function ShelfPane({
         }}
       />
 
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-paper px-2.5 py-2">
-        <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-ink">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline bg-hover px-3 py-2.5">
+        <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-bold tracking-tight text-ink">
           <Layers
-            className={`h-3.5 w-3.5 shrink-0 ${
-              shelfItems.length > 0 ? 'text-ink' : 'text-muted'
-            }`}
+            className="h-3.5 w-3.5 shrink-0 text-feature-files"
             strokeWidth={1.75}
           />
           <span className="truncate" title={`${shelfItems.length} shelf items`}>Shelf</span>
+          <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold tabular-nums text-feature-files">{shelfItems.length}</span>
         </span>
 
         {shelfItems.length > 0 && (
@@ -211,7 +210,7 @@ export function ShelfPane({
         )}
       </div>
 
-      <p className="shrink-0 border-b border-hairline bg-paper/60 px-2.5 py-1 text-[10px] text-muted">
+      <p className="shrink-0 border-b border-hairline bg-paper/40 px-3 py-1.5 text-[10px] leading-relaxed text-muted">
         Saved shortcuts - Originals stay on your device
       </p>
 

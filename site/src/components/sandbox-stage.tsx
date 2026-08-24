@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
-import { FEATURE_WALKTHROUGHS } from '../content/site';
+import { FEATURE_COLORS, FEATURE_WALKTHROUGHS } from '../content/site';
 import { createWebDemoHostAdapter } from '../lib/web-host';
 
 const MOBILE_SAMPLES: Record<string, { label: string; value: string; detail: string }> = {
@@ -37,22 +37,22 @@ export function SandboxStage() {
 
   return (
     <>
-      <div className="w-full max-w-md rounded-xl border border-hairline bg-paper p-4 md:hidden">
-        <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Mobile preview</p>
-        <h1 className="mt-2 text-xl font-bold text-ink">Explore Beam for Windows</h1>
+      <div className="w-full max-w-md rounded-[28px] border border-hairline bg-paper p-5 shadow-[0_24px_60px_-40px_rgba(29,29,31,0.25)] sm:p-7 md:hidden">
+        <p className="text-xs font-semibold uppercase tracking-wide text-feature-calendar">Mobile preview</p>
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink">Explore Beam for Windows</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Beam runs on Windows 11. This is a guided preview; open this page on a larger screen to try the interactive demo.
+          Beam runs on Windows 11. This preview uses sample data; open it on a larger screen to try the demo.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2" aria-label="Choose a feature">
+        <div className="mt-6 flex flex-wrap gap-2" aria-label="Choose a feature">
           {FEATURE_WALKTHROUGHS.map((item, index) => (
             <button
               key={item.id}
               type="button"
               aria-pressed={selectedFeature === index}
               onClick={() => setSelectedFeature(index)}
-              className={`rounded-md border px-3 py-2 text-sm font-semibold ${
+              className={`rounded-xl border px-3 py-2 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                 selectedFeature === index
-                  ? 'border-bevel bg-surface text-ink'
+                  ? 'border-cobalt bg-blue-100 text-blue-900 shadow-sm'
                   : 'border-hairline bg-paper text-muted'
               }`}
             >
@@ -60,22 +60,22 @@ export function SandboxStage() {
             </button>
           ))}
         </div>
-        <div className="mt-4 rounded-lg border border-hairline bg-surface p-4" aria-live="polite">
-          <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">
+        <div className={`mt-5 rounded-2xl border border-hairline p-5 shadow-sm ${FEATURE_COLORS[feature.id] ?? 'bg-surface'}`} aria-live="polite">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink">
             {selectedFeature + 1} / {FEATURE_WALKTHROUGHS.length}
           </p>
-          <h2 className="mt-2 font-semibold text-ink">{feature.title}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-muted">{feature.summary}</p>
+          <h2 className="mt-3 text-xl font-bold tracking-tight text-ink">{feature.title}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-ink">{feature.summary}</p>
           {sample && (
-            <div className="mt-4 rounded-xl border border-hairline bg-paper p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-cobalt">{sample.label} · Sample data</p>
+            <div className="mt-5 rounded-xl border border-hairline bg-white p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink">{sample.label} · Sample data</p>
               <p className="mt-1 text-sm font-semibold text-ink">{sample.value}</p>
               <p className="mt-0.5 text-xs text-muted">{sample.detail}</p>
             </div>
           )}
-          <p className="mt-3 text-xs text-muted">Shortcut: <kbd className="kbd-cap">{feature.shortcut}</kbd></p>
+          <p className="mt-3 text-xs text-ink">Shortcut: <kbd className="kbd-cap">{feature.shortcut}</kbd></p>
         </div>
-        <div className="mt-4 flex justify-between gap-3">
+        <div className="mt-5 flex justify-between gap-3">
           <button
             type="button"
             aria-disabled={selectedFeature === 0}
@@ -94,7 +94,7 @@ export function SandboxStage() {
           </button>
         </div>
       </div>
-      <div className="beam-scroll hidden w-full overflow-x-auto py-1 md:block md:overflow-visible">
+      <div className="beam-scroll hidden w-full overflow-x-auto rounded-[28px] border border-hairline bg-paper px-6 py-10 md:block md:overflow-visible">
         <div className="mx-auto w-fit">
           <BeamShell
             host={host}

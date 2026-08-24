@@ -135,20 +135,17 @@ export class AlertService {
     return next;
   }
 
-  join(alert: QueuedAlert, nowMs: number = Date.now()): QueuedAlert[] {
-    if (alert.joinUrl) {
-      this.openExternal(alert.joinUrl);
-    }
+  join(alert: QueuedAlert, nowMs: number = Date.now()): { joined: boolean; alerts: QueuedAlert[] } {
     const existing = this.list();
-    if (!existing.some((a) => a.id === alert.id)) {
-      return this.dismiss(nowMs);
-    }
+    const selected = existing.find((a) => a.id === alert.id && a.status !== 'dismissed');
+    if (!selected) return { joined: false, alerts: existing };
+    if (selected.joinUrl) this.openExternal(selected.joinUrl);
     const next = existing.map((a) =>
       a.id === alert.id ? { ...a, status: 'dismissed' as const } : a,
     );
     this.replaceAll(next);
     this.emit(next, nowMs);
-    return next;
+    return { joined: true, alerts: next };
   }
 
   snooze(minutes: number = 5, nowMs: number = Date.now()): QueuedAlert[] {

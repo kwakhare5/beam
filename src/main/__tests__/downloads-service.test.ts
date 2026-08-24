@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -21,6 +21,66 @@ afterEach(() => {
 });
 
 describe('DownloadsService (Zone.Identifier seam + temp-file filter + grouping)', () => {
+  it('does not start a watcher or publish after being stopped during startup', async () => {
+    const dir = makeTempDir();
+    let finishZones!: (zones: Record<string, string | null>) => void;
+    let signalStarted!: () => void;
+    const started = new Promise<void>((resolve) => { signalStarted = resolve; });
+    const emitted: string[][] = [];
+    const svc = new DownloadsService({ getDownloadsPath: async () => dir, readZones: () => new Promise((resolve) => { finishZones = resolve; signalStarted(); }) },
+      (items) => emitted.push(items.map((item) => item.fileName)), { watchDir: dir, settleDelayMs: 40 });
+    const starting = svc.start();
+    await started;
+    svc.stop();
+    finishZones({});
+    await starting;
+    writeFileSync(join(dir, 'sample.txt'), 'synthetic');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(emitted).toEqual([]);
+  });
+
+  it('resumes monitoring after the Downloads directory is replaced', async () => {
+    const root = makeTempDir();
+    const dir = join(root, 'Downloads');
+    mkdirSync(dir);
+    const emitted: string[][] = [];
+    const svc = new DownloadsService({ getDownloadsPath: async () => dir, readZones: async (paths) => Object.fromEntries(paths.map((path) => [path, null])) },
+      (items) => emitted.push(items.map((item) => item.fileName)), { watchDir: dir, settleDelayMs: 40 });
+    try {
+      await svc.start();
+      renameSync(dir, join(root, 'old-downloads'));
+      mkdirSync(dir);
+      writeFileSync(join(dir, 'new.txt'), 'synthetic');
+      for (let i = 0; i < 30 && !emitted.some((items) => items.includes('new.txt')); i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      expect(emitted.some((items) => items.includes('new.txt'))).toBe(true);
+    } finally {
+      svc.stop();
+    }
+  });
+
+  it('starts watching when a missing Downloads directory is created later', async () => {
+    const dir = join(makeTempDir(), 'Downloads');
+    const emitted: string[][] = [];
+    const bridge: DownloadsBridgePort = {
+      getDownloadsPath: async () => dir,
+      readZones: async (paths) => Object.fromEntries(paths.map((path) => [path, null])),
+    };
+    const svc = new DownloadsService(bridge, (items) => emitted.push(items.map((item) => item.fileName)), { watchDir: dir, settleDelayMs: 40 });
+    try {
+      await svc.start();
+      mkdirSync(dir);
+      writeFileSync(join(dir, 'sample.txt'), 'synthetic');
+      for (let i = 0; i < 20 && !emitted.some((items) => items.includes('sample.txt')); i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      expect(emitted.some((items) => items.includes('sample.txt'))).toBe(true);
+    } finally {
+      svc.stop();
+    }
+  });
+
   it('scans downloads, skips active temp files, maps Zone.Identifier domains, and groups newest first', async () => {
     const dir = makeTempDir();
     const ghExe = join(dir, 'beam-setup.exe');

@@ -21,7 +21,6 @@ const FILTER_TABS: ReadonlyArray<SegmentedTabItem<MusicFilter>> = [
   { id: 'playlists', label: 'Playlists' },
 ];
 
-/** Monochrome SMTC Now Playing deck + Spotify library. */
 export function MusicView({
   media,
   simulatedActions,
@@ -98,10 +97,10 @@ export function MusicView({
     <div className="flex h-full min-h-0 flex-col gap-2">
       {media.hasActiveMedia && current ? (
         <SurfaceList className="shrink-0 overflow-hidden">
-          <div className="border-b border-hairline bg-paper px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
+          <div className="border-b border-hairline bg-hover px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-feature-music">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
           <RowItem
             leading={
-              <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-md border border-hairline bg-paper">
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-hover">
                 {current.artworkDataUrl ? (
                   <img src={current.artworkDataUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
@@ -109,7 +108,7 @@ export function MusicView({
                 )}
               </div>
             }
-            primary={<span className="truncate font-semibold">{current.title}</span>}
+            primary={<span className="truncate font-bold tracking-tight">{current.title}</span>}
             secondary={`${current.artist} · ${current.sourceApp}`}
             actions={
               <>
@@ -166,8 +165,8 @@ export function MusicView({
             }
           />
 
-          <div className="flex items-center gap-2 bg-surface px-2.5 py-1.5">
-            <span className="w-8 text-[11px] font-medium tabular-nums text-muted">
+          <div className="flex items-center gap-2 bg-hover px-2.5 py-1.5">
+            <span className="w-8 text-[11px] font-medium tabular-nums text-feature-music">
               {formatTrackDuration(media.seekSec)}
             </span>
             <input
@@ -179,10 +178,10 @@ export function MusicView({
               aria-label="Seek track position"
               className="beam-range flex-1 cursor-pointer bg-hairline"
               style={{
-                background: `linear-gradient(to right, var(--color-ink) ${progressPct}%, var(--color-hairline) ${progressPct}%)`,
+                background: `linear-gradient(to right, var(--color-cobalt) ${progressPct}%, var(--color-hairline) ${progressPct}%)`,
               }}
             />
-            <span className="w-8 text-right text-[11px] font-medium tabular-nums text-muted">
+            <span className="w-8 text-right text-[11px] font-medium tabular-nums text-feature-music">
               {formatTrackDuration(current.durationSec)}
             </span>
           </div>
@@ -204,7 +203,7 @@ export function MusicView({
         <SurfaceList className="shrink-0">
           <RowItem
             leading={
-              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-paper text-muted">
+              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-hover text-feature-music">
                 <Music2 className="h-4 w-4" strokeWidth={1.75} />
               </div>
             }
@@ -251,7 +250,7 @@ export function MusicView({
               ariaLabel="Filter music library"
             />
           ) : (
-            <span className="text-[12px] font-semibold text-ink">Tracks</span>
+            <span className="text-[12px] font-bold tracking-tight text-ink">Tracks</span>
           )}
           <span className="text-[11px] tabular-nums text-muted">{totalRows} {totalRows === 1 ? 'item' : 'items'}</span>
         </div>
@@ -272,7 +271,7 @@ export function MusicView({
             isPlaylistFilter
               ? 'Your Spotify playlists appear here once loaded.'
               : media.spotifyConnected
-                ? 'Use Search above or start playback in Spotify.'
+                ? 'Start playback in Spotify or open a playlist.'
                 : 'Start playback in a compatible app, or connect Spotify. Starting Spotify tracks requires Premium.'
           }
           action={

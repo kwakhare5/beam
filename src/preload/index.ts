@@ -73,6 +73,7 @@ const api: BeamPreloadApi = {
   listClipboard: () => ipcRenderer.invoke(IPC.clipboardList),
   toggleClipboardPin: (id: string) => ipcRenderer.invoke(IPC.clipboardTogglePin, id),
   clearClipboard: () => ipcRenderer.invoke(IPC.clipboardClear),
+  clearAllClipboard: (expected: string[]) => ipcRenderer.invoke(IPC.clipboardClearAll, expected),
   copyClipboardItem: (id: string) => ipcRenderer.invoke(IPC.clipboardCopy, id),
   pasteClipboardItem: (id: string) => ipcRenderer.invoke(IPC.clipboardPaste, id),
   listDownloads: () => ipcRenderer.invoke(IPC.downloadsList),
@@ -96,7 +97,6 @@ const api: BeamPreloadApi = {
   mediaSwitchSession: (sessionId: string) => ipcRenderer.invoke(IPC.mediaSwitchSession, sessionId),
   connectSpotify: () => ipcRenderer.invoke(IPC.mediaSpotifyConnect),
   disconnectSpotify: () => ipcRenderer.invoke(IPC.mediaSpotifyDisconnect),
-  searchSpotify: (query: string) => ipcRenderer.invoke(IPC.mediaSpotifySearch, query),
   getCalendarState: () => ipcRenderer.invoke(IPC.calendarGetState),
   connectCalendarAccount: (tag: 'work' | 'personal') =>
     ipcRenderer.invoke(IPC.calendarConnect, tag),

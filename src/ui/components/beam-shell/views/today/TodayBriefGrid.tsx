@@ -16,6 +16,13 @@ export interface MiniTileItem {
   onExecute: (shiftKey: boolean) => void;
 }
 
+const TILE_ACCENTS: Record<MiniTileItem['id'], string> = {
+  meeting: 'bg-feature-calendar-bg text-feature-calendar',
+  music: 'bg-feature-music-bg text-feature-music',
+  shelf: 'bg-feature-files-bg text-feature-files',
+  clipboard: 'bg-feature-clipboard-bg text-feature-clipboard',
+};
+
 export function TodayMusicHero({
   track,
   seekSec,
@@ -38,7 +45,7 @@ export function TodayMusicHero({
 
   return (
     <>
-      <div className="space-y-3">
+      <div className="shrink-0 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
             Now Playing
@@ -53,7 +60,7 @@ export function TodayMusicHero({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-surface">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-surface">
             {track.artworkDataUrl ? (
               <img src={track.artworkDataUrl} alt="" className="h-full w-full object-cover" />
             ) : (
@@ -61,7 +68,7 @@ export function TodayMusicHero({
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[15px] font-semibold text-ink">{track.title}</div>
+            <div className="truncate text-[17px] font-bold tracking-tight text-ink">{track.title}</div>
             <div className="truncate text-[12px] text-muted">
               {track.artist} · {track.sourceApp}
             </div>
@@ -71,7 +78,7 @@ export function TodayMusicHero({
         <div className="space-y-1">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline">
             <div
-              className="h-full bg-ink transition-[width] duration-300"
+              className="h-full bg-cobalt transition-[width] duration-300 motion-reduce:transition-none"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -82,7 +89,7 @@ export function TodayMusicHero({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <Button variant="secondary" size="icon" aria-label="Previous track" onClick={onPrevTrack}>
           <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
         </Button>
@@ -118,10 +125,10 @@ export function TodayBriefGrid({
             className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-colors ${
               isSelected
                 ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-cobalt)]'
-                : 'border-hairline bg-surface hover:bg-hover'
+                : 'border-hairline bg-surface hover:border-bevel hover:bg-hover'
             }`}
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-paper">{tile.icon}</span>
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${TILE_ACCENTS[tile.id]}`}>{tile.icon}</span>
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-[11px] font-semibold text-ink">{tile.label}</span>
               <span className="truncate text-[10.5px] tabular-nums text-muted">{tile.status}</span>

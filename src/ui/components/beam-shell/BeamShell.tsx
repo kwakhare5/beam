@@ -273,6 +273,8 @@ export function BeamShell({
             onConnectSpotify={() => void ctrl.connectSpotify()}
             onDisconnectSpotify={() => void ctrl.disconnectSpotify()}
             onClearClipboard={() => void ctrl.clearClipboardHistory()}
+            clipboardItems={ctrl.clipboardItems}
+            onClearAllClipboard={(expected) => void ctrl.clearAllClipboard(expected)}
             onRegisterKeyboard={ctrl.registerViewKeyboard}
           />
         );

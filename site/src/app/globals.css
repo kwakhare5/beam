@@ -50,31 +50,3 @@
     transparent 74%
   );
 }
-
-@keyframes beamSignalX {
-  0% {
-    transform: translateX(-14px);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(88px);
-    opacity: 0;
-  }
-}
-
-.beam-pulse-x {
-  animation: beamSignalX 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .beam-pulse-x {
-    animation: none;
-    opacity: 0;
-  }
-}

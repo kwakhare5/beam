@@ -5,23 +5,23 @@ import { DOWNLOAD_SPECS, DOWNLOAD_URL, RELEASE_URL } from '../../content/site';
 
 export function DownloadSection() {
   return (
-    <section id="download" className="studio-halo border-t border-hairline px-5 py-20 sm:px-8 sm:py-24">
+    <section id="download" className="border-t border-hairline bg-paper px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
         <StarLogo size={48} />
 
-        <h2 className="mt-5 text-[32px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[40px]">
-          Ready for Windows 11. <span className="text-muted">Within reach.</span>
+        <h2 className="mt-7 text-[36px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[52px]">
+          Bring Beam to <span className="text-[#174bb8]">your desktop.</span>
         </h2>
 
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">
-          Available for Windows 11. Beam stores its local history on your PC.
+          For Windows 11. Your local history stays on your PC.
         </p>
 
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <a
             href={DOWNLOAD_URL}
             download="Beam-Setup.exe"
-            className="btn-graphite inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
+            className="inline-flex bg-[#174bb8] hover:bg-[#103b98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174bb8] h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
           >
             <Windows11Mark size={16} />
             <span>Download for Windows 11</span>

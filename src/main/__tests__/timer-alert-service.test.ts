@@ -22,6 +22,27 @@ afterEach(() => {
 });
 
 describe('TimerService & AlertService', () => {
+  it('ignores stale join actions and opens the stored link for an existing alert', () => {
+    const db = openBeamDatabase(makeTempDb());
+    try {
+    const openExternal = vi.fn();
+    const alerts = new AlertService(db, undefined, openExternal);
+    const now = 1_700_000_000_000;
+    alerts.enqueue({ id: 'meeting', kind: 'meeting_now', title: 'Meeting', subtitle: '', joinUrl: 'https://meet.google.com/synthetic', triggerAtMs: now }, now);
+    const active = alerts.list().find((alert) => alert.id === 'meeting')!;
+    const stale = alerts.join({ ...active, id: 'stale', joinUrl: 'https://example.com/stale' }, now);
+    expect(stale.joined).toBe(false);
+    expect(openExternal).not.toHaveBeenCalled();
+    expect(alerts.list().find((alert) => alert.id === 'meeting')?.status).toBe('active');
+    const joined = alerts.join({ ...active, joinUrl: 'https://example.com/changed' }, now);
+    expect(joined.joined).toBe(true);
+    expect(openExternal).toHaveBeenCalledOnce();
+    expect(openExternal).toHaveBeenCalledWith('https://meet.google.com/synthetic');
+    } finally {
+      db.close();
+    }
+  });
+
   it('persists deadline-based timer across restart and fires completion once', () => {
     const dbPath = makeTempDb();
     const db1 = openBeamDatabase(dbPath);

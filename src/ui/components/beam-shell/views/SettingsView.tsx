@@ -6,7 +6,9 @@ import type {
   BeamSettings,
   CalendarAccountInfo,
   UpdateSnapshot,
+  ClipboardItem,
 } from '@core/index.ts';
+import { clipboardSnapshot, clipboardSnapshotMatches } from '@core/index.ts';
 import { GoogleCalendarMark, SpotifyMark } from '@ui/components/icons';
 import { Button, RowItem, SegmentedTabs, SurfaceList, type SegmentedTabItem } from '@ui/components/ui';
 import type { PillAnchor, ViewKeyboardAdapter } from '../types';
@@ -68,6 +70,8 @@ export function SettingsView({
   onConnectSpotify,
   onDisconnectSpotify,
   onClearClipboard,
+  clipboardItems,
+  onClearAllClipboard,
   onRegisterKeyboard,
 }: {
   settings: BeamSettings;
@@ -93,6 +97,8 @@ export function SettingsView({
   onConnectSpotify: () => void;
   onDisconnectSpotify: () => void;
   onClearClipboard: () => void;
+  clipboardItems: ClipboardItem[];
+  onClearAllClipboard: (expected: string[]) => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
   const [capturingShortcut, setCapturingShortcut] = useState(false);
@@ -103,6 +109,12 @@ export function SettingsView({
   const [newBlockedApp, setNewBlockedApp] = useState('');
   const [showAppCredentials, setShowAppCredentials] = useState(false);
   const [clearArmed, setClearArmed] = useState(false);
+  const [clearAllSnapshot, setClearAllSnapshot] = useState<{ keys: string[] } | null>(null);
+
+  useEffect(() => {
+    if (!clearAllSnapshot) return;
+    if (!clipboardSnapshotMatches(clipboardItems, clearAllSnapshot.keys)) setClearAllSnapshot(null);
+  }, [clipboardItems, clearAllSnapshot]);
 
   useEffect(() => {
     setAddressDraft(settings.originAddress);
@@ -202,8 +214,8 @@ export function SettingsView({
 
   return (
     <div className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-0.5 pb-3">
-      <section className="space-y-1.5">
-        <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+      <section className="space-y-2">
+        <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
           General
         </h3>
         <SurfaceList>
@@ -340,7 +352,7 @@ export function SettingsView({
 
       <section className="space-y-1">
         <div className="flex items-center justify-between px-0.5">
-          <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+          <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted">
             Accounts
           </h3>
           {supportsOAuthClientConfig && hasCustomOAuthCredentials && (
@@ -500,7 +512,7 @@ export function SettingsView({
       </section>
 
       <section className="space-y-1.5">
-        <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+        <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
           Travel reminders
         </h3>
         <SurfaceList>
@@ -543,10 +555,10 @@ export function SettingsView({
       </section>
 
       <section className="space-y-1.5">
-        <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+        <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
           Clipboard & downloads
         </h3>
-        <p className="px-0.5 text-[10.5px] leading-snug text-muted">Beam automatically captures clipboard history and watches your Downloads folder.</p>
+        <p className="rounded-md bg-hover px-2 py-1.5 text-[11px] leading-snug text-ink">Beam automatically captures clipboard history and watches your Downloads folder.</p>
         <SurfaceList>
             <div className="space-y-1.5 bg-surface px-2.5 py-2">
               <div className="flex items-center justify-between gap-2">
@@ -601,7 +613,7 @@ export function SettingsView({
 
             <RowItem
               primary="Clipboard history"
-              secondary="Clears all items, including pinned clips"
+              secondary="Clears history while keeping pinned clips"
               actions={
                 <Button
                   variant={clearArmed ? 'primary' : 'secondary'}
@@ -620,12 +632,24 @@ export function SettingsView({
                 </Button>
               }
             />
+            <RowItem
+              primary="Clear all clipboard items"
+              secondary={`Including ${clipboardItems.filter(item => item.pinned).length} pinned clips`}
+              actions={<Button variant={clearAllSnapshot ? 'primary' : 'secondary'} tone="ink" size="sm" onClick={() => {
+                if (!clearAllSnapshot) {
+                  setClearAllSnapshot({ keys: clipboardSnapshot(clipboardItems) });
+                  return;
+                }
+                onClearAllClipboard(clearAllSnapshot.keys);
+                setClearAllSnapshot(null);
+              }}>{clearAllSnapshot ? 'Confirm clear all?' : 'Clear all'}</Button>}
+            />
           </SurfaceList>
       </section>
 
       {supportsUpdates && updateState && (
         <section className="space-y-1">
-          <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+          <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
             Updates
           </h3>
           <SurfaceList>

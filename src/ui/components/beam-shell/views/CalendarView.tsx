@@ -190,8 +190,8 @@ export function CalendarView({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2">
-      {error && <p role="status" className="shrink-0 text-xs text-ink">{error} · Events may be out of date.</p>}
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      {error && <p role="status" className="shrink-0 rounded-xl border border-orange/20 bg-orange/10 px-3 py-2 text-xs text-ink">{error} · Events may be out of date.</p>}
       <div className="flex shrink-0 items-center justify-between gap-2">
         <SegmentedTabs
           items={ACCOUNT_FILTER_ITEMS}
@@ -202,7 +202,7 @@ export function CalendarView({
         />
 
         <div className="flex items-center gap-1">
-          <span className="mr-1 text-[11.5px] font-medium tabular-nums text-muted">
+          <span className="mr-1 text-[12px] font-semibold tabular-nums text-ink">
             {weekMonthLabel}
           </span>
           {onSyncCalendar && (
@@ -256,7 +256,7 @@ export function CalendarView({
       </div>
 
       <div
-        className="grid shrink-0 grid-cols-7 gap-1 rounded-xl border border-hairline bg-paper p-1"
+        className="grid shrink-0 grid-cols-7 gap-1 rounded-2xl border border-cobalt/10 bg-hover p-1.5"
         role="listbox"
         aria-label="Select day"
       >
@@ -271,23 +271,24 @@ export function CalendarView({
               type="button"
               role="option"
               aria-selected={isSelected}
+              aria-label={day.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
               onClick={() => setSelectedDateIso(day.dateIso)}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 transition-colors ${
+              className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                 isSelected
-                  ? 'tab-tactile-active border text-cobalt font-semibold'
-                  : 'border border-transparent text-muted hover:bg-[rgba(29,29,31,0.05)] hover:text-ink'
+                  ? 'border border-cobalt/20 bg-paper text-feature-calendar font-semibold shadow-sm'
+                  : 'border border-transparent text-muted hover:bg-paper/70 hover:text-ink'
               }`}
             >
               <span
                 className={`text-[10px] leading-none ${
-                  isSelected || isToday ? 'font-semibold text-cobalt' : 'font-medium text-muted'
+                  isSelected || isToday ? 'font-semibold text-feature-calendar' : 'font-medium text-muted'
                 }`}
               >
                 {day.weekdayLetter}
               </span>
               <span
-                className={`text-[12.5px] leading-none tabular-nums ${
-                  isSelected || isToday ? 'font-bold text-cobalt' : 'font-medium text-ink'
+                className={`text-[14px] leading-none tabular-nums ${
+                  isSelected || isToday ? 'font-bold text-feature-calendar' : 'font-medium text-ink'
                 }`}
               >
                 {day.dayNumber}
@@ -311,7 +312,7 @@ export function CalendarView({
       </div>
 
       <div className="flex shrink-0 items-center justify-between px-0.5">
-        <span className="text-[12px] font-semibold text-ink">{formatAgendaDateHeading(selectedDateIso, todayIso)}</span>
+        <span className="font-display text-[15px] font-bold tracking-tight text-ink">{formatAgendaDateHeading(selectedDateIso, todayIso)}</span>
         <span className="text-[11px] font-medium tabular-nums text-muted">
           {dayEvents.length} {dayEvents.length === 1 ? 'event' : 'events'}
         </span>
@@ -354,7 +355,7 @@ export function CalendarView({
                 <RowItem
                   key={evt.id}
                   selected={isSelected}
-                  className={isNext ? 'py-2' : ''}
+                  className={isNext ? 'py-3' : 'py-2'}
                   onClick={() => {
                     if (join) {
                       onOpenExternal(join.url, `Joined ${join.provider}`);
@@ -375,7 +376,7 @@ export function CalendarView({
                   primary={<span className={isNext ? 'font-semibold' : ''}>{evt.title}</span>}
                   secondary={
                     <>
-                      {isNext && <span className="font-semibold text-cobalt">Next</span>}
+                      {isNext && <span className="rounded-md bg-hover px-1.5 py-0.5 font-semibold text-feature-calendar">Next</span>}
                       <span>
                         {evt.allDay
                           ? 'All day'

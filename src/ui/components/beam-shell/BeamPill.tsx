@@ -23,7 +23,7 @@ import {
 } from '@core/index.ts';
 import { StarLogo } from '@ui/components/brand';
 import { Button } from '@ui/components/ui';
-import { DOWNLOAD_DRAG_MIME } from './BeamRail';
+import { DOWNLOAD_DRAG_MIME } from './types';
 import type { ActiveTimerState, PillAnchor } from './types';
 
 interface BeamPillProps {
@@ -282,7 +282,7 @@ export function BeamPill({
             : undefined
         }
         data-state={mode}
-        className={`pill pill-paper-shell group relative inline-flex h-[34px] max-w-full whitespace-nowrap select-none items-center gap-2 overflow-hidden rounded-full text-[12px] text-ink sm:max-w-[520px] ${
+        className={`pill pill-paper-shell group relative inline-flex h-[34px] max-w-full whitespace-nowrap select-none items-center gap-2 overflow-hidden rounded-full text-[12px] text-ink motion-reduce:transition-none sm:max-w-[520px] ${
           hasInlineButtons ? 'pl-3 pr-1.5' : 'px-3'
         } ${
           dragOffset
@@ -356,7 +356,7 @@ export function BeamPill({
             </span>
           ) : (
             <span className="inline-flex items-center pr-0.5">
-              <span className="font-[family-name:var(--font-display)] text-[12.5px] font-bold tracking-tight text-ink">
+              <span className="font-[family-name:var(--font-display)] text-[12.5px] font-extrabold tracking-tight text-ink">
                 beam
               </span>
             </span>
@@ -449,7 +449,7 @@ export function BeamPill({
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-hairline/80"
           >
             <div
-              className={`h-full transition-[width] duration-300 ${
+              className={`h-full transition-[width] duration-300 motion-reduce:transition-none ${
                 mode === 'timer' ? 'bg-orange' : 'bg-emerald'
               }`}
               style={{ width: `${pillProgressPct}%` }}

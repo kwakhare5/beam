@@ -54,15 +54,134 @@ afterEach(() => {
 });
 
 describe('CalendarSyncService multi-calendar & 48h routing', () => {
+  it('keeps cached events and reports an error when the calendar list fails', async () => {
+    const db = makeTempDb();
+    seedAccount(db);
+    const start = new Date(Date.now() + 3_600_000).toISOString();
+    const end = new Date(Date.now() + 7_200_000).toISOString();
+    db.prepare('INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day) VALUES (?, ?, ?, ?, ?, ?, 0)')
+      .run('sample-event', 'acc-1', 'other-calendar', 'Cached meeting', start, end);
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.includes('/users/me/calendarList')) return new Response('Unavailable', { status: 503 });
+      return new Response(JSON.stringify({ items: [] }));
+    }) as typeof fetch;
+    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    await svc.syncAll();
+    expect(svc.getState().error).toBeTruthy();
+    expect(svc.getState().events.map((event) => event.title)).toContain('Cached meeting');
+  });
+
+  it('does not duplicate cached primary events when the calendar list is unavailable', async () => {
+    const db = makeTempDb();
+    seedAccount(db);
+    const start = new Date(Date.now() + 3_600_000).toISOString();
+    const end = new Date(Date.now() + 7_200_000).toISOString();
+    db.prepare('INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day) VALUES (?, ?, ?, ?, ?, ?, 0)')
+      .run('acc-1:real-primary:event', 'acc-1', 'real-primary', 'Cached meeting', start, end);
+    globalThis.fetch = (async (input: string | URL | Request) => String(input).includes('/users/me/calendarList')
+      ? new Response('Unavailable', { status: 503 })
+      : new Response(JSON.stringify({ items: [{ id: 'event', summary: 'Cached meeting', start: { dateTime: start }, end: { dateTime: end } }] }))) as typeof fetch;
+    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    await svc.syncAll();
+    expect(svc.getState().events.filter((event) => event.title === 'Cached meeting')).toHaveLength(1);
+  });
+
+  it('refreshes known calendars but retains other cached events when a later list page fails', async () => {
+    const db = makeTempDb();
+    seedAccount(db);
+    const start = new Date(Date.now() + 3_600_000).toISOString();
+    const end = new Date(Date.now() + 7_200_000).toISOString();
+    db.prepare('INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day) VALUES (?, ?, ?, ?, ?, ?, 0)')
+      .run('other-event', 'acc-1', 'other', 'Other cached meeting', start, end);
+    const requested: string[] = [];
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      const url = String(input);
+      requested.push(url);
+      if (url.includes('/users/me/calendarList')) return url.includes('pageToken=')
+        ? new Response('Unavailable', { status: 503 })
+        : new Response(JSON.stringify({ items: [{ id: 'known', selected: true }], nextPageToken: 'next' }));
+      return new Response(JSON.stringify({ items: [{ id: 'new', summary: 'Updated meeting', start: { dateTime: start }, end: { dateTime: end } }] }));
+    }) as typeof fetch;
+    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    await svc.syncAll();
+    expect(svc.getState().error).toBeTruthy();
+    expect(svc.getState().events.map((event) => event.title)).toEqual(expect.arrayContaining(['Other cached meeting', 'Updated meeting']));
+    expect(requested.some((url) => url.includes('/calendars/known/events'))).toBe(true);
+  });
+
+  it('retains cached events when event pagination exceeds its limit', async () => {
+    const db = makeTempDb();
+    seedAccount(db);
+    const start = new Date(Date.now() + 3_600_000).toISOString();
+    const end = new Date(Date.now() + 7_200_000).toISOString();
+    db.prepare('INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day) VALUES (?, ?, ?, ?, ?, ?, 0)')
+      .run('cached', 'acc-1', 'primary', 'Cached meeting', start, end);
+    globalThis.fetch = (async (input: string | URL | Request) => String(input).includes('/users/me/calendarList')
+      ? new Response(JSON.stringify({ items: [{ id: 'primary', selected: true }] }))
+      : new Response(JSON.stringify({ items: [], nextPageToken: 'more' }))) as typeof fetch;
+    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    await svc.syncAll();
+    expect(svc.getState().error).toBeTruthy();
+    expect(svc.getState().events.map((event) => event.title)).toContain('Cached meeting');
+  });
+
+  it('retains unlisted calendars when calendar-list pagination exceeds its limit', async () => {
+    const db = makeTempDb();
+    seedAccount(db);
+    const start = new Date(Date.now() + 3_600_000).toISOString();
+    const end = new Date(Date.now() + 7_200_000).toISOString();
+    db.prepare('INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day) VALUES (?, ?, ?, ?, ?, ?, 0)')
+      .run('cached', 'acc-1', 'not-yet-listed', 'Cached meeting', start, end);
+    globalThis.fetch = (async (input: string | URL | Request) => String(input).includes('/users/me/calendarList')
+      ? new Response(JSON.stringify({ items: [{ id: 'listed', selected: true }], nextPageToken: 'more' }))
+      : new Response(JSON.stringify({ items: [] }))) as typeof fetch;
+    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    await svc.syncAll();
+    expect(svc.getState().error).toBeTruthy();
+    expect(svc.getState().events.map((event) => event.title)).toContain('Cached meeting');
+  });
+
+  it('keeps an expired sign-in message when another account has a connection failure', async () => {
+    const db = makeTempDb();
+    seedAccount(db, 'first', 'first@example.com');
+    seedAccount(db, 'second', 'second@example.com');
+    const expired = encryptSecret(JSON.stringify({ accessToken: 'sample', expiresAtMs: 0 }));
+    db.prepare('UPDATE calendar_accounts SET encrypted_tokens_b64 = ? WHERE id = ?').run(expired, 'first');
+    globalThis.fetch = (async () => new Response('Unavailable', { status: 503 })) as typeof fetch;
+    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    await svc.syncAll();
+    expect(svc.getState().error).toBe('Sign-in expired for first@example.com');
+  });
+
   it('does not report an expired sign-in when token refresh cannot reach the network', async () => {
     const db = makeTempDb();
     seedAccount(db);
     const tokens = encryptSecret(JSON.stringify({ accessToken: 'sample', refreshToken: 'sample', expiresAtMs: 0 }));
     db.prepare('UPDATE calendar_accounts SET encrypted_tokens_b64 = ? WHERE id = ?').run(tokens, 'acc-1');
+    const start = new Date(Date.now() + 3_600_000).toISOString();
+    const end = new Date(Date.now() + 7_200_000).toISOString();
+    db.prepare('INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day) VALUES (?, ?, ?, ?, ?, ?, 0)')
+      .run('sample-event', 'acc-1', 'primary', 'Sample meeting', start, end);
     globalThis.fetch = (async () => { throw new TypeError('network unavailable'); }) as typeof fetch;
     const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
     await svc.syncAll();
     expect(svc.getState().error).toBe('Calendar connection failed; check your network or reconnect');
+    expect(svc.getState().events.map((event) => event.title)).toContain('Sample meeting');
+  });
+
+  it.each([
+    { status: 503, body: { error: 'temporarily_unavailable' }, expected: 'Calendar connection failed; check your network or reconnect' },
+    { status: 400, body: { error: 'invalid_grant' }, expected: 'Sign-in expired for user@example.com' },
+  ])('reports the correct recovery for token refresh status $status', async ({ status, body, expected }) => {
+    const db = makeTempDb();
+    seedAccount(db);
+    const tokens = encryptSecret(JSON.stringify({ accessToken: 'sample', refreshToken: 'sample', expiresAtMs: 0 }));
+    db.prepare('UPDATE calendar_accounts SET encrypted_tokens_b64 = ? WHERE id = ?').run(tokens, 'acc-1');
+    globalThis.fetch = (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
+    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    await svc.syncAll();
+    expect(svc.getState().error).toBe(expected);
   });
 
   it('syncs visible selected calendars from calendarList into calendar_events with composite keys and colors', async () => {

@@ -10,6 +10,7 @@ import type { BeamDatabase } from '../db/client.ts';
 import { decryptSecret, encryptSecret } from '../security/secrets.ts';
 import {
   exchangeTokenForm,
+  OAuthGrantRejectedError,
   runLoopbackPkceFlow,
   toOAuthErrorMessage,
   type StoredOAuthTokens,
@@ -280,13 +281,28 @@ export class CalendarSyncService {
 
       for (const acc of accounts) {
         if (acc.enabled !== 1) continue;
-        const token = await this.getValidAccessToken(acc);
+        let token: string | null;
+        try {
+          token = await this.getValidAccessToken(acc);
+        } catch {
+          this.lastError ??= 'Calendar connection failed; check your network or reconnect';
+          continue;
+        }
         if (!token) {
           this.lastError = `Sign-in expired for ${acc.email}`;
           continue;
         }
 
-        const calendars = await this.fetchSelectedCalendars(token);
+        const calendarResult = await this.fetchSelectedCalendars(token);
+        if (calendarResult.error === 'auth') {
+          this.lastError = `Sign-in expired for ${acc.email}`;
+          continue;
+        }
+        if (calendarResult.error) this.lastError ??= 'Could not reach Google Calendar';
+        if (calendarResult.fallback && this.db.prepare('SELECT 1 FROM calendar_events WHERE account_id = ? LIMIT 1').get(acc.id)) {
+          continue;
+        }
+        const calendars = calendarResult.calendars;
         const dedupedRows = new Map<string, PreparedEventRow>();
         const succeededCalendarIds: string[] = [];
         let authFailed = false;
@@ -315,7 +331,7 @@ export class CalendarSyncService {
                 this.lastError = `Sign-in expired for ${acc.email}`;
                 authFailed = true;
               } else {
-                this.lastError = 'Could not reach Google Calendar';
+                this.lastError ??= 'Could not reach Google Calendar';
               }
               calFailed = true;
               break;
@@ -326,8 +342,13 @@ export class CalendarSyncService {
               nextPageToken?: string;
             };
             calItems.push(...(data.items ?? []).filter((item) => item.status !== 'cancelled' && Boolean(item.id)));
-            if (!data.nextPageToken) break;
             pageToken = data.nextPageToken;
+            if (!pageToken) break;
+          }
+
+          if (pageToken) {
+            this.lastError ??= 'Could not reach Google Calendar';
+            calFailed = true;
           }
 
           if (authFailed) break;
@@ -375,7 +396,7 @@ export class CalendarSyncService {
         }
 
         const tx = this.db.transaction(() => {
-          if (succeededCalendarIds.length === calendars.length) {
+          if (!calendarResult.error && succeededCalendarIds.length === calendars.length) {
             this.deleteAccountEventsStmt.run(acc.id);
           } else {
             for (const calId of succeededCalendarIds) {
@@ -409,7 +430,7 @@ export class CalendarSyncService {
       }
       this.rebuildAlertsFromCache();
     } catch {
-      this.lastError = 'Could not reach Google Calendar';
+      this.lastError ??= 'Could not reach Google Calendar';
     } finally {
       this.syncing = false;
       this.onChanged(this.getState());
@@ -420,11 +441,11 @@ export class CalendarSyncService {
     }
   }
 
-  private async fetchSelectedCalendars(token: string): Promise<SelectedCalendar[]> {
+  private async fetchSelectedCalendars(token: string): Promise<{ calendars: SelectedCalendar[]; error?: 'auth' | 'connection'; fallback?: boolean }> {
     const fallback: SelectedCalendar[] = [{ id: 'primary', backgroundColor: DEFAULT_CALENDAR_COLOR }];
+    const selected: SelectedCalendar[] = [];
     try {
       const seen = new Set<string>();
-      const selected: SelectedCalendar[] = [];
       let pageToken: string | undefined;
 
       for (let page = 0; page < MAX_CALENDAR_PAGES; page += 1) {
@@ -435,7 +456,7 @@ export class CalendarSyncService {
         const resp = await fetch(url.toString(), {
           headers: { Authorization: `Bearer ${token}` },
         });
-        if (!resp.ok) return selected.length > 0 ? selected : fallback;
+        if (!resp.ok) return { calendars: selected.length ? selected : fallback, fallback: !selected.length, error: resp.status === 401 ? 'auth' : 'connection' };
 
         const data = (await resp.json()) as {
           items?: Array<{
@@ -456,13 +477,14 @@ export class CalendarSyncService {
             backgroundColor: item.backgroundColor || DEFAULT_CALENDAR_COLOR,
           });
         }
-        if (!data.nextPageToken) break;
         pageToken = data.nextPageToken;
+        if (!pageToken) break;
       }
 
-      return selected.length > 0 ? selected : fallback;
+      if (pageToken) return { calendars: selected.length ? selected : fallback, fallback: !selected.length, error: 'connection' };
+      return { calendars: selected.length > 0 ? selected : fallback };
     } catch {
-      return fallback;
+      return { calendars: selected.length ? selected : fallback, fallback: !selected.length, error: 'connection' };
     }
   }
 
@@ -550,8 +572,9 @@ export class CalendarSyncService {
         .prepare('UPDATE calendar_accounts SET encrypted_tokens_b64 = ? WHERE id = ?')
         .run(encryptSecret(JSON.stringify(merged)), row.id);
       return merged.accessToken;
-    } catch {
-      return null;
+    } catch (error) {
+      if (error instanceof OAuthGrantRejectedError) return null;
+      throw error;
     }
   }
 }

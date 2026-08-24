@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
 import type { BeamView } from '@ui/components/beam-shell/types';
-import { FEATURE_WALKTHROUGHS } from '../../content/site';
+import { FEATURE_COLORS, FEATURE_WALKTHROUGHS } from '../../content/site';
 import { createWebDemoHostAdapter } from '../../lib/web-host';
 
 const QUICK_COMMANDS: ReadonlyArray<{
@@ -11,7 +11,7 @@ const QUICK_COMMANDS: ReadonlyArray<{
   view: BeamView;
   openCommand?: boolean;
 }> = [
-  { label: '> timer 25m', view: 'today' },
+  { label: 'Show timer', view: 'today' },
   { label: 'Ctrl+2 Calendar', view: 'calendar' },
   { label: 'Ctrl+3 Files', view: 'files' },
   { label: 'Ctrl+4 Clipboard', view: 'clipboard' },
@@ -63,24 +63,24 @@ export function FeaturesSection() {
 
   return (
     <section id="features" className="border-y border-hairline bg-paper">
-      <div className="mx-auto w-full max-w-6xl border-x border-hairline px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-2xl text-center">
           <div className="inline-flex items-center rounded-md border border-hairline bg-surface px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-cobalt">
-            01 / Overview
+            Meet Beam
           </div>
-          <h2 className="mt-2.5 text-[28px] font-bold tracking-[-0.028em] text-ink sm:text-[36px]">
-            Five everyday tools. <span className="text-muted">In one bar.</span>
+          <h2 className="mt-5 text-[32px] font-bold tracking-[-0.028em] text-ink sm:text-[48px]">
+            Five everyday tools. <span className="text-[#174bb8]">In one bar.</span>
           </h2>
           <p className="mt-2.5 text-[15px] leading-relaxed text-muted">
-            Explore each view with sample data. This preview simulates actions and may differ from the current release.
+            Try each view with sample data. Actions are simulated and may differ from the release.
           </p>
         </div>
 
-        <div className="mt-8 flex flex-col items-center">
+        <div className="mt-10 flex flex-col items-center">
           <div
             role="tablist"
             aria-label="Beam features"
-            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-hairline bg-[rgba(29,29,31,0.05)] p-1"
+            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-hairline bg-white p-1"
           >
             {FEATURE_WALKTHROUGHS.map((feature, idx) => {
               const isActive = activeFeatureView === feature.id;
@@ -100,7 +100,7 @@ export function FeaturesSection() {
                   onClick={() => handleSelectFeature(feature.id)}
                   className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition-all duration-150 ${
                     isActive
-                      ? 'tab-tactile-active text-cobalt'
+                      ? `${FEATURE_COLORS[feature.id] ?? 'bg-blue-100 text-cobalt'} border-transparent shadow-sm`
                       : 'border-transparent text-muted hover:bg-[rgba(29,29,31,0.05)] hover:text-ink'
                   }`}
                 >
@@ -121,10 +121,10 @@ export function FeaturesSection() {
           role="tabpanel"
           tabIndex={0}
           aria-labelledby={`site-tab-${activeFeatureView}`}
-          className="mt-6 w-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+          className="mt-10 w-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
         >
-          <div className="rounded-xl border border-hairline bg-surface p-4 lg:hidden">
-            <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Feature preview</p>
+          <div className="rounded-2xl border border-hairline bg-white p-6 shadow-sm lg:hidden">
+            <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Sample feature preview</p>
             <h3 className="mt-2 text-lg font-bold text-ink">{activeFeature.title}</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">{activeFeature.summary}</p>
             <p className="mt-3 text-xs text-muted">Beam runs on Windows 11. Preview uses sample data.</p>
@@ -151,7 +151,7 @@ export function FeaturesSection() {
               key={cmd.label}
               type="button"
               onClick={() => handleSelectFeature(cmd.view, Boolean(cmd.openCommand))}
-              className="kbd-cap cursor-pointer px-2.5 py-1 text-[11px] transition-transform duration-150 hover:-translate-y-0.5 hover:border-cobalt/40 active:translate-y-0"
+              className="kbd-cap cursor-pointer px-2.5 py-1 text-[11px] motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:border-cobalt/40 active:translate-y-0"
             >
               {cmd.label}
             </button>

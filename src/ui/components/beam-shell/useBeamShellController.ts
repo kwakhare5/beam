@@ -248,7 +248,6 @@ export function useBeamShellController({
     switchSession,
     connectSpotify,
     disconnectSpotify,
-    searchSpotify,
   } = useMediaState(host, flashPill);
   const {
     calendar,
@@ -383,10 +382,8 @@ export function useBeamShellController({
           collapsePanel();
           return;
         case 'clear_shelf':
-          closeCommandBar();
-          void host.files.clearShelf().then(setShelfItems);
-          setShelfBadgeActive(false);
-          flashPill('Shelf cleared');
+          navigateView('files');
+          flashPill('Confirm clear in Shelf');
           return;
         case 'open_settings':
           navigateView('settings');
@@ -555,6 +552,16 @@ export function useBeamShellController({
     flashPill('Clipboard cleared');
   }, [host, flashPill]);
 
+  const clearAllClipboard = useCallback(async (expected: string[]) => {
+    try {
+      const result = await host.clipboard.clearAll(expected);
+      setClipboardItems(result.items);
+      flashPill(result.cleared ? 'Clipboard cleared' : 'Clipboard changed; confirm again');
+    } catch {
+      flashPill('Could not clear clipboard');
+    }
+  }, [host, flashPill]);
+
   const toggleClipboardPin = useCallback(
     async (id: string) => {
       const items = await host.clipboard.togglePin(id);
@@ -705,7 +712,6 @@ export function useBeamShellController({
     switchSession,
     connectSpotify,
     disconnectSpotify,
-    searchSpotify,
     timer,
     startTimer,
     toggleTimer,
@@ -728,6 +734,7 @@ export function useBeamShellController({
     copyClipboardItem,
     pasteClipboardItem,
     clearClipboardHistory,
+    clearAllClipboard,
     openExternalUrl,
     copyText,
     handleTogglePill,

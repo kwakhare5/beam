@@ -25,6 +25,45 @@ afterEach(() => {
 });
 
 describe('ClipboardService (SQLite + exclusion + 200 cap + paste seam)', () => {
+  it('refuses to clear all when the confirmed clipboard snapshot is stale', () => {
+    const dir = makeTempDir();
+    const db = openBeamDatabase(join(dir, 'beam.db'));
+    const svc = new ClipboardService(db, { copyClipboard: async () => ({ ok: true }), pasteClipboard: async () => ({ ok: true }) }, { collapseWindow: () => {} }, join(dir, 'images'));
+    const item = svc.recordCapture({ kind: 'text', textContent: 'one', sourceApp: 'Editor' }, [], 1000).items[0];
+    svc.togglePin(item.id);
+    const snapshot = svc.list().map(clip => `${clip.id}:${clip.pinned}`);
+    svc.recordCapture({ kind: 'text', textContent: 'two', sourceApp: 'Editor' }, [], 2000);
+    expect(svc.clearAllIfUnchanged(snapshot).cleared).toBe(false);
+    expect(svc.list()).toHaveLength(2);
+    expect(svc.clearAllIfUnchanged(svc.list().map(clip => `${clip.id}:${clip.pinned}`)).cleared).toBe(true);
+    expect(svc.list()).toHaveLength(0);
+    db.close();
+  });
+  it('preserves pinned clips when clearing history', () => {
+    const dir = makeTempDir();
+    const db = openBeamDatabase(join(dir, 'beam.db'));
+    const svc = new ClipboardService(db, {
+      copyClipboard: async () => ({ ok: true }),
+      pasteClipboard: async () => ({ ok: true }),
+    }, { collapseWindow: () => {} }, join(dir, 'images'));
+    const pinned = svc.recordCapture({ kind: 'text', textContent: 'pinned', sourceApp: 'Editor' }, [], 1000).items[0];
+    svc.togglePin(pinned.id);
+    const image = svc.recordCapture({ kind: 'image', imageBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', imageWidth: 1, imageHeight: 1, sourceApp: 'Editor' }, [], 1500).items.find(item => item.kind === 'image')!;
+    svc.togglePin(image.id);
+    svc.recordCapture({ kind: 'text', textContent: 'ordinary', sourceApp: 'Editor' }, [], 2000);
+    expect(svc.clear().map(item => item.id)).toEqual(expect.arrayContaining([pinned.id, image.id]));
+    expect(svc.list()).toHaveLength(2);
+    expect(existsSync(image.imagePath!)).toBe(true);
+    db.close();
+    const reopenedDb = openBeamDatabase(join(dir, 'beam.db'));
+    const reopened = new ClipboardService(reopenedDb, {
+      copyClipboard: async () => ({ ok: true }),
+      pasteClipboard: async () => ({ ok: true }),
+    }, { collapseWindow: () => {} }, join(dir, 'images'));
+    expect(reopened.list().map(item => item.id)).toEqual(expect.arrayContaining([pinned.id, image.id]));
+    expect(reopened.list()).toHaveLength(2);
+    reopenedDb.close();
+  });
   it('excludes built-in password managers, custom blocklist apps, and Windows exclude hints', () => {
     const dir = makeTempDir();
     const db = openBeamDatabase(join(dir, 'beam.db'));
@@ -161,7 +200,7 @@ describe('ClipboardService (SQLite + exclusion + 200 cap + paste seam)', () => {
     expect(await svc2.pasteItem(pinnedId)).toBe(true);
     expect(events).toEqual(['collapse', 'paste:keep-me-pinned']);
 
-    expect(svc2.clear()).toEqual([]);
+    expect(svc2.clear(true)).toEqual([]);
     expect(existsSync(imgItem!.imagePath!)).toBe(false);
     db2.close();
   });

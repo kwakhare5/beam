@@ -44,6 +44,8 @@ export {
 } from './shelf-store.ts';
 export {
   BUILTIN_EXCLUDED_CLIPBOARD_APPS,
+  clipboardSnapshot,
+  clipboardSnapshotMatches,
   formatRelativeAge,
   searchClipboardItems,
   shouldExcludeSourceApp,

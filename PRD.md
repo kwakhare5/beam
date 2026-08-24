@@ -1,16 +1,14 @@
 # Beam — Product Requirements
 
 These are the current agreed goals, not a claim that all features are implemented or verified. Beam is a local-first Windows 11 utility with a floating pill and compact panel for search, calendar, files, clipboard, music and timers. Its website explains the product and provides a sample-data demo; there is no mobile app.
-## Approved redesign requirements (in progress)
-- Redesign the app and website UI first; then audit existing features and propose ordered product and UX improvements for approval.
-- Retain the existing light token palette, Inter and Plus Jakarta Sans; use orange with restraint and blue for functional emphasis ([DESIGN.md](DESIGN.md)).
-- Evaluate labelled navigation against the icon rail for discoverability, accessibility, and compactness. Remember the last selected view across launches; specify how contextual entry points and an unavailable or invalid saved view behave.
-- Start clipboard and Downloads monitoring automatically, without opt-in or monitoring switches. Explain this behavior clearly.
+## Product requirements
+- Redesign the app and website UI first; then audit existing features and propose ordered product and UX improvements for approval. Visual direction is in [DESIGN.md](DESIGN.md).
+- Start clipboard and Downloads monitoring automatically, including after helper restart, without opt-in or monitoring switches. Explain this behavior clearly.
 - Preserve existing history, downloads-related data, settings, and other user data during upgrades. Keep clipboard exclusions and explicit, confirmed clearing controls.
 - Complete the documented features in dependency order and distinguish implemented, partial, and planned behavior using verification rather than assumptions. Website demos must label sample data and avoid presenting planned or simulated integrations as live.
 
-## Agreed experience and flows
-- Idle pill opens the last screen, remembered across restarts, with Today on first launch. An active alert, music or file state opens the relevant view. `Alt+Space` opens search over the last screen; dismissing search returns there.
+## Features and flows
+- Idle pill opens the last screen, remembered across restarts, with Today on first launch or when the saved view is unavailable or invalid. An active alert, music or file state opens the relevant view. `Alt+Space` opens search over the last screen; dismissing search returns there.
 - Today is a fixed, compact overview. Search groups results and makes each action clear, works with a keyboard, and does not store query history by default. Temporary filters reset after restart.
 - Calendar prioritizes upcoming events and Join, supports multiple accounts and offline cached events, and hides meeting titles on the pill by default. Show one alert at a time; expire ended meeting alerts. Travel estimates require explicit setup and external-service disclosure.
 - Timers survive sleep and restart. Beam does not promise notifications while it is closed.

@@ -10,7 +10,7 @@ import {
 } from '@core/index.ts';
 import { DomainMark, FileTypeMark } from '@ui/components/icons';
 import { Button, EmptyState, RowItem, SurfaceList } from '@ui/components/ui';
-import { DOWNLOAD_DRAG_MIME } from '../BeamRail';
+import { DOWNLOAD_DRAG_MIME } from '../types';
 
 /** Right-column source-grouped Downloads tray with one-click + stash to Shelf. */
 export function DownloadsPane({
@@ -38,14 +38,16 @@ export function DownloadsPane({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-hairline bg-surface">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-paper px-2.5 py-2">
-        <span className="text-[12px] font-semibold tabular-nums text-ink">
-          Downloads ({downloads.length})
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-sm">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-hover px-3 py-2.5">
+        <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-bold tracking-tight text-ink">
+          <Download className="h-3.5 w-3.5 shrink-0 text-feature-files" strokeWidth={1.75} />
+          <span className="truncate">Downloads</span>
+          <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold tabular-nums text-feature-files">{downloads.length}</span>
         </span>
       </div>
 
-      <p className="shrink-0 border-b border-hairline bg-paper/60 px-2.5 py-1 text-[10px] text-muted">
+      <p className="shrink-0 border-b border-hairline bg-paper/40 px-3 py-1.5 text-[10px] leading-relaxed text-muted">
         Recent downloads - Add to Shelf with +
       </p>
 
@@ -66,7 +68,7 @@ export function DownloadsPane({
                   type="button"
                   onClick={() => toggleDomain(group.domain)}
                   aria-expanded={isOpen}
-                  className={`flex w-full items-center justify-between bg-paper/60 px-2.5 py-1.5 text-left transition-colors hover:bg-[rgba(29,29,31,0.06)] ${
+                  className={`flex w-full items-center justify-between bg-paper/60 px-3 py-2 text-left transition-colors hover:bg-[rgba(29,29,31,0.06)] focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt motion-reduce:transition-none ${
                     isOpen ? 'border-b border-hairline' : ''
                   }`}
                 >
@@ -77,7 +79,7 @@ export function DownloadsPane({
                   <span className="inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums text-muted">
                     <span>{group.items.length}</span>
                     <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                      className={`h-3.5 w-3.5 transition-transform duration-150 motion-reduce:transition-none ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                       strokeWidth={1.75}

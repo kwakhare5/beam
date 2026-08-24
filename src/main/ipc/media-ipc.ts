@@ -15,7 +15,4 @@ export function registerMediaIpc(musicService: MusicService): void {
   ipcMain.handle(IPC.mediaSwitchSession, () => musicService.switchSession());
   ipcMain.handle(IPC.mediaSpotifyConnect, () => musicService.connectSpotify());
   ipcMain.handle(IPC.mediaSpotifyDisconnect, () => musicService.disconnectSpotify());
-  ipcMain.handle(IPC.mediaSpotifySearch, (_event, query: string) =>
-    musicService.searchSpotify(query),
-  );
 }

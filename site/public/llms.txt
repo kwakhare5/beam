@@ -14,7 +14,7 @@
 - **Calendar & Leave Alerts**: Connect multiple Google Calendar accounts (work & personal), join calls in one click, and get optional Time-to-Leave reminders.
 - **Files (Shelf & Downloads)**: Pin local file shortcuts for drag-out or batch copy, alongside recent Windows Downloads grouped by source website.
 - **Clipboard History**: Search text, links, images, and copied files; pin favorites; paste back fast; excludes password managers automatically.
-- **Music & Spotify**: Control any Windows audio session (play, pause, skip, seek, switch apps) or connect Spotify Premium to search and play tracks and playlists.
+- **Music & Spotify**: Control any Windows audio session (play, pause, skip, seek, switch apps) or connect Spotify Premium to play playlists.
 
 ## Privacy & Architecture
 

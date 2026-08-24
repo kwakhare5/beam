@@ -25,7 +25,7 @@ export function HeroStage() {
   const { host, demo } = useMemo(
     () =>
       createWebDemoHostAdapter({
-        initialOpen: false,
+        initialOpen: true,
         bindGlobalHotkeys: false,
         collapseOnOutsideClick: false,
       }),
@@ -39,18 +39,18 @@ export function HeroStage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <div className="rounded-2xl border border-hairline bg-paper p-5 lg:hidden">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-cobalt">A look inside · Sample data</p>
-        <div className="mt-3 rounded-xl border border-hairline bg-surface p-4">
+      <div className="rounded-[28px] border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-blue-100 p-6 shadow-[0_24px_60px_-40px_rgba(29,29,31,0.28)] sm:p-8 lg:hidden">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-feature-calendar">A look inside · Sample data</p>
+        <div className="mt-5 rounded-2xl border border-hairline bg-white p-5 shadow-sm">
           <p className="text-xs font-medium text-muted">Up next · Calendar</p>
-          <p className="mt-1 font-semibold text-ink">Project catch-up</p>
+          <p className="mt-2 text-lg font-bold tracking-tight text-ink">Project catch-up</p>
           <p className="mt-1 text-xs text-muted">2:30 PM · Sample meeting</p>
         </div>
         <p className="mt-3 text-sm leading-relaxed text-muted">Explore Beam's views in the sample preview.</p>
         <Link href="/app" className="btn-hairline mt-3 inline-flex h-9 items-center rounded-lg px-3.5 text-sm font-semibold">Explore the demo</Link>
       </div>
-      <div className="studio-halo hidden rounded-2xl border border-hairline bg-surface px-4 pb-0 pt-7 shadow-[0_12px_36px_-18px_rgba(29,29,31,0.08)] lg:block sm:px-8 sm:pt-9">
-        <div className="mb-5 flex flex-col items-center gap-2">
+      <div className="studio-halo hidden overflow-hidden rounded-[28px] border border-hairline bg-paper px-4 pb-0 pt-8 shadow-[0_28px_70px_-35px_rgba(29,29,31,0.25)] lg:block sm:px-8 sm:pt-10">
+        <div className="mb-7 flex flex-col items-center gap-3">
           <div
             role="group"
             aria-label="Preview Beam pill states"
@@ -65,9 +65,9 @@ export function HeroStage() {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => handleSelectPreset(preset.id)}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-semibold transition-all duration-150 ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors duration-150 motion-reduce:transition-none ${
                     isActive
-                      ? 'tab-tactile-active text-cobalt'
+                      ? 'border-blue-300 bg-blue-100 text-blue-900 shadow-sm'
                       : 'border-transparent text-muted hover:bg-[rgba(29,29,31,0.05)] hover:text-ink'
                   }`}
                 >
@@ -86,7 +86,7 @@ export function HeroStage() {
           <div className="mx-auto w-fit">
             <BeamShell
               host={host}
-              initialOpen={false}
+              initialOpen
               bare
               bindGlobalHotkeys={false}
               collapseOnOutsideClick={false}

@@ -89,19 +89,23 @@ export function TodayView({
     const sorted = [...events].sort(
       (a, b) => new Date(a.startIso).getTime() - new Date(b.startIso).getTime(),
     );
-    return sorted.find((e) => new Date(e.endIso).getTime() >= nowMs) ?? null;
+    return sorted.find((e) => !e.allDay && new Date(e.endIso).getTime() >= nowMs)
+      ?? sorted.find((e) => new Date(e.endIso).getTime() >= nowMs) ?? null;
   }, [calendarConnected, events, nowMs]);
 
   const nextJoin = nextEvent ? extractJoinLink(nextEvent) : null;
 
   const currentTrack = media.currentTrack;
+  const meetingImminent = Boolean(nextEvent && !nextEvent.allDay
+    && new Date(nextEvent.startIso).getTime() - 15 * 60_000 <= nowMs
+    && nowMs < new Date(nextEvent.endIso).getTime());
   const shelfPayload = useMemo(() => formatCopyAllPayload(shelfItems), [shelfItems]);
   const firstValidShelf = shelfItems.find((s) => !s.missing) ?? null;
   const latestClip = clipboardItems[0] ?? null;
 
   const heroKind: HeroKind = activeAlert
     ? 'alert'
-    : media.hasActiveMedia && media.isPlaying && currentTrack
+    : !meetingImminent && media.hasActiveMedia && media.isPlaying && currentTrack
         ? 'music'
         : 'fallback';
 
@@ -113,7 +117,7 @@ export function TodayView({
       ) : (
         <GoogleCalendarMark size={14} />
       ),
-      label: 'Calendar',
+      label: calendarConnected && nextJoin ? 'Join meeting' : 'Calendar',
       status: nextEvent
         ? `${nextEvent.title} · ${formatShortTime(nextEvent.startIso)}`
         : calendarError
@@ -147,7 +151,7 @@ export function TodayView({
       ) : (
         <Music2 className="h-3.5 w-3.5 text-ink" strokeWidth={1.75} />
       ),
-      label: 'Music',
+      label: media.hasActiveMedia ? (media.isPlaying ? 'Pause music' : 'Play music') : 'Music',
       status:
         media.hasActiveMedia && currentTrack
           ? `${currentTrack.title} · ${media.isPlaying ? 'Playing' : 'Paused'}`
@@ -172,7 +176,7 @@ export function TodayView({
           strokeWidth={1.75}
         />
       ),
-      label: 'Files',
+      label: shelfPayload.count > 0 ? 'Copy shelf' : 'Files',
       status:
         shelfPayload.count > 0
           ? `${firstValidShelf?.name ?? 'Shelf'} (${shelfPayload.count})`
@@ -194,7 +198,7 @@ export function TodayView({
       ) : (
         <Clipboard className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
       ),
-      label: 'Clipboard',
+      label: latestClip ? 'Paste recent' : 'Clipboard',
       status: latestClip ? latestClip.content : 'Empty',
       title: latestClip ? 'Click to paste · Shift+Click to copy' : 'Open Clipboard',
       onExecute: (shiftKey) => {
@@ -244,7 +248,9 @@ export function TodayView({
   return (
     <div className="flex h-full min-h-0 flex-col justify-between gap-2">
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_150px] gap-2">
-      <SurfaceTray className="flex min-h-0 min-w-0 flex-col justify-between gap-2 p-3">
+      <SurfaceTray
+        className="beam-scroll flex min-h-0 min-w-0 flex-col justify-between gap-2 overflow-y-auto p-3"
+      >
         {heroKind === 'alert' && activeAlert && (
           <TodayAlertBanner
             alert={activeAlert}
@@ -266,10 +272,10 @@ export function TodayView({
         )}
 
         {heroKind === 'fallback' && (
-          <div className="min-w-0 space-y-2">
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">Up next · Calendar</div>
-            <h2 className="truncate text-[16px] font-semibold leading-tight text-ink">{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'No upcoming events' : 'Your day, at a glance')}</h2>
-            <p className="text-xs text-muted">{nextEvent ? formatShortTime(nextEvent.startIso) : calendarError ? 'Calendar could not be refreshed.' : calendarConnected ? 'Your calendar is clear.' : 'Connect Calendar to see what’s next.'}</p>
+            <h2 className="truncate text-[20px] font-bold leading-tight tracking-tight text-ink">{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'No upcoming events' : 'Your day, at a glance')}</h2>
+            <p className="text-[12px] leading-relaxed text-muted">{nextEvent ? formatShortTime(nextEvent.startIso) : calendarError ? 'Calendar could not be refreshed.' : calendarConnected ? 'Your calendar is clear.' : 'Connect Calendar to see what’s next.'}</p>
             <Button variant="secondary" size="xs" onClick={() => onNavigate('calendar')}>Open Calendar</Button>
           </div>
         )}

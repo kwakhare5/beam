@@ -11,7 +11,6 @@ import {
   PANEL_MAX_WIDTH,
   PANEL_MIN_HEIGHT,
   PANEL_MIN_WIDTH,
-  PANEL_WIDTH,
   PILL_GAP,
   PILL_HEIGHT,
   resizeAnchoredPillBounds,

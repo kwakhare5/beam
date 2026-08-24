@@ -60,7 +60,7 @@ function ClipLeadingMark({ item }: { item: ClipboardItem }) {
   }
   if (item.kind === 'file') {
     return (
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-hairline bg-paper text-ink">
+      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-hairline bg-hover text-feature-clipboard">
         <Files className="h-3.5 w-3.5" strokeWidth={1.75} />
       </div>
     );
@@ -123,8 +123,8 @@ export function ClipboardView({
   const hasActiveFilter = filter !== 'all';
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2">
-      <div className="flex shrink-0 items-center justify-between gap-2">
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl bg-hover p-2">
         <SegmentedTabs
           items={FILTER_TABS}
           value={filter}
@@ -134,9 +134,9 @@ export function ClipboardView({
         />
       </div>
 
-      <div className="flex shrink-0 items-center justify-between px-1 text-[11px] text-muted">
-        <span>Clipboard history</span>
-        <span>Enter to paste / Shift+Enter to copy</span>
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1 text-[11px] text-muted">
+        <span className="font-semibold text-feature-clipboard">History <span className="ml-1 tabular-nums">{visibleItems.length}</span></span>
+        <span>Enter to paste · Shift+Enter to copy</span>
       </div>
 
       {visibleItems.length === 0 ? (
@@ -170,6 +170,7 @@ export function ClipboardView({
                 <RowItem
                   key={item.id}
                   selected={idx === selectedRowIndex}
+                  className="py-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
                   title="Click to paste · Shift+Click to copy"
                   onClick={(e) => activateClip(item, e.shiftKey)}
                   leading={<ClipLeadingMark item={item} />}
@@ -215,9 +216,9 @@ export function ClipboardView({
                         </Button>
                       )}
                       <Button
-                        variant="secondary"
+                        variant="primary"
+                        tone="ink"
                         size="xs"
-                        className="text-cobalt"
                         aria-label="Paste"
                         title="Paste"
                         onClick={() => onPasteClip(item)}

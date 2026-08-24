@@ -59,7 +59,6 @@ export class MusicService {
   private smtcSessions: MediaSessionInfo[] = [];
   private activeSessionId: string | undefined;
 
-  private spotifyTracks: MediaTrack[] = [];
   private spotifyPlaylists: SpotifyPlaylistSummary[] = [];
 
   constructor(
@@ -79,10 +78,7 @@ export class MusicService {
   }
 
   getState(): MediaStateSnapshot {
-    const tracks = [...this.spotifyTracks];
-    if (this.smtcTrack && !tracks.some((t) => t.id === this.smtcTrack!.id)) {
-      tracks.unshift(this.smtcTrack);
-    }
+    const tracks = this.smtcTrack ? [this.smtcTrack] : [];
     return {
       hasActiveMedia: Boolean(this.smtcTrack),
       isPlaying: this.smtcPlaying,
@@ -185,10 +181,6 @@ export class MusicService {
       await this.playSpotifyUri(trackOrUri);
       return;
     }
-    const match = this.spotifyTracks.find((t) => t.id === trackOrUri);
-    if (match?.uri) {
-      await this.playSpotifyUri(match.uri);
-    }
   }
 
   async connectSpotify(): Promise<{ ok: boolean; error?: string }> {
@@ -236,71 +228,8 @@ export class MusicService {
 
   disconnectSpotify(): void {
     this.deleteTokenStmt.run();
-    this.spotifyTracks = [];
     this.spotifyPlaylists = [];
     this.onChanged(this.getState());
-  }
-
-  async searchSpotify(query: string): Promise<void> {
-    const q = query.trim();
-    if (!this.isSpotifyConnected()) return;
-    if (!q) {
-      this.spotifyTracks = [];
-      await this.loadSpotifyPlaylists();
-      this.onChanged(this.getState());
-      return;
-    }
-
-    try {
-      const token = await this.getValidAccessToken();
-      if (!token) return;
-      const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track,playlist&limit=8`;
-      const resp = await fetch(url, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!resp.ok) return;
-      const data = (await resp.json()) as {
-        tracks?: {
-          items?: Array<{
-            id: string;
-            name: string;
-            uri: string;
-            duration_ms: number;
-            artists?: Array<{ name: string }>;
-            album?: { name: string };
-          }>;
-        };
-        playlists?: {
-          items?: Array<{
-            id: string;
-            name: string;
-            uri: string;
-            tracks?: { total?: number };
-          }>;
-        };
-      };
-
-      this.spotifyTracks = (data.tracks?.items ?? []).map((t) => ({
-        id: t.uri,
-        uri: t.uri,
-        title: t.name,
-        artist: (t.artists ?? []).map((a) => a.name).join(', ') || 'Spotify',
-        durationSec: Math.round((t.duration_ms ?? 0) / 1000),
-        sourceApp: 'Spotify',
-      }));
-      this.spotifyPlaylists = (data.playlists?.items ?? [])
-        .filter((p): p is NonNullable<typeof p> => Boolean(p && p.id))
-        .map((p) => ({
-          id: p.id,
-          name: p.name,
-          uri: p.uri,
-          trackCount: p.tracks?.total ?? 0,
-          leadTrackId: p.uri,
-        }));
-      this.onChanged(this.getState());
-    } catch {
-      // Offline or transient network error
-    }
   }
 
   private async loadSpotifyPlaylists(): Promise<void> {

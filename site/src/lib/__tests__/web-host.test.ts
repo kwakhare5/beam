@@ -20,7 +20,10 @@ it('keeps sample copy, paste, and join actions inside the demo', async () => {
   await host.app.openExternal('https://example.invalid/');
   const alerts = await host.alerts.triggerTest();
   if (!alerts[0]) throw new Error('Demo alert is missing');
-  await host.alerts.join(alerts[0]);
+  const joined = await host.alerts.join(alerts[0]);
+  expect(joined.joined).toBe(true);
+  expect((await host.alerts.list()).find((alert) => alert.id === alerts[0].id)?.status).toBe('dismissed');
+  expect((await host.alerts.join(alerts[0])).joined).toBe(false);
   expect(writeText).not.toHaveBeenCalled();
   expect(open).not.toHaveBeenCalled();
 });

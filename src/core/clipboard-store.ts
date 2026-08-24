@@ -1,5 +1,13 @@
 import type { ClipboardItem } from './types.ts';
 
+export function clipboardSnapshot(items: ReadonlyArray<Pick<ClipboardItem, 'id' | 'pinned'>>): string[] {
+  return items.map((item) => `${item.id}:${item.pinned}`);
+}
+
+export function clipboardSnapshotMatches(items: ReadonlyArray<Pick<ClipboardItem, 'id' | 'pinned'>>, expected: string[]): boolean {
+  return Array.isArray(expected) && JSON.stringify(clipboardSnapshot(items).sort()) === JSON.stringify([...expected].sort());
+}
+
 export const BUILTIN_EXCLUDED_CLIPBOARD_APPS = [
   '1password',
   'bitwarden',

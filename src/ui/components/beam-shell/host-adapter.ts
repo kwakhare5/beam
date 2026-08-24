@@ -68,7 +68,7 @@ export interface BeamHostAdapter {
 
   alerts: {
     list: () => Promise<QueuedAlert[]>;
-    join: (alert: QueuedAlert) => Promise<QueuedAlert[]>;
+    join: (alert: QueuedAlert) => Promise<{ joined: boolean; alerts: QueuedAlert[] }>;
     snooze: (minutes?: number) => Promise<QueuedAlert[]>;
     dismiss: () => Promise<QueuedAlert[]>;
     triggerTest?: (kind?: AlertKind) => Promise<QueuedAlert[]>;
@@ -95,7 +95,6 @@ export interface BeamHostAdapter {
     switchSession?: (sessionId: string) => Promise<void>;
     connectSpotify: () => Promise<{ ok: boolean; error?: string }>;
     disconnectSpotify?: () => Promise<void>;
-    searchSpotify?: (query: string) => Promise<void>;
     onChange?: (listener: (state: MediaStateSnapshot) => void) => () => void;
   };
 
@@ -121,6 +120,7 @@ export interface BeamHostAdapter {
     list: () => Promise<ClipboardItem[]>;
     togglePin: (id: string) => Promise<ClipboardItem[]>;
     clear: () => Promise<ClipboardItem[]>;
+    clearAll: (expected: string[]) => Promise<{ cleared: boolean; items: ClipboardItem[] }>;
     copyItem: (item: ClipboardItem) => Promise<boolean>;
     pasteItem: (item: ClipboardItem) => Promise<boolean>;
     onChange?: (listener: (items: ClipboardItem[]) => void) => () => void;

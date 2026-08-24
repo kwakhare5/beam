@@ -100,13 +100,6 @@ export function useMediaState(
     onFlash('Spotify disconnected');
   }, [host, onFlash]);
 
-  const searchSpotify = useCallback(
-    (query: string) => {
-      void host.media.searchSpotify?.(query);
-    },
-    [host],
-  );
-
   return {
     media,
     togglePlay,
@@ -118,6 +111,5 @@ export function useMediaState(
     switchSession,
     connectSpotify,
     disconnectSpotify,
-    searchSpotify,
   };
 }

@@ -48,8 +48,12 @@ export function useAlertQueue(
 
   const joinAlert = useCallback(
     async (alert: QueuedAlert) => {
-      const next = await host.alerts.join(alert);
-      setAlerts(next);
+      const result = await host.alerts.join(alert);
+      setAlerts(result.alerts);
+      if (!result.joined) {
+        onFlash('This alert is no longer available');
+        return;
+      }
       onFlash(`Joined ${alert.title}`);
       onCollapse();
     },

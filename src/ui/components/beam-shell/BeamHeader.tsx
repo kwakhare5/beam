@@ -86,10 +86,10 @@ export function BeamHeader({
       ) : (
         <>
           <div className="min-w-0 pl-0.5">
-            <h2 className="truncate font-[family-name:var(--font-display)] text-[15px] font-bold leading-tight tracking-tight text-ink">
+            <h2 className="truncate font-[family-name:var(--font-display)] text-[17px] font-extrabold leading-tight tracking-tight text-ink">
               {title}
             </h2>
-            <p className="truncate text-[10px] leading-tight text-muted">{VIEW_HEADER_SUBTITLES[activeView]}</p>
+            <p className="truncate text-[10px] font-medium leading-tight text-muted">{VIEW_HEADER_SUBTITLES[activeView]}</p>
           </div>
 
           <Button
@@ -98,7 +98,7 @@ export function BeamHeader({
             onClick={onOpenCommand}
             aria-label="Search or actions"
             title="Search or actions (/)"
-            className="ml-auto px-2 font-medium"
+            className="ml-auto px-2 font-semibold text-cobalt"
           >
             <Search className="h-3 w-3 shrink-0" strokeWidth={1.75} />
             <span>Search</span>

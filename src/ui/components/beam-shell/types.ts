@@ -5,6 +5,8 @@ import type {
 } from '@core/index.ts';
 
 export type { ActiveTimerState, PillAnchor };
+export const DOWNLOAD_DRAG_MIME = 'application/x-beam-download-id';
+
 export type BeamView = ShellView;
 
 export interface ViewKeyboardAdapter {

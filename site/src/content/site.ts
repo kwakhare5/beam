@@ -1,5 +1,13 @@
 import type { BeamView } from '@ui/components/beam-shell/types';
 
+export const FEATURE_COLORS: Record<string, string> = {
+  today: 'bg-feature-today-bg text-feature-today',
+  calendar: 'bg-feature-calendar-bg text-feature-calendar',
+  files: 'bg-feature-files-bg text-feature-files',
+  clipboard: 'bg-feature-clipboard-bg text-feature-clipboard',
+  music: 'bg-feature-music-bg text-feature-music',
+};
+
 export const SITE_URL = 'https://beamm.vercel.app';
 export const SITE_TITLE = 'Beam for Windows 11';
 export const SITE_DESCRIPTION =
@@ -23,36 +31,36 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
   {
     id: 'today',
     tabLabel: 'Today',
-    title: 'Today & Timer',
-    summary: 'See your next meeting, active track, saved files, and timer in one view.',
+    title: 'Today & timer',
+    summary: 'See your day and set a timer.',
     shortcut: '> timer 25m',
   },
   {
     id: 'calendar',
     tabLabel: 'Calendar',
-    title: 'Calendar & Leave Alerts',
-    summary: 'Connect work and personal Google Calendars, join calls in one click, and get leave reminders.',
+    title: 'Calendar & reminders',
+    summary: 'See meetings, join calls and get reminders.',
     shortcut: 'Ctrl+2',
   },
   {
     id: 'files',
     tabLabel: 'Files',
-    title: 'Shelf & Downloads',
-    summary: 'Pin file shortcuts beside your recent downloads, grouped by source website.',
+    title: 'Shelf & downloads',
+    summary: 'Keep files handy and find recent downloads.',
     shortcut: 'Ctrl+3',
   },
   {
     id: 'clipboard',
     tabLabel: 'Clipboard',
-    title: 'Clipboard History',
-    summary: 'Search text, links, images, and files you copied, pin favorites, and paste back fast.',
+    title: 'Clipboard history',
+    summary: 'Find and paste things you copied.',
     shortcut: 'Ctrl+4',
   },
   {
     id: 'music',
     tabLabel: 'Music',
     title: 'Music & Spotify',
-    summary: 'Control compatible Windows media sessions, or optionally connect Spotify to search and play songs.',
+    summary: 'Control music or connect Spotify.',
     shortcut: 'Ctrl+5',
   },
 ];
@@ -115,7 +123,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Do I need Spotify Premium?',
-    a: 'Beam can control compatible Windows media sessions without Spotify. Searching and starting tracks in Spotify needs Spotify Premium.',
+    a: 'Beam can control compatible Windows media sessions without Spotify. Starting tracks in Spotify needs Spotify Premium.',
   },
 ];
 
