@@ -2,7 +2,7 @@
 
 ## Approved work — in order
 - [ ] `R1` Reconcile uncommitted work; resolve remaining shortcut navigation findings and verify restart and data preservation. Sample checks pass for idle-pill startup, search preserving the open view, and Settings dismissing search. Native startup search loss and stale bounds overwriting a newer view remain reproduced and unfixed; Windows restart and data preservation remain unverified.
-- [ ] `R2` Complete the feature inventory and cleanup audit. Static checks found no confirmed obsolete whole files; two approved unused prepared statements were removed. Present further deletion candidates before removing them.
+- [ ] `R2` Complete the feature inventory and cleanup audit. Removed the approved unused clipboard helper, 15 unused React imports, and two unused prepared statements; present further deletion candidates before removing them.
 - [x] `R3` Show a clickable visual direction using sample data: app shell, representative screens, website landing page and mobile layout.
 - [ ] `R4` Redesign the app foundation: pill, panel, navigation, search and shared controls, preserving behavior and data. Shell styling started; Windows fit remains unverified.
 ## App screens — cover applicable normal, empty, loading, offline and error states; run relevant checks for each
