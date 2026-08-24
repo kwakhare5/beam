@@ -1,7 +1,22 @@
 # TASKS.md — Ordered Build Plan & Tickets
 
+## Approved execution phases
+- [ ] `P1` Baseline the current worktree and retain regression repros; preserve existing user data and uncommitted work.
+- [ ] `P2` Fix navigation as one coordinated flow: order native commands, snapshots and bounds; reliably deliver startup/reload search; verify contextual and remembered views, rapid switches and restart.
+- [ ] `P3` Complete shell and screen redesigns, including applicable empty, loading, offline and error states.
+- [ ] `P4` Complete website and demo redesign; check responsive layouts, simulated-action labels and claims.
+- [ ] `P5` Inventory obsolete flows and callers; present additional specific deletion candidates before removing them.
+- [ ] `P6` Review the full diff; run applicable tests and builds; check Windows startup, restart, keyboard, scaling and data preservation; document unverified behavior, then commit and push approved work.
+
+### Navigation tickets — execute in order
+- [ ] `N1` Convert existing startup, delayed-snapshot, contextual-search and stale-bounds repros into repeatable combined-flow checks, including valid renderer-driven view changes.
+- [ ] `N2` Define authoritative navigation state and ordering across native commands, renderer snapshots and bounds; ensure stale updates cannot override newer commands.
+- [ ] `N3` Deliver search requests across startup, reload and StrictMode without losing or replaying dismissed requests.
+- [ ] `N4` Preserve contextual views, remembered views and Settings/search behavior under concurrent navigation and settings saves.
+- [ ] `N5` Independently review the integrated protocol and run regression, build and applicable Windows restart checks; record remaining limits.
+
 ## Approved work — in order
-- [ ] `R1` Reconcile uncommitted work; resolve remaining shortcut navigation findings and verify restart and data preservation. Sample checks pass for idle-pill startup, search preserving the open view, and Settings dismissing search. Native startup search loss and stale bounds overwriting a newer view remain reproduced and unfixed; Windows restart and data preservation remain unverified.
+- [ ] `R1` Reconcile uncommitted work; resolve remaining shortcut navigation findings and verify restart and data preservation. Sample checks pass for idle-pill startup, search preserving the open view, and Settings dismissing search. Native startup search loss, a delayed snapshot overwriting a newer command, and stale bounds overwriting a newer view remain reproduced and unfixed; Windows restart and data preservation remain unverified.
 - [ ] `R2` Complete the feature inventory and cleanup audit. Removed the approved unused clipboard helper, 15 unused React imports, and two unused prepared statements; present further deletion candidates before removing them.
 - [x] `R3` Show a clickable visual direction using sample data: app shell, representative screens, website landing page and mobile layout.
 - [ ] `R4` Redesign the app foundation: pill, panel, navigation, search and shared controls, preserving behavior and data. Shell styling started; Windows fit remains unverified.
