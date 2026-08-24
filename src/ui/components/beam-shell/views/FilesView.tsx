@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import type { DownloadItem, ShelfItem } from '@core/index.ts';
 import type { ViewKeyboardAdapter } from '../types';
 import { DownloadsPane } from './DownloadsPane';

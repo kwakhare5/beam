@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Bell, Video } from 'lucide-react';
 import type { QueuedAlert } from '@core/index.ts';
 import { Button } from '@ui/components/ui';

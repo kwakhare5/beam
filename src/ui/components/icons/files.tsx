@@ -1,4 +1,3 @@
-import React from 'react';
 import type { IconProps } from './brands';
 
 function getExtensionBadge(fileName: string): { label: string; color: string } | null {

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Copy, Play, Plus, Video } from 'lucide-react';
 import {
   extractJoinLink,

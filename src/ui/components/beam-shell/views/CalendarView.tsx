@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, MapPin, RefreshCw, Video } from 'lucide-react';
 import {
   computeLeaveTime,

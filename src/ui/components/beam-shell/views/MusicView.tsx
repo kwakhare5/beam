@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Music2, Pause, Play, SkipBack, SkipForward, Square } from 'lucide-react';
 import { formatTrackDuration, type MediaStateSnapshot } from '@core/index.ts';
 import { SourceAppMark, SpotifyMark } from '@ui/components/icons';

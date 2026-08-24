@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Bell, EyeOff, Settings, Terminal, Timer, Trash2 } from 'lucide-react';
 import type { QuickCommandAction, QuickCommandSuggestion } from '@core/index.ts';
 import { Button, EmptyState, RowItem, SurfaceList } from '@ui/components/ui';

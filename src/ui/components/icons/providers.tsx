@@ -1,4 +1,3 @@
-import React from 'react';
 import { Globe, Video } from 'lucide-react';
 import {
   AppleMusicMark,

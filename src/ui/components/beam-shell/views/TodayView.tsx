@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Clipboard, Layers, Music2 } from 'lucide-react';
 import {
   extractJoinLink,

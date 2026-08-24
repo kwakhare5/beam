@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check, ChevronDown, Copy, Download, FolderOpen, Plus } from 'lucide-react';
 import {
   formatBytes,
