@@ -12,11 +12,11 @@ export function PrivacySection() {
             02 / Privacy
           </div>
           <h2 className="mt-2.5 text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
-            Your data stays on Windows 11.{' '}
-            <span className="text-muted">Zero Beam servers.</span>
+            Your history stays on your PC.{' '}
+            <span className="text-muted">Connected services work directly.</span>
           </h2>
           <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
-            Everything runs on your PC with zero Beam servers or tracking.
+            Beam stores its history locally. Connected services receive the information needed to work; this website uses analytics.
           </p>
 
           <dl className="mt-6 divide-y divide-hairline border-y border-hairline">

@@ -33,13 +33,13 @@ function RailCrosshairs() {
     <>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -left-[5px] -top-[7px] hidden select-none text-[11px] font-medium leading-none text-bevel sm:block"
+        className="pointer-events-none absolute -left-[5px] -top-[7px] hidden select-none text-[11px] font-medium leading-none text-bevel xl:block"
       >
         +
       </span>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -right-[5px] -top-[7px] hidden select-none text-[11px] font-medium leading-none text-bevel sm:block"
+        className="pointer-events-none absolute -right-[5px] -top-[7px] hidden select-none text-[11px] font-medium leading-none text-bevel xl:block"
       >
         +
       </span>

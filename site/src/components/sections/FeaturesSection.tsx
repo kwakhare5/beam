@@ -6,15 +6,6 @@ import type { BeamView } from '@ui/components/beam-shell/types';
 import { FEATURE_WALKTHROUGHS } from '../../content/site';
 import { createWebDemoHostAdapter } from '../../lib/web-host';
 
-const ACTIVE_TAB_COLOR: Record<BeamView, string> = {
-  today: 'text-[#C2410C]',
-  calendar: 'text-cobalt',
-  files: 'text-[#B45309]',
-  clipboard: 'text-ink',
-  music: 'text-[#047857]',
-  settings: 'text-ink',
-};
-
 const QUICK_COMMANDS: ReadonlyArray<{
   label: string;
   view: BeamView;
@@ -109,7 +100,7 @@ export function FeaturesSection() {
                   onClick={() => handleSelectFeature(feature.id)}
                   className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition-all duration-150 ${
                     isActive
-                      ? `tab-tactile-active ${ACTIVE_TAB_COLOR[feature.id]}`
+                      ? 'tab-tactile-active text-cobalt'
                       : 'border-transparent text-muted hover:bg-[rgba(29,29,31,0.05)] hover:text-ink'
                   }`}
                 >
@@ -128,16 +119,17 @@ export function FeaturesSection() {
         <div
           id="site-features-panel"
           role="tabpanel"
+          tabIndex={0}
           aria-labelledby={`site-tab-${activeFeatureView}`}
-          className="mt-6 w-full"
+          className="mt-6 w-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
         >
-          <div className="rounded-xl border border-hairline bg-surface p-4 sm:hidden">
+          <div className="rounded-xl border border-hairline bg-surface p-4 lg:hidden">
             <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Feature preview</p>
             <h3 className="mt-2 text-lg font-bold text-ink">{activeFeature.title}</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">{activeFeature.summary}</p>
             <p className="mt-3 text-xs text-muted">Beam runs on Windows 11. Preview uses sample data.</p>
           </div>
-          <div className="beam-scroll hidden w-full overflow-x-auto sm:block md:overflow-visible">
+          <div className="beam-scroll hidden w-full overflow-x-auto lg:block lg:overflow-visible">
             <div className="mx-auto w-fit">
               <BeamShell
                 host={host}
@@ -153,7 +145,7 @@ export function FeaturesSection() {
         </div>
 
         {/* Interactive tactile keycap & command strip */}
-        <div className="mt-6 hidden flex-wrap items-center justify-center gap-1.5 sm:flex">
+        <div className="mt-6 hidden flex-wrap items-center justify-center gap-1.5 lg:flex">
           {QUICK_COMMANDS.map((cmd) => (
             <button
               key={cmd.label}
