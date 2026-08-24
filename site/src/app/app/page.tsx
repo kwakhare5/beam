@@ -5,9 +5,9 @@ import { BrandLockup } from '@ui/components/brand';
 import { SandboxStage } from '../../components/sandbox-stage';
 
 export const metadata = {
-  title: 'Try Beam Live',
+  title: 'Explore the Beam Demo',
   description:
-    'Try Beam in an interactive browser sandbox: explore Today, Calendar, Files, Clipboard, and Music.',
+    'Explore Today, Calendar, Files, Clipboard, and Music in a browser demo with sample data and simulated actions.',
   alternates: { canonical: '/app' },
 };
 

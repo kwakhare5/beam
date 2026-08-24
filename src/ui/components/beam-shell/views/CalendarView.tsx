@@ -47,6 +47,7 @@ export interface CalendarViewProps {
   accounts: CalendarAccountInfo[];
   travelMinutesByEventId: Record<string, number>;
   syncing?: boolean;
+  error?: string;
   selectedRowIndex: number;
   nowMs: number;
   settings: BeamSettings;
@@ -66,6 +67,7 @@ export function CalendarView({
   accounts,
   travelMinutesByEventId,
   syncing = false,
+  error,
   selectedRowIndex,
   nowMs,
   settings,
@@ -176,7 +178,7 @@ export function CalendarView({
         <EmptyState
           icon={<GoogleCalendarMark size={20} />}
           title="No calendar connected"
-          description="See your week, join meetings in one click, and get leave reminders."
+          description={error ?? 'See your week, join meetings in one click, and get leave reminders.'}
           action={
             <Button variant="primary" tone="cobalt" size="sm" onClick={() => onConnectCalendar('work')}>
               Connect Google
@@ -189,6 +191,7 @@ export function CalendarView({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
+      {error && <p role="status" className="shrink-0 text-xs text-ink">{error} · Events may be out of date.</p>}
       <div className="flex shrink-0 items-center justify-between gap-2">
         <SegmentedTabs
           items={ACCOUNT_FILTER_ITEMS}
@@ -307,9 +310,9 @@ export function CalendarView({
         })}
       </div>
 
-      <div className="flex shrink-0 items-center justify-between px-0.5 text-[11px] font-medium text-muted">
-        <span>{formatAgendaDateHeading(selectedDateIso, todayIso)}</span>
-        <span className="tabular-nums">
+      <div className="flex shrink-0 items-center justify-between px-0.5">
+        <span className="text-[12px] font-semibold text-ink">{formatAgendaDateHeading(selectedDateIso, todayIso)}</span>
+        <span className="text-[11px] font-medium tabular-nums text-muted">
           {dayEvents.length} {dayEvents.length === 1 ? 'event' : 'events'}
         </span>
       </div>
@@ -318,9 +321,9 @@ export function CalendarView({
         <EmptyState
           className="min-h-0 flex-1"
           icon={<GoogleCalendarMark size={18} />}
-          title="Nothing scheduled"
+          title={error ? 'Calendar unavailable' : 'Nothing scheduled'}
           description={
-            accountFilter !== 'all' ? 'No events match this filter.' : 'Your day is clear.'
+            error ? 'Calendar could not be refreshed.' : accountFilter !== 'all' ? 'No events match this filter.' : 'Your day is clear.'
           }
           action={
             accountFilter !== 'all' ? (
@@ -342,11 +345,16 @@ export function CalendarView({
                 settings.defaultLeadBufferMin,
               );
               const isSelected = idx === selectedRowIndex;
+              const isUpcoming = selectedDateIso === todayIso && !evt.allDay && new Date(evt.startIso).getTime() > nowMs;
+              const isNext = isUpcoming && !dayEvents.slice(0, idx).some((event) =>
+                !event.allDay && new Date(event.startIso).getTime() > nowMs,
+              );
 
               return (
                 <RowItem
                   key={evt.id}
                   selected={isSelected}
+                  className={isNext ? 'py-2' : ''}
                   onClick={() => {
                     if (join) {
                       onOpenExternal(join.url, `Joined ${join.provider}`);
@@ -364,9 +372,10 @@ export function CalendarView({
                       <GoogleCalendarMark size={16} />
                     )
                   }
-                  primary={evt.title}
+                  primary={<span className={isNext ? 'font-semibold' : ''}>{evt.title}</span>}
                   secondary={
                     <>
+                      {isNext && <span className="font-semibold text-cobalt">Next</span>}
                       <span>
                         {evt.allDay
                           ? 'All day'

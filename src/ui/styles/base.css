@@ -11,4 +11,9 @@
     background-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
     color: var(--color-ink);
   }
+
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
 }

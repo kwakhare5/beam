@@ -32,6 +32,16 @@ export function registerShellIpc(deps: {
     windowManager.syncBounds(payload);
   });
 
+  ipcMain.handle(IPC.shellRememberView, (_event, view: ShellView) => {
+    if (view !== getSettings().lastView) {
+      settingsStore.saveLastView(view);
+      const next = { ...getSettings(), lastView: view };
+      setSettings(next);
+      windowManager.rememberView(view);
+      emitSettings(windowManager, next);
+    }
+  });
+
   ipcMain.on(
     IPC.shellOpen,
     (_event, payload: { tab?: ShellView; focusSearch?: boolean } | undefined) => {
@@ -75,7 +85,7 @@ export function registerShellIpc(deps: {
     const current = getSettings();
     const hotkeyLabel = current.hotkey?.trim();
     const menu = Menu.buildFromTemplate([
-      { label: 'Open Beam', click: () => windowManager.openPanel('today', false) },
+      { label: 'Open Beam', click: () => windowManager.openPanel(undefined, false) },
       {
         label: hotkeyLabel ? `Open Search (${hotkeyLabel})` : 'Open Search',
         click: () => windowManager.openPanel(undefined, true),

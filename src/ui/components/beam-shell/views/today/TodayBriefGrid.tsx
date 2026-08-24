@@ -106,7 +106,7 @@ export function TodayBriefGrid({
   selectedRowIndex: number;
 }) {
   return (
-    <div className="grid shrink-0 grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-4">
+    <div className="grid shrink-0 grid-cols-2 gap-1.5" aria-label="Quick actions">
       {tiles.map((tile, idx) => {
         const isSelected = idx === selectedRowIndex;
         return (
@@ -115,17 +115,17 @@ export function TodayBriefGrid({
             type="button"
             title={tile.title}
             onClick={(e) => tile.onExecute(e.shiftKey)}
-            className={`flex min-w-0 flex-col gap-0.5 px-2.5 py-2 text-left transition-colors ${
+            className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-colors ${
               isSelected
-                ? 'bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
-                : 'bg-surface hover:bg-[rgba(29,29,31,0.03)]'
+                ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-cobalt)]'
+                : 'border-hairline bg-surface hover:bg-hover'
             }`}
           >
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span className="shrink-0">{tile.icon}</span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-paper">{tile.icon}</span>
+            <div className="flex min-w-0 flex-col">
               <span className="truncate text-[11px] font-semibold text-ink">{tile.label}</span>
+              <span className="truncate text-[10.5px] tabular-nums text-muted">{tile.status}</span>
             </div>
-            <span className="truncate text-[10.5px] tabular-nums text-muted">{tile.status}</span>
           </button>
         );
       })}

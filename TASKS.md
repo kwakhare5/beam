@@ -9,7 +9,7 @@
 - [ ] `P6` Review the full diff; run applicable tests and builds; check Windows startup, restart, keyboard, scaling and data preservation; document unverified behavior, then commit and push approved work.
 
 ### Navigation tickets — execute in order
-- [ ] `N1` Convert existing startup, delayed-snapshot, contextual-search and stale-bounds repros into repeatable combined-flow checks, including valid renderer-driven view changes.
+- [ ] `N1` Convert existing startup, delayed-snapshot, contextual-search and stale-bounds repros into repeatable combined-flow checks, including valid renderer-driven view changes. A real Electron BrowserWindow repro confirms stale bounds; full renderer-to-main coverage remains open.
 - [ ] `N2` Define authoritative navigation state and ordering across native commands, renderer snapshots and bounds; ensure stale updates cannot override newer commands.
 - [ ] `N3` Deliver search requests across startup, reload and StrictMode without losing or replaying dismissed requests.
 - [ ] `N4` Preserve contextual views, remembered views and Settings/search behavior under concurrent navigation and settings saves.
@@ -22,15 +22,15 @@
 - [ ] `R4` Redesign the app foundation: pill, panel, navigation, search and shared controls, preserving behavior and data. Shell styling started; Windows fit remains unverified.
 ## App screens — cover applicable normal, empty, loading, offline and error states; run relevant checks for each
 - [ ] `R5-1` Today and timer. Active meeting, music or alert now has the main area, with timer controls at the side and quick actions below. The meeting-alert update loop was reproduced and fixed; sample repro passes. Offline and real Windows behavior remain unverified.
-- [ ] `R5-2` Calendar. Next-event and agenda styling updated; normal sample layout inspected, other states unverified.
-- [ ] `R5-3` Files, Shelf and Downloads. Guidance updated; normal sample layout inspected, behavior unverified.
-- [ ] `R5-4` Clipboard. Paste/Copy controls and guidance updated; normal sample layout inspected, behavior unverified.
-- [ ] `R5-5` Music. Session and optional-connection labels updated, including the Premium requirement in the empty state; normal sample layout inspected, other states unverified.
+- [ ] `R5-2` Calendar. Next-event and agenda styling updated; normal sample layout inspected. Calendar and Today now show sync failures in cached and empty sample repros; layout and independent review remain open.
+- [ ] `R5-3` Files, Shelf and Downloads. Guidance updated; normal sample layout inspected. Review found loading and read failures may appear as empty lists; reproduce and address.
+- [ ] `R5-4` Clipboard. Paste/Copy controls and guidance updated; normal sample layout inspected. False and rejected Copy/Paste results now show failure in sample repros. Native bridge can still report success without a paste target; loading failures may appear empty. Both remain open.
+- [ ] `R5-5` Music. Session and optional-connection labels updated, including the Premium requirement in the empty state; normal sample layout inspected. Review found playlist failures may appear as an empty library; reproduce and address.
 - [ ] `R5-6` Settings. Labels and monitoring explanation updated; normal sample layout inspected, behavior unverified.
 
 ## Website — verify sample-data and simulated-action labels where applicable
-- [ ] `R6-1` Landing page. Hero and mobile sample preview updated; 390px page overflow check passed. Intermediate-width hero and claims need further verification.
-- [ ] `R6-2` Demo and mobile guided preview. Sample-data labels, mobile controls and example cards added; responsive keyboard and width repros pass, and demo copy/open actions no longer access browser APIs. Visual layout and action review remain open.
+- [ ] `R6-1` Landing page. Hero and mobile sample preview updated; page overflow checks pass at 390px, 640px and 1024px, and the Files walkthrough fits at 1024px. Privacy claim corrected; quick commands now use the same breakpoint as the interactive panel. Visual review and remaining claims need verification.
+- [ ] `R6-2` Demo and mobile guided preview. Sample-data labels, mobile controls and example cards added; responsive keyboard and width repros pass, and demo copy/open actions no longer access browser APIs. Spotify Settings sample status and actions are labeled; visual layout and remaining action review remain open.
 - [ ] `R6-3` About. Visual refresh started; mobile layout needs verification.
 - [ ] `R6-4` Privacy. Visual refresh started and website analytics disclosed; 390px page overflow check passed, other layout and claims need verification.
 - [ ] `R6-5` Changelog. Visual refresh started; mobile layout and claims need verification.

@@ -102,6 +102,7 @@ export interface BeamSettings {
   autoHideFullscreen: boolean;
   quietFadeSeconds: number;
   restAnchor: PillAnchor;
+  lastView: ShellView;
   blockedClipboardApps: string[];
   soundEnabled: boolean;
   quietMode: boolean;
@@ -117,6 +118,7 @@ export const DEFAULT_BEAM_SETTINGS: BeamSettings = {
   autoHideFullscreen: true,
   quietFadeSeconds: 5,
   restAnchor: 'bottom-center',
+  lastView: 'today',
   blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
   soundEnabled: true,
   quietMode: false,

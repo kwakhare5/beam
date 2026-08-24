@@ -71,6 +71,12 @@ export function useBeamShellController({
   panelOpenRef.current = panelOpen;
   const activeViewRef = useRef(activeView);
   activeViewRef.current = activeView;
+  const rememberedViewRef = useRef<BeamView>(initialView);
+  const confirmedViewRef = useRef<BeamView>(initialView);
+  const settingsLoadedRef = useRef(false);
+  const viewSaveSequenceRef = useRef(0);
+  const confirmedViewSequenceRef = useRef(0);
+  const failedViewSequenceRef = useRef(0);
   const keyboardNavActiveRef = useRef(keyboardNavActive);
   const keyboardAdapterRef = useRef<ViewKeyboardAdapter | null>(null);
   keyboardNavActiveRef.current = keyboardNavActive;
@@ -135,7 +141,16 @@ export function useBeamShellController({
   useEffect(() => {
     let mounted = true;
     void host.settings.get().then((loaded) => {
-      if (mounted) setSettings(loaded);
+      if (mounted) {
+        settingsLoadedRef.current = true;
+        if (confirmedViewSequenceRef.current === 0) {
+          confirmedViewRef.current = loaded.lastView;
+        }
+        if (viewSaveSequenceRef.current === 0 || failedViewSequenceRef.current === viewSaveSequenceRef.current) {
+          rememberedViewRef.current = confirmedViewRef.current;
+        }
+        setSettings(loaded);
+      }
     });
     void host.files.listShelf().then((loaded) => {
       if (mounted) setShelfItems(loaded);
@@ -169,7 +184,7 @@ export function useBeamShellController({
       setPanelOpen(state.open);
       setShellLayout({ pillOffsetX: state.pillOffsetX, expandDown: state.expandDown });
       if (state.tab) setActiveView(state.tab);
-      if (!state.open) {
+      if (!state.open || state.dismissSearch) {
         setCommandOpen(false);
         setSearchQuery('');
       } else if (state.focusSearch) {
@@ -298,13 +313,40 @@ export function useBeamShellController({
     setKeyboardNavActive(false);
   }, []);
 
-  const navigateView = useCallback((view: BeamView) => {
+  const navigateView = useCallback((view: BeamView, remember = true) => {
     setCommandOpen(false);
     setSearchQuery('');
     setActiveView(view);
+    if (remember) {
+      rememberedViewRef.current = view;
+      const sequence = ++viewSaveSequenceRef.current;
+      if (host.shell.rememberView) {
+        void host.shell.rememberView(view).then(() => {
+          if (sequence > confirmedViewSequenceRef.current) {
+            confirmedViewSequenceRef.current = sequence;
+            confirmedViewRef.current = view;
+            if (failedViewSequenceRef.current === viewSaveSequenceRef.current) {
+              rememberedViewRef.current = view;
+            }
+          }
+        }).catch(() => {
+          if (viewSaveSequenceRef.current === sequence) {
+            failedViewSequenceRef.current = sequence;
+            rememberedViewRef.current = confirmedViewRef.current;
+          }
+          flashPill('Could not save view');
+        });
+      }
+    }
     setSelectedRowIndex(0);
     setKeyboardNavActive(false);
-  }, []);
+  }, [flashPill, host]);
+
+  const openRememberedView = useCallback(() => {
+    const view = rememberedViewRef.current;
+    navigateView(view, false);
+    setPanelOpenSynced(true, view);
+  }, [navigateView, setPanelOpenSynced]);
 
   const updateSearchQuery = useCallback((next: string) => {
     setSearchQuery(next);
@@ -383,6 +425,7 @@ export function useBeamShellController({
     setSelectedRowIndex,
     setSearchQuery: updateSearchQuery,
     setPanelOpen: setPanelOpenSynced,
+    openRememberedView,
     openCommandBar,
     closeCommandBar,
     navigateView,
@@ -396,21 +439,27 @@ export function useBeamShellController({
       setPanelOpenSynced(false);
       return;
     }
+    if (host.capabilities.frameless && !settingsLoadedRef.current && (pillMode === 'idle' || pillMode === 'quiet')) {
+      host.shell.open(undefined, false);
+      return;
+    }
     const contextualView: BeamView =
       pillMode === 'alert'
-        ? 'calendar'
+        ? activeAlert?.kind === 'timer_done' ? 'today' : 'calendar'
+        : pillMode === 'timer'
+          ? 'today'
         : pillMode === 'now_playing'
           ? 'music'
           : pillMode === 'shelf_badge'
             ? 'files'
-            : 'today';
-    navigateView(contextualView);
+            : rememberedViewRef.current;
+    navigateView(contextualView, false);
     if (host.capabilities.frameless) {
       host.shell.open(contextualView, false);
     } else {
       setPanelOpenSynced(true, contextualView);
     }
-  }, [host, navigateView, panelOpen, pillMode, setPanelOpenSynced]);
+  }, [activeAlert, host, navigateView, panelOpen, pillMode, setPanelOpenSynced]);
 
   const addFilesToShelf = useCallback(
     async (files: FileList, showBadge = false) => {
@@ -516,17 +565,25 @@ export function useBeamShellController({
 
   const copyClipboardItem = useCallback(
     async (item: ClipboardItem) => {
-      await host.clipboard.copyItem(item);
-      flashPill('Copied');
+      try {
+        const copied = await host.clipboard.copyItem(item);
+        flashPill(copied ? 'Copied' : 'Could not copy');
+      } catch {
+        flashPill('Could not copy');
+      }
     },
     [host, flashPill],
   );
 
   const pasteClipboardItem = useCallback(
     async (item: ClipboardItem) => {
-      await host.clipboard.pasteItem(item);
-      flashPill('Pasted');
-      collapsePanel();
+      try {
+        const pasted = await host.clipboard.pasteItem(item);
+        flashPill(pasted ? 'Pasted' : 'Could not paste');
+        if (pasted) collapsePanel();
+      } catch {
+        flashPill('Could not paste');
+      }
     },
     [host, flashPill, collapsePanel],
   );
@@ -597,6 +654,7 @@ export function useBeamShellController({
     setPanelOpen: setPanelOpenSynced,
     activeView,
     navigateView,
+    openRememberedView,
     commandOpen,
     openCommandBar,
     closeCommandBar,

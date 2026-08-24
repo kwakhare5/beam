@@ -14,6 +14,9 @@ const VALID_ANCHORS = new Set<BeamSettings['restAnchor']>([
 const OPTIONAL_STRING_KEYS = ['googleClientId', 'googleClientSecret', 'spotifyClientId'] as const;
 const SECRET_KEY = 'googleClientSecret';
 const SECRET_ENC_KEY = 'googleClientSecretEnc';
+const VALID_VIEWS = new Set<BeamSettings['lastView']>([
+  'today', 'calendar', 'files', 'clipboard', 'music', 'settings',
+]);
 
 function normalizeSettings(raw: Partial<BeamSettings>): BeamSettings {
   const lead =
@@ -51,6 +54,7 @@ function normalizeSettings(raw: Partial<BeamSettings>): BeamSettings {
         : DEFAULT_BEAM_SETTINGS.autoHideFullscreen,
     quietFadeSeconds: quietFade,
     restAnchor,
+    lastView: raw.lastView && VALID_VIEWS.has(raw.lastView) ? raw.lastView : 'today',
     blockedClipboardApps,
     soundEnabled:
       typeof raw.soundEnabled === 'boolean'
@@ -111,6 +115,11 @@ export class SettingsStore {
       }
     }
     return normalizeSettings(merged as Partial<BeamSettings>);
+  }
+
+  saveLastView(view: BeamSettings['lastView']): void {
+    if (!VALID_VIEWS.has(view)) throw new Error('Invalid view');
+    this.upsertStmt.run('lastView', JSON.stringify(view));
   }
 
   update(patch: Partial<BeamSettings>): BeamSettings {

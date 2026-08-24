@@ -38,7 +38,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             href="/app"
             className="btn-hairline inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold text-ink"
           >
-            Try it live
+            Explore the demo
           </Link>
           <a
             href={REPO_URL}
@@ -122,7 +122,7 @@ export function SiteFooter() {
 
         <div className="flex flex-wrap items-center gap-5 text-[13px] font-medium text-muted">
           <Link href="/app" className="transition-colors hover:text-ink">
-            Try it live
+            Explore the demo
           </Link>
           <Link href="/about" className="transition-colors hover:text-ink">
             About

@@ -48,6 +48,7 @@ export function SettingsView({
   settings,
   calendarAccounts,
   spotifyConnected,
+  simulatedActions,
   launchAtStartup,
   updateState,
   supportsHotkeyRebind,
@@ -72,6 +73,7 @@ export function SettingsView({
   settings: BeamSettings;
   calendarAccounts: CalendarAccountInfo[];
   spotifyConnected: boolean;
+  simulatedActions: boolean;
   launchAtStartup: boolean;
   updateState: UpdateSnapshot | null;
   supportsHotkeyRebind: boolean;
@@ -199,14 +201,14 @@ export function SettingsView({
   };
 
   return (
-    <div className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5">
-      <section className="space-y-1">
+    <div className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-0.5 pb-3">
+      <section className="space-y-1.5">
         <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
           General
         </h3>
         <SurfaceList>
             <RowItem
-              primary="Shortcut"
+              primary="Global shortcut"
               secondary="Open Beam from anywhere"
               actions={
                 supportsHotkeyRebind ? (
@@ -226,7 +228,7 @@ export function SettingsView({
             />
 
             <RowItem
-              primary="Position"
+              primary="Pill position"
               actions={
                 <div className="flex items-center gap-1.5">
                   <SegmentedTabs
@@ -275,7 +277,7 @@ export function SettingsView({
             />
 
             <RowItem
-              primary="Chime"
+              primary="Sound alerts"
               secondary="Play a chime for timers and meetings"
               actions={
                 <Button
@@ -426,20 +428,20 @@ export function SettingsView({
               secondary={
                 spotifyConnected ? (
                   <span className="inline-flex rounded-md bg-emerald/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald">
-                    Connected
+                    {simulatedActions ? 'Connected · sample' : 'Connected'}
                   </span>
                 ) : (
-                  <span>Not connected · system media controls still work</span>
+                  <span>{simulatedActions ? 'Not connected · sample demo' : 'Not connected · system media controls still work'}</span>
                 )
               }
               actions={
                 spotifyConnected ? (
                   <Button variant="secondary" size="sm" onClick={onDisconnectSpotify}>
-                    Disconnect
+                    {simulatedActions ? 'Disconnect sample' : 'Disconnect'}
                   </Button>
                 ) : (
                   <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectSpotify}>
-                    Connect
+                    {simulatedActions ? 'Connect sample' : 'Connect'}
                   </Button>
                 )
               }
@@ -497,13 +499,13 @@ export function SettingsView({
           </SurfaceList>
       </section>
 
-      <section className="space-y-1">
+      <section className="space-y-1.5">
         <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
-          Travel
+          Travel reminders
         </h3>
         <SurfaceList>
             <RowItem
-              primary="Start address"
+              primary="Travel start address"
               actions={
                 <input
                   type="text"
@@ -521,7 +523,7 @@ export function SettingsView({
             />
 
             <RowItem
-              primary="Leave early"
+              primary="Extra travel time"
               actions={
                 <SegmentedTabs
                   items={BUFFER_OPTIONS}
@@ -540,10 +542,11 @@ export function SettingsView({
           </SurfaceList>
       </section>
 
-      <section className="space-y-1">
+      <section className="space-y-1.5">
         <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
-          Clipboard privacy
+          Clipboard & downloads
         </h3>
+        <p className="px-0.5 text-[10.5px] leading-snug text-muted">Beam automatically captures clipboard history and watches your Downloads folder.</p>
         <SurfaceList>
             <div className="space-y-1.5 bg-surface px-2.5 py-2">
               <div className="flex items-center justify-between gap-2">
@@ -568,6 +571,7 @@ export function SettingsView({
                   </Button>
                 </form>
               </div>
+              <p className="text-[10.5px] leading-snug text-muted">Clipboard captures from these apps are ignored.</p>
               <div className="flex flex-wrap gap-1">
                 {settings.blockedClipboardApps.map((appName) => (
                   <span
@@ -597,7 +601,7 @@ export function SettingsView({
 
             <RowItem
               primary="Clipboard history"
-              secondary="Erase saved text, links, images, and files"
+              secondary="Clears all items, including pinned clips"
               actions={
                 <Button
                   variant={clearArmed ? 'primary' : 'secondary'}

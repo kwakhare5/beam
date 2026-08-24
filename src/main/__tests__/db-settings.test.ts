@@ -22,6 +22,56 @@ afterEach(() => {
 });
 
 describe('db schema & settings persistence', () => {
+  it('remembers the selected view across database reopen without changing other settings', () => {
+    const dbPath = makeTempDbPath();
+    const db1 = openBeamDatabase(dbPath);
+    const store1 = new SettingsStore(db1);
+    store1.update({ hotkey: 'Ctrl+Shift+Space' });
+    store1.saveLastView('calendar');
+    db1.close();
+
+    const db2 = openBeamDatabase(dbPath);
+    try {
+      const settings = new SettingsStore(db2).getAll();
+      expect(settings.lastView).toBe('calendar');
+      expect(settings.hotkey).toBe('Ctrl+Shift+Space');
+    } finally {
+      db2.close();
+    }
+  });
+
+  it('falls back to Today when a saved view is unavailable', () => {
+    const db = openBeamDatabase(makeTempDbPath());
+    try {
+      db.prepare('INSERT INTO settings (key, value_json) VALUES (?, ?)').run(
+        'lastView',
+        JSON.stringify('unavailable-view'),
+      );
+      expect(new SettingsStore(db).getAll().lastView).toBe('today');
+    } finally {
+      db.close();
+    }
+  });
+
+  it('saves a view without changing existing settings or legacy rows', () => {
+    const db = openBeamDatabase(makeTempDbPath());
+    try {
+      const store = new SettingsStore(db);
+      store.update({ hotkey: 'Ctrl+Shift+Space' });
+      db.prepare('INSERT INTO settings (key, value_json) VALUES (?, ?)').run(
+        'googleClientSecret',
+        JSON.stringify('legacy-placeholder'),
+      );
+      store.saveLastView('files');
+      expect(store.getAll().lastView).toBe('files');
+      expect(store.getAll().hotkey).toBe('Ctrl+Shift+Space');
+      expect(db.prepare('SELECT count(*) AS count FROM settings WHERE key = ?').get('googleClientSecret'))
+        .toEqual({ count: 1 });
+    } finally {
+      db.close();
+    }
+  });
+
   it('creates all 6 spec tables in beam.db', () => {
     const db = openBeamDatabase(makeTempDbPath());
     try {

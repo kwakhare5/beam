@@ -69,7 +69,7 @@ function ClipLeadingMark({ item }: { item: ClipboardItem }) {
   return urlHost ? <DomainMark domain={urlHost} size={16} /> : <ClipAppIcon item={item} size={16} />;
 }
 
-/** Monochrome Hardware Paper Clipboard History inside the Beam panel. */
+/** Clipboard history inside the Beam panel. */
 export function ClipboardView({
   items,
   selectedRowIndex,
@@ -134,6 +134,11 @@ export function ClipboardView({
         />
       </div>
 
+      <div className="flex shrink-0 items-center justify-between px-1 text-[11px] text-muted">
+        <span>Clipboard history</span>
+        <span>Enter to paste / Shift+Enter to copy</span>
+      </div>
+
       {visibleItems.length === 0 ? (
         <EmptyState
           className="min-h-0 flex-1"
@@ -141,7 +146,7 @@ export function ClipboardView({
           title={items.length === 0 ? 'Nothing copied yet' : 'No matches'}
           description={
             items.length === 0
-              ? 'Copied text, links, images, and files appear here.'
+              ? 'Copy text, links, images, or files to see them here. Select an item to paste it.'
               : 'No items match this filter.'
           }
           action={
@@ -210,13 +215,24 @@ export function ClipboardView({
                         </Button>
                       )}
                       <Button
+                        variant="secondary"
+                        size="xs"
+                        className="text-cobalt"
+                        aria-label="Paste"
+                        title="Paste"
+                        onClick={() => onPasteClip(item)}
+                      >
+                        Paste
+                      </Button>
+                      <Button
                         variant="ghost"
-                        size="icon"
+                        size="xs"
                         aria-label="Copy"
                         title="Copy"
                         onClick={() => onCopyClip(item)}
                       >
                         <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        Copy
                       </Button>
                       <Button
                         variant={item.pinned ? 'secondary' : 'ghost'}

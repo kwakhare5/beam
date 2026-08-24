@@ -23,7 +23,9 @@ export function useCalendarState(
       if (mounted) setCalendar(loaded);
     });
     const off = host.calendar.onChange?.((next) => {
-      setCalendar(next);
+      setCalendar((previous) => next.syncing && !next.error && previous.error
+        ? { ...next, error: previous.error }
+        : next);
     });
     return () => {
       mounted = false;

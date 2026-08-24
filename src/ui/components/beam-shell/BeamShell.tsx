@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useRef } from 'react';
+import { SHELL_FILES_PANEL_WIDTH, SHELL_PANEL_WIDTH } from '../../../shared/ipc';
 import { BeamHeader } from './BeamHeader';
 import { BeamPill } from './BeamPill';
 import { BeamRail } from './BeamRail';
@@ -86,7 +87,7 @@ export function BeamShell({
   }, [frameless, ctrl.panelOpen]);
 
   const showCommandOverlay = ctrl.commandOpen || ctrl.searchQuery.trim().length > 0;
-  const panelWidth = ctrl.activeView === 'files' ? 648 : 612;
+  const panelWidth = ctrl.activeView === 'files' ? SHELL_FILES_PANEL_WIDTH : SHELL_PANEL_WIDTH;
 
   useEffect(() => {
     if (!frameless) return;
@@ -147,6 +148,7 @@ export function BeamShell({
             nowMs={ctrl.nowMs}
             settings={ctrl.settings}
             calendarConnected={ctrl.calendarConnected}
+            calendarError={ctrl.calendar.error}
             activeAlert={ctrl.activeAlert}
             onJoinAlert={(a) => void ctrl.joinAlert(a)}
             onSnoozeAlert={() => void ctrl.snoozeAlert()}
@@ -178,6 +180,7 @@ export function BeamShell({
             accounts={ctrl.calendar.accounts}
             travelMinutesByEventId={ctrl.calendar.travelMinutesByEventId}
             syncing={ctrl.calendar.syncing}
+            error={ctrl.calendar.error}
             selectedRowIndex={ctrl.selectedRowIndex}
             nowMs={ctrl.nowMs}
             settings={ctrl.settings}
@@ -231,6 +234,7 @@ export function BeamShell({
         return (
           <MusicView
             media={ctrl.media}
+            simulatedActions={Boolean(host.capabilities.simulatedActions)}
             selectedRowIndex={ctrl.selectedRowIndex}
             onConnectSpotify={() => void ctrl.connectSpotify()}
             onSelectTrack={ctrl.selectTrack}
@@ -249,6 +253,7 @@ export function BeamShell({
             settings={ctrl.settings}
             calendarAccounts={ctrl.calendar.accounts}
             spotifyConnected={ctrl.media.spotifyConnected}
+            simulatedActions={Boolean(host.capabilities.simulatedActions)}
             launchAtStartup={ctrl.launchAtStartup}
             updateState={ctrl.updateState}
             supportsHotkeyRebind={host.capabilities.supportsHotkeyRebind}
@@ -287,7 +292,7 @@ export function BeamShell({
         ref={panelRef}
         onMouseMove={ctrl.clearKeyboardNav}
         style={{ width: panelWidth }}
-        className={`panel panel-paper-shell beam-panel-enter mx-auto flex h-[346px] min-h-[310px] max-h-[366px] min-w-[480px] max-w-[660px] shrink-0 overflow-hidden rounded-xl text-ink ${
+        className={`panel panel-paper-shell beam-panel-enter mx-auto flex h-[346px] min-h-[310px] max-h-[366px] min-w-[480px] max-w-[660px] shrink-0 overflow-hidden rounded-2xl text-ink ${
           frameless ? '' : 'transition-[width] duration-150'
         }`}
       >
@@ -330,7 +335,7 @@ export function BeamShell({
                 currentTrackId={ctrl.media.hasActiveMedia ? ctrl.media.currentTrack?.id : undefined}
                 isPlaying={ctrl.media.isPlaying}
                 onExecuteCommand={ctrl.executeCommandAction}
-                onNavigate={ctrl.navigateView}
+                onNavigate={(view) => ctrl.navigateView(view, false)}
                 onAddDownloadToShelf={(id) => void ctrl.addDownloadToShelfById(id)}
                 onOpenFilePath={(path, name) => void ctrl.openFilePath(path, name)}
                 onCopyFilePath={(path, name) => void ctrl.copyFilePath(path, name)}
@@ -384,10 +389,7 @@ export function BeamShell({
         nextEventSummary={ctrl.nextEventSummary}
         quietMode={ctrl.settings.quietMode || ctrl.autoFaded}
         anchor={anchor}
-        onOpenBeam={() => {
-          ctrl.navigateView('today');
-          ctrl.setPanelOpen(true);
-        }}
+        onOpenBeam={ctrl.openRememberedView}
         onStart25mTimer={() => void ctrl.startTimer(25)}
         onToggleQuietMode={ctrl.handleToggleQuietMode}
         onDragSnap={

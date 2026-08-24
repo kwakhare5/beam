@@ -36,6 +36,7 @@ export interface BeamHostAdapter {
     open: (tab?: BeamView, focusSearch?: boolean) => void;
     collapse: () => void;
     syncBounds: (bounds: ShellBoundsSnapshot) => void;
+    rememberView?: (view: BeamView) => Promise<void>;
     startDrag?: (screenX: number, screenY: number) => void;
     moveDrag?: (screenX: number, screenY: number, bypassSnap: boolean) => void;
     endDrag?: (screenX: number, screenY: number, bypassSnap: boolean) => void;

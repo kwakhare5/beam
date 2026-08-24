@@ -10,7 +10,7 @@ export function DownloadSection() {
         <StarLogo size={48} />
 
         <h2 className="mt-5 text-[32px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[40px]">
-          Ready for Windows 11. <span className="text-muted">Free forever.</span>
+          Ready for Windows 11. <span className="text-muted">Within reach.</span>
         </h2>
 
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">

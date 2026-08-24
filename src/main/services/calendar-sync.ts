@@ -80,7 +80,6 @@ const MAX_CALENDAR_PAGES = 5;
 
 export class CalendarSyncService {
   private readonly listAccountsStmt;
-  private readonly getAccountStmt;
   private readonly upsertAccountStmt;
   private readonly deleteAccountStmt;
   private readonly updateTagStmt;
@@ -107,9 +106,6 @@ export class CalendarSyncService {
   ) {
     this.listAccountsStmt = this.db.prepare(
       'SELECT id, email, display_name, encrypted_tokens_b64, enabled, account_tag, last_synced_at FROM calendar_accounts ORDER BY email ASC',
-    );
-    this.getAccountStmt = this.db.prepare(
-      'SELECT id, email, display_name, encrypted_tokens_b64, enabled, account_tag, last_synced_at FROM calendar_accounts WHERE id = ?',
     );
     this.upsertAccountStmt = this.db.prepare(
       'INSERT INTO calendar_accounts (id, email, display_name, encrypted_tokens_b64, enabled, account_tag, last_synced_at) VALUES (?, ?, ?, ?, 1, ?, ?) ON CONFLICT(id) DO UPDATE SET email = excluded.email, display_name = excluded.display_name, encrypted_tokens_b64 = excluded.encrypted_tokens_b64, enabled = 1, account_tag = excluded.account_tag, last_synced_at = excluded.last_synced_at',

@@ -27,6 +27,7 @@ function subscribe<T>(channel: string, listener: (payload: T) => void): () => vo
 const api: BeamPreloadApi = {
   getShellState: () => ipcRenderer.invoke(IPC.shellGetState),
   syncShellBounds: (payload) => ipcRenderer.send(IPC.shellSyncBounds, payload),
+  rememberShellView: (view) => ipcRenderer.invoke(IPC.shellRememberView, view),
   openShell: (tab?: ShellView, focusSearch = false) =>
     ipcRenderer.send(IPC.shellOpen, { tab, focusSearch }),
   collapseShell: () => ipcRenderer.send(IPC.shellCollapse),

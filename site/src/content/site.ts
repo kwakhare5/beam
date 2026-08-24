@@ -52,7 +52,7 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     id: 'music',
     tabLabel: 'Music',
     title: 'Music & Spotify',
-    summary: 'Control any Windows audio app, or connect Spotify to search and play songs.',
+    summary: 'Control compatible Windows media sessions, or optionally connect Spotify to search and play songs.',
     shortcut: 'Ctrl+5',
   },
 ];
@@ -123,5 +123,5 @@ export const DOWNLOAD_SPECS = [
   { label: 'OS', value: 'Windows 11' },
   { label: 'Shortcut', value: 'Alt+Space shortcut' },
   { label: 'Storage', value: 'Local storage' },
-  { label: 'Plan', value: 'Free · No account' },
+  { label: 'Account', value: 'No Beam account required' },
 ];

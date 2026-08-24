@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Check,
   EyeOff,
   Maximize2,
   Pause,
@@ -294,7 +293,7 @@ export function BeamPill({
                 ? 'cursor-grab transition-all duration-150'
                 : 'cursor-pointer transition-all duration-150'
         } ${dragOver ? 'border-dashed border-gold bg-paper px-4 ring-2 ring-gold/25' : ''} ${
-          isQuiet ? 'opacity-60 hover:opacity-100' : 'opacity-100'
+          isQuiet ? 'opacity-60 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
         }`}
       >
         <button
@@ -303,7 +302,7 @@ export function BeamPill({
           aria-label={`Beam pill, click to ${panelOpen ? 'collapse' : 'open'}`}
           title={!hasInlineButtons && nextEventSummary ? nextEventSummary : undefined}
           onClick={handleActivatePill}
-          className="inline-flex min-w-0 items-center gap-2 text-left focus:outline-none"
+          className="inline-flex min-w-0 items-center gap-2 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
         >
           <span className="inline-flex shrink-0 items-center">
             <StarLogo size={16} />
@@ -312,8 +311,7 @@ export function BeamPill({
           {dragOver ? (
             <span className="font-medium text-ink">Drop to add</span>
           ) : flashMessage ? (
-            <span className="inline-flex items-center gap-1 font-medium text-ink">
-              <Check className="h-3 w-3 text-emerald" strokeWidth={2} />
+            <span role="status" className="inline-flex items-center gap-1 font-medium text-ink">
               {flashMessage}
             </span>
           ) : mode === 'alert' && activeAlert ? (

@@ -42,7 +42,6 @@ export class AlertService {
   private readonly listStmt;
   private readonly clearStmt;
   private readonly insertStmt;
-  private readonly clearCalendarPrefixStmt;
   private ticker: ReturnType<typeof setInterval> | null = null;
   private lastEmittedActiveId: string | null = null;
   private cachedAlerts: QueuedAlert[] = [];
@@ -57,9 +56,6 @@ export class AlertService {
       'SELECT id, kind, priority, title, subtitle, join_url, trigger_at, snoozed_until, status FROM alert_queue ORDER BY priority ASC, trigger_at ASC',
     );
     this.clearStmt = this.db.prepare('DELETE FROM alert_queue');
-    this.clearCalendarPrefixStmt = this.db.prepare(
-      "DELETE FROM alert_queue WHERE id LIKE 'cal-%' AND status != 'dismissed'",
-    );
     this.insertStmt = this.db.prepare(
       'INSERT INTO alert_queue (id, kind, priority, title, subtitle, join_url, trigger_at, snoozed_until, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
     );

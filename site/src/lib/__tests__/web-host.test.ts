@@ -24,3 +24,14 @@ it('keeps sample copy, paste, and join actions inside the demo', async () => {
   expect(writeText).not.toHaveBeenCalled();
   expect(open).not.toHaveBeenCalled();
 });
+
+it('marks an explicit view open as a one-time search dismissal', async () => {
+  const { host } = createWebDemoHostAdapter();
+  const states: Array<{ dismissSearch?: boolean }> = [];
+  host.shell.onStateChange?.((state) => states.push(state));
+  host.shell.open('settings', false);
+  expect(states.at(-1)?.dismissSearch).toBe(true);
+  host.shell.open(undefined, true);
+  expect(states.at(-1)?.dismissSearch).toBe(false);
+  expect((await host.shell.getState()).dismissSearch).toBeUndefined();
+});

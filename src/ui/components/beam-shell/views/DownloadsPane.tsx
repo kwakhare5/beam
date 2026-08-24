@@ -45,6 +45,10 @@ export function DownloadsPane({
         </span>
       </div>
 
+      <p className="shrink-0 border-b border-hairline bg-paper/60 px-2.5 py-1 text-[10px] text-muted">
+        Recent downloads - Add to Shelf with +
+      </p>
+
       <div className="beam-scroll min-h-0 flex-1 divide-y divide-hairline overflow-y-auto">
         {groups.length === 0 ? (
           <EmptyState
@@ -61,6 +65,7 @@ export function DownloadsPane({
                 <button
                   type="button"
                   onClick={() => toggleDomain(group.domain)}
+                  aria-expanded={isOpen}
                   className={`flex w-full items-center justify-between bg-paper/60 px-2.5 py-1.5 text-left transition-colors hover:bg-[rgba(29,29,31,0.06)] ${
                     isOpen ? 'border-b border-hairline' : ''
                   }`}

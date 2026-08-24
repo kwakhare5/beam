@@ -151,14 +151,14 @@ export function ShelfPane({
             }`}
             strokeWidth={1.75}
           />
-          <span className="truncate tabular-nums">Shelf ({shelfItems.length})</span>
+          <span className="truncate" title={`${shelfItems.length} shelf items`}>Shelf</span>
         </span>
 
         {shelfItems.length > 0 && (
           <div className="flex shrink-0 items-center gap-1">
             <Button
               variant="secondary"
-              size="icon"
+              size="xs-icon"
               onClick={handleOpenPicker}
               aria-label="Add files to shelf"
               title="Add files to shelf"
@@ -168,7 +168,7 @@ export function ShelfPane({
             </Button>
             <Button
               variant="secondary"
-              size={clearArmed ? 'sm' : 'icon'}
+              size={clearArmed ? 'xs' : 'xs-icon'}
               onClick={() => {
                 if (!clearArmed) {
                   setClearArmed(true);
@@ -178,14 +178,14 @@ export function ShelfPane({
                 setClearArmed(false);
               }}
               aria-label={clearArmed ? 'Confirm clear shelf' : 'Clear shelf'}
-              title="Clear shelf"
+              title="Clear shelf entries; original files stay in place"
             >
-              {clearArmed ? 'Confirm?' : <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
+              {clearArmed ? 'Clear shelf?' : <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
             </Button>
             <Button
               variant="primary"
               tone="ink"
-              size="sm"
+              size="xs"
               title="Copy all file paths"
               onClick={() => {
                 if (payload.count === 0) return;
@@ -211,6 +211,10 @@ export function ShelfPane({
         )}
       </div>
 
+      <p className="shrink-0 border-b border-hairline bg-paper/60 px-2.5 py-1 text-[10px] text-muted">
+        Saved shortcuts - Originals stay on your device
+      </p>
+
       {undoSnapshot && (
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-paper/60 px-2.5 py-1 text-[11px]">
           <span className="truncate text-muted">Removed {undoSnapshot.item.name}</span>
@@ -234,7 +238,7 @@ export function ShelfPane({
           <EmptyState
             icon={<Upload className="h-4 w-4" strokeWidth={1.75} />}
             title={dragOver ? 'Drop to add' : 'Drop files here or on the pill'}
-            description="Or click + next to a download"
+            description="Keep files handy here, or add a download with +"
             action={
               <Button variant="secondary" size="sm" onClick={handleOpenPicker} data-add-files>
                 <Upload className="h-3 w-3" strokeWidth={1.75} />

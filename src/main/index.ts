@@ -61,6 +61,7 @@ function boot(): void {
 
   const windowManager = new WindowManager(
     settings.restAnchor,
+    settings.lastView,
     (state) => {
       sendToRenderer(IPC.shellStateChanged, state);
       if (state.open) {
@@ -216,7 +217,7 @@ function boot(): void {
   const { tray, updateMenu } = createTray({
     getHotkey: () => settings.hotkey,
     onOpenSearch: () => windowManager.openPanel(undefined, true),
-    onOpenToday: () => windowManager.openPanel('today', false),
+    onOpenToday: () => windowManager.openPanel(undefined, false),
     onOpenSettings: () => windowManager.openPanel('settings', false),
     onResetPosition: () => {
       const anchor = windowManager.resetPosition();

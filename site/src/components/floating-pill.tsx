@@ -58,7 +58,7 @@ export function ScrollFloatingPill() {
           tabIndex={visible ? 0 : -1}
           className="btn-hairline inline-flex h-6 items-center rounded-full px-2.5 text-[11.5px] font-semibold text-ink"
         >
-          Try live
+          Explore demo
         </Link>
         <a
           href={DOWNLOAD_URL}

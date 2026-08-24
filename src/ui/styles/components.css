@@ -178,7 +178,6 @@
     appearance: none;
     height: 3px;
     border-radius: 2px;
-    outline: none;
   }
 
   .beam-range::-webkit-slider-thumb {

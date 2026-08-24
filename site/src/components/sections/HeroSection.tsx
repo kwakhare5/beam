@@ -13,26 +13,17 @@ export function HeroSection() {
   return (
     <section className="px-5 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-18">
       <div className="mx-auto max-w-3xl text-center">
-        <div className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-paper px-3 py-1 text-[12px] font-medium text-ink shadow-[inset_0_1px_0_#ffffff,0_1px_2px_rgba(29,29,31,0.04)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-cobalt" aria-hidden="true" />
-          <span>Windows 11 utility bar</span>
+        <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-paper px-3 py-1 text-[12px] font-medium text-ink">
+          <StarLogo size={18} interactive happyBlink={downloadHover} />
+          <span>Beam for Windows 11</span>
         </div>
 
-        <h1 className="mt-5 flex flex-nowrap items-center justify-center gap-x-2.5 text-[clamp(2.2rem,6vw,4.15rem)] font-extrabold leading-[1.03] text-ink sm:gap-x-3.5">
-          <span>meet</span>
-          <span className="inline-flex shrink-0 -translate-y-[0.04em] items-center justify-center whitespace-nowrap">
-            <StarLogo
-              size={64}
-              interactive
-              happyBlink={downloadHover}
-              className="block h-[1.28em] w-[1.28em]"
-            />
-          </span>
-          <span>beam</span>
+        <h1 className="mt-5 text-[clamp(2.4rem,6vw,4.5rem)] font-extrabold leading-[1.03] tracking-[-0.04em] text-ink">
+          Your day, <span className="text-muted">within reach.</span>
         </h1>
 
         <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-relaxed text-ink sm:text-[18.5px]">
-          Your calendar, music, files, and clipboard.{' '}
+          A little space for your calendar, music, files, and clipboard.{' '}
           <span className="text-muted">
             One <kbd className="kbd-cap text-[13px] text-ink">Alt+Space</kbd> away.
           </span>
@@ -55,9 +46,10 @@ export function HeroSection() {
             href="/app"
             className="btn-hairline inline-flex h-10 items-center rounded-lg px-4 text-[13.5px] font-semibold text-ink"
           >
-            Try it live
+            Explore the demo
           </Link>
         </div>
+        <p className="mt-4 text-xs text-muted">Windows 11 · Demo uses sample data and simulated actions</p>
       </div>
 
       <div className="mt-10 sm:mt-12">

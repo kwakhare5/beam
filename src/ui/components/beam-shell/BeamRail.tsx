@@ -16,15 +16,6 @@ export const DOWNLOAD_DRAG_MIME = 'application/x-beam-download-id';
 
 export type PrimaryBeamView = Exclude<BeamView, 'settings'>;
 
-const ACTIVE_ICON_CLASS: Record<BeamView, string> = {
-  today: 'text-orange',
-  calendar: 'text-cobalt',
-  files: 'text-gold',
-  clipboard: 'text-ink',
-  music: 'text-emerald',
-  settings: 'text-ink',
-};
-
 interface RailViewMeta {
   id: PrimaryBeamView;
   label: string;
@@ -73,7 +64,7 @@ export function BeamRail({
   return (
     <aside
       aria-label="Beam navigation"
-      className="flex w-28 shrink-0 flex-col border-r border-hairline bg-paper px-2 py-2"
+      className="flex w-28 shrink-0 flex-col border-r border-hairline bg-paper px-2 py-2.5"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-1.5">
         <button
@@ -87,7 +78,7 @@ export function BeamRail({
           }}
           title={activeView === 'today' ? 'Collapse (Esc)' : 'Today (Ctrl+1)'}
           aria-label={activeView === 'today' ? 'Collapse Beam' : 'Return to Today'}
-          className="flex h-8 items-center gap-2 rounded-md px-2 text-xs font-bold text-ink transition-colors hover:bg-hover"
+          className="flex h-9 items-center gap-2 rounded-lg px-2 font-[family-name:var(--font-display)] text-[13px] font-bold text-ink transition-colors hover:bg-hover"
         >
           <StarLogo size={18} />
           <span>beam</span>
@@ -139,7 +130,7 @@ export function BeamRail({
                       }
                     : undefined
                 }
-                className={`relative flex h-8 items-center gap-2 rounded-md border px-2 text-xs font-medium transition-colors ${
+                className={`relative flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors ${
                   isFilesTarget && filesDragOver
                     ? 'border-gold bg-gold/15 text-ink'
                     : isActive
@@ -150,7 +141,7 @@ export function BeamRail({
                 <Icon
                   className={`h-4 w-4 ${
                     isActive && !(isFilesTarget && filesDragOver)
-                      ? ACTIVE_ICON_CLASS[view.id]
+                      ? 'text-cobalt'
                       : ''
                   }`}
                   strokeWidth={1.75}
@@ -171,7 +162,7 @@ export function BeamRail({
             tabIndex={activeView === 'settings' ? 0 : -1}
             title="Settings (Ctrl+,)"
             onClick={() => onNavigate('settings')}
-            className={`mt-auto flex h-8 items-center gap-2 rounded-md border px-2 text-xs font-medium transition-colors ${
+            className={`mt-auto flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors ${
               activeView === 'settings'
                 ? 'tab-tactile-active text-ink'
                 : 'border-transparent text-muted hover:bg-hover hover:text-ink'
@@ -179,7 +170,7 @@ export function BeamRail({
           >
             <Settings
               className={`h-4 w-4 ${
-                activeView === 'settings' ? ACTIVE_ICON_CLASS.settings : ''
+                activeView === 'settings' ? 'text-cobalt' : ''
               }`}
               strokeWidth={1.75}
             />

@@ -28,6 +28,9 @@ export type {
 
 export type RestAnchor = PillAnchor;
 
+export const SHELL_PANEL_WIDTH = 612;
+export const SHELL_FILES_PANEL_WIDTH = 648;
+
 export interface ShellBoundsPayload {
   open: boolean;
   tab?: ShellView;
@@ -41,6 +44,7 @@ export interface ShellStatePayload {
   open: boolean;
   tab?: ShellView;
   focusSearch?: boolean;
+  dismissSearch?: boolean;
   restAnchor: RestAnchor;
   pillOffsetX?: number;
   expandDown?: boolean;
@@ -49,6 +53,7 @@ export interface ShellStatePayload {
 export const IPC = {
   shellGetState: 'beam:shell:get-state',
   shellSyncBounds: 'beam:shell:sync-bounds',
+  shellRememberView: 'beam:shell:remember-view',
   shellOpen: 'beam:shell:open',
   shellCollapse: 'beam:shell:collapse',
   shellStateChanged: 'beam:shell:state-changed',
@@ -122,6 +127,7 @@ export const IPC = {
 export interface BeamPreloadApi {
   getShellState: () => Promise<ShellStatePayload>;
   syncShellBounds: (payload: ShellBoundsPayload) => void;
+  rememberShellView: (view: ShellView) => Promise<void>;
   openShell: (tab?: ShellView, focusSearch?: boolean) => void;
   collapseShell: () => void;
   startDrag: (screenX: number, screenY: number) => void;

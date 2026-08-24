@@ -54,6 +54,17 @@ afterEach(() => {
 });
 
 describe('CalendarSyncService multi-calendar & 48h routing', () => {
+  it('does not report an expired sign-in when token refresh cannot reach the network', async () => {
+    const db = makeTempDb();
+    seedAccount(db);
+    const tokens = encryptSecret(JSON.stringify({ accessToken: 'sample', refreshToken: 'sample', expiresAtMs: 0 }));
+    db.prepare('UPDATE calendar_accounts SET encrypted_tokens_b64 = ? WHERE id = ?').run(tokens, 'acc-1');
+    globalThis.fetch = (async () => { throw new TypeError('network unavailable'); }) as typeof fetch;
+    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    await svc.syncAll();
+    expect(svc.getState().error).toBe('Calendar connection failed; check your network or reconnect');
+  });
+
   it('syncs visible selected calendars from calendarList into calendar_events with composite keys and colors', async () => {
     const db = makeTempDb();
     seedAccount(db, 'acc-1', 'alex@example.com');

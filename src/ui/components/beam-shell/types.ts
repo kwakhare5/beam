@@ -25,6 +25,7 @@ export interface ShellStateSnapshot {
   open: boolean;
   tab?: BeamView;
   focusSearch?: boolean;
+  dismissSearch?: boolean;
   restAnchor: PillAnchor;
   pillOffsetX?: number;
   expandDown?: boolean;

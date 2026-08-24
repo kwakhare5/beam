@@ -93,7 +93,7 @@ export function createWebDemoHostAdapter(options: {
   const shelfListeners = new Set<(s: ShelfItem[]) => void>();
   const clipListeners = new Set<(c: ClipboardItem[]) => void>();
 
-  const emitShell = () => shellListeners.forEach((fn) => fn({ ...shellState }));
+  const emitShell = (dismissSearch = false) => shellListeners.forEach((fn) => fn({ ...shellState, dismissSearch }));
   const emitSettings = () => settingsListeners.forEach((fn) => fn({ ...settings }));
   const emitTimer = () => timerListeners.forEach((fn) => fn({ ...timer }));
   const emitAlerts = () => alertListeners.forEach((fn) => fn([...alerts]));
@@ -146,7 +146,7 @@ export function createWebDemoHostAdapter(options: {
       getState: async () => ({ ...shellState }),
       open: (tab, focusSearch = false) => {
         shellState = { ...shellState, open: true, tab: tab ?? shellState.tab, focusSearch };
-        emitShell();
+        emitShell(Boolean(tab && !focusSearch));
       },
       collapse: () => {
         shellState = { ...shellState, open: false, focusSearch: false };

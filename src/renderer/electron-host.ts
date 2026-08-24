@@ -28,6 +28,7 @@ export function createElectronHostAdapter(): BeamHostAdapter {
       open: (tab, focusSearch = false) => api.openShell(tab, focusSearch),
       collapse: () => api.collapseShell(),
       syncBounds: (bounds) => api.syncShellBounds(bounds),
+      rememberView: (view) => api.rememberShellView(view),
       startDrag: (sx, sy) => api.startDrag(sx, sy),
       moveDrag: (sx, sy, shift) => api.moveDrag(sx, sy, shift),
       endDrag: (sx, sy, shift) => api.endDrag(sx, sy, shift),

@@ -14,13 +14,13 @@ import {
   type ShelfItem,
 } from '@core/index.ts';
 import { GoogleCalendarMark, ProviderMark, SourceAppMark } from '@ui/components/icons';
-import { SurfaceTray } from '@ui/components/ui';
+import { Button, SurfaceTray } from '@ui/components/ui';
 import type { ActiveTimerState, BeamView, ViewKeyboardAdapter } from '../types';
 import { TodayAlertBanner } from './today/TodayAlertBanner';
 import { TodayBriefGrid, TodayMusicHero, type MiniTileItem } from './today/TodayBriefGrid';
-import { TodayActiveTimerCard, TodayIdleTimerCard } from './today/TodayTimerCard';
+import { TodayCompactTimerCard } from './today/TodayTimerCard';
 
-type HeroKind = 'alert' | 'timer' | 'music' | 'fallback';
+type HeroKind = 'alert' | 'music' | 'fallback';
 
 export interface TodayViewProps {
   events: CalendarEvent[];
@@ -29,6 +29,7 @@ export interface TodayViewProps {
   nowMs: number;
   settings: BeamSettings;
   calendarConnected: boolean;
+  calendarError?: string;
   activeAlert: QueuedAlert | null;
   onJoinAlert: (alert: QueuedAlert) => void;
   onSnoozeAlert: () => void;
@@ -59,6 +60,7 @@ export function TodayView({
   selectedRowIndex,
   nowMs,
   calendarConnected,
+  calendarError,
   activeAlert,
   onJoinAlert,
   onSnoozeAlert,
@@ -97,12 +99,9 @@ export function TodayView({
   const firstValidShelf = shelfItems.find((s) => !s.missing) ?? null;
   const latestClip = clipboardItems[0] ?? null;
 
-  const isTimerActive = timer.running || timer.remainingSec < timer.totalSec;
   const heroKind: HeroKind = activeAlert
     ? 'alert'
-    : isTimerActive
-      ? 'timer'
-      : media.hasActiveMedia && media.isPlaying && currentTrack
+    : media.hasActiveMedia && media.isPlaying && currentTrack
         ? 'music'
         : 'fallback';
 
@@ -117,7 +116,9 @@ export function TodayView({
       label: 'Calendar',
       status: nextEvent
         ? `${nextEvent.title} · ${formatShortTime(nextEvent.startIso)}`
-        : calendarConnected
+        : calendarError
+          ? 'Calendar unavailable'
+          : calendarConnected
           ? 'No upcoming meetings'
           : 'Connect Google',
       title: nextEvent
@@ -210,6 +211,7 @@ export function TodayView({
     return [meetingTile, musicTile, shelfTile, clipboardTile];
   }, [
     calendarConnected,
+    calendarError,
     currentTrack,
     firstValidShelf,
     latestClip,
@@ -241,21 +243,14 @@ export function TodayView({
 
   return (
     <div className="flex h-full min-h-0 flex-col justify-between gap-2">
-      <SurfaceTray className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 p-3">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_150px] gap-2">
+      <SurfaceTray className="flex min-h-0 min-w-0 flex-col justify-between gap-2 p-3">
         {heroKind === 'alert' && activeAlert && (
           <TodayAlertBanner
             alert={activeAlert}
             onJoin={onJoinAlert}
             onSnooze={onSnoozeAlert}
             onDismiss={onDismissAlert}
-          />
-        )}
-
-        {heroKind === 'timer' && (
-          <TodayActiveTimerCard
-            timer={timer}
-            onToggleTimer={onToggleTimer}
-            onResetTimer={onResetTimer}
           />
         )}
 
@@ -271,10 +266,18 @@ export function TodayView({
         )}
 
         {heroKind === 'fallback' && (
-          <TodayIdleTimerCard timer={timer} onStartTimer={onStartTimer} />
+          <div className="min-w-0 space-y-2">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">Up next · Calendar</div>
+            <h2 className="truncate text-[16px] font-semibold leading-tight text-ink">{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'No upcoming events' : 'Your day, at a glance')}</h2>
+            <p className="text-xs text-muted">{nextEvent ? formatShortTime(nextEvent.startIso) : calendarError ? 'Calendar could not be refreshed.' : calendarConnected ? 'Your calendar is clear.' : 'Connect Calendar to see what’s next.'}</p>
+            <Button variant="secondary" size="xs" onClick={() => onNavigate('calendar')}>Open Calendar</Button>
+          </div>
         )}
       </SurfaceTray>
+      <TodayCompactTimerCard timer={timer} onStartTimer={onStartTimer} onToggleTimer={onToggleTimer} onResetTimer={onResetTimer} />
+      </div>
 
+      {calendarError && <p role="status" className="shrink-0 truncate text-xs text-ink" title={calendarError}>{calendarError} · Events may be out of date.</p>}
       <TodayBriefGrid tiles={miniTiles} selectedRowIndex={selectedRowIndex} />
     </div>
   );

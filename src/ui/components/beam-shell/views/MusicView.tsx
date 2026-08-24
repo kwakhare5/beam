@@ -24,6 +24,7 @@ const FILTER_TABS: ReadonlyArray<SegmentedTabItem<MusicFilter>> = [
 /** Monochrome SMTC Now Playing deck + Spotify library. */
 export function MusicView({
   media,
+  simulatedActions,
   selectedRowIndex,
   onConnectSpotify,
   onSelectTrack,
@@ -36,6 +37,7 @@ export function MusicView({
   onRegisterKeyboard,
 }: {
   media: MediaStateSnapshot;
+  simulatedActions: boolean;
   selectedRowIndex: number;
   onConnectSpotify: () => void;
   onSelectTrack: (trackId: string) => void;
@@ -192,7 +194,7 @@ export function MusicView({
               secondary="Optional · Spotify Premium needed to start tracks"
               actions={
                 <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectSpotify}>
-                  Connect Spotify
+                  {simulatedActions ? 'Connect sample' : 'Connect Spotify'}
                 </Button>
               }
             />
@@ -230,7 +232,7 @@ export function MusicView({
               secondary="Optional · Spotify Premium needed to start tracks"
               actions={
                 <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectSpotify}>
-                  Connect Spotify
+                  {simulatedActions ? 'Connect sample' : 'Connect Spotify'}
                 </Button>
               }
             />
@@ -284,7 +286,7 @@ export function MusicView({
               </Button>
             ) : !media.spotifyConnected ? (
               <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectSpotify}>
-                Connect Spotify
+                {simulatedActions ? 'Connect sample' : 'Connect Spotify'}
               </Button>
             ) : undefined
           }

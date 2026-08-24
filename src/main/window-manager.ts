@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { BrowserWindow, screen } from 'electron';
 import type { RestAnchor, ShellBoundsPayload, ShellStatePayload, ShellView } from '../shared/ipc.ts';
+import { SHELL_FILES_PANEL_WIDTH, SHELL_PANEL_WIDTH } from '../shared/ipc.ts';
 import {
   clampPanelHeight,
   clampPanelWidth,
@@ -20,7 +21,8 @@ const SHELL_GAP = 8;
 export class WindowManager {
   private win: BrowserWindow | null = null;
   private open = false;
-  private activeTab: ShellView = 'today';
+  private activeTab: ShellView;
+  private rememberedTab: ShellView;
   private restAnchor: RestAnchor = 'bottom-center';
   private pillSize = { width: PILL_DEFAULT_WIDTH, height: PILL_HEIGHT };
   private panelSize = { width: PANEL_WIDTH, height: PANEL_HEIGHT };
@@ -34,10 +36,13 @@ export class WindowManager {
 
   constructor(
     initialAnchor: RestAnchor,
+    initialView: ShellView,
     private readonly onStateEmit: (state: ShellStatePayload) => void,
     private readonly onBlurCollapse: () => void,
   ) {
     this.restAnchor = initialAnchor;
+    this.activeTab = initialView;
+    this.rememberedTab = initialView;
   }
 
   get browserWindow(): BrowserWindow | null {
@@ -198,17 +203,26 @@ export class WindowManager {
 
   openPanel(tab?: ShellView, focusSearch = false): void {
     if (!this.win || this.win.isDestroyed()) return;
+    const previousTab = this.activeTab;
+    const wasOpen = this.open;
+    if (tab) this.activeTab = tab;
+    else if (!this.open) this.activeTab = this.rememberedTab;
     this.hiddenByUser = false;
     this.open = true;
     this.ignoreBlurUntil = Date.now() + 250;
-    if (tab) this.activeTab = tab;
-    this.panelSize.width = this.activeTab === 'files' ? 576 : 540;
+    if (!wasOpen || this.activeTab !== previousTab) {
+      this.panelSize.width = this.activeTab === 'files' ? SHELL_FILES_PANEL_WIDTH : SHELL_PANEL_WIDTH;
+    }
     this.placeWindow();
     if (!this.win.isVisible()) {
       this.win.show();
     }
     this.win.focus();
-    this.onStateEmit(this.getState(tab, focusSearch));
+    this.onStateEmit({
+      ...this.getState(tab, focusSearch),
+      tab: wasOpen && focusSearch && !tab ? undefined : this.activeTab,
+      dismissSearch: Boolean(tab && !focusSearch),
+    });
   }
 
   collapse(): void {
@@ -220,11 +234,15 @@ export class WindowManager {
   }
 
   toggleOpen(focusSearch = true): void {
-    if (this.open) {
+    if (this.open && !focusSearch) {
       this.collapse();
     } else {
       this.openPanel(undefined, focusSearch);
     }
+  }
+
+  rememberView(view: ShellView): void {
+    this.rememberedTab = view;
   }
 
   syncBounds(payload: ShellBoundsPayload): void {

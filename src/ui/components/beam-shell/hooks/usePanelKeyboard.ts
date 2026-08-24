@@ -22,6 +22,7 @@ export interface UsePanelKeyboardOptions {
   setSelectedRowIndex: React.Dispatch<React.SetStateAction<number>>;
   setSearchQuery: (q: string) => void;
   setPanelOpen: (open: boolean) => void;
+  openRememberedView: () => void;
   openCommandBar: () => void;
   closeCommandBar: () => void;
   navigateView: (view: BeamView) => void;
@@ -45,6 +46,7 @@ export function usePanelKeyboard({
   setSelectedRowIndex,
   setSearchQuery,
   setPanelOpen,
+  openRememberedView,
   openCommandBar,
   closeCommandBar,
   navigateView,
@@ -67,13 +69,8 @@ export function usePanelKeyboard({
         e.preventDefault();
         setAutoFaded(false);
         setKeyboardNavActive(false);
-        if (isOpen) {
-          setPanelOpen(false);
-          closeCommandBar();
-        } else {
-          setPanelOpen(true);
-          openCommandBar();
-        }
+        if (!isOpen) openRememberedView();
+        openCommandBar();
         return;
       }
       if (!isOpen) return;
@@ -184,6 +181,7 @@ export function usePanelKeyboard({
     setSelectedRowIndex,
     setSearchQuery,
     setPanelOpen,
+    openRememberedView,
     openCommandBar,
     closeCommandBar,
     navigateView,
