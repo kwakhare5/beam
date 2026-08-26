@@ -131,7 +131,6 @@ export function GoogleCalendarMark({ size = 16, className = '' }: IconProps) {
         d="M390.736 0H40.422C18.088 0 0 18.088 0 40.42V390.736H121.264V121.264H390.736V0Z"
         fill="#4285F4"
       />
-      {/* Crisp vector "31" inside the center card */}
       <path
         d="M182 204 C194 185 242 185 244 218 C246 238 228 252 206 254 C230 256 248 272 248 296 C248 328 194 332 180 310"
         stroke="#1967D2"

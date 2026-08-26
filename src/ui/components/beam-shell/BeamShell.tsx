@@ -221,6 +221,7 @@ export function BeamShell({
         return (
           <ClipboardView
             items={ctrl.clipboardItems}
+            pendingCleanupCount={ctrl.pendingClipboardCount}
             selectedRowIndex={ctrl.selectedRowIndex}
             nowMs={ctrl.nowMs}
             onTogglePin={(id) => void ctrl.toggleClipboardPin(id)}

@@ -61,7 +61,6 @@ export interface CalendarViewProps {
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }
 
-/** 7-day horizontal week strip + full-width Hardware Paper agenda list. */
 export function CalendarView({
   events,
   accounts,
@@ -190,7 +189,7 @@ export function CalendarView({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
+    <div className="flex h-full min-h-0 flex-col gap-2.5">
       {error && <p role="status" className="shrink-0 rounded-xl border border-orange/20 bg-orange/10 px-3 py-2 text-xs text-ink">{error} · Events may be out of date.</p>}
       <div className="flex shrink-0 items-center justify-between gap-2">
         <SegmentedTabs
@@ -256,7 +255,7 @@ export function CalendarView({
       </div>
 
       <div
-        className="grid shrink-0 grid-cols-7 gap-1 rounded-2xl border border-cobalt/10 bg-hover p-1.5"
+        className="grid shrink-0 grid-cols-7 gap-1 rounded-2xl border border-ink/10 bg-hover/60 p-1.5"
         role="listbox"
         aria-label="Select day"
       >
@@ -311,7 +310,7 @@ export function CalendarView({
         })}
       </div>
 
-      <div className="flex shrink-0 items-center justify-between px-0.5">
+      <div className="flex shrink-0 items-baseline justify-between border-b border-ink/10 px-0.5 pb-2 pt-1">
         <span className="font-display text-[15px] font-bold tracking-tight text-ink">{formatAgendaDateHeading(selectedDateIso, todayIso)}</span>
         <span className="text-[11px] font-medium tabular-nums text-muted">
           {dayEvents.length} {dayEvents.length === 1 ? 'event' : 'events'}
@@ -355,7 +354,7 @@ export function CalendarView({
                 <RowItem
                   key={evt.id}
                   selected={isSelected}
-                  className={isNext ? 'py-3' : 'py-2'}
+                  className={isNext ? 'py-3' : 'py-2.5'}
                   onClick={() => {
                     if (join) {
                       onOpenExternal(join.url, `Joined ${join.provider}`);

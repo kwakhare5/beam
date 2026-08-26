@@ -24,7 +24,7 @@ describe('geometry', () => {
     const bounds = computeAnchorBounds('bottom-center', WORK_AREA, 92, PILL_HEIGHT);
     expect(bounds).toEqual({
       x: Math.round((1920 - 92) / 2),
-      y: 1032 - PILL_GAP - PILL_HEIGHT,
+      y: 1032 - 12 - PILL_HEIGHT,
       width: 92,
       height: PILL_HEIGHT,
     });
@@ -32,20 +32,20 @@ describe('geometry', () => {
 
   it('places bottom-right and top-center anchors with 12px margin', () => {
     expect(computeAnchorBounds('bottom-right', WORK_AREA, 92, PILL_HEIGHT)).toEqual({
-      x: 1920 - PILL_GAP - 92,
-      y: 1032 - PILL_GAP - PILL_HEIGHT,
+      x: 1920 - 12 - 92,
+      y: 1032 - 12 - PILL_HEIGHT,
       width: 92,
       height: PILL_HEIGHT,
     });
     expect(computeAnchorBounds('top-center', WORK_AREA, 92, PILL_HEIGHT)).toEqual({
       x: Math.round((1920 - 92) / 2),
-      y: PILL_GAP,
+      y: 12,
       width: 92,
       height: PILL_HEIGHT,
     });
   });
 
-  it('clamps panel width (480-580px) and height (310-366px)', () => {
+  it('clamps panel width and height to their configured limits', () => {
     expect(clampPanelWidth(420)).toBe(PANEL_MIN_WIDTH);
     expect(clampPanelWidth(720)).toBe(PANEL_MAX_WIDTH);
     expect(clampPanelWidth(540)).toBe(540);
@@ -64,8 +64,8 @@ describe('geometry', () => {
     };
     const snapped = snapBoundsToWorkArea(nearBottomRight, WORK_AREA);
     expect(snapped).toEqual({
-      x: 1920 - PILL_GAP - 92,
-      y: 1032 - PILL_GAP - PILL_HEIGHT,
+      x: 1920 - 12 - 92,
+      y: 1032 - 12 - PILL_HEIGHT,
       width: 92,
       height: PILL_HEIGHT,
     });

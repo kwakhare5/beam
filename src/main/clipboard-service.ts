@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { clipboardSnapshotMatches, shouldExcludeSourceApp } from '../core/clipboard-store.ts';
 import type { ClipboardItem, ClipboardKind } from '../core/types.ts';
 import type { BeamDatabase } from './db/client.ts';
@@ -9,6 +9,7 @@ const CLIPBOARD_UNPINNED_CAP = 200;
 const DEFAULT_THUMB_MAX_BYTES = 16 * 1024;
 const FALLBACK_PREVIEW_MAX_BYTES = 64 * 1024;
 const MAX_THUMB_READ_BYTES = 2 * 1024 * 1024;
+const CLEANUP_PREFIX = 'clipboard.cleanup.';
 
 export interface ClipboardBridgePort {
   copyClipboard(payload: {
@@ -111,10 +112,9 @@ export class ClipboardService {
   private readonly togglePinStmt;
   private readonly pruneSelectStmt;
   private readonly deleteByIdStmt;
-  private readonly selectImagesStmt;
-  private readonly clearStmt;
-  private readonly clearUnpinnedStmt;
-  private readonly selectUnpinnedImagesStmt;
+  private readonly pendingStmt;
+  private readonly addPendingStmt;
+  private readonly deletePendingStmt;
   private readonly previewCache = new Map<string, string>();
 
   constructor(
@@ -144,17 +144,51 @@ export class ClipboardService {
       'SELECT id, image_path FROM clipboard_items WHERE pinned = 0 ORDER BY created_at DESC LIMIT -1 OFFSET ?',
     );
     this.deleteByIdStmt = this.db.prepare('DELETE FROM clipboard_items WHERE id = ?');
-    this.selectImagesStmt = this.db.prepare(
-      'SELECT image_path FROM clipboard_items WHERE image_path IS NOT NULL',
-    );
-    this.clearStmt = this.db.prepare('DELETE FROM clipboard_items');
-    this.clearUnpinnedStmt = this.db.prepare('DELETE FROM clipboard_items WHERE pinned = 0');
-    this.selectUnpinnedImagesStmt = this.db.prepare('SELECT image_path FROM clipboard_items WHERE image_path IS NOT NULL AND pinned = 0');
+    this.pendingStmt = this.db.prepare("SELECT key, value_json FROM settings WHERE key GLOB 'clipboard.cleanup.*'");
+    this.addPendingStmt = this.db.prepare('INSERT INTO settings (key, value_json) VALUES (?, ?)');
+    this.deletePendingStmt = this.db.prepare('DELETE FROM settings WHERE key = ?');
+    this.drainPending();
   }
 
   list(): ClipboardItem[] {
     const rows = this.listStmt.all() as ClipboardRow[];
-    return rows.map((row) => this.toClipboardItem(row));
+    const pending = this.pendingStmt.all() as Array<{ key: string; value_json: string }>;
+    return [...rows.map((row) => this.toClipboardItem(row)), ...pending.map((row) => ({
+      id: row.key.slice(CLEANUP_PREFIX.length), kind: 'image' as const,
+      content: 'Image cleanup pending', sourceApp: 'Clipboard', pinned: false,
+      createdAtMs: 0, pendingCleanup: true,
+    }))];
+  }
+
+  private stageRow(row: ClipboardRow): boolean {
+    if (row.image_path) {
+      const actualPath = resolve(row.image_path);
+      if (!/^clip-[0-9a-f-]{36}$/i.test(row.id)) return false;
+      this.addPendingStmt.run(CLEANUP_PREFIX + row.id, JSON.stringify({ imagePath: actualPath }));
+    }
+    this.deleteByIdStmt.run(row.id);
+    return true;
+  }
+
+  private drainPending(): boolean {
+    let complete = true;
+    for (const entry of this.pendingStmt.all() as Array<{ key: string; value_json: string }>) {
+      const id = entry.key.slice(CLEANUP_PREFIX.length);
+      if (!/^clip-[0-9a-f-]{36}$/i.test(id)) { complete = false; continue; }
+      let imagePath: unknown;
+      try { imagePath = (JSON.parse(entry.value_json) as { imagePath?: unknown }).imagePath; } catch { complete = false; continue; }
+      const expectedPath = resolve(this.imageDir, `${id}.png`);
+      if (typeof imagePath !== 'string' || (process.platform === 'win32' ? imagePath.toLowerCase() !== expectedPath.toLowerCase() : imagePath !== expectedPath)) { complete = false; continue; }
+      if (!this.removeImageFiles(join(this.imageDir, `${id}.png`))) { complete = false; continue; }
+      try {
+        this.deletePendingStmt.run(entry.key);
+      } catch {
+        complete = false;
+        continue;
+      }
+      this.previewCache.delete(id);
+    }
+    return complete;
   }
 
   private loadImagePreview(id: string, imagePath: string | null): string | undefined {
@@ -261,7 +295,6 @@ export class ClipboardService {
     }
 
     const removedIds: string[] = [];
-    const removedImages: string[] = [];
     const tx = this.db.transaction(() => {
       this.insertStmt.run(
         id,
@@ -276,33 +309,31 @@ export class ClipboardService {
         nowMs,
       );
 
-      const overflow = this.pruneSelectStmt.all(Math.max(0, this.maxUnpinned)) as Array<{
-        id: string;
-        image_path: string | null;
-      }>;
+      const overflow = this.pruneSelectStmt.all(Math.max(0, this.maxUnpinned)) as Array<{ id: string }>;
       for (const old of overflow) {
-        this.deleteByIdStmt.run(old.id);
-        removedIds.push(old.id);
-        if (old.image_path) removedImages.push(old.image_path);
+        const row = this.getByIdStmt.get(old.id) as ClipboardRow;
+        if (this.stageRow(row)) removedIds.push(old.id);
       }
     });
     tx();
+    this.drainPending();
 
     for (const oldId of removedIds) {
       this.previewCache.delete(oldId);
     }
 
-    for (const oldImg of removedImages) {
-      for (const target of [oldImg, thumbnailPathFor(oldImg)]) {
-        try {
-          rmSync(target, { force: true });
-        } catch {
-          // Ignore cleanup errors
-        }
+    return { recorded: true, items: this.list() };
+  }
+
+  private removeImageFiles(imagePath: string): boolean {
+    for (const target of [thumbnailPathFor(imagePath), imagePath]) {
+      try {
+        rmSync(target, { force: true });
+      } catch {
+        return false;
       }
     }
-
-    return { recorded: true, items: this.list() };
+    return true;
   }
 
   togglePin(id: string): ClipboardItem[] {
@@ -312,23 +343,20 @@ export class ClipboardService {
 
   clearAllIfUnchanged(expected: string[]): { cleared: boolean; items: ClipboardItem[] } {
     const items = this.list();
-    if (!clipboardSnapshotMatches(items, expected)) return { cleared: false, items };
+    if (!clipboardSnapshotMatches(items.filter(item => !item.pendingCleanup), expected)) return { cleared: false, items };
     return { cleared: true, items: this.clear(true) };
   }
 
   clear(includePinned = false): ClipboardItem[] {
-    const imgs = (includePinned ? this.selectImagesStmt : this.selectUnpinnedImagesStmt).all() as Array<{ image_path: string }>;
-    (includePinned ? this.clearStmt : this.clearUnpinnedStmt).run();
-    this.previewCache.clear();
-    for (const row of imgs) {
-      for (const target of [row.image_path, thumbnailPathFor(row.image_path)]) {
-        try {
-          rmSync(target, { force: true });
-        } catch {
-          // Ignore cleanup errors
-        }
+    let failed = false;
+    this.db.transaction(() => {
+      for (const row of this.listStmt.all() as ClipboardRow[]) {
+        if (!includePinned && row.pinned === 1) continue;
+        if (!this.stageRow(row)) failed = true;
+        this.previewCache.delete(row.id);
       }
-    }
+    })();
+    if (!this.drainPending() || failed) throw new Error('Some clipboard images could not be removed');
     return this.list();
   }
 

@@ -56,7 +56,6 @@ describe('ShelfService (SQLite + real fs + bridge seam)', () => {
     expect(added.items[0].missing).toBe(false);
     db1.close();
 
-    // Delete fileA on disk, reopen DB, and verify Missing detection + Copy All filtering
     unlinkSync(fileA);
     const db2 = openBeamDatabase(dbPath);
     const shelf2 = new ShelfService(db2, bridge, shellPort);

@@ -11,6 +11,7 @@ export function useAlertQueue(
   soundEnabled: boolean,
   onFlash: (msg: string) => void,
   onCollapse: () => void,
+  onAlertUpdate: () => void,
 ) {
   const [alerts, setAlerts] = useState<QueuedAlert[]>([]);
   const lastChimedIdRef = useRef<string | null>(null);
@@ -19,17 +20,23 @@ export function useAlertQueue(
 
   useEffect(() => {
     let mounted = true;
+    let receivedUpdate = false;
     void host.alerts.list().then((loaded) => {
-      if (mounted) setAlerts(loaded);
+      if (mounted && !receivedUpdate) {
+        onAlertUpdate();
+        setAlerts(loaded);
+      }
     });
     const off = host.alerts.onChange?.((next) => {
+      receivedUpdate = true;
+      onAlertUpdate();
       setAlerts(next);
     });
     return () => {
       mounted = false;
       off?.();
     };
-  }, [host]);
+  }, [host, onAlertUpdate]);
 
   const activeAlert = useMemo(() => getActiveAlert(alerts, nowMs), [alerts, nowMs]);
 

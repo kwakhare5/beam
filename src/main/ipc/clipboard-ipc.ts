@@ -18,15 +18,19 @@ export function registerClipboardIpc(deps: {
   });
 
   ipcMain.handle(IPC.clipboardClear, () => {
-    const items = clipboardService.clear();
-    emitClipboard(items);
-    return items;
+    try {
+      return clipboardService.clear();
+    } finally {
+      emitClipboard(clipboardService.list());
+    }
   });
 
   ipcMain.handle(IPC.clipboardClearAll, (_event, expected: string[]) => {
-    const result = clipboardService.clearAllIfUnchanged(expected);
-    emitClipboard(result.items);
-    return result;
+    try {
+      return clipboardService.clearAllIfUnchanged(expected);
+    } finally {
+      emitClipboard(clipboardService.list());
+    }
   });
 
   ipcMain.handle(IPC.clipboardCopy, (_event, id: string) => clipboardService.copyItem(id));

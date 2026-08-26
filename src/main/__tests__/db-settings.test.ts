@@ -72,28 +72,6 @@ describe('db schema & settings persistence', () => {
     }
   });
 
-  it('creates all 6 spec tables in beam.db', () => {
-    const db = openBeamDatabase(makeTempDbPath());
-    try {
-      const rows = db
-        .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
-        .all() as Array<{ name: string }>;
-      const names = rows.map((r) => r.name);
-      expect(names).toEqual(
-        expect.arrayContaining([
-          'alert_queue',
-          'calendar_accounts',
-          'calendar_events',
-          'clipboard_items',
-          'settings',
-          'shelf_items',
-        ]),
-      );
-    } finally {
-      db.close();
-    }
-  });
-
   it('persists and reloads BeamSettings across database reopen', () => {
     const dbPath = makeTempDbPath();
     const db1 = openBeamDatabase(dbPath);

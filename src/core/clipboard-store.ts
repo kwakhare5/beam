@@ -61,30 +61,6 @@ export function togglePinClipboardItem(
 }
 
 /**
- * Filters clipboard items by content or sourceApp and orders pinned items first, then newest.
- */
-export function searchClipboardItems(
-  items: ClipboardItem[],
-  query: string
-): ClipboardItem[] {
-  const q = query.trim().toLowerCase();
-  const filtered = q
-    ? items.filter(
-        (item) =>
-          item.content.toLowerCase().includes(q) ||
-          item.sourceApp.toLowerCase().includes(q)
-      )
-    : [...items];
-
-  return filtered.sort((a, b) => {
-    if (a.pinned !== b.pinned) {
-      return a.pinned ? -1 : 1;
-    }
-    return b.createdAtMs - a.createdAtMs;
-  });
-}
-
-/**
  * Formats a clipboard item's age into a compact relative label ("now", "2m", "1h", "Yesterday", "3d").
  */
 export function formatRelativeAge(

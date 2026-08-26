@@ -22,7 +22,6 @@ import { FileTypeMark } from '@ui/components/icons';
 import { Button, EmptyState, RowItem, SurfaceList } from '@ui/components/ui';
 import { DOWNLOAD_DRAG_MIME } from '../types';
 
-/** Left-column persistent File Shelf tray supporting file and download drops. */
 export function ShelfPane({
   shelfItems,
   downloads,

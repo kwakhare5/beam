@@ -22,6 +22,44 @@ afterEach(() => {
 });
 
 describe('TimerService & AlertService', () => {
+  it('delivers an elapsed timer before reset or replacement', () => {
+    vi.useFakeTimers();
+    const db = openBeamDatabase(makeTempDb());
+    const completed = vi.fn();
+    const timer = new TimerService(db, undefined, completed);
+    try {
+      vi.setSystemTime(1000);
+      timer.start(1, 'First');
+      vi.setSystemTime(61_001);
+      timer.reset();
+      expect(completed).toHaveBeenCalledOnce();
+      timer.start(1, 'Second');
+      vi.setSystemTime(121_002);
+      timer.start(1, 'Third');
+      expect(completed).toHaveBeenCalledTimes(2);
+      expect(timer.getState().label).toBe('Third');
+    } finally {
+      timer.stop();
+      db.close();
+      vi.useRealTimers();
+    }
+  });
+  it('delivers completion if pause is requested after the deadline before a tick', () => {
+    const db = openBeamDatabase(makeTempDb());
+    const completed = vi.fn();
+    const timer = new TimerService(db, undefined, completed);
+    try {
+      timer.start(1, 'Synthetic', 1000);
+      timer.toggle(61_001);
+      expect(completed).toHaveBeenCalledOnce();
+      expect(timer.getState(61_001).running).toBe(false);
+      timer.tick(62_000);
+      expect(completed).toHaveBeenCalledOnce();
+    } finally {
+      timer.stop();
+      db.close();
+    }
+  });
   it('ignores stale join actions and opens the stored link for an existing alert', () => {
     const db = openBeamDatabase(makeTempDb());
     try {
@@ -110,7 +148,6 @@ describe('TimerService & AlertService', () => {
     );
     expect(openExternal).toHaveBeenCalledWith('https://meet.google.com/abc');
 
-    // Enqueue a lower-priority leave alert + higher-priority timer_done alert, then join the leave alert specifically
     alerts.enqueue(
       { id: 'timer-1', kind: 'timer_done', title: 'Done', subtitle: '', triggerAtMs: t0 + 100 },
       t0 + 200,

@@ -6,7 +6,6 @@ import type { ViewKeyboardAdapter } from '../types';
 import { DownloadsPane } from './DownloadsPane';
 import { ShelfPane } from './ShelfPane';
 
-/** Side-by-side File Shelf (left) and source-grouped Downloads (right). */
 export function FilesView({
   shelfItems,
   downloads,

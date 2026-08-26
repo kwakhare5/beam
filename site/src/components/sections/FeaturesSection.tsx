@@ -144,7 +144,6 @@ export function FeaturesSection() {
           </div>
         </div>
 
-        {/* Interactive tactile keycap & command strip */}
         <div className="mt-6 hidden flex-wrap items-center justify-center gap-1.5 lg:flex">
           {QUICK_COMMANDS.map((cmd) => (
             <button

@@ -12,7 +12,6 @@ import { DomainMark, FileTypeMark } from '@ui/components/icons';
 import { Button, EmptyState, RowItem, SurfaceList } from '@ui/components/ui';
 import { DOWNLOAD_DRAG_MIME } from '../types';
 
-/** Right-column source-grouped Downloads tray with one-click + stash to Shelf. */
 export function DownloadsPane({
   shelfItems,
   downloads,

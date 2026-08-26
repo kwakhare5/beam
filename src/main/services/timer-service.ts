@@ -73,6 +73,7 @@ export class TimerService {
   }
 
   start(minutes: number, label = 'Focus', nowMs: number = Date.now()): ActiveTimerState {
+    if (this.state.running && this.state.deadlineMs && nowMs >= this.state.deadlineMs) this.tick(nowMs);
     const secs = Math.max(1, Math.round(minutes * 60));
     const cleanLabel = label.trim() || 'Focus';
     this.state = {
@@ -89,6 +90,10 @@ export class TimerService {
   }
 
   toggle(nowMs: number = Date.now()): ActiveTimerState {
+    if (this.state.running && this.state.deadlineMs && nowMs >= this.state.deadlineMs) {
+      this.tick(nowMs);
+      return this.getState(nowMs);
+    }
     if (this.state.running && this.state.deadlineMs) {
       const rem = Math.max(0, Math.ceil((this.state.deadlineMs - nowMs) / 1000));
       this.state = {
@@ -115,6 +120,8 @@ export class TimerService {
   }
 
   reset(): ActiveTimerState {
+    const nowMs = Date.now();
+    if (this.state.running && this.state.deadlineMs && nowMs >= this.state.deadlineMs) this.tick(nowMs);
     this.state = {
       ...this.state,
       remainingSec: this.state.totalSec,

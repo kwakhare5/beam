@@ -74,6 +74,7 @@ export type ClipboardKind = 'text' | 'link' | 'image' | 'file';
 
 export interface ClipboardItem {
   id: string;
+  pendingCleanup?: boolean;
   kind: ClipboardKind;
   content: string;
   imagePath?: string;

@@ -69,9 +69,9 @@ function ClipLeadingMark({ item }: { item: ClipboardItem }) {
   return urlHost ? <DomainMark domain={urlHost} size={16} /> : <ClipAppIcon item={item} size={16} />;
 }
 
-/** Clipboard history inside the Beam panel. */
 export function ClipboardView({
   items,
+  pendingCleanupCount,
   selectedRowIndex,
   nowMs,
   onTogglePin,
@@ -81,6 +81,7 @@ export function ClipboardView({
   onRegisterKeyboard,
 }: {
   items: ClipboardItem[];
+  pendingCleanupCount: number;
   selectedRowIndex: number;
   nowMs: number;
   onTogglePin: (id: string) => void;
@@ -124,6 +125,7 @@ export function ClipboardView({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
+      {pendingCleanupCount > 0 && <div role="status" className="rounded-xl bg-hover p-2 text-xs text-muted">{pendingCleanupCount} {pendingCleanupCount === 1 ? 'image needs' : 'images need'} cleanup. Try clearing clipboard again in Settings.</div>}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl bg-hover p-2">
         <SegmentedTabs
           items={FILTER_TABS}

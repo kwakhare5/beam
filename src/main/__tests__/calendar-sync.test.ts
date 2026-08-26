@@ -449,17 +449,15 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     expect(geocodedQueries).toEqual(['100 Main St, Boston, MA', '200 Beacon St, Boston, MA']);
     expect(osrmRequests).toHaveLength(1);
 
-    const rows = db
-      .prepare('SELECT id, travel_minutes FROM calendar_events')
-      .all() as Array<{ id: string; travel_minutes: number | null }>;
-    const byId = Object.fromEntries(rows.map((r) => [r.id, r.travel_minutes]));
-
-    expect(byId['acc-1:primary:past-evt']).toBeNull();
-    expect(byId['acc-1:primary:far-evt']).toBeNull();
-    expect(byId['acc-1:primary:all-day-evt']).toBeNull();
-    expect(byId['acc-1:primary:video-evt']).toBeNull();
-    expect(byId['acc-1:primary:in-window-evt']).toBe(15);
-    expect(svc.getState().travelMinutesByEventId['acc-1:primary:in-window-evt']).toBe(15);
+    const state = svc.getState();
+    expect(state.events.map((event) => event.id)).toEqual(expect.arrayContaining([
+      'acc-1:primary:past-evt',
+      'acc-1:primary:far-evt',
+      'acc-1:primary:all-day-evt',
+      'acc-1:primary:video-evt',
+      'acc-1:primary:in-window-evt',
+    ]));
+    expect(state.travelMinutesByEventId).toEqual({ 'acc-1:primary:in-window-evt': 15 });
 
     db.close();
   });
@@ -511,11 +509,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
 
     await svc.syncAll();
 
-    const rows = db.prepare('SELECT id, title FROM calendar_events ORDER BY id').all() as Array<{
-      id: string;
-      title: string;
-    }>;
-    expect(rows).toEqual([
+    expect(svc.getState().events.map(({ id, title }) => ({ id, title })).sort((a, b) => a.id.localeCompare(b.id))).toEqual([
       { id: 'acc-1:primary:fresh-evt', title: 'Fresh Primary' },
       { id: 'acc-1:team@group:cached-evt', title: 'Cached Team Event' },
     ]);
@@ -526,43 +520,50 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
 
 describe('RoutingOsrmService rate limiting & 429 handling', () => {
   it('spaces uncached Nominatim requests sequentially and does not cache HTTP 429 errors', async () => {
-    const nominatimTimestamps: number[] = [];
-    let failFirstDestWith429 = true;
+    vi.useFakeTimers();
+    vi.setSystemTime(10_000);
+    try {
+      const nominatimTimestamps: number[] = [];
+      let failFirstDestWith429 = true;
 
-    globalThis.fetch = (async (input: string | URL | Request) => {
-      const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      globalThis.fetch = (async (input: string | URL | Request) => {
+        const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
 
-      if (urlStr.startsWith('https://nominatim.openstreetmap.org/search')) {
-        nominatimTimestamps.push(Date.now());
-        const q = new URL(urlStr).searchParams.get('q') ?? '';
-        if (q === 'Dest One' && failFirstDestWith429) {
-          failFirstDestWith429 = false;
-          return new Response('Too Many Requests', { status: 429 });
+        if (urlStr.startsWith('https://nominatim.openstreetmap.org/search')) {
+          nominatimTimestamps.push(Date.now());
+          const q = new URL(urlStr).searchParams.get('q') ?? '';
+          if (q === 'Dest One' && failFirstDestWith429) {
+            failFirstDestWith429 = false;
+            return new Response('Too Many Requests', { status: 429 });
+          }
+          return new Response(JSON.stringify([{ lat: '42.36', lon: '-71.06' }]), { status: 200 });
         }
-        return new Response(JSON.stringify([{ lat: '42.36', lon: '-71.06' }]), { status: 200 });
+
+        if (urlStr.startsWith('https://router.project-osrm.org/route/v1/driving/')) {
+          return new Response(JSON.stringify({ routes: [{ duration: 600 }] }), { status: 200 });
+        }
+
+        return new Response('Not found', { status: 404 });
+      }) as typeof fetch;
+
+      const routing = new RoutingOsrmService(350, 0);
+
+      const firstPending = routing.estimateDrivingMinutes('Origin A', 'Dest One');
+      await vi.runAllTimersAsync();
+      const firstResult = await firstPending;
+      expect(firstResult).toBeNull();
+
+      const retryPending = routing.estimateDrivingMinutes('Origin A', 'Dest One');
+      await vi.runAllTimersAsync();
+      const retryResult = await retryPending;
+      expect(retryResult).toBe(10);
+
+      expect(nominatimTimestamps.length).toBe(3);
+      for (let i = 1; i < nominatimTimestamps.length; i += 1) {
+        expect(nominatimTimestamps[i] - nominatimTimestamps[i - 1]).toBeGreaterThanOrEqual(350);
       }
-
-      if (urlStr.startsWith('https://router.project-osrm.org/route/v1/driving/')) {
-        return new Response(JSON.stringify({ routes: [{ duration: 600 }] }), { status: 200 });
-      }
-
-      return new Response('Not found', { status: 404 });
-    }) as typeof fetch;
-
-    const routing = new RoutingOsrmService(350, 0);
-
-    // First attempt hits 429 on Dest One -> returns null, should NOT cache the 429
-    const firstResult = await routing.estimateDrivingMinutes('Origin A', 'Dest One');
-    expect(firstResult).toBeNull();
-
-    // Origin A was cached from first attempt, Dest One was NOT cached due to 429 -> retries and succeeds
-    const retryResult = await routing.estimateDrivingMinutes('Origin A', 'Dest One');
-    expect(retryResult).toBe(10);
-
-    // At least 3 uncached Nominatim requests happened: Origin A, Dest One (429), Dest One (200)
-    expect(nominatimTimestamps.length).toBe(3);
-    for (let i = 1; i < nominatimTimestamps.length; i += 1) {
-      expect(nominatimTimestamps[i] - nominatimTimestamps[i - 1]).toBeGreaterThanOrEqual(330);
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

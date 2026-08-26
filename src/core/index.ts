@@ -47,7 +47,6 @@ export {
   clipboardSnapshot,
   clipboardSnapshotMatches,
   formatRelativeAge,
-  searchClipboardItems,
   shouldExcludeSourceApp,
   togglePinClipboardItem,
 } from './clipboard-store.ts';

@@ -95,7 +95,6 @@ export function HeroStage() {
           </div>
         </div>
 
-        {/* Minimal Windows 11 taskbar silhouette anchoring the pill */}
         <div
           aria-hidden="true"
           className="-mx-4 flex h-10 items-center justify-between border-t border-hairline bg-paper/90 px-4 sm:-mx-8 sm:px-6"

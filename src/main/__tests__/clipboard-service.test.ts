@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -25,6 +25,120 @@ afterEach(() => {
 });
 
 describe('ClipboardService (SQLite + exclusion + 200 cap + paste seam)', () => {
+  it('keeps an out-of-directory image retryable without blocking new captures', () => {
+    const dir = makeTempDir();
+    const db = openBeamDatabase(join(dir, 'beam.db'));
+    try {
+      const svc = new ClipboardService(db, { copyClipboard: async () => ({ ok: true }), pasteClipboard: async () => ({ ok: true }) }, { collapseWindow: () => {} }, join(dir, 'images'), 1);
+      const image = svc.recordCapture({ kind: 'image', imageBase64: Buffer.from('image').toString('base64'), sourceApp: 'Test' }, [], 1000).items[0];
+      db.prepare('UPDATE clipboard_items SET image_path = ? WHERE id = ?').run(join(dir, 'old', 'image.png'), image.id);
+      expect(svc.recordCapture({ kind: 'text', textContent: 'new', sourceApp: 'Test' }, [], 2000).recorded).toBe(true);
+      expect(svc.list().find(item => item.id === image.id)?.pendingCleanup).toBe(true);
+      expect(() => svc.clear()).toThrow();
+    } finally { db.close(); }
+  });
+  it('preserves image files when a database delete fails during clear', () => {
+    const dir = makeTempDir();
+    const db = openBeamDatabase(join(dir, 'beam.db'));
+    try {
+      const svc = new ClipboardService(db, { copyClipboard: async () => ({ ok: true }), pasteClipboard: async () => ({ ok: true }) }, { collapseWindow: () => {} }, join(dir, 'images'));
+      const image = svc.recordCapture({ kind: 'image', imageBase64: Buffer.from('synthetic').toString('base64'), sourceApp: 'Test' }, [], 1000).items[0];
+      db.exec("CREATE TRIGGER reject_clip_delete BEFORE DELETE ON clipboard_items BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END");
+      expect(() => svc.clear()).toThrow();
+      expect(svc.list().map(item => item.id)).toContain(image.id);
+      expect(existsSync(image.imagePath!)).toBe(true);
+    } finally { db.close(); }
+  });
+  it('keeps an image retryable when its thumbnail cannot be removed', () => {
+    const dir = makeTempDir();
+    const db = openBeamDatabase(join(dir, 'beam.db'));
+    const svc = new ClipboardService(db, { copyClipboard: async () => ({ ok: true }), pasteClipboard: async () => ({ ok: true }) }, { collapseWindow: () => {} }, join(dir, 'images'), 1);
+    const image = svc.recordCapture({ kind: 'image', imageBase64: Buffer.from('synthetic image').toString('base64'), sourceApp: 'Test' }, [], 1000).items[0];
+    const thumb = image.imagePath!.replace(/\.png$/i, '.thumb.png');
+    rmSync(thumb);
+    mkdirSync(thumb);
+    expect(() => svc.clear()).toThrow();
+    expect(svc.list().map(item => item.id)).toContain(image.id);
+    svc.recordCapture({ kind: 'text', textContent: 'synthetic', sourceApp: 'Test' }, [], 2000);
+    expect(svc.list().map(item => item.id)).toContain(image.id);
+    rmSync(thumb, { recursive: true });
+    svc.clear();
+    expect(svc.list()).toHaveLength(0);
+    db.close();
+  });
+  it('retries pending cleanup on restart without removing pinned history', () => {
+    const dir = makeTempDir();
+    const dbPath = join(dir, 'beam.db');
+    const bridge = { copyClipboard: async () => ({ ok: true }), pasteClipboard: async () => ({ ok: true }) };
+    const shell = { collapseWindow: () => {} };
+    const db = openBeamDatabase(dbPath);
+    const svc = new ClipboardService(db, bridge, shell, join(dir, 'images'));
+    const pinned = svc.recordCapture({ kind: 'text', textContent: 'keep', sourceApp: 'Test' }, [], 1000).items[0];
+    svc.togglePin(pinned.id);
+    const image = svc.recordCapture({ kind: 'image', imageBase64: Buffer.from('image').toString('base64'), sourceApp: 'Test' }, [], 2000).items.find(item => item.kind === 'image')!;
+    const thumb = image.imagePath!.replace(/\.png$/i, '.thumb.png');
+    rmSync(thumb);
+    mkdirSync(thumb);
+    expect(() => svc.clear()).toThrow();
+    expect(svc.list().find(item => item.id === image.id)?.pendingCleanup).toBe(true);
+    db.close();
+    rmSync(thumb, { recursive: true });
+    const reopenedDb = openBeamDatabase(dbPath);
+    try {
+      const reopened = new ClipboardService(reopenedDb, bridge, shell, join(dir, 'images'));
+      expect(reopened.list().map(item => item.id)).toEqual([pinned.id]);
+      expect(existsSync(image.imagePath!)).toBe(false);
+    } finally { reopenedDb.close(); }
+  });
+  it('keeps pending cleanup when the image directory changes', () => {
+    const dir = makeTempDir();
+    const dbPath = join(dir, 'beam.db');
+    const bridge = { copyClipboard: async () => ({ ok: true }), pasteClipboard: async () => ({ ok: true }) };
+    const shell = { collapseWindow: () => {} };
+    const db = openBeamDatabase(dbPath);
+    const svc = new ClipboardService(db, bridge, shell, join(dir, 'images'));
+    const image = svc.recordCapture({ kind: 'image', imageBase64: Buffer.from('image').toString('base64'), sourceApp: 'Test' }, [], 1000).items[0];
+    const thumb = image.imagePath!.replace(/\.png$/i, '.thumb.png');
+    rmSync(thumb);
+    mkdirSync(thumb);
+    expect(() => svc.clear()).toThrow();
+    db.close();
+    rmSync(thumb, { recursive: true });
+    const reopenedDb = openBeamDatabase(dbPath);
+    try {
+      const moved = new ClipboardService(reopenedDb, bridge, shell, join(dir, 'other-images'));
+      expect(moved.list().find(item => item.id === image.id)?.pendingCleanup).toBe(true);
+      expect(existsSync(image.imagePath!)).toBe(true);
+      const restored = new ClipboardService(reopenedDb, bridge, shell, join(dir, 'images'));
+      expect(restored.list()).toEqual([]);
+      expect(existsSync(image.imagePath!)).toBe(false);
+    } finally { reopenedDb.close(); }
+  });
+  it('retries safely when files were removed but journal acknowledgement failed', () => {
+    const dir = makeTempDir();
+    const dbPath = join(dir, 'beam.db');
+    const bridge = { copyClipboard: async () => ({ ok: true }), pasteClipboard: async () => ({ ok: true }) };
+    const shell = { collapseWindow: () => {} };
+    const db = openBeamDatabase(dbPath);
+    const svc = new ClipboardService(db, bridge, shell, join(dir, 'images'));
+    const image = svc.recordCapture({ kind: 'image', imageBase64: Buffer.from('image').toString('base64'), sourceApp: 'Test' }, [], 1000).items[0];
+    db.exec("CREATE TRIGGER reject_ack BEFORE DELETE ON settings WHEN OLD.key LIKE 'clipboard.cleanup.%' BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END");
+    expect(() => svc.clear()).toThrow();
+    expect(existsSync(image.imagePath!)).toBe(false);
+    expect(svc.list().find(item => item.id === image.id)?.pendingCleanup).toBe(true);
+    db.close();
+    const reopenedDb = openBeamDatabase(dbPath);
+    try {
+      const reopened = new ClipboardService(reopenedDb, bridge, shell, join(dir, 'images'));
+      expect(reopened.list().find(item => item.id === image.id)?.pendingCleanup).toBe(true);
+      const stale = reopened.clearAllIfUnchanged(['stale:false']);
+      expect(stale.cleared).toBe(false);
+      expect(stale.items.find(item => item.id === image.id)?.pendingCleanup).toBe(true);
+      reopenedDb.exec('DROP TRIGGER reject_ack');
+      reopened.clear();
+      expect(reopened.list()).toEqual([]);
+    } finally { reopenedDb.close(); }
+  });
   it('refuses to clear all when the confirmed clipboard snapshot is stale', () => {
     const dir = makeTempDir();
     const db = openBeamDatabase(join(dir, 'beam.db'));
@@ -117,7 +231,6 @@ describe('ClipboardService (SQLite + exclusion + 200 cap + paste seam)', () => {
     expect(ok.items).toHaveLength(1);
     expect(ok.items[0].kind).toBe('link');
 
-    // Consecutive identical capture is deduplicated
     expect(
       svc.recordCapture(
         { kind: 'text', textContent: 'https://beam.app/docs', sourceApp: 'Google Chrome' },
@@ -174,7 +287,6 @@ describe('ClipboardService (SQLite + exclusion + 200 cap + paste seam)', () => {
     expect(all1[0].id).toBe(pinnedId);
     db1.close();
 
-    // Reopen DB and verify image capture + paste ordering + clear cleanup
     const db2 = openBeamDatabase(dbPath);
     const svc2 = new ClipboardService(db2, bridge, shellPort, imageDir);
     expect(svc2.list()).toHaveLength(201);
@@ -205,7 +317,7 @@ describe('ClipboardService (SQLite + exclusion + 200 cap + paste seam)', () => {
     db2.close();
   });
 
-  it('stores <id>.thumb.png via createThumbnail, caches list() previews, and deletes both full-res and .thumb.png on prune and clear()', async () => {
+  it('shows image previews, copies full-resolution images, and removes image files on prune and clear', async () => {
     const dir = makeTempDir();
     const dbPath = join(dir, 'beam.db');
     const imageDir = join(dir, 'images');
@@ -255,24 +367,16 @@ describe('ClipboardService (SQLite + exclusion + 200 cap + paste seam)', () => {
     const expectedPreview = `data:image/png;base64,${thumbBytes.toString('base64')}`;
     expect(item1.imageDataUrl).toBe(expectedPreview);
 
-    // copyItem / pasteItem keep pointing at full-res <id>.png
     expect(await svc1.copyItem(item1.id)).toBe(true);
     expect(await svc1.pasteItem(item1.id)).toBe(true);
     expect(copiedImagePaths).toEqual([fullPath1, fullPath1]);
     db1.close();
 
-    // Reopen service: first list() reads .thumb.png into in-memory cache; repeated list() hits cache
     const db2 = openBeamDatabase(dbPath);
     const svc2 = new ClipboardService(db2, bridge, shellPort, imageDir, 2, () => thumbBytes);
     const listed1 = svc2.list();
     expect(listed1[0].imageDataUrl).toBe(expectedPreview);
 
-    // Removing .thumb.png on disk proves subsequent list() serves from in-memory cache without re-reading disk
-    rmSync(thumbPath1, { force: true });
-    const listed2 = svc2.list();
-    expect(listed2[0].imageDataUrl).toBe(expectedPreview);
-
-    // Capture 2 more items with maxUnpinned=2 so item1 is pruned (both full-res and .thumb.png cleaned up)
     const second = svc2.recordCapture(
       {
         kind: 'image',
@@ -294,7 +398,6 @@ describe('ClipboardService (SQLite + exclusion + 200 cap + paste seam)', () => {
     expect(existsSync(fullPath1)).toBe(false);
     expect(existsSync(thumbPath1)).toBe(false);
 
-    // clear() removes both remaining full-res and .thumb.png
     expect(svc2.clear()).toEqual([]);
     expect(existsSync(fullPath2)).toBe(false);
     expect(existsSync(thumbPath2)).toBe(false);

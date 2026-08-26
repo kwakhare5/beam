@@ -23,7 +23,6 @@ import {
   parseZoneIdentifier,
   removeShelfItem,
   restoreRemovedItem,
-  searchClipboardItems,
   shouldExcludeSourceApp,
   snoozeActiveAlert,
   toLocalDateKey,
@@ -142,7 +141,6 @@ test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', (
     subtitle: 'Focus',
     triggerAtMs: 9_000,
   }, t);
-  // Deduplicate by id
   queue = enqueueAlert(queue, {
     id: 'leave-1',
     kind: 'time_to_leave',
@@ -156,7 +154,6 @@ test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', (
   assert.equal(getActiveAlert(queue, t)?.id, 'timer-1');
   assert.equal(getPendingCount(queue, t), 2);
 
-  // Future alert is not active before its trigger time
   const futureQueue = enqueueAlert([], {
     id: 'future-1',
     kind: 'meeting_now',
@@ -167,18 +164,15 @@ test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', (
   assert.equal(getActiveAlert(futureQueue, t), null);
   assert.equal(getPendingCount(futureQueue, t), 0);
 
-  // Snooze active alert (timer-1) by 5m -> leave-1 becomes active
   queue = snoozeActiveAlert(queue, 5, t);
   assert.equal(getActiveAlert(queue, t)?.id, 'leave-1');
   assert.equal(getActiveAlert(queue, t)?.title, 'Leave for Coffee (Updated)');
   assert.equal(getPendingCount(queue, t), 1);
 
-  // Dismiss leave-1 -> rem-1 becomes active
   queue = dismissActiveAlert(queue, t);
   assert.equal(getActiveAlert(queue, t)?.id, 'rem-1');
   assert.equal(getPendingCount(queue, t), 0);
 
-  // Once snooze expires, timer-1 becomes active again ahead of rem-1
   const afterSnooze = t + 5 * 60_000;
   assert.equal(getActiveAlert(queue, afterSnooze)?.id, 'timer-1');
 });
@@ -224,7 +218,7 @@ test('shelf-store: add, dedupe, remove/restore, copy all, clear', () => {
   assert.equal(shelf.length, 0);
 });
 
-test('clipboard-store: exclusion, pin, search, relative age', () => {
+test('clipboard-store: exclusion, pin, relative age', () => {
   assert.equal(shouldExcludeSourceApp('1Password.exe', []), true);
   assert.equal(shouldExcludeSourceApp('KeePassXC.exe', []), true);
   assert.equal(shouldExcludeSourceApp('CustomVault', ['CustomVault']), true);
@@ -260,20 +254,6 @@ test('clipboard-store: exclusion, pin, search, relative age', () => {
 
   items = togglePinClipboardItem(items, 'c1');
   assert.equal(items[0].pinned, true);
-
-  const searchRes = searchClipboardItems(items, 'beam.app');
-  assert.equal(searchRes.length, 1);
-  assert.equal(searchRes[0].id, 'c1');
-
-  const searchByApp = searchClipboardItems(items, 'terminal');
-  assert.equal(searchByApp.length, 1);
-  assert.equal(searchByApp[0].sourceApp, 'Terminal');
-
-  const ordered = searchClipboardItems(items, '');
-  assert.deepEqual(
-    ordered.map((x) => x.id),
-    ['c1', 'c3', 'c2']
-  );
 
   const now = 10_000_000;
   assert.equal(formatRelativeAge(now - 20_000, now), 'now');
