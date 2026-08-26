@@ -97,10 +97,10 @@ export function MusicView({
     <div className="flex h-full min-h-0 flex-col gap-2">
       {media.hasActiveMedia && current ? (
         <SurfaceList className="shrink-0 overflow-hidden">
-          <div className="border-b border-hairline bg-hover px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-feature-music">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
+          <div className="border-b border-hairline bg-paper px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
           <RowItem
             leading={
-              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-hover">
+              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-hover text-feature-music">
                 {current.artworkDataUrl ? (
                   <img src={current.artworkDataUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
@@ -165,8 +165,8 @@ export function MusicView({
             }
           />
 
-          <div className="flex items-center gap-2 bg-hover px-2.5 py-1.5">
-            <span className="w-8 text-[11px] font-medium tabular-nums text-feature-music">
+          <div className="flex items-center gap-2 border-t border-hairline bg-paper px-3 py-2">
+            <span className="w-8 text-[11px] font-medium tabular-nums text-muted">
               {formatTrackDuration(media.seekSec)}
             </span>
             <input
@@ -181,14 +181,14 @@ export function MusicView({
                 background: `linear-gradient(to right, var(--color-cobalt) ${progressPct}%, var(--color-hairline) ${progressPct}%)`,
               }}
             />
-            <span className="w-8 text-right text-[11px] font-medium tabular-nums text-feature-music">
+            <span className="w-8 text-right text-[11px] font-medium tabular-nums text-muted">
               {formatTrackDuration(current.durationSec)}
             </span>
           </div>
 
           {!media.spotifyConnected && totalRows > 0 && (
             <RowItem
-              leading={<SpotifyMark size={16} />}
+              leading={<span className="flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-hover"><SpotifyMark size={16} /></span>}
               primary="Spotify playlists"
               secondary="Optional · Spotify Premium needed to start tracks"
               actions={
@@ -226,7 +226,7 @@ export function MusicView({
 
           {!media.spotifyConnected && (
             <RowItem
-              leading={<SpotifyMark size={16} />}
+              leading={<span className="flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-hover"><SpotifyMark size={16} /></span>}
               primary="Spotify playlists"
               secondary="Optional · Spotify Premium needed to start tracks"
               actions={
@@ -250,7 +250,7 @@ export function MusicView({
               ariaLabel="Filter music library"
             />
           ) : (
-            <span className="text-[12px] font-bold tracking-tight text-ink">Tracks</span>
+            <span className="text-[12px] font-semibold tracking-tight text-ink">Tracks</span>
           )}
           <span className="text-[11px] tabular-nums text-muted">{totalRows} {totalRows === 1 ? 'item' : 'items'}</span>
         </div>
@@ -258,7 +258,7 @@ export function MusicView({
 
       {totalRows === 0 ? (
         <EmptyState
-          className="min-h-0 flex-1"
+          className="min-h-0 flex-1 rounded-xl border border-hairline bg-paper"
           icon={<Music2 className="h-4 w-4" strokeWidth={1.75} />}
           title={
             isPlaylistFilter
@@ -332,7 +332,7 @@ export function MusicView({
                   key={pl.id}
                   selected={rowIdx === selectedRowIndex}
                   onClick={() => onSelectTrack(pl.leadTrackId || pl.uri)}
-                  leading={<SpotifyMark size={16} />}
+                  leading={<span className="flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-hover"><SpotifyMark size={16} /></span>}
                   primary={pl.name}
                   actions={
                     <span className="inline-flex items-center gap-1.5 px-1 text-[11px] tabular-nums text-muted">
