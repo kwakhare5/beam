@@ -1,4 +1,3 @@
-import React from 'react';
 import { StarLogo } from '@ui/components/brand';
 import { Windows11Mark } from '@ui/components/icons';
 import { DOWNLOAD_SPECS, DOWNLOAD_URL, RELEASE_URL } from '../../content/site';

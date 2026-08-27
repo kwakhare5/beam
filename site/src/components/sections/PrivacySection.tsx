@@ -1,5 +1,4 @@
-﻿import React from 'react';
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import { PRIVACY_PROOFS } from '../../content/site';
 
 export function PrivacySection() {

@@ -1,4 +1,3 @@
-import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { SiteFooter, SiteHeader } from '../../components/site-chrome';

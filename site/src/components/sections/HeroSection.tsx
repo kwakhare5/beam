@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { StarLogo } from '@ui/components/brand';
 import { Windows11Mark } from '@ui/components/icons';

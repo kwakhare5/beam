@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
 import { FEATURE_COLORS, FEATURE_WALKTHROUGHS } from '../content/site';
 import { createWebDemoHostAdapter } from '../lib/web-host';

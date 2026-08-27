@@ -43,7 +43,6 @@ export {
   restoreRemovedItem,
 } from './shelf-store.ts';
 export {
-  BUILTIN_EXCLUDED_CLIPBOARD_APPS,
   clipboardSnapshot,
   clipboardSnapshotMatches,
   formatRelativeAge,
@@ -54,9 +53,7 @@ export {
   extractSourceDomain,
   groupDownloadsBySource,
   parseZoneIdentifier,
-  UNKNOWN_DOWNLOAD_SOURCE,
 } from './downloads-grouping.ts';
-export type { ZoneIdentifierInfo } from './downloads-grouping.ts';
 export {
   extractUrlHostname,
   formatBytes,
@@ -75,5 +72,4 @@ export type {
   GlobalSearchHit,
   QuickCommandAction,
   QuickCommandSuggestion,
-  SearchableTrack,
 } from './search-commands.ts';

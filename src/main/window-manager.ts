@@ -306,7 +306,6 @@ export class WindowManager {
       this.expandDown = this.restAnchor === 'top-center';
       this.win.setBounds(pill);
       this.applyShape(pill, null);
-      console.log(`[window] pill=${pill.x},${pill.y},${pill.width},${pill.height}`);
       return;
     }
 
@@ -323,9 +322,6 @@ export class WindowManager {
 
     this.win.setBounds(layout.windowRect);
     this.applyShape(pill, layout);
-    console.log(
-      `[panel] bounds=${layout.windowRect.x},${layout.windowRect.y},${layout.panelRect.width},${layout.panelRect.height}`,
-    );
   }
 
   private applyShape(
