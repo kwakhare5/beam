@@ -283,6 +283,11 @@ export function TodayView({
       </div>
 
       {calendarError && <p role="status" className="shrink-0 truncate text-xs text-ink" title={calendarError}>{calendarError} · Events may be out of date.</p>}
+      {latestClip && (
+        <Button variant="secondary" size="xs" onClick={() => onCopyClipboard(latestClip)}>
+          Copy recent
+        </Button>
+      )}
       <TodayBriefGrid tiles={miniTiles} selectedRowIndex={selectedRowIndex} />
     </div>
   );
