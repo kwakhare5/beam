@@ -100,7 +100,10 @@ export function TodayView({
     && nowMs < new Date(nextEvent.endIso).getTime());
   const shelfPayload = useMemo(() => formatCopyAllPayload(shelfItems), [shelfItems]);
   const firstValidShelf = shelfItems.find((s) => !s.missing) ?? null;
-  const latestClip = clipboardItems[0] ?? null;
+  const latestClip = clipboardItems.reduce<ClipboardItem | null>(
+    (latest, item) => !latest || item.createdAtMs > latest.createdAtMs ? item : latest,
+    null,
+  );
 
   const heroKind: HeroKind = activeAlert
     ? 'alert'
