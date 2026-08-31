@@ -64,6 +64,5 @@ export function createTray(
   };
 
   updateMenu(false);
-  console.log('[tray] ready');
   return { tray, updateMenu };
 }
