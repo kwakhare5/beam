@@ -13,7 +13,7 @@ export interface MiniTileItem {
   label: string;
   status: string;
   title?: string;
-  onExecute: (shiftKey: boolean) => void;
+  onExecute: () => void;
 }
 
 const TILE_ACCENTS: Record<MiniTileItem['id'], string> = {
@@ -121,7 +121,7 @@ export function TodayBriefGrid({
             key={tile.id}
             type="button"
             title={tile.title}
-            onClick={(e) => tile.onExecute(e.shiftKey)}
+            onClick={tile.onExecute}
             className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-colors ${
               isSelected
                 ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-cobalt)]'
