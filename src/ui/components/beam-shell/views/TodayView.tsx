@@ -78,7 +78,6 @@ export function TodayView({
   onPasteClipboard,
   onCopyClipboard,
   onOpenExternal,
-  onCopyText,
   onNavigate,
   onCollapse,
   onRegisterKeyboard,
@@ -130,13 +129,9 @@ export function TodayView({
       title: nextEvent
         ? `${nextEvent.title} (${formatShortTime(nextEvent.startIso)})`
         : 'Open Calendar',
-      onExecute: (shiftKey) => {
+      onExecute: () => {
         if (!calendarConnected) {
           onNavigate('calendar');
-        } else if (shiftKey && nextJoin) {
-          onCopyText(nextJoin.url, 'Copied meeting link');
-        } else if (shiftKey && nextEvent) {
-          onCopyText(nextEvent.title, 'Copied');
         } else if (nextJoin) {
           onOpenExternal(nextJoin.url, `Joined ${nextJoin.provider}`);
           onCollapse();
@@ -159,10 +154,8 @@ export function TodayView({
           ? `${currentTrack.title} · ${media.isPlaying ? 'Playing' : 'Paused'}`
           : 'Idle',
       title: currentTrack ? `${currentTrack.title} - ${currentTrack.artist}` : 'Open Music',
-      onExecute: (shiftKey) => {
-        if (shiftKey && currentTrack) {
-          onCopyText(`${currentTrack.title} - ${currentTrack.artist}`, 'Copied track');
-        } else if (media.hasActiveMedia) {
+      onExecute: () => {
+        if (media.hasActiveMedia) {
           onTogglePlay();
         } else {
           onNavigate('music');
@@ -202,12 +195,10 @@ export function TodayView({
       ),
       label: latestClip ? 'Paste recent' : 'Clipboard',
       status: latestClip ? latestClip.content : 'Empty',
-      title: latestClip ? 'Click to paste · Shift+Click to copy' : 'Open Clipboard',
-      onExecute: (shiftKey) => {
+      title: latestClip ? 'Paste recent' : 'Open Clipboard',
+      onExecute: () => {
         if (!latestClip) {
           onNavigate('clipboard');
-        } else if (shiftKey) {
-          onCopyClipboard(latestClip);
         } else {
           onPasteClipboard(latestClip);
         }
@@ -227,8 +218,6 @@ export function TodayView({
     nextJoin,
     onCollapse,
     onCopyAllShelf,
-    onCopyClipboard,
-    onCopyText,
     onNavigate,
     onOpenExternal,
     onPasteClipboard,
@@ -239,9 +228,9 @@ export function TodayView({
   useEffect(() => {
     onRegisterKeyboard({
       rowCount: miniTiles.length,
-      onExecute: (idx, { shiftKey }) => {
+      onExecute: (idx) => {
         const tile = miniTiles[idx];
-        if (tile) tile.onExecute(shiftKey);
+        if (tile) tile.onExecute();
       },
     });
     return () => onRegisterKeyboard(null);
