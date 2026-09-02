@@ -360,16 +360,20 @@ export class ClipboardService {
     return this.list();
   }
 
-  async copyItem(id: string): Promise<boolean> {
-    const row = this.getByIdStmt.get(id) as ClipboardRow | undefined;
-    if (!row) return false;
-    const item = this.toClipboardItem(row, false);
-    const res = await this.bridge.copyClipboard({
+  private clipboardPayload(item: ClipboardItem) {
+    return {
       kind: item.kind,
       textContent: item.kind === 'text' || item.kind === 'link' ? item.content : undefined,
       filePaths: item.filePaths,
       imagePath: item.imagePath,
-    });
+    };
+  }
+
+  async copyItem(id: string): Promise<boolean> {
+    const row = this.getByIdStmt.get(id) as ClipboardRow | undefined;
+    if (!row) return false;
+    const item = this.toClipboardItem(row, false);
+    const res = await this.bridge.copyClipboard(this.clipboardPayload(item));
     return res.ok;
   }
 
@@ -378,12 +382,7 @@ export class ClipboardService {
     if (!row) return false;
     const item = this.toClipboardItem(row, false);
     this.shellPort.collapseWindow();
-    const res = await this.bridge.pasteClipboard({
-      kind: item.kind,
-      textContent: item.kind === 'text' || item.kind === 'link' ? item.content : undefined,
-      filePaths: item.filePaths,
-      imagePath: item.imagePath,
-    });
+    const res = await this.bridge.pasteClipboard(this.clipboardPayload(item));
     return res.ok;
   }
 }
