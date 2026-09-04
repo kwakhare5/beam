@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Clipboard, Copy, ExternalLink, Files, Image as ImageIcon, Pin } from 'lucide-react';
 import {
   extractUrlHostname,
@@ -98,28 +98,17 @@ export function ClipboardView({
     return items;
   }, [items, filter]);
 
-  const activateClip = useCallback(
-    (item: ClipboardItem, shiftKey: boolean) => {
-      if (shiftKey) {
-        onCopyClip(item);
-      } else {
-        onPasteClip(item);
-      }
-    },
-    [onCopyClip, onPasteClip],
-  );
-
   useEffect(() => {
     onRegisterKeyboard({
       rowCount: visibleItems.length,
-      onExecute: (idx, { shiftKey }) => {
+      onExecute: (idx) => {
         const item = visibleItems[idx];
         if (!item) return;
-        activateClip(item, shiftKey);
+        onPasteClip(item);
       },
     });
     return () => onRegisterKeyboard(null);
-  }, [visibleItems, activateClip, onRegisterKeyboard]);
+  }, [visibleItems, onPasteClip, onRegisterKeyboard]);
 
   const hasActiveFilter = filter !== 'all';
 
@@ -138,7 +127,7 @@ export function ClipboardView({
 
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1 text-[11px] text-muted">
         <span className="font-semibold text-feature-clipboard">History <span className="ml-1 tabular-nums">{visibleItems.length}</span></span>
-        <span>Enter to paste · Shift+Enter to copy</span>
+        <span>Enter to paste</span>
       </div>
 
       {visibleItems.length === 0 ? (
@@ -173,8 +162,8 @@ export function ClipboardView({
                   key={item.id}
                   selected={idx === selectedRowIndex}
                   className="py-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
-                  title="Click to paste · Shift+Click to copy"
-                  onClick={(e) => activateClip(item, e.shiftKey)}
+                  title="Click to paste"
+                  onClick={() => onPasteClip(item)}
                   leading={<ClipLeadingMark item={item} />}
                   primary={item.content}
                   secondary={
