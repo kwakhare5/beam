@@ -95,6 +95,7 @@ export class Bridge {
       const ok = Boolean(reply.pong);
       const version = typeof reply.version === 'string' ? reply.version : undefined;
       if (ok) {
+        console.log(`[bridge] pong ${version ?? 'unknown'}`);
         this.onStatus(true);
       }
       return { ok, version };
