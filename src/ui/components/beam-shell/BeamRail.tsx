@@ -26,11 +26,11 @@ interface RailViewMeta {
 }
 
 const RAIL_PRIMARY_VIEWS: RailViewMeta[] = [
-  { id: 'today', label: 'Today', shortcut: 'Ctrl+1', icon: LayoutGrid, accent: 'text-feature-today', active: 'bg-feature-today-bg text-feature-today' },
-  { id: 'calendar', label: 'Calendar', shortcut: 'Ctrl+2', icon: Calendar, accent: 'text-feature-calendar', active: 'bg-feature-calendar-bg text-feature-calendar' },
-  { id: 'files', label: 'Files', shortcut: 'Ctrl+3', icon: Layers, accent: 'text-feature-files', active: 'bg-feature-files-bg text-feature-files' },
-  { id: 'clipboard', label: 'Clipboard', shortcut: 'Ctrl+4', icon: Clipboard, accent: 'text-feature-clipboard', active: 'bg-feature-clipboard-bg text-feature-clipboard' },
-  { id: 'music', label: 'Music', shortcut: 'Ctrl+5', icon: Music2, accent: 'text-feature-music', active: 'bg-feature-music-bg text-feature-music' },
+  { id: 'today', label: 'Today', shortcut: 'Ctrl+1', icon: LayoutGrid, accent: 'text-feature-today', active: 'bg-surface text-ink' },
+  { id: 'calendar', label: 'Calendar', shortcut: 'Ctrl+2', icon: Calendar, accent: 'text-feature-calendar', active: 'bg-surface text-ink' },
+  { id: 'files', label: 'Files', shortcut: 'Ctrl+3', icon: Layers, accent: 'text-feature-files', active: 'bg-surface text-ink' },
+  { id: 'clipboard', label: 'Clipboard', shortcut: 'Ctrl+4', icon: Clipboard, accent: 'text-feature-clipboard', active: 'bg-surface text-ink' },
+  { id: 'music', label: 'Music', shortcut: 'Ctrl+5', icon: Music2, accent: 'text-feature-music', active: 'bg-surface text-ink' },
 ];
 
 export function BeamRail({
@@ -136,7 +136,7 @@ export function BeamRail({
                   isFilesTarget && filesDragOver
                     ? 'border-gold bg-gold/15 text-ink'
                     : isActive
-                      ? `border-transparent font-semibold ${view.active}`
+                      ? `border-hairline font-semibold shadow-sm ${view.active}`
                       : 'border-transparent text-muted hover:bg-hover hover:text-ink'
                 }`}
               >
@@ -162,13 +162,13 @@ export function BeamRail({
             onClick={() => onNavigate('settings')}
             className={`mt-auto flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors motion-reduce:transition-none ${
               activeView === 'settings'
-                ? 'border-cobalt/15 bg-surface font-semibold text-ink shadow-sm'
+                ? 'border-hairline bg-surface font-semibold text-ink shadow-sm'
                 : 'border-transparent text-muted hover:bg-hover hover:text-ink'
             }`}
           >
             <Settings
               className={`h-4 w-4 ${
-                activeView === 'settings' ? 'text-cobalt' : ''
+                activeView === 'settings' ? 'text-ink' : ''
               }`}
               strokeWidth={1.75}
             />
