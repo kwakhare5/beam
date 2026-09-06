@@ -263,7 +263,7 @@ export function TodayView({
         )}
 
         {heroKind === 'fallback' && (
-          <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-2.5">
+          <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">Up next · Calendar</div>
             <h2 className="w-full truncate text-[20px] font-semibold leading-tight tracking-tight text-ink" title={nextEvent?.title}>{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'No upcoming events' : 'Your day, at a glance')}</h2>
             <p className="text-[12px] leading-relaxed text-muted">{nextEvent ? formatShortTime(nextEvent.startIso) : calendarError ? 'Calendar could not be refreshed.' : calendarConnected ? 'Your calendar is clear.' : 'Connect Calendar to see what’s next.'}</p>
