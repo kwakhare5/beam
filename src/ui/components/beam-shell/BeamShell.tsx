@@ -167,7 +167,6 @@ export function BeamShell({
             onPasteClipboard={(item) => void ctrl.pasteClipboardItem(item)}
             onCopyClipboard={(item) => void ctrl.copyClipboardItem(item)}
             onOpenExternal={(url, label) => void ctrl.openExternalUrl(url, label)}
-            onCopyText={(text, label) => void ctrl.copyText(text, label)}
             onNavigate={ctrl.navigateView}
             onCollapse={() => ctrl.setPanelOpen(false)}
             onRegisterKeyboard={ctrl.registerViewKeyboard}

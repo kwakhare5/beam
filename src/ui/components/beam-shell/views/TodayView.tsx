@@ -48,7 +48,6 @@ export interface TodayViewProps {
   onPasteClipboard: (item: ClipboardItem) => void;
   onCopyClipboard: (item: ClipboardItem) => void;
   onOpenExternal: (url: string, label?: string) => void;
-  onCopyText: (text: string, label?: string) => void;
   onNavigate: (view: BeamView) => void;
   onCollapse: () => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
@@ -228,7 +227,8 @@ export function TodayView({
   useEffect(() => {
     onRegisterKeyboard({
       rowCount: miniTiles.length,
-      onExecute: (idx) => {
+      onExecute: (idx, { shiftKey }) => {
+        if (shiftKey) return;
         const tile = miniTiles[idx];
         if (tile) tile.onExecute();
       },

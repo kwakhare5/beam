@@ -101,7 +101,8 @@ export function ClipboardView({
   useEffect(() => {
     onRegisterKeyboard({
       rowCount: visibleItems.length,
-      onExecute: (idx) => {
+      onExecute: (idx, { shiftKey }) => {
+        if (shiftKey) return;
         const item = visibleItems[idx];
         if (!item) return;
         onPasteClip(item);
@@ -163,7 +164,7 @@ export function ClipboardView({
                   selected={idx === selectedRowIndex}
                   className="py-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
                   title="Click to paste"
-                  onClick={() => onPasteClip(item)}
+                  onClick={(event) => { if (!event.shiftKey) onPasteClip(item); }}
                   leading={<ClipLeadingMark item={item} />}
                   primary={item.content}
                   secondary={

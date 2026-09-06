@@ -20,7 +20,7 @@ it('shows the newest clipboard item even when an older item is pinned first', ()
     onStartTimer: noop, onToggleTimer: noop, onResetTimer: noop,
     onTogglePlay: noop, onPrevTrack: noop, onNextTrack: noop,
     onCopyAllShelf: noop, onPasteClipboard: noop, onCopyClipboard: noop,
-    onOpenExternal: noop, onCopyText: noop, onNavigate: noop,
+    onOpenExternal: noop, onNavigate: noop,
     onCollapse: noop, onRegisterKeyboard: noop,
   };
   const html = renderToStaticMarkup(createElement(TodayView, props));

@@ -121,7 +121,7 @@ export function TodayBriefGrid({
             key={tile.id}
             type="button"
             title={tile.title}
-            onClick={tile.onExecute}
+            onClick={(event) => { if (!event.shiftKey) tile.onExecute(); }}
             className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-colors ${
               isSelected
                 ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-cobalt)]'
