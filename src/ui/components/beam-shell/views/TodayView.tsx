@@ -263,9 +263,9 @@ export function TodayView({
         )}
 
         {heroKind === 'fallback' && (
-          <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-2">
+          <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-2.5">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">Up next · Calendar</div>
-            <h2 className="w-full truncate text-[20px] font-bold leading-tight tracking-tight text-ink" title={nextEvent?.title}>{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'No upcoming events' : 'Your day, at a glance')}</h2>
+            <h2 className="w-full truncate text-[20px] font-semibold leading-tight tracking-tight text-ink" title={nextEvent?.title}>{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'No upcoming events' : 'Your day, at a glance')}</h2>
             <p className="text-[12px] leading-relaxed text-muted">{nextEvent ? formatShortTime(nextEvent.startIso) : calendarError ? 'Calendar could not be refreshed.' : calendarConnected ? 'Your calendar is clear.' : 'Connect Calendar to see what’s next.'}</p>
             <Button variant="secondary" size="xs" onClick={() => onNavigate('calendar')}>Open Calendar</Button>
           </div>
@@ -276,7 +276,7 @@ export function TodayView({
 
       {calendarError && <p role="status" className="shrink-0 truncate text-xs text-ink" title={calendarError}>{calendarError} · Events may be out of date.</p>}
       {latestClip && (
-        <Button variant="secondary" size="xs" onClick={() => onCopyClipboard(latestClip)}>
+        <Button variant="secondary" size="xs" className="self-start" onClick={() => onCopyClipboard(latestClip)}>
           Copy recent
         </Button>
       )}

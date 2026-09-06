@@ -19,9 +19,9 @@ export function TodayCompactTimerCard({ timer, onStartTimer, onToggleTimer, onRe
   const active = timer.running || timer.remainingSec < timer.totalSec;
 
   return (
-    <section aria-label="Timer" className="flex h-full min-h-0 flex-col gap-2 rounded-xl border border-hairline bg-feature-today-bg p-3">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-feature-today">Timer</div>
-      <div className="timer-digits text-[24px] font-bold leading-none tracking-tight tabular-nums text-ink">{formatClock(timer.remainingSec)}</div>
+    <section aria-label="Timer" className="flex h-full min-h-0 flex-col gap-2 rounded-xl border border-hairline bg-surface p-3">
+      <div className="text-[10px] font-bold uppercase tracking-wider text-muted">Timer</div>
+      <div className="timer-digits text-[26px] font-bold leading-none tracking-tight tabular-nums text-ink">{formatClock(timer.remainingSec)}</div>
       {active ? (
         <div className="flex flex-wrap gap-1">
           <Button variant="primary" tone="ink" size="xs" onClick={onToggleTimer}>{timer.running ? 'Pause' : 'Resume'}</Button>

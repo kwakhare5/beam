@@ -113,7 +113,7 @@ export function TodayBriefGrid({
   selectedRowIndex: number;
 }) {
   return (
-    <div className="grid shrink-0 grid-cols-2 gap-1.5" aria-label="Quick actions">
+    <div className="grid shrink-0 grid-cols-2 gap-2" aria-label="Quick actions">
       {tiles.map((tile, idx) => {
         const isSelected = idx === selectedRowIndex;
         return (
@@ -122,13 +122,13 @@ export function TodayBriefGrid({
             type="button"
             title={tile.title}
             onClick={(event) => { if (!event.shiftKey) tile.onExecute(); }}
-            className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-colors ${
+            className={`flex min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/50 ${
               isSelected
-                ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-cobalt)]'
+                ? 'border-cobalt/40 bg-hover shadow-[inset_2px_0_0_var(--color-cobalt)]'
                 : 'border-hairline bg-surface hover:border-bevel hover:bg-hover'
             }`}
           >
-            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${TILE_ACCENTS[tile.id]}`}>{tile.icon}</span>
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${TILE_ACCENTS[tile.id]}`}>{tile.icon}</span>
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-[11px] font-semibold text-ink">{tile.label}</span>
               <span className="truncate text-[10.5px] tabular-nums text-muted">{tile.status}</span>
