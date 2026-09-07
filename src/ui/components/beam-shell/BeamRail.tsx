@@ -66,7 +66,7 @@ export function BeamRail({
   return (
     <aside
       aria-label="Beam navigation"
-      className="flex w-28 shrink-0 flex-col border-r border-hairline bg-paper px-2 py-2.5"
+      className="flex w-28 shrink-0 flex-col border-r border-hairline bg-surface px-2 py-2.5"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-1.5">
         <button
@@ -136,7 +136,7 @@ export function BeamRail({
                   isFilesTarget && filesDragOver
                     ? 'border-gold bg-gold/15 text-ink'
                     : isActive
-                      ? `border-hairline font-semibold shadow-sm ${view.active}`
+                      ? `border-transparent bg-hover font-semibold text-ink`
                       : 'border-transparent text-muted hover:bg-hover hover:text-ink'
                 }`}
               >
@@ -162,7 +162,7 @@ export function BeamRail({
             onClick={() => onNavigate('settings')}
             className={`mt-auto flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors motion-reduce:transition-none ${
               activeView === 'settings'
-                ? 'border-hairline bg-surface font-semibold text-ink shadow-sm'
+                ? 'border-transparent bg-hover font-semibold text-ink'
                 : 'border-transparent text-muted hover:bg-hover hover:text-ink'
             }`}
           >

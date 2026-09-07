@@ -237,8 +237,8 @@ export function TodayView({
   }, [miniTiles, onRegisterKeyboard]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col justify-between gap-2">
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_150px] gap-2">
+    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1fr)_150px] gap-2">
+      <div className="beam-scroll flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto">
       <SurfaceTray
         className="beam-scroll flex min-h-0 min-w-0 flex-col justify-between gap-2 overflow-y-auto p-3"
       >
@@ -271,16 +271,17 @@ export function TodayView({
           </div>
         )}
       </SurfaceTray>
-      <TodayCompactTimerCard timer={timer} onStartTimer={onStartTimer} onToggleTimer={onToggleTimer} onResetTimer={onResetTimer} />
-      </div>
-
       {calendarError && <p role="status" className="shrink-0 truncate text-xs text-ink" title={calendarError}>{calendarError} · Events may be out of date.</p>}
       {latestClip && (
         <Button variant="secondary" size="xs" className="self-start" onClick={() => onCopyClipboard(latestClip)}>
           Copy recent
         </Button>
       )}
-      <TodayBriefGrid tiles={miniTiles} selectedRowIndex={selectedRowIndex} />
+      </div>
+      <div className="beam-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">
+        <TodayCompactTimerCard timer={timer} onStartTimer={onStartTimer} onToggleTimer={onToggleTimer} onResetTimer={onResetTimer} />
+        <TodayBriefGrid tiles={miniTiles} selectedRowIndex={selectedRowIndex} />
+      </div>
     </div>
   );
 }
