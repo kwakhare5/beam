@@ -54,7 +54,7 @@ export function HeroSection() {
       </div>
       <div className="border-l-2 border-orange-200 pl-5 text-sm leading-relaxed text-muted">
         <p className="font-semibold text-ink">A small space for your day</p>
-        <p className="mt-2">See what?s next, find what you need, and get back to what you were doing.</p>
+        <p className="mt-2">See what is next, find what you need, and get back to what you were doing.</p>
       </div>
       </div>
 
