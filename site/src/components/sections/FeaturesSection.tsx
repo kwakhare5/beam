@@ -64,14 +64,16 @@ export function FeaturesSection() {
   return (
     <section id="features" className="border-y border-hairline bg-paper">
       <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="grid gap-4 border-b border-hairline pb-8 sm:grid-cols-[1fr_18rem] sm:items-end sm:gap-10">
+          <div>
           <div className="inline-flex items-center rounded-md border border-hairline bg-surface px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-cobalt">
             Meet Beam
           </div>
           <h2 className="mt-5 text-[32px] font-bold tracking-[-0.028em] text-ink sm:text-[48px]">
             Five everyday tools. <span className="text-[#174bb8]">In one bar.</span>
           </h2>
-          <p className="mt-2.5 text-[15px] leading-relaxed text-muted">
+          </div>
+          <p className="text-[15px] leading-relaxed text-muted">
             Try each view with sample data. Actions are simulated and may differ from the release.
           </p>
         </div>
