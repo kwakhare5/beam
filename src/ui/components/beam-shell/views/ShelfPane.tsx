@@ -209,9 +209,6 @@ export function ShelfPane({
         )}
       </div>
 
-      <p className="shrink-0 border-b border-hairline bg-paper/40 px-3 py-1.5 text-[10px] leading-relaxed text-muted">
-        Saved shortcuts - Originals stay on your device
-      </p>
 
       {undoSnapshot && (
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-paper/60 px-2.5 py-1 text-[11px]">
@@ -230,6 +227,8 @@ export function ShelfPane({
           </Button>
         </div>
       )}
+
+      <p className="shrink-0 px-3 pb-2 pt-2 text-[10px] leading-relaxed text-muted">Saved shortcuts - Originals stay on your device</p>
 
       <div className="beam-scroll flex-1 min-h-0 overflow-y-auto">
         {shelfItems.length === 0 ? (

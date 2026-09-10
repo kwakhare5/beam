@@ -254,8 +254,9 @@ export function CalendarView({
         </div>
       </div>
 
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(130px,0.7fr)_minmax(0,2fr)] gap-3">
       <div
-        className="grid shrink-0 grid-cols-7 gap-1 rounded-2xl border border-ink/10 bg-hover/60 p-1.5"
+        className="grid min-h-0 grid-cols-1 grid-rows-7 gap-1 rounded-2xl border border-ink/10 bg-hover/60 p-1.5"
         role="listbox"
         aria-label="Select day"
       >
@@ -272,7 +273,7 @@ export function CalendarView({
               aria-selected={isSelected}
               aria-label={day.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
               onClick={() => setSelectedDateIso(day.dateIso)}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
+              className={`flex min-h-0 items-center justify-between gap-2 rounded-xl px-3 py-1 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                 isSelected
                   ? 'border border-cobalt/20 bg-paper text-feature-calendar font-semibold shadow-sm'
                   : 'border border-transparent text-muted hover:bg-paper/70 hover:text-ink'
@@ -310,6 +311,7 @@ export function CalendarView({
         })}
       </div>
 
+      <div className="flex min-h-0 min-w-0 flex-col gap-2">
       <div className="flex shrink-0 items-baseline justify-between border-b border-ink/10 px-0.5 pb-2 pt-1">
         <span className="font-display text-[15px] font-bold tracking-tight text-ink">{formatAgendaDateHeading(selectedDateIso, todayIso)}</span>
         <span className="text-[11px] font-medium tabular-nums text-muted">
@@ -414,6 +416,8 @@ export function CalendarView({
           </SurfaceList>
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 }

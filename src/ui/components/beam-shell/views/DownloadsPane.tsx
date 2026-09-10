@@ -46,9 +46,8 @@ export function DownloadsPane({
         </span>
       </div>
 
-      <p className="shrink-0 border-b border-hairline bg-paper/40 px-3 py-1.5 text-[10px] leading-relaxed text-muted">
-        Recent downloads - Add to Shelf with +
-      </p>
+
+      <p className="shrink-0 px-3 pb-2 pt-2 text-[10px] leading-relaxed text-muted">Recent downloads - Add to Shelf with +</p>
 
       <div className="beam-scroll min-h-0 flex-1 divide-y divide-hairline overflow-y-auto">
         {groups.length === 0 ? (
