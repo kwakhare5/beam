@@ -110,60 +110,60 @@ export function MusicView({
             }
             primary={<span className="truncate font-bold tracking-tight">{current.title}</span>}
             secondary={`${current.artist} · ${current.sourceApp}`}
-            actions={
-              <>
-                {nextSession && onSwitchSession && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => onSwitchSession(nextSession.id)}
-                    aria-label={`Switch to ${nextSession.appName}`}
-                    title={`Switch player (${nextSession.appName})`}
-                  >
-                    <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onPrevTrack}
-                  aria-label="Previous track"
-                >
-                  <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
-                </Button>
-                <Button
-                  variant="primary"
-                  tone="ink"
-                  size="icon"
-                  onClick={onTogglePlay}
-                  aria-label={media.isPlaying ? 'Pause' : 'Play'}
-                >
-                  {media.isPlaying ? (
-                    <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  ) : (
-                    <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  )}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onNextTrack}
-                  aria-label="Next track"
-                >
-                  <SkipForward className="h-3.5 w-3.5" strokeWidth={1.75} />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onStopMedia}
-                  aria-label="Stop"
-                  title="Stop"
-                >
-                  <Square className="h-3 w-3" strokeWidth={1.75} />
-                </Button>
-              </>
-            }
+
           />
+
+          <div className="flex items-center justify-center gap-1 border-t border-hairline bg-paper px-3 py-1.5" aria-label="Playback controls">
+          {nextSession && onSwitchSession && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => onSwitchSession(nextSession.id)}
+              aria-label={`Switch to ${nextSession.appName}`}
+              title={`Switch player (${nextSession.appName})`}
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onPrevTrack}
+            aria-label="Previous track"
+          >
+            <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </Button>
+          <Button
+            variant="primary"
+            tone="ink"
+            size="icon"
+            onClick={onTogglePlay}
+            aria-label={media.isPlaying ? 'Pause' : 'Play'}
+          >
+            {media.isPlaying ? (
+              <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
+            ) : (
+              <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
+            )}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onNextTrack}
+            aria-label="Next track"
+          >
+            <SkipForward className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onStopMedia}
+            aria-label="Stop"
+            title="Stop"
+          >
+            <Square className="h-3 w-3" strokeWidth={1.75} />
+          </Button>
+          </div>
 
           <div className="flex items-center gap-2 border-t border-hairline bg-paper px-3 py-2">
             <span className="w-8 text-[11px] font-medium tabular-nums text-muted">
