@@ -46,6 +46,14 @@ function formatKeyChord(e: KeyboardEvent): string | null {
   return `${mods.join('+')}+${normalizedKey}`;
 }
 
+function SettingToggle({ enabled, onClick }: { enabled: boolean; onClick: () => void }) {
+  return (
+    <Button variant={enabled ? 'primary' : 'secondary'} tone="ink" size="sm" aria-pressed={enabled} onClick={onClick}>
+      {enabled ? 'On' : 'Off'}
+    </Button>
+  );
+}
+
 export function SettingsView({
   settings,
   calendarAccounts,
@@ -276,20 +284,12 @@ export function SettingsView({
               primary="Dim when idle"
               secondary="Fade the pill after 5s when idle"
               actions={
-                <Button
-                  variant={quietAutoFadeOn ? 'primary' : 'secondary'}
-                  tone="ink"
-                  size="sm"
-                  aria-pressed={quietAutoFadeOn}
-                  onClick={() =>
+                <SettingToggle enabled={quietAutoFadeOn} onClick={() =>
                     onUpdateSettings((prev) => ({
                       ...prev,
                       quietFadeSeconds: prev.quietFadeSeconds > 0 ? 0 : 5,
                     }))
-                  }
-                >
-                  {quietAutoFadeOn ? 'On' : 'Off'}
-                </Button>
+                  } />
               }
             />
 
@@ -297,20 +297,12 @@ export function SettingsView({
               primary="Sound alerts"
               secondary="Play a chime for timers and meetings"
               actions={
-                <Button
-                  variant={settings.soundEnabled ? 'primary' : 'secondary'}
-                  tone="ink"
-                  size="sm"
-                  aria-pressed={settings.soundEnabled}
-                  onClick={() =>
+                <SettingToggle enabled={settings.soundEnabled} onClick={() =>
                     onUpdateSettings((prev) => ({
                       ...prev,
                       soundEnabled: !prev.soundEnabled,
                     }))
-                  }
-                >
-                  {settings.soundEnabled ? 'On' : 'Off'}
-                </Button>
+                  } />
               }
             />
 
@@ -318,20 +310,12 @@ export function SettingsView({
               primary="Hide during fullscreen apps"
               secondary="Hide the pill during games or fullscreen video"
               actions={
-                <Button
-                  variant={settings.autoHideFullscreen ? 'primary' : 'secondary'}
-                  tone="ink"
-                  size="sm"
-                  aria-pressed={settings.autoHideFullscreen}
-                  onClick={() =>
+                <SettingToggle enabled={settings.autoHideFullscreen} onClick={() =>
                     onUpdateSettings((prev) => ({
                       ...prev,
                       autoHideFullscreen: !prev.autoHideFullscreen,
                     }))
-                  }
-                >
-                  {settings.autoHideFullscreen ? 'On' : 'Off'}
-                </Button>
+                  } />
               }
             />
 
@@ -340,15 +324,7 @@ export function SettingsView({
                 primary="Open on startup"
                 secondary="Launch automatically when you sign in"
                 actions={
-                  <Button
-                    variant={launchAtStartup ? 'primary' : 'secondary'}
-                    tone="ink"
-                    size="sm"
-                    aria-pressed={launchAtStartup}
-                    onClick={onToggleStartup}
-                  >
-                    {launchAtStartup ? 'On' : 'Off'}
-                  </Button>
+                  <SettingToggle enabled={launchAtStartup} onClick={onToggleStartup} />
                 }
               />
             )}
