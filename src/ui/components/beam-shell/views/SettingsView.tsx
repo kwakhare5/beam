@@ -213,13 +213,13 @@ export function SettingsView({
   };
 
   return (
-    <div className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-0.5 pb-3">
+    <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-0.5 pb-3">
       <nav aria-label="Settings sections" className="flex shrink-0 flex-wrap gap-1 rounded-xl border border-hairline bg-paper p-2">
         {[['general', 'General'], ['accounts', 'Accounts'], ['travel', 'Travel'], ['clipboard', 'Clipboard & downloads'], ...(supportsUpdates && updateState ? [['updates', 'Updates']] : [])].map(([id, label]) => (
-          <button key={id} type="button" onClick={() => document.getElementById(`settings-${id}`)?.scrollIntoView({ block: 'start' })} className="rounded-md bg-hover px-2 py-1 text-[11px] font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-cobalt">{label}</button>
+          <button key={id} type="button" onClick={(event) => event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' })} className="rounded-md bg-hover px-2 py-1 text-[11px] font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-cobalt">{label}</button>
         ))}
       </nav>
-      <section id="settings-general" className="space-y-2">
+      <section data-settings-section="general" className="space-y-2">
         <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
           General
         </h3>
@@ -355,7 +355,7 @@ export function SettingsView({
           </SurfaceList>
       </section>
 
-      <section id="settings-accounts" className="space-y-1">
+      <section data-settings-section="accounts" className="space-y-1">
         <div className="flex items-center justify-between px-0.5">
           <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted">
             Accounts
@@ -516,7 +516,7 @@ export function SettingsView({
           </SurfaceList>
       </section>
 
-      <section id="settings-travel" className="space-y-1.5">
+      <section data-settings-section="travel" className="space-y-1.5">
         <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
           Travel reminders
         </h3>
@@ -559,7 +559,7 @@ export function SettingsView({
           </SurfaceList>
       </section>
 
-      <section id="settings-clipboard" className="space-y-1.5">
+      <section data-settings-section="clipboard" className="space-y-1.5">
         <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
           Clipboard & downloads
         </h3>
@@ -653,7 +653,7 @@ export function SettingsView({
       </section>
 
       {supportsUpdates && updateState && (
-        <section id="settings-updates" className="space-y-1">
+        <section data-settings-section="updates" className="space-y-1">
           <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
             Updates
           </h3>
