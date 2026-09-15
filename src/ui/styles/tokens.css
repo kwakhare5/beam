@@ -1,24 +1,24 @@
 @theme {
-  --color-paper: #f5f5f7;
+  --color-paper: #fff5d6;
   --color-surface: #ffffff;
   --color-ink: #1d1d1f;
   --color-muted: #6e6e73;
   --color-hairline: #e5e5ea;
   --color-bevel: #d2d2d7;
-  --color-hover: #f5f5f7;
+  --color-hover: #fff0bd;
 
   --color-cobalt: #0071e3;
   --color-orange: #fb7c01;
   --color-emerald: #10a760;
   --color-gold: #e5a915;
   --color-feature-today: #984400;
-  --color-feature-today-bg: #fff0df;
+  --color-feature-today-bg: #ffe3a3;
   --color-feature-calendar: #175ca3;
-  --color-feature-calendar-bg: #e5f1ff;
+  --color-feature-calendar-bg: #cce8ff;
   --color-feature-files: #176643;
-  --color-feature-files-bg: #e1f6e9;
+  --color-feature-files-bg: #bff1d5;
   --color-feature-clipboard: #6c4294;
-  --color-feature-clipboard-bg: #f2e9ff;
+  --color-feature-clipboard-bg: #ead5ff;
   --color-feature-music: #a13562;
-  --color-feature-music-bg: #ffe7f0;
+  --color-feature-music-bg: #ffd3e4;
 }

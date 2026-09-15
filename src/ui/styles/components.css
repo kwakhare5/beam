@@ -91,7 +91,7 @@
   }
 
   .panel-paper-shell {
-    background-color: #ffffff;
+    background-color: var(--color-paper);
     border: 1px solid #d2d2d7;
     box-shadow:
       inset 0 1px 0 #ffffff,
@@ -100,7 +100,7 @@
   }
 
   .pill-paper-shell {
-    background-color: #ffffff;
+    background-color: #ffe99b;
     border: 1px solid #d2d2d7;
     box-shadow:
       inset 0 1px 0 #ffffff,

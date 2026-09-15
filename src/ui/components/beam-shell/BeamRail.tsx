@@ -26,11 +26,11 @@ interface RailViewMeta {
 }
 
 const RAIL_PRIMARY_VIEWS: RailViewMeta[] = [
-  { id: 'today', label: 'Today', shortcut: 'Ctrl+1', icon: LayoutGrid, accent: 'text-feature-today', active: 'bg-surface text-ink' },
-  { id: 'calendar', label: 'Calendar', shortcut: 'Ctrl+2', icon: Calendar, accent: 'text-feature-calendar', active: 'bg-surface text-ink' },
-  { id: 'files', label: 'Files', shortcut: 'Ctrl+3', icon: Layers, accent: 'text-feature-files', active: 'bg-surface text-ink' },
-  { id: 'clipboard', label: 'Clipboard', shortcut: 'Ctrl+4', icon: Clipboard, accent: 'text-feature-clipboard', active: 'bg-surface text-ink' },
-  { id: 'music', label: 'Music', shortcut: 'Ctrl+5', icon: Music2, accent: 'text-feature-music', active: 'bg-surface text-ink' },
+  { id: 'today', label: 'Today', shortcut: 'Ctrl+1', icon: LayoutGrid, accent: 'text-feature-today', active: 'bg-feature-today-bg text-feature-today' },
+  { id: 'calendar', label: 'Calendar', shortcut: 'Ctrl+2', icon: Calendar, accent: 'text-feature-calendar', active: 'bg-feature-calendar-bg text-feature-calendar' },
+  { id: 'files', label: 'Files', shortcut: 'Ctrl+3', icon: Layers, accent: 'text-feature-files', active: 'bg-feature-files-bg text-feature-files' },
+  { id: 'clipboard', label: 'Clipboard', shortcut: 'Ctrl+4', icon: Clipboard, accent: 'text-feature-clipboard', active: 'bg-feature-clipboard-bg text-feature-clipboard' },
+  { id: 'music', label: 'Music', shortcut: 'Ctrl+5', icon: Music2, accent: 'text-feature-music', active: 'bg-feature-music-bg text-feature-music' },
 ];
 
 export function BeamRail({
@@ -136,7 +136,7 @@ export function BeamRail({
                   isFilesTarget && filesDragOver
                     ? 'border-gold bg-gold/15 text-ink'
                     : isActive
-                      ? `border-transparent bg-hover font-semibold text-ink`
+                      ? `border-transparent font-semibold ${view.active}`
                       : 'border-transparent text-muted hover:bg-hover hover:text-ink'
                 }`}
               >
