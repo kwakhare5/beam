@@ -256,7 +256,7 @@ export function CalendarView({
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(130px,0.7fr)_minmax(0,2fr)] gap-3">
       <div
-        className="grid min-h-0 grid-cols-1 grid-rows-7 gap-1 rounded-2xl border border-ink/10 bg-hover/60 p-1.5"
+        className="grid min-h-0 grid-cols-1 grid-rows-7 gap-1 rounded-2xl border border-feature-calendar/20 bg-feature-calendar-bg p-1.5"
         role="listbox"
         aria-label="Select day"
       >

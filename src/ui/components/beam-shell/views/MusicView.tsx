@@ -97,7 +97,7 @@ export function MusicView({
     <div className="flex h-full min-h-0 flex-col gap-2">
       {media.hasActiveMedia && current ? (
         <SurfaceList className="shrink-0 overflow-hidden">
-          <div className="border-b border-hairline bg-paper px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
+          <div className="border-b border-feature-music/20 bg-feature-music-bg px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
           <RowItem
             leading={
               <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-hover text-feature-music">
@@ -113,7 +113,7 @@ export function MusicView({
 
           />
 
-          <div className="flex items-center justify-center gap-1 border-t border-hairline bg-paper px-3 py-1.5" aria-label="Playback controls">
+          <div className="flex items-center justify-center gap-1 border-t border-feature-music/20 bg-feature-music-bg px-3 py-1.5" aria-label="Playback controls">
           {nextSession && onSwitchSession && (
             <Button
               variant="ghost"

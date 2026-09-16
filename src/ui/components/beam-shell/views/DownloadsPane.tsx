@@ -37,7 +37,7 @@ export function DownloadsPane({
   };
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-sm">
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-feature-files/20 bg-feature-files-bg shadow-sm">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-hover px-3 py-2.5">
         <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-bold tracking-tight text-ink">
           <Download className="h-3.5 w-3.5 shrink-0 text-feature-files" strokeWidth={1.75} />

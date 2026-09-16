@@ -127,7 +127,7 @@ export function ShelfPane({
         }
         addFilesFromList(e.dataTransfer.files);
       }}
-      className={`flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-surface shadow-sm transition-colors motion-reduce:transition-none ${
+      className={`flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-feature-files-bg shadow-sm transition-colors motion-reduce:transition-none ${
         dragOver ? 'border-dashed border-cobalt bg-hover' : 'border-hairline'
       }`}
     >

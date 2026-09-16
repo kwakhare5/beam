@@ -116,7 +116,7 @@ export function ClipboardView({
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       {pendingCleanupCount > 0 && <div role="status" className="rounded-xl bg-hover p-2 text-xs text-muted">{pendingCleanupCount} {pendingCleanupCount === 1 ? 'image needs' : 'images need'} cleanup. Try clearing clipboard again in Settings.</div>}
-      <div className="shrink-0 rounded-xl border border-hairline bg-paper p-2">
+      <div className="shrink-0 rounded-xl border border-feature-clipboard/20 bg-feature-clipboard-bg p-2">
         <div className="mb-2 flex items-center justify-between px-1 text-[11px] text-muted">
           <span className="font-semibold text-feature-clipboard">History <span className="ml-1 tabular-nums">{visibleItems.length}</span></span>
           <span>Enter to paste</span>
