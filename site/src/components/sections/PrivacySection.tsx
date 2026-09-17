@@ -4,7 +4,7 @@ import { PRIVACY_PROOFS } from '../../content/site';
 export function PrivacySection() {
   return (
     <section id="privacy" className="px-5 py-16 sm:px-8 sm:py-24">
-      <div className="rounded-[28px] bg-paper px-6 py-10 sm:px-10 sm:py-14">
+      <div className="rounded-[28px] bg-[#d8f3df] px-6 py-10 sm:px-10 sm:py-14">
         <div className="max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-wider text-feature-calendar">Your privacy</p>
           <h2 className="mt-3 text-[32px] font-bold leading-tight tracking-tight text-ink sm:text-[44px]">

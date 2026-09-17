@@ -6,6 +6,14 @@ import type { BeamView } from '@ui/components/beam-shell/types';
 import { FEATURE_COLORS, FEATURE_WALKTHROUGHS } from '../../content/site';
 import { createWebDemoHostAdapter } from '../../lib/web-host';
 
+const SAMPLE_PREVIEWS: Record<string, string> = {
+  today: 'Focus timer ? 25 minutes',
+  calendar: 'Project catch-up ? 2:30 PM',
+  files: 'Project brief.pdf ? Downloads',
+  clipboard: 'Meeting notes copied today',
+  music: 'Now playing ? Morning playlist',
+};
+
 const QUICK_COMMANDS: ReadonlyArray<{
   label: string;
   view: BeamView;
@@ -62,7 +70,7 @@ export function FeaturesSection() {
     FEATURE_WALKTHROUGHS.find((item) => item.id === activeFeatureView) ?? FEATURE_WALKTHROUGHS[0];
 
   return (
-    <section id="features" className="border-y border-hairline bg-paper">
+    <section id="features" className="border-y border-hairline bg-[#d8efff]">
       <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
         <div className="grid gap-4 border-b border-hairline pb-8 sm:grid-cols-[1fr_18rem] sm:items-end sm:gap-10">
           <div>
@@ -125,11 +133,15 @@ export function FeaturesSection() {
           aria-labelledby={`site-tab-${activeFeatureView}`}
           className="mt-10 w-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
         >
-          <div className="rounded-2xl border border-hairline bg-white p-6 shadow-sm lg:hidden">
+          <div className="rounded-2xl border border-[#7fa8c6] bg-white p-6 shadow-sm lg:hidden">
             <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Sample feature preview</p>
             <h3 className="mt-2 text-lg font-bold text-ink">{activeFeature.title}</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">{activeFeature.summary}</p>
-            <p className="mt-3 text-xs text-muted">Beam runs on Windows 11. Preview uses sample data.</p>
+            <div className={`mt-4 rounded-xl p-4 ${FEATURE_COLORS[activeFeature.id]}`}>
+              <p className="text-xs font-semibold uppercase tracking-wide">Example ? {activeFeature.tabLabel}</p>
+              <p className="mt-2 text-sm font-semibold">{SAMPLE_PREVIEWS[activeFeature.id]}</p>
+            </div>
+            <p className="mt-3 text-xs text-muted">Sample data. Beam runs on Windows 11.</p>
           </div>
           <div className="beam-scroll hidden w-full overflow-x-auto lg:block lg:overflow-visible">
             <div className="mx-auto w-fit">
