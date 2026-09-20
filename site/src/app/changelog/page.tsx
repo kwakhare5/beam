@@ -23,7 +23,7 @@ const RELEASES = [
 
 export default function ChangelogPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-ink">
+    <div className="flex min-h-screen flex-col bg-[#e5ddff] text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-5 py-16 sm:px-10 sm:py-24 lg:px-16">
         <div className="max-w-5xl">
@@ -35,7 +35,7 @@ export default function ChangelogPage() {
 
           <div className="mt-16 max-w-4xl space-y-4">
             {RELEASES.map((release) => (
-              <div key={release.version} className="rounded-3xl border border-hairline bg-paper p-7 sm:p-10">
+              <div key={release.version} className="rounded-3xl border border-hairline bg-[#ffffff] p-7 sm:p-10">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="rounded-md border border-bevel bg-surface px-2 py-0.5 text-[12px] font-semibold text-ink shadow-[inset_0_1px_0_#ffffff,0_1px_1px_rgba(29,29,31,0.04)]">
                     {release.version}

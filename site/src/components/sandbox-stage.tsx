@@ -37,7 +37,7 @@ export function SandboxStage() {
 
   return (
     <>
-      <div className="w-full max-w-md rounded-[28px] border border-hairline bg-paper p-5 shadow-[0_24px_60px_-40px_rgba(29,29,31,0.25)] sm:p-7 md:hidden">
+      <div className="w-full max-w-md rounded-[28px] border border-[#7fa8c6] bg-white p-5 shadow-[0_24px_60px_-40px_rgba(29,29,31,0.25)] sm:p-7 md:hidden">
         <p className="text-xs font-semibold uppercase tracking-wide text-feature-calendar">Mobile preview</p>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink">Explore Beam for Windows</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -94,7 +94,7 @@ export function SandboxStage() {
           </button>
         </div>
       </div>
-      <div className="beam-scroll hidden w-full overflow-x-auto rounded-[28px] border border-hairline bg-paper px-6 py-10 md:block md:overflow-visible">
+      <div className="beam-scroll hidden w-full overflow-x-auto rounded-[28px] border border-[#7fa8c6] bg-[#fff2c6] px-6 py-10 md:block md:overflow-visible">
         <div className="mx-auto w-fit">
           <BeamShell
             host={host}

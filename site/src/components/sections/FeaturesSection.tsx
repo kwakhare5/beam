@@ -7,11 +7,11 @@ import { FEATURE_COLORS, FEATURE_WALKTHROUGHS } from '../../content/site';
 import { createWebDemoHostAdapter } from '../../lib/web-host';
 
 const SAMPLE_PREVIEWS: Record<string, string> = {
-  today: 'Focus timer ? 25 minutes',
-  calendar: 'Project catch-up ? 2:30 PM',
-  files: 'Project brief.pdf ? Downloads',
+  today: 'Focus timer - 25 minutes',
+  calendar: 'Project catch-up - 2:30 PM',
+  files: 'Project brief.pdf - Downloads',
   clipboard: 'Meeting notes copied today',
-  music: 'Now playing ? Morning playlist',
+  music: 'Now playing - Morning playlist',
 };
 
 const QUICK_COMMANDS: ReadonlyArray<{
@@ -138,7 +138,7 @@ export function FeaturesSection() {
             <h3 className="mt-2 text-lg font-bold text-ink">{activeFeature.title}</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">{activeFeature.summary}</p>
             <div className={`mt-4 rounded-xl p-4 ${FEATURE_COLORS[activeFeature.id]}`}>
-              <p className="text-xs font-semibold uppercase tracking-wide">Example ? {activeFeature.tabLabel}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide">Example: {activeFeature.tabLabel}</p>
               <p className="mt-2 text-sm font-semibold">{SAMPLE_PREVIEWS[activeFeature.id]}</p>
             </div>
             <p className="mt-3 text-xs text-muted">Sample data. Beam runs on Windows 11.</p>

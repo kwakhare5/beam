@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-ink">
+    <div className="flex min-h-screen flex-col bg-[#d8f3df] text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-5 py-16 sm:px-10 sm:py-24 lg:px-16">
         <div className="max-w-5xl">
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
             estimates send information to their providers.
           </p>
 
-          <div className="mt-16 max-w-4xl divide-y divide-hairline rounded-3xl border border-hairline bg-paper px-6 text-[16px] leading-relaxed text-ink sm:px-9">
+          <div className="mt-16 max-w-4xl divide-y divide-hairline rounded-3xl border border-hairline bg-[#ffffff] px-6 text-[16px] leading-relaxed text-ink sm:px-9">
             <div className="py-8 sm:grid sm:grid-cols-[13rem_1fr] sm:gap-8">
               <h2 className="text-[18px] font-bold tracking-[-0.02em] text-ink">App updates</h2>
               <p className="mt-3 sm:mt-0">The installed app checks for updates and downloads available updates automatically.</p>

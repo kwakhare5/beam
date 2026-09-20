@@ -13,7 +13,7 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-ink">
+    <div className="flex min-h-screen flex-col bg-[#fff2c6] text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-5 py-16 sm:px-10 sm:py-24 lg:px-16">
         <div className="max-w-5xl">
@@ -24,10 +24,15 @@ export default function AboutPage() {
             Your calendar, music, files, and clipboard in one Windows 11 bar. Explore the code on GitHub.
           </p>
 
-          <div className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mt-12 border-t border-hairline pt-8">
+            <p className="text-xs font-bold uppercase tracking-wider text-cobalt">Built for your day</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight">Close by when you need it.</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink">Open Beam with Alt+Space, switch between your tools, and return to what you were doing.</p>
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {TRUST_POINTS.map((point) => (
-              <div key={point.title} className={`rounded-3xl border border-hairline p-7 sm:p-9 bg-paper`}>
-                <h2 className="text-[20px] font-bold tracking-[-0.02em] text-ink">{point.title}</h2>
+              <div key={point.title} className={`rounded-3xl border border-hairline bg-white p-7 sm:p-9`}>
+                <h3 className="text-[20px] font-bold tracking-[-0.02em] text-ink">{point.title}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-ink">{point.body}</p>
               </div>
             ))}
