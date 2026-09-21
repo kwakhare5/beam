@@ -3,7 +3,7 @@ import { FAQ_ITEMS } from '../../content/site';
 
 export function FaqSection() {
   return (
-    <section id="faq" className="border-t border-hairline px-5 py-16 sm:px-8 sm:py-20">
+    <section id="faq" className="border-t border-hairline bg-[#fff0f2] px-5 py-16 sm:px-8 sm:py-20">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
           <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-cobalt">

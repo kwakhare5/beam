@@ -11,10 +11,10 @@ export function HeroSection() {
   const [downloadHover, setDownloadHover] = useState(false);
 
   return (
-    <section className="overflow-hidden bg-surface px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
+    <section className="overflow-hidden bg-[#fff2c6] px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
       <div className="grid gap-8 lg:grid-cols-[1fr_18rem] lg:items-end lg:gap-16">
       <div className="max-w-3xl">
-        <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-100 px-3 py-1 text-[12px] font-medium text-ink">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#d89039] bg-[#ffd56a] px-3 py-1 text-[12px] font-medium text-ink">
           <StarLogo size={18} interactive happyBlink={downloadHover} />
           <span>Beam for Windows 11</span>
         </div>
@@ -52,7 +52,7 @@ export function HeroSection() {
         </div>
         <p className="mt-4 text-xs text-muted">Windows 11 · Demo uses sample data and simulated actions</p>
       </div>
-      <div className="border-l-2 border-orange-200 pl-5 text-sm leading-relaxed text-muted">
+      <div className="border-l-2 border-[#d89039] pl-5 text-sm leading-relaxed text-muted">
         <p className="font-semibold text-ink">A small space for your day</p>
         <p className="mt-2">See what is next, find what you need, and get back to what you were doing.</p>
       </div>

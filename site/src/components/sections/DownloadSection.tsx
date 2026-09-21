@@ -4,7 +4,7 @@ import { DOWNLOAD_SPECS, DOWNLOAD_URL, RELEASE_URL } from '../../content/site';
 
 export function DownloadSection() {
   return (
-    <section id="download" className="border-t border-hairline bg-paper px-5 py-24 sm:px-8 sm:py-32">
+    <section id="download" className="border-t border-hairline bg-[#e5ddff] px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
         <StarLogo size={48} />
 
