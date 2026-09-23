@@ -222,13 +222,13 @@ export function SettingsView({
 
   return (
     <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-0.5 pb-3">
-      <nav aria-label="Settings sections" className="flex shrink-0 flex-wrap gap-1 rounded-xl border border-hairline bg-paper p-2">
+      <nav aria-label="Settings sections" className="flex shrink-0 flex-wrap gap-1 rounded-xl border border-hairline bg-feature-calendar-bg p-2">
         {[['general', 'General'], ['accounts', 'Accounts'], ['travel', 'Travel'], ['clipboard', 'Clipboard & downloads'], ...(supportsUpdates && updateState ? [['updates', 'Updates']] : [])].map(([id, label]) => (
           <button key={id} type="button" onClick={(event) => event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' })} className="rounded-md bg-hover px-2 py-1 text-[11px] font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-cobalt">{label}</button>
         ))}
       </nav>
       <section data-settings-section="general" className="space-y-2">
-        <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
+        <h3 className="rounded-md bg-feature-calendar-bg px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-ink">
           General
         </h3>
         <SurfaceList>
@@ -493,7 +493,7 @@ export function SettingsView({
       </section>
 
       <section data-settings-section="travel" className="space-y-1.5">
-        <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
+        <h3 className="rounded-md bg-feature-calendar-bg px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-ink">
           Travel reminders
         </h3>
         <SurfaceList>
@@ -536,7 +536,7 @@ export function SettingsView({
       </section>
 
       <section data-settings-section="clipboard" className="space-y-1.5">
-        <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
+        <h3 className="rounded-md bg-feature-calendar-bg px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-ink">
           Clipboard & downloads
         </h3>
         <p className="rounded-md bg-hover px-2 py-1.5 text-[11px] leading-snug text-ink">Beam automatically captures clipboard history and watches your Downloads folder.</p>
@@ -630,7 +630,7 @@ export function SettingsView({
 
       {supportsUpdates && updateState && (
         <section data-settings-section="updates" className="space-y-1">
-          <h3 className="rounded-md bg-hover px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted">
+          <h3 className="rounded-md bg-feature-calendar-bg px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-ink">
             Updates
           </h3>
           <SurfaceList>
