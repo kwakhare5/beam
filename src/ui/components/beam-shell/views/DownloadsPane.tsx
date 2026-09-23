@@ -38,7 +38,7 @@ export function DownloadsPane({
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-feature-files/20 bg-feature-files-bg shadow-sm">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-hover px-3 py-2.5">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-feature-files-bg px-3 py-2.5">
         <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-bold tracking-tight text-ink">
           <Download className="h-3.5 w-3.5 shrink-0 text-feature-files" strokeWidth={1.75} />
           <span className="truncate">Downloads</span>
@@ -47,7 +47,7 @@ export function DownloadsPane({
       </div>
 
 
-      <p className="shrink-0 px-3 pb-2 pt-2 text-[10px] leading-relaxed text-muted">Recent downloads - Add to Shelf with +</p>
+      <p className="shrink-0 border-b border-feature-files/20 bg-paper/60 px-3 py-2 text-[11px] leading-relaxed text-ink">Grouped by site ? Use + to add to Shelf</p>
 
       <div className="beam-scroll min-h-0 flex-1 divide-y divide-hairline overflow-y-auto">
         {groups.length === 0 ? (

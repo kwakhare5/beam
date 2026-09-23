@@ -142,7 +142,7 @@ export function ShelfPane({
         }}
       />
 
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline bg-hover px-3 py-2.5">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline bg-feature-files-bg px-3 py-2.5">
         <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-bold tracking-tight text-ink">
           <Layers
             className="h-3.5 w-3.5 shrink-0 text-feature-files"
@@ -156,13 +156,14 @@ export function ShelfPane({
           <div className="flex shrink-0 items-center gap-1">
             <Button
               variant="secondary"
-              size="xs-icon"
+              size="xs"
               onClick={handleOpenPicker}
               aria-label="Add files to shelf"
               title="Add files to shelf"
               data-add-files
             >
               <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
+              Add files
             </Button>
             <Button
               variant="secondary"
@@ -228,7 +229,7 @@ export function ShelfPane({
         </div>
       )}
 
-      <p className="shrink-0 px-3 pb-2 pt-2 text-[10px] leading-relaxed text-muted">Saved shortcuts - Originals stay on your device</p>
+      <p className="shrink-0 border-b border-feature-files/20 bg-paper/60 px-3 py-2 text-[11px] leading-relaxed text-ink">Saved shortcuts - Originals stay on your device</p>
 
       <div className="beam-scroll flex-1 min-h-0 overflow-y-auto">
         {shelfItems.length === 0 ? (
