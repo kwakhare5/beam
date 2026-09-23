@@ -222,7 +222,7 @@ export function SettingsView({
 
   return (
     <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-0.5 pb-3">
-      <nav aria-label="Settings sections" className="sticky top-0 z-10 flex shrink-0 flex-wrap gap-1 rounded-xl border border-hairline bg-feature-calendar-bg p-2">
+      <nav aria-label="Settings sections" className="flex shrink-0 flex-wrap gap-1 rounded-xl border border-hairline bg-feature-calendar-bg p-2">
         {[['general', 'General'], ['accounts', 'Accounts'], ['travel', 'Travel'], ['clipboard', 'Clipboard & downloads'], ...(supportsUpdates && updateState ? [['updates', 'Updates']] : [])].map(([id, label]) => (
           <button key={id} type="button" onClick={(event) => event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' })} className="rounded-md bg-hover px-2 py-1 text-[11px] font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-cobalt">{label}</button>
         ))}
