@@ -1,0 +1,31 @@
+@theme {
+  --color-paper: #FBFBFC;
+  --color-surface: #FFFFFF;
+  --color-ink: #060A12;
+  --color-primary: #46474D;
+  --color-muted: #848483;
+  --color-hairline: #EBEDEF;
+  --color-bevel: #EBEDEF;
+  --color-hover: #F3F5F7;
+  --color-cobalt: #3977B8;
+  --color-blue-light: #9CC7EC;
+  --color-blue: #6FA8E6;
+  --color-red: #CF3100;
+  --color-orange: #CF3100;
+  --color-emerald: #287255;
+  --color-gold: #966500;
+  --color-feature-today: #CF3100;
+  --color-feature-today-bg: #FFF1EC;
+  --color-feature-calendar: #3977B8;
+  --color-feature-calendar-bg: #EAF4FC;
+  --color-feature-files: #287255;
+  --color-feature-files-bg: #EAF5EF;
+  --color-feature-clipboard: #46474D;
+  --color-feature-clipboard-bg: #F3F5F7;
+  --color-feature-music: #CF3100;
+  --color-feature-music-bg: #FFF1EC;
+  --font-sans: 'Inter Variable', Inter, sans-serif;
+  --font-display: 'Inter Variable', Inter, sans-serif;
+  --radius-control: 8px;
+  --radius-card: 18px;
+}

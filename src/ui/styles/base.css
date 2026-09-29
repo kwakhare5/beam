@@ -1,0 +1,8 @@
+@layer base {
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.028em; }
+  ::selection { background-color: var(--color-blue-light); color: var(--color-ink); }
+  :where(button, a, input, select, textarea, [role="button"], [role="tab"]):focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+}

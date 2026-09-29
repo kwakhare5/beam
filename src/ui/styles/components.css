@@ -1,0 +1,21 @@
+@layer components {
+  .btn-graphite, .btn-cobalt { background: var(--color-primary); border: 1px solid var(--color-primary); color: white; }
+  .btn-graphite:hover:not(:disabled), .btn-cobalt:hover:not(:disabled) { background: var(--color-ink); }
+  .btn-hairline { background: var(--color-surface); border: 1px solid var(--color-hairline); color: var(--color-ink); }
+  .btn-hairline:hover:not(:disabled), .btn-ghost:hover:not(:disabled) { background: var(--color-hover); }
+  .btn-ghost { background: transparent; border: 1px solid transparent; color: var(--color-primary); }
+  .tab-tactile-active { background: var(--color-surface); border-color: var(--color-hairline); box-shadow: 0 1px 3px rgb(6 10 18 / 8%); }
+  .panel-paper-shell, .pill-paper-shell { background: var(--color-paper); border: 1px solid var(--color-hairline); box-shadow: 0 8px 24px rgb(6 10 18 / 8%); }
+  @keyframes beamPanelEnter { from { opacity: 0; } to { opacity: 1; } }
+  .beam-panel-enter { animation: beamPanelEnter 140ms ease; }
+  .kbd-cap { display: inline-flex; align-items: center; border-radius: 8px; border: 1px solid var(--color-hairline); background: var(--color-surface); padding: .2rem .42rem; font: 600 .72rem/1 var(--font-sans); color: var(--color-ink); }
+  .timer-digits { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+  .beam-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .beam-scroll::-webkit-scrollbar { display: none; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button, .beam-input-no-spin::-webkit-inner-spin-button, .beam-input-no-spin::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"], .beam-input-no-spin { appearance: textfield; }
+  .beam-range { appearance: none; height: 3px; border-radius: 2px; }
+  .beam-range::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 50%; background: var(--color-primary); cursor: pointer; }
+  .beam-range::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--color-primary); cursor: pointer; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
