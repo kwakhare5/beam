@@ -3,13 +3,13 @@ import { FAQ_ITEMS } from '../../content/site';
 
 export function FaqSection() {
   return (
-    <section id="faq" className="border-t border-hairline bg-[#fff0f2] px-5 py-16 sm:px-8 sm:py-20">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+    <section id="faq" className="border-t border-hairline bg-white px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
           <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-cobalt">
             03 / Questions
           </div>
-          <h2 className="mt-2.5 text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
+          <h2 className="mt-2.5 text-[28px] font-semibold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
             Questions. <span className="text-muted">Answered.</span>
           </h2>
           <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
