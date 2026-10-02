@@ -256,7 +256,7 @@ export function CalendarView({
 
       <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div
-        className="grid shrink-0 grid-cols-7 gap-1 rounded-2xl border border-feature-calendar/20 bg-feature-calendar-bg p-1.5"
+        className="grid shrink-0 grid-cols-7 gap-1 rounded-2xl border border-hairline bg-surface p-2"
         role="listbox"
         aria-label="Select day"
       >
@@ -275,7 +275,7 @@ export function CalendarView({
               onClick={() => setSelectedDateIso(day.dateIso)}
               className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                 isSelected
-                  ? 'border border-cobalt/20 bg-paper text-feature-calendar font-semibold shadow-sm'
+                  ? 'border border-hairline bg-hover text-ink font-semibold'
                   : 'border border-transparent text-muted hover:bg-paper/70 hover:text-ink'
               }`}
             >
