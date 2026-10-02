@@ -58,7 +58,7 @@ export function BeamHeader({
   const title = VIEW_HEADER_TITLES[activeView];
 
   return (
-    <header className="flex h-[44px] shrink-0 items-center justify-between gap-2 border-b border-hairline pb-2">
+    <header className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-hairline pb-2">
       {commandOpen ? (
         <>
           <SearchInput
@@ -86,7 +86,7 @@ export function BeamHeader({
       ) : (
         <>
           <div className="min-w-0 pl-0.5">
-            <h2 className="truncate font-[family-name:var(--font-display)] text-[16px] font-bold leading-tight tracking-tight text-ink">
+            <h2 className="truncate font-[family-name:var(--font-display)] text-[18px] font-semibold leading-tight tracking-tight text-ink">
               {title}
             </h2>
             <p className="truncate mt-0.5 text-[10px] font-medium leading-tight text-muted">{VIEW_HEADER_SUBTITLES[activeView]}</p>
@@ -98,11 +98,11 @@ export function BeamHeader({
             onClick={onOpenCommand}
             aria-label="Search or actions"
             title="Search or actions (/)"
-            className="ml-auto px-2 font-semibold text-ink"
+            className="ml-auto px-2 font-medium text-primary"
           >
             <Search className="h-3 w-3 shrink-0" strokeWidth={1.75} />
             <span>Search</span>
-            <kbd className="rounded border border-bevel bg-surface px-1 py-0.5 text-[10px] font-semibold leading-none text-ink shadow-[inset_0_1px_0_#ffffff]">
+            <kbd className="rounded border border-hairline bg-paper px-1 py-0.5 text-[10px] font-medium leading-none text-primary">
               &gt;
             </kbd>
           </Button>

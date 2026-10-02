@@ -356,7 +356,7 @@ export function BeamPill({
             </span>
           ) : (
             <span className="inline-flex items-center pr-0.5">
-              <span className="font-[family-name:var(--font-display)] text-[12.5px] font-extrabold tracking-tight text-ink">
+              <span className="font-[family-name:var(--font-display)] text-[12.5px] font-semibold tracking-tight text-ink">
                 beam
               </span>
             </span>

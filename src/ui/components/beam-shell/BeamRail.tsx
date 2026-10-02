@@ -66,7 +66,7 @@ export function BeamRail({
   return (
     <aside
       aria-label="Beam navigation"
-      className="flex w-28 shrink-0 flex-col border-r border-hairline bg-surface px-2 py-2.5"
+      className="flex w-32 shrink-0 flex-col border-r border-hairline bg-paper px-2.5 py-3"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-1.5">
         <button
@@ -80,13 +80,13 @@ export function BeamRail({
           }}
           title={activeView === 'today' ? 'Collapse (Esc)' : 'Today (Ctrl+1)'}
           aria-label={activeView === 'today' ? 'Collapse Beam' : 'Return to Today'}
-          className="flex h-9 items-center gap-2 rounded-lg px-2 font-[family-name:var(--font-display)] text-[14px] font-extrabold tracking-tight text-ink transition-colors hover:bg-hover"
+          className="flex h-9 items-center gap-2 rounded-lg px-2 font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-tight text-ink transition-colors hover:bg-hover"
         >
           <StarLogo size={18} />
           <span>beam</span>
         </button>
 
-        <div className="h-px w-full bg-hairline" />
+        <div className="h-2" />
 
         <nav
           role="tablist"
@@ -136,12 +136,12 @@ export function BeamRail({
                   isFilesTarget && filesDragOver
                     ? 'border-gold bg-gold/15 text-ink'
                     : isActive
-                      ? `border-transparent font-semibold ${view.active}`
+                      ? 'border-hairline bg-surface font-semibold text-ink shadow-sm'
                       : 'border-transparent text-muted hover:bg-hover hover:text-ink'
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 ${isActive ? view.accent : 'text-muted'}`}
+                  className={`h-4 w-4 ${isActive ? 'text-primary' : 'text-muted'}`}
                   strokeWidth={1.75}
                 />
                 <span>{view.label}</span>
@@ -162,7 +162,7 @@ export function BeamRail({
             onClick={() => onNavigate('settings')}
             className={`mt-auto flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors motion-reduce:transition-none ${
               activeView === 'settings'
-                ? 'border-transparent bg-hover font-semibold text-ink'
+                ? 'border-hairline bg-surface font-semibold text-ink shadow-sm'
                 : 'border-transparent text-muted hover:bg-hover hover:text-ink'
             }`}
           >
