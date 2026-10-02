@@ -237,10 +237,10 @@ export function TodayView({
   }, [miniTiles, onRegisterKeyboard]);
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1fr)_minmax(150px,0.8fr)] gap-2">
+    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.15fr)_minmax(150px,0.85fr)] gap-3">
       <div className="beam-scroll flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto">
       <SurfaceTray
-        className="beam-scroll flex min-h-0 min-w-0 flex-col justify-between gap-3 overflow-y-auto bg-feature-calendar-bg p-3"
+        className="beam-scroll flex min-h-0 min-w-0 flex-col justify-between gap-3 overflow-y-auto border border-hairline bg-surface p-4"
       >
         {heroKind === 'alert' && activeAlert && (
           <TodayAlertBanner

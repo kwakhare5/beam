@@ -97,10 +97,10 @@ export function MusicView({
     <div className="flex h-full min-h-0 flex-col gap-2">
       {media.hasActiveMedia && current ? (
         <SurfaceList className="shrink-0 overflow-hidden">
-          <div className="border-b border-feature-music/20 bg-feature-music-bg px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
+          <div className="border-b border-hairline bg-surface px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
           <RowItem
             leading={
-              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-hover text-feature-music">
+              <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-hover text-feature-music">
                 {current.artworkDataUrl ? (
                   <img src={current.artworkDataUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
@@ -108,12 +108,12 @@ export function MusicView({
                 )}
               </div>
             }
-            primary={<span className="truncate font-bold tracking-tight">{current.title}</span>}
+            primary={<span className="truncate text-[15px] font-semibold tracking-tight">{current.title}</span>}
             secondary={`${current.artist} · ${current.sourceApp}`}
 
           />
 
-          <div className="flex items-center justify-center gap-1 border-t border-feature-music/20 bg-feature-music-bg px-3 py-1.5" aria-label="Playback controls">
+          <div className="flex items-center justify-center gap-1 border-t border-hairline bg-surface px-3 py-1.5" aria-label="Playback controls">
           {nextSession && onSwitchSession && (
             <Button
               variant="ghost"
