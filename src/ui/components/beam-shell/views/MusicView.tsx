@@ -96,11 +96,11 @@ export function MusicView({
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
       {media.hasActiveMedia && current ? (
-        <SurfaceList className="shrink-0 overflow-hidden">
-          <div className="border-b border-hairline bg-surface px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
+        <SurfaceList className="shrink-0 overflow-hidden rounded-[18px] border border-hairline bg-surface">
+          <div className="bg-surface px-4 pt-3 text-[11px] font-semibold text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
           <RowItem
             leading={
-              <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-hover text-feature-music">
+              <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-hairline bg-hover text-feature-music">
                 {current.artworkDataUrl ? (
                   <img src={current.artworkDataUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
@@ -113,7 +113,7 @@ export function MusicView({
 
           />
 
-          <div className="flex items-center justify-center gap-1 border-t border-hairline bg-surface px-3 py-1.5" aria-label="Playback controls">
+          <div className="flex items-center justify-center gap-1 bg-surface px-3 py-2" aria-label="Playback controls">
           {nextSession && onSwitchSession && (
             <Button
               variant="ghost"
@@ -165,7 +165,7 @@ export function MusicView({
           </Button>
           </div>
 
-          <div className="flex items-center gap-2 border-t border-hairline bg-paper px-3 py-2">
+          <div className="flex items-center gap-2 bg-surface px-4 pb-3 pt-1">
             <span className="w-8 text-[11px] font-medium tabular-nums text-muted">
               {formatTrackDuration(media.seekSec)}
             </span>
@@ -240,7 +240,7 @@ export function MusicView({
       ) : null}
 
       {(media.spotifyConnected || totalRows > 0) && (
-        <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
+        <div className="flex shrink-0 items-center justify-between gap-2 px-1 pt-2">
           {media.spotifyConnected ? (
             <SegmentedTabs
               items={FILTER_TABS}
@@ -292,7 +292,7 @@ export function MusicView({
         />
       ) : (
         <div className="beam-scroll min-h-0 flex-1 overflow-y-auto">
-          <SurfaceList>
+          <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
             {matchingTracks.map((track, idx) => {
               const active = media.hasActiveMedia && current?.id === track.id;
               return (
@@ -306,7 +306,7 @@ export function MusicView({
                   actions={
                     active ? (
                       media.isPlaying ? (
-                        <span className="rounded-md bg-emerald/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald">
+                        <span className="rounded-full bg-hover px-2 py-0.5 text-[11px] font-semibold text-ink">
                           Playing
                         </span>
                       ) : (
