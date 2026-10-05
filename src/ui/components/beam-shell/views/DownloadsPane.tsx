@@ -37,17 +37,17 @@ export function DownloadsPane({
   };
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-feature-files/20 bg-feature-files-bg shadow-sm">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-feature-files-bg px-3 py-2.5">
-        <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-bold tracking-tight text-ink">
-          <Download className="h-3.5 w-3.5 shrink-0 text-feature-files" strokeWidth={1.75} />
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[18px] border border-hairline bg-white">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-white px-3 py-3">
+        <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-semibold tracking-tight text-ink">
+          <Download className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.75} />
           <span className="truncate">Downloads</span>
-          <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold tabular-nums text-feature-files">{downloads.length}</span>
+          <span className="rounded-full bg-paper px-2 py-0.5 text-[10px] font-semibold tabular-nums text-ink">{downloads.length}</span>
         </span>
       </div>
 
 
-      <p className="shrink-0 border-b border-feature-files/20 bg-paper/60 px-3 py-2 text-[11px] leading-relaxed text-ink">Grouped by source. Use + to add to Shelf</p>
+      <p className="shrink-0 border-b border-hairline bg-white px-3 py-2 text-[11px] leading-relaxed text-muted">Grouped by source. Use + to add to Shelf</p>
 
       <div className="beam-scroll min-h-0 flex-1 divide-y divide-hairline overflow-y-auto">
         {groups.length === 0 ? (
@@ -66,7 +66,7 @@ export function DownloadsPane({
                   type="button"
                   onClick={() => toggleDomain(group.domain)}
                   aria-expanded={isOpen}
-                  className={`flex w-full items-center justify-between bg-paper/60 px-3 py-2 text-left transition-colors hover:bg-[rgba(29,29,31,0.06)] focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt motion-reduce:transition-none ${
+                  className={`flex w-full items-center justify-between bg-paper/40 px-3 py-2 text-left transition-colors hover:bg-[rgba(29,29,31,0.06)] focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt motion-reduce:transition-none ${
                     isOpen ? 'border-b border-hairline' : ''
                   }`}
                 >
