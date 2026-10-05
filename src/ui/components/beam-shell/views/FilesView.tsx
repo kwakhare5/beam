@@ -62,7 +62,7 @@ export function FilesView({
   }, [shelfItems, onRegisterKeyboard, onCopyPath, onOpenPath]);
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3">
+    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-2.5">
       <ShelfPane
         shelfItems={shelfItems}
         downloads={downloads}

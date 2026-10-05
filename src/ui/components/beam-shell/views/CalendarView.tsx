@@ -189,7 +189,7 @@ export function CalendarView({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5">
+    <div className="flex h-full min-h-0 flex-col gap-3">
       {error && <p role="status" className="shrink-0 rounded-xl border border-orange/20 bg-orange/10 px-3 py-2 text-xs text-ink">{error} · Events may be out of date.</p>}
       <div className="flex shrink-0 items-center justify-between gap-2">
         <SegmentedTabs
@@ -256,7 +256,7 @@ export function CalendarView({
 
       <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div
-        className="grid shrink-0 grid-cols-7 gap-1 rounded-2xl border border-hairline bg-surface p-2"
+        className="grid shrink-0 grid-cols-7 gap-1 rounded-[18px] border border-hairline bg-white p-2"
         role="listbox"
         aria-label="Select day"
       >
@@ -275,20 +275,20 @@ export function CalendarView({
               onClick={() => setSelectedDateIso(day.dateIso)}
               className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                 isSelected
-                  ? 'border border-hairline bg-hover text-ink font-semibold'
+                  ? 'border border-transparent bg-ink text-white font-semibold'
                   : 'border border-transparent text-muted hover:bg-paper/70 hover:text-ink'
               }`}
             >
               <span
                 className={`text-[10px] leading-none ${
-                  isSelected || isToday ? 'font-semibold text-feature-calendar' : 'font-medium text-muted'
+                  isSelected ? 'font-semibold text-white' : isToday ? 'font-semibold text-ink' : 'font-medium text-muted'
                 }`}
               >
                 {day.weekdayLetter}
               </span>
               <span
                 className={`text-[14px] leading-none tabular-nums ${
-                  isSelected || isToday ? 'font-bold text-feature-calendar' : 'font-medium text-ink'
+                  isSelected ? 'font-bold text-white' : isToday ? 'font-bold text-ink' : 'font-medium text-ink'
                 }`}
               >
                 {day.dayNumber}
@@ -299,7 +299,7 @@ export function CalendarView({
                     <span
                       key={dotIdx}
                       aria-hidden="true"
-                      className="h-1 w-1 rounded-full bg-cobalt"
+                      className={`h-1 w-1 rounded-full ${isSelected ? 'bg-white' : 'bg-ink'}`}
                     />
                   ))
                 ) : (
@@ -313,7 +313,7 @@ export function CalendarView({
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
       <div className="flex shrink-0 items-baseline justify-between border-b border-ink/10 px-0.5 pb-2 pt-1">
-        <span className="font-display text-[15px] font-bold tracking-tight text-ink">{formatAgendaDateHeading(selectedDateIso, todayIso)}</span>
+        <span className="text-[15px] font-semibold tracking-tight text-ink">{formatAgendaDateHeading(selectedDateIso, todayIso)}</span>
         <span className="text-[11px] font-medium tabular-nums text-muted">
           {dayEvents.length} {dayEvents.length === 1 ? 'event' : 'events'}
         </span>
