@@ -221,10 +221,10 @@ export function SettingsView({
   };
 
   return (
-    <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-0.5 pb-3">
-      <nav aria-label="Settings sections" className="flex shrink-0 flex-wrap gap-1 rounded-2xl border border-hairline bg-surface p-2">
+    <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-0.5 pb-3">
+      <nav aria-label="Settings sections" className="flex shrink-0 flex-wrap gap-1 rounded-[18px] border border-hairline bg-surface p-2">
         {[['general', 'General'], ['accounts', 'Accounts'], ['travel', 'Travel'], ['clipboard', 'Clipboard & downloads'], ...(supportsUpdates && updateState ? [['updates', 'Updates']] : [])].map(([id, label]) => (
-          <button key={id} type="button" onClick={(event) => event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' })} className="rounded-md bg-hover px-2 py-1 text-[11px] font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-cobalt">{label}</button>
+          <button key={id} type="button" onClick={(event) => event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' })} className="rounded-full bg-paper px-3 py-1.5 text-[11px] font-medium text-ink hover:bg-hover focus-visible:outline-2 focus-visible:outline-cobalt">{label}</button>
         ))}
       </nav>
       <section data-settings-section="general" className="space-y-2">
@@ -333,7 +333,7 @@ export function SettingsView({
 
       <section data-settings-section="accounts" className="space-y-1">
         <div className="flex items-center justify-between px-0.5">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted">
+          <h3 className="text-[12px] font-semibold text-ink">
             Accounts
           </h3>
           {supportsOAuthClientConfig && hasCustomOAuthCredentials && (
@@ -539,7 +539,7 @@ export function SettingsView({
         <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">
           Clipboard & downloads
         </h3>
-        <p className="rounded-md bg-hover px-2 py-1.5 text-[11px] leading-snug text-ink">Beam automatically captures clipboard history and watches your Downloads folder.</p>
+        <p className="rounded-xl border border-hairline bg-surface px-3 py-2 text-[11px] leading-snug text-muted">Beam automatically captures clipboard history and watches your Downloads folder.</p>
         <SurfaceList>
             <div className="space-y-1.5 bg-surface px-2.5 py-2">
               <div className="flex items-center justify-between gap-2">
@@ -569,7 +569,7 @@ export function SettingsView({
                 {settings.blockedClipboardApps.map((appName) => (
                   <span
                     key={appName}
-                    className="inline-flex items-center gap-1 rounded border border-hairline bg-paper px-1.5 py-0.5 text-[10.5px] font-medium text-ink"
+                    className="inline-flex items-center gap-1 rounded-full border border-hairline bg-paper px-1.5 py-0.5 text-[10.5px] font-medium text-ink"
                   >
                     <span>{appName}</span>
                     <button
