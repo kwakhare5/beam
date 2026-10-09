@@ -237,10 +237,10 @@ export function TodayView({
   }, [miniTiles, onRegisterKeyboard]);
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.15fr)_minmax(150px,0.85fr)] gap-3">
+    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.05fr)_minmax(150px,0.95fr)] gap-2">
       <div className="beam-scroll flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto">
       <SurfaceTray
-        className="beam-scroll flex min-h-0 min-w-0 flex-col justify-between gap-3 overflow-y-auto border border-hairline bg-surface p-4"
+        className="beam-scroll flex min-h-0 min-w-0 flex-col justify-between gap-4 overflow-y-auto rounded-[18px] border border-hairline bg-surface p-5"
       >
         {heroKind === 'alert' && activeAlert && (
           <TodayAlertBanner
@@ -264,8 +264,8 @@ export function TodayView({
 
         {heroKind === 'fallback' && (
           <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">Up next · Calendar</div>
-            <h2 className="w-full truncate text-[20px] font-semibold leading-tight tracking-tight text-ink" title={nextEvent?.title}>{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'No upcoming events' : 'Your day, at a glance')}</h2>
+            <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Up next · Calendar</div>
+            <h2 className="w-full truncate text-[24px] font-semibold leading-tight tracking-tight text-ink" title={nextEvent?.title}>{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'No upcoming events' : 'Your day, at a glance')}</h2>
             <p className="text-[12px] leading-relaxed text-muted">{nextEvent ? formatShortTime(nextEvent.startIso) : calendarError ? 'Calendar could not be refreshed.' : calendarConnected ? 'Your calendar is clear.' : 'Connect Calendar to see what’s next.'}</p>
             <Button variant="primary" tone="ink" size="xs" onClick={() => onNavigate('calendar')}>Open Calendar</Button>
           </div>

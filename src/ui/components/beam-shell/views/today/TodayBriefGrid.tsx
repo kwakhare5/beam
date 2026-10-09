@@ -17,10 +17,10 @@ export interface MiniTileItem {
 }
 
 const TILE_ACCENTS: Record<MiniTileItem['id'], string> = {
-  meeting: 'bg-feature-calendar-bg text-feature-calendar',
-  music: 'bg-feature-music-bg text-feature-music',
-  shelf: 'bg-feature-files-bg text-feature-files',
-  clipboard: 'bg-feature-clipboard-bg text-feature-clipboard',
+  meeting: 'bg-paper text-ink',
+  music: 'bg-paper text-ink',
+  shelf: 'bg-paper text-ink',
+  clipboard: 'bg-paper text-ink',
 };
 
 export function TodayMusicHero({
@@ -123,9 +123,9 @@ export function TodayBriefGrid({
             type="button"
             title={tile.title}
             onClick={(event) => { if (!event.shiftKey) tile.onExecute(); }}
-            className={`flex min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/50 ${
+            className={`flex min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/50 ${
               isSelected
-                ? 'border-cobalt/40 bg-hover shadow-[inset_2px_0_0_var(--color-cobalt)]'
+                ? 'border-ink/30 bg-hover'
                 : 'border-hairline bg-surface hover:border-bevel'
             }`}
           >
