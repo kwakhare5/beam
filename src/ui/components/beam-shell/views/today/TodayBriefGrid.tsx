@@ -112,6 +112,12 @@ export function TodayBriefGrid({
   tiles: MiniTileItem[];
   selectedRowIndex: number;
 }) {
+  const selectedRef = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => {
+    if (selectedRowIndex >= 0) selectedRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [selectedRowIndex]);
+
   return (
     <div className="grid shrink-0 grid-cols-1 gap-1.5" aria-label="Quick actions">
       <div className="px-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted">Quick actions</div>
@@ -119,6 +125,7 @@ export function TodayBriefGrid({
         const isSelected = idx === selectedRowIndex;
         return (
           <button
+            ref={isSelected ? selectedRef : undefined}
             key={tile.id}
             type="button"
             title={tile.title}

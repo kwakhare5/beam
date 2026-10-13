@@ -23,7 +23,7 @@ const RELEASES = [
 
 export default function ChangelogPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#e5ddff] text-ink">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-5 py-16 sm:px-10 sm:py-24 lg:px-16">
         <div className="max-w-5xl">
