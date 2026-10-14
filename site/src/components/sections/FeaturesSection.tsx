@@ -70,23 +70,9 @@ export function FeaturesSection() {
     FEATURE_WALKTHROUGHS.find((item) => item.id === activeFeatureView) ?? FEATURE_WALKTHROUGHS[0];
 
   return (
-    <section id="features" className="border-y border-hairline bg-[#FBFBFC]">
-      <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-        <div className="grid gap-4 border-b border-hairline pb-8 sm:grid-cols-[1fr_18rem] sm:items-end sm:gap-10">
-          <div>
-          <div className="inline-flex items-center rounded-md border border-hairline bg-surface px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-cobalt">
-            Meet Beam
-          </div>
-          <h2 className="mt-5 text-[32px] font-semibold tracking-[-0.028em] text-ink sm:text-[48px]">
-            Five everyday tools. <span className="text-[#46474D]">In one bar.</span>
-          </h2>
-          </div>
-          <p className="text-[15px] leading-relaxed text-muted">
-            Try each view with sample data. Actions are simulated and may differ from the release.
-          </p>
-        </div>
-
-        <div className="mt-10 flex flex-col items-center">
+    <section id="features" className="bg-[#FBFBFC]">
+      <div className="mx-auto w-full max-w-6xl px-5 pb-24 pt-8 sm:px-8 sm:pb-32 sm:pt-12">
+        <div className="flex flex-col items-center">
           <div
             role="tablist"
             aria-label="Beam features"
@@ -131,7 +117,7 @@ export function FeaturesSection() {
           role="tabpanel"
           tabIndex={0}
           aria-labelledby={`site-tab-${activeFeatureView}`}
-          className="mt-10 w-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+          className="mt-10 w-full rounded-[18px] border border-[#EBEDEF] bg-white p-5 sm:p-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
         >
           <div className="rounded-2xl border border-[#EBEDEF] bg-white p-6 shadow-sm lg:hidden">
             <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Sample feature preview</p>
