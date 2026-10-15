@@ -52,8 +52,8 @@ export function BeamRail({
     const views: BeamView[] = [...RAIL_PRIMARY_VIEWS.map((view) => view.id), 'settings'];
     const current = views.indexOf(activeView);
     let next: number;
-    if (event.key === 'ArrowDown') next = (current + 1) % views.length;
-    else if (event.key === 'ArrowUp') next = (current - 1 + views.length) % views.length;
+    if (event.key === 'ArrowRight') next = (current + 1) % views.length;
+    else if (event.key === 'ArrowLeft') next = (current - 1 + views.length) % views.length;
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = views.length - 1;
     else return;
@@ -66,9 +66,9 @@ export function BeamRail({
   return (
     <aside
       aria-label="Beam navigation"
-      className="flex w-32 shrink-0 flex-col border-r border-hairline bg-paper px-2.5 py-3"
+      className="flex shrink-0 items-center border-b border-hairline bg-paper px-3 py-1.5"
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <button
           type="button"
           onClick={() => {
@@ -80,20 +80,20 @@ export function BeamRail({
           }}
           title={activeView === 'today' ? 'Collapse (Esc)' : 'Today (Ctrl+1)'}
           aria-label={activeView === 'today' ? 'Collapse Beam' : 'Return to Today'}
-          className="flex h-9 items-center gap-2 rounded-lg px-2 font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-tight text-ink transition-colors hover:bg-hover"
+          className="flex h-9 items-center rounded-lg px-1 font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-tight text-ink transition-colors hover:bg-hover"
         >
           <StarLogo size={18} />
-          <span>beam</span>
+          <span className="sr-only">beam</span>
         </button>
 
-        <div className="h-2" />
+
 
         <nav
           role="tablist"
-          aria-orientation="vertical"
+          aria-orientation="horizontal"
           aria-label="Beam views"
           onKeyDown={handleKeyDown}
-          className="flex flex-1 flex-col gap-1"
+          className="flex min-w-0 flex-1 items-center gap-0.5"
         >
           {RAIL_PRIMARY_VIEWS.map((view) => {
             const Icon = view.icon;
@@ -132,11 +132,11 @@ export function BeamRail({
                       }
                     : undefined
                 }
-                className={`relative flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors motion-reduce:transition-none ${
+                className={`relative flex h-8 items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium transition-colors motion-reduce:transition-none ${
                   isFilesTarget && filesDragOver
                     ? 'border-gold bg-gold/15 text-ink'
                     : isActive
-                      ? 'border-hairline bg-surface font-semibold text-ink shadow-sm'
+                      ? 'border-hairline bg-surface font-semibold text-ink'
                       : 'border-transparent text-muted hover:bg-hover hover:text-ink'
                 }`}
               >
@@ -160,9 +160,9 @@ export function BeamRail({
             tabIndex={activeView === 'settings' ? 0 : -1}
             title="Settings (Ctrl+,)"
             onClick={() => onNavigate('settings')}
-            className={`mt-auto flex h-8 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors motion-reduce:transition-none ${
+            className={`ml-auto flex h-8 items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium transition-colors motion-reduce:transition-none ${
               activeView === 'settings'
-                ? 'border-hairline bg-surface font-semibold text-ink shadow-sm'
+                ? 'border-hairline bg-surface font-semibold text-ink'
                 : 'border-transparent text-muted hover:bg-hover hover:text-ink'
             }`}
           >
@@ -172,7 +172,7 @@ export function BeamRail({
               }`}
               strokeWidth={1.75}
             />
-            <span>Settings</span>
+            <span className="sr-only">Settings</span>
           </button>
         </nav>
       </div>
