@@ -19,7 +19,7 @@ export function TodayCompactTimerCard({ timer, onStartTimer, onToggleTimer, onRe
   const active = timer.running || timer.remainingSec < timer.totalSec;
 
   return (
-    <section aria-label="Timer" className="flex min-h-0 flex-col gap-1 rounded-xl border border-hairline bg-feature-music-bg p-2">
+    <section aria-label="Timer" className="flex shrink-0 flex-col gap-1 rounded-xl border border-hairline bg-feature-music-bg p-2">
       <div className="text-[10px] font-bold uppercase tracking-wider text-muted">Timer</div>
       <div className="timer-digits text-[24px] font-bold leading-none tracking-tight tabular-nums text-ink">{formatClock(timer.remainingSec)}</div>
       {active ? (
