@@ -294,7 +294,7 @@ export function BeamShell({
         ref={panelRef}
         onMouseMove={ctrl.clearKeyboardNav}
         style={{ width: panelWidth }}
-        className={`panel panel-paper-shell beam-panel-enter mx-auto flex h-[346px] min-h-[310px] max-h-[366px] min-w-[480px] max-w-[660px] shrink-0 overflow-hidden rounded-[18px] text-ink ${
+        className={`panel panel-paper-shell beam-panel-enter mx-auto flex h-[346px] min-h-[310px] max-h-[366px] min-w-[480px] max-w-[660px] shrink-0 flex-col overflow-hidden rounded-[18px] text-ink ${
           frameless ? '' : 'transition-[width] duration-150'
         }`}
       >
@@ -306,7 +306,7 @@ export function BeamShell({
           panelId={panelId}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2 overflow-hidden px-4 pb-3 pt-2">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden px-5 pb-3 pt-2">
           <BeamHeader
             activeView={ctrl.activeView}
             commandOpen={ctrl.commandOpen}

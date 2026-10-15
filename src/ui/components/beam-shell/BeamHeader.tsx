@@ -58,7 +58,7 @@ export function BeamHeader({
   const title = VIEW_HEADER_TITLES[activeView];
 
   return (
-    <header className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-hairline pb-2">
+    <header className="flex h-[48px] shrink-0 items-center justify-between gap-2 border-b border-hairline pb-2">
       {commandOpen ? (
         <>
           <SearchInput
@@ -86,7 +86,7 @@ export function BeamHeader({
       ) : (
         <>
           <div className="min-w-0 pl-0.5">
-            <h2 className="truncate font-[family-name:var(--font-display)] text-[18px] font-semibold leading-tight tracking-tight text-ink">
+            <h2 className="truncate font-[family-name:var(--font-display)] text-[20px] font-semibold leading-tight tracking-tight text-ink">
               {title}
             </h2>
             <p className="truncate mt-0.5 text-[10px] font-medium leading-tight text-muted">{VIEW_HEADER_SUBTITLES[activeView]}</p>
