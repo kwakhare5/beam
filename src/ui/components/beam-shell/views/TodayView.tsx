@@ -237,10 +237,10 @@ export function TodayView({
   }, [miniTiles, onRegisterKeyboard]);
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.05fr)_minmax(150px,0.95fr)] gap-2">
-      <div className="beam-scroll flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto">
+    <div className="beam-scroll grid h-full min-h-0 grid-cols-[minmax(0,1.05fr)_minmax(150px,0.95fr)] items-start gap-3 overflow-y-auto">
+      <div className="flex min-w-0 flex-col gap-2">
       <SurfaceTray
-        className="beam-scroll flex min-h-0 min-w-0 flex-col justify-between gap-4 overflow-y-auto rounded-[18px] border border-hairline bg-surface p-5"
+        className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-hairline bg-surface p-4"
       >
         {heroKind === 'alert' && activeAlert && (
           <TodayAlertBanner
@@ -278,7 +278,7 @@ export function TodayView({
         </Button>
       )}
       </div>
-      <div className="beam-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">
+      <div className="flex min-w-0 flex-col gap-3">
         <TodayCompactTimerCard timer={timer} onStartTimer={onStartTimer} onToggleTimer={onToggleTimer} onResetTimer={onResetTimer} />
         <TodayBriefGrid tiles={miniTiles} selectedRowIndex={selectedRowIndex} />
       </div>
