@@ -127,7 +127,7 @@ export function ShelfPane({
         }
         addFilesFromList(e.dataTransfer.files);
       }}
-      className={`flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[18px] border bg-white transition-colors motion-reduce:transition-none ${
+      className={`flex h-full min-h-0 min-w-0 flex-col overflow-hidden border-r bg-white transition-colors motion-reduce:transition-none ${
         dragOver ? 'border-dashed border-cobalt bg-hover' : 'border-hairline'
       }`}
     >
@@ -229,7 +229,7 @@ export function ShelfPane({
         </div>
       )}
 
-      <p className="shrink-0 border-b border-hairline bg-white px-3 py-2 text-[11px] leading-relaxed text-muted">Saved shortcuts - Originals stay on your device</p>
+      <p className="shrink-0 bg-white px-3 pb-2 pt-3 text-[11px] leading-relaxed text-muted">Saved shortcuts - Originals stay on your device</p>
 
       <div className="beam-scroll flex-1 min-h-0 overflow-y-auto">
         {shelfItems.length === 0 ? (
