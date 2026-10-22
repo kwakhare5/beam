@@ -221,7 +221,7 @@ export function SettingsView({
   };
 
   return (
-    <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-0.5 pb-3">
+    <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-0.5 pb-3">
       <nav aria-label="Settings sections" className="flex shrink-0 flex-wrap gap-1 rounded-[18px] border border-hairline bg-surface p-2">
         {[['general', 'General'], ['accounts', 'Accounts'], ['travel', 'Travel'], ['clipboard', 'Clipboard & downloads'], ...(supportsUpdates && updateState ? [['updates', 'Updates']] : [])].map(([id, label]) => (
           <button key={id} type="button" onClick={(event) => event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' })} className="rounded-full bg-paper px-3 py-1.5 text-[11px] font-medium text-ink hover:bg-hover focus-visible:outline-2 focus-visible:outline-cobalt">{label}</button>
@@ -231,7 +231,7 @@ export function SettingsView({
         <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">
           General
         </h3>
-        <SurfaceList>
+        <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
             <RowItem
               primary="Global shortcut"
               secondary="Open Beam from anywhere"
@@ -347,7 +347,7 @@ export function SettingsView({
           )}
         </div>
 
-        <SurfaceList>
+        <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
             {calendarAccounts.length === 0 ? (
               <RowItem
                 leading={<GoogleCalendarMark size={16} />}
@@ -496,7 +496,7 @@ export function SettingsView({
         <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">
           Travel reminders
         </h3>
-        <SurfaceList>
+        <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
             <RowItem
               primary="Travel start address"
               actions={
@@ -540,7 +540,7 @@ export function SettingsView({
           Clipboard & downloads
         </h3>
         <p className="rounded-xl border border-hairline bg-surface px-3 py-2 text-[11px] leading-snug text-muted">Beam automatically captures clipboard history and watches your Downloads folder.</p>
-        <SurfaceList>
+        <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
             <div className="space-y-1.5 bg-surface px-2.5 py-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[12px] font-medium text-ink">Ignored clipboard apps</span>
@@ -633,7 +633,7 @@ export function SettingsView({
           <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">
             Updates
           </h3>
-          <SurfaceList>
+          <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
               <RowItem
                 primary={`Beam v${updateState.version}`}
                 secondary={
