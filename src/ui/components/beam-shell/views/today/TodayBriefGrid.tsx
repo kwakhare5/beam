@@ -105,6 +105,10 @@ export function TodayMusicHero({
   );
 }
 
+function scrollSelectedTileIntoView(element: HTMLButtonElement | null) {
+  element?.scrollIntoView({ block: 'nearest' });
+}
+
 export function TodayBriefGrid({
   tiles,
   selectedRowIndex,
@@ -112,12 +116,6 @@ export function TodayBriefGrid({
   tiles: MiniTileItem[];
   selectedRowIndex: number;
 }) {
-  const selectedRef = React.useRef<HTMLButtonElement>(null);
-
-  React.useEffect(() => {
-    if (selectedRowIndex >= 0) selectedRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [selectedRowIndex]);
-
   return (
     <div className="grid shrink-0 grid-cols-2 gap-1.5" aria-label="Quick actions">
       <div className="col-span-2 px-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted">Quick actions</div>
@@ -125,7 +123,7 @@ export function TodayBriefGrid({
         const isSelected = idx === selectedRowIndex;
         return (
           <button
-            ref={isSelected ? selectedRef : undefined}
+            ref={isSelected ? scrollSelectedTileIntoView : undefined}
             key={tile.id}
             type="button"
             title={tile.title}
@@ -137,7 +135,7 @@ export function TodayBriefGrid({
             }`}
           >
             <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${TILE_ACCENTS[tile.id]}`}>{tile.icon}</span>
-            <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex w-full min-w-0 flex-1 flex-col">
               <span className="truncate text-[11px] font-semibold text-ink">{tile.label}</span>
               <span className="truncate text-[10.5px] tabular-nums text-muted">{tile.status}</span>
             </div>
