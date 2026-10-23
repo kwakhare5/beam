@@ -7,7 +7,7 @@ export function PrivacySection() {
       <div className="mx-auto max-w-6xl rounded-[18px] border border-[#EBEDEF] bg-white px-6 py-10 sm:px-10 sm:py-14">
         <div className="max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-wider text-[#46474D]">Your privacy</p>
-          <h2 className="mt-3 text-[32px] font-semibold leading-tight tracking-tight text-ink sm:text-[44px]">
+          <h2 className="mt-3 text-[32px] font-semibold leading-[1.06] tracking-tight text-ink sm:text-[49px]">
             Your history stays on your PC.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-ink">

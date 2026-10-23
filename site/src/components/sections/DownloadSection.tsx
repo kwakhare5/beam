@@ -8,7 +8,7 @@ export function DownloadSection() {
       <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
         <StarLogo size={48} />
 
-        <h2 className="mt-7 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[52px]">
+        <h2 className="mt-7 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[49px]">
           Bring Beam to <span className="text-[#46474D]">your desktop.</span>
         </h2>
 

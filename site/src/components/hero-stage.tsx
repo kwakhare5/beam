@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { Bell, Clock, Layers, Music2, Sparkles } from 'lucide-react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
 import { Windows11Mark } from '@ui/components/icons';
@@ -39,18 +38,8 @@ export function HeroStage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <div className="rounded-[28px] border border-[#EBEDEF] bg-[#FFFFFF] p-6 shadow-[0_24px_60px_-40px_rgba(29,29,31,0.28)] sm:p-8 lg:hidden">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-feature-calendar">A look inside · Sample data</p>
-        <div className="mt-5 rounded-2xl border border-hairline bg-white p-5 shadow-sm">
-          <p className="text-xs font-medium text-muted">Up next · Calendar</p>
-          <p className="mt-2 text-lg font-bold tracking-tight text-ink">Project catch-up</p>
-          <p className="mt-1 text-xs text-muted">2:30 PM · Sample meeting</p>
-        </div>
-        <p className="mt-3 text-sm leading-relaxed text-muted">Explore Beam's views in the sample preview.</p>
-        <Link href="/app" className="btn-hairline mt-3 inline-flex h-9 items-center rounded-lg px-3.5 text-sm font-semibold">Explore the demo</Link>
-      </div>
-      <div className="studio-halo hidden overflow-hidden rounded-[28px] border border-[#EBEDEF] bg-[#FFFFFF] px-4 pb-0 pt-8 shadow-[0_28px_70px_-35px_rgba(29,29,31,0.25)] lg:block sm:px-8 sm:pt-10">
-        <div className="mb-7 flex flex-col items-center gap-3">
+      <div className="studio-halo overflow-hidden rounded-[18px] border border-[#EBEDEF] bg-white px-4 pb-0 pt-5 shadow-[0_28px_70px_-35px_rgba(29,29,31,0.25)] sm:px-8">
+        <div className="mb-4 flex flex-col items-center gap-2">
           <div
             role="group"
             aria-label="Preview Beam pill states"
@@ -82,7 +71,7 @@ export function HeroStage() {
           </span>
         </div>
 
-        <div className="beam-scroll w-full overflow-x-auto pb-4 md:overflow-visible">
+        <div className="beam-scroll w-full overflow-x-auto pb-4">
           <div className="mx-auto w-fit">
             <BeamShell
               host={host}

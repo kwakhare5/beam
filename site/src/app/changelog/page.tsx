@@ -28,14 +28,14 @@ export default function ChangelogPage() {
       <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-5 py-16 sm:px-10 sm:py-24 lg:px-16">
         <div className="max-w-5xl">
           <div className="mb-8 inline-flex items-center rounded-full border border-hairline bg-feature-music-bg px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Beam / Changelog</div>
-          <h1 className="max-w-4xl text-[42px] font-bold leading-[1.04] tracking-[-0.04em] sm:text-[64px] lg:text-[72px]">Changelog</h1>
-          <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-ink sm:text-[20px]">
+          <h1 className="max-w-4xl text-[42px] font-semibold leading-[1.03] tracking-[-0.04em] sm:text-[64px] lg:text-[72px]">Changelog</h1>
+          <p className="mt-6 max-w-2xl text-base leading-6 text-[#46474D]">
             What's new in Beam for Windows 11.
           </p>
 
           <div className="mt-16 max-w-4xl space-y-4">
             {RELEASES.map((release) => (
-              <div key={release.version} className="rounded-3xl border border-hairline bg-[#ffffff] p-7 sm:p-10">
+              <div key={release.version} className="rounded-[18px] border border-hairline bg-[#ffffff] p-7 sm:p-10">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="rounded-md border border-bevel bg-surface px-2 py-0.5 text-[12px] font-semibold text-ink shadow-[inset_0_1px_0_#ffffff,0_1px_1px_rgba(29,29,31,0.04)]">
                     {release.version}

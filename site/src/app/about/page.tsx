@@ -19,8 +19,8 @@ export default function AboutPage() {
         <div className="max-w-5xl">
           <div className="mb-8 inline-flex items-center rounded-full border border-hairline bg-feature-today-bg px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Beam / About</div>
           <StarLogo size={48} />
-          <h1 className="mt-5 max-w-4xl text-[42px] font-bold leading-[1.04] tracking-[-0.04em] sm:text-[64px] lg:text-[72px]">About Beam</h1>
-          <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-ink sm:text-[20px]">
+          <h1 className="mt-5 max-w-4xl text-[42px] font-semibold leading-[1.03] tracking-[-0.04em] sm:text-[64px] lg:text-[72px]">About Beam</h1>
+          <p className="mt-6 max-w-2xl text-base leading-6 text-[#46474D]">
             Your calendar, music, files, and clipboard in one Windows 11 bar. Explore the code on GitHub.
           </p>
 
@@ -31,7 +31,7 @@ export default function AboutPage() {
           </div>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {TRUST_POINTS.map((point) => (
-              <div key={point.title} className={`rounded-3xl border border-hairline bg-white p-7 sm:p-9`}>
+              <div key={point.title} className={`rounded-[18px] border border-hairline bg-white p-7 sm:p-9`}>
                 <h3 className="text-[20px] font-bold tracking-[-0.02em] text-ink">{point.title}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-ink">{point.body}</p>
               </div>
