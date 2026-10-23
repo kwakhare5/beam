@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, Music2, Pause, Play, SkipBack, SkipForward, Square } from 'lucide-react';
 import { formatTrackDuration, type MediaStateSnapshot } from '@core/index.ts';
 import { SourceAppMark, SpotifyMark } from '@ui/components/icons';
@@ -49,6 +49,8 @@ export function MusicView({
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
   const [filter, setFilter] = useState<MusicFilter>('all');
+  const rowsRef = useRef<HTMLDivElement>(null);
+  const previousSelection = useRef(selectedRowIndex);
   const current = media.currentTrack;
   const isPlaylistFilter = media.spotifyConnected && filter === 'playlists';
 
@@ -63,6 +65,13 @@ export function MusicView({
   }, [media.spotifyConnected, media.playlists]);
 
   const totalRows = matchingTracks.length + matchingPlaylists.length;
+
+  useEffect(() => {
+    if (previousSelection.current !== selectedRowIndex) {
+      rowsRef.current?.querySelectorAll<HTMLElement>('[role="button"]')[selectedRowIndex]?.scrollIntoView({ block: 'nearest' });
+      previousSelection.current = selectedRowIndex;
+    }
+  }, [selectedRowIndex]);
 
   useEffect(() => {
     onRegisterKeyboard({
@@ -291,7 +300,7 @@ export function MusicView({
           }
         />
       ) : (
-        <div className="shrink-0 pb-3">
+        <div ref={rowsRef} className="shrink-0 pb-3">
           <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
             {matchingTracks.map((track, idx) => {
               const active = media.hasActiveMedia && current?.id === track.id;
