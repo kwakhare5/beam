@@ -94,13 +94,13 @@ export function MusicView({
       : null;
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2">
+    <div className="beam-scroll flex h-full min-h-0 flex-col gap-3 overflow-y-auto">
       {media.hasActiveMedia && current ? (
         <SurfaceList className="shrink-0 overflow-hidden rounded-[18px] border border-hairline bg-surface">
           <div className="bg-surface px-4 pt-3 text-[11px] font-semibold text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
           <RowItem
             leading={
-              <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-hairline bg-hover text-feature-music">
+              <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-hover text-feature-music">
                 {current.artworkDataUrl ? (
                   <img src={current.artworkDataUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
@@ -291,7 +291,7 @@ export function MusicView({
           }
         />
       ) : (
-        <div className="beam-scroll min-h-0 flex-1 overflow-y-auto">
+        <div className="shrink-0 pb-3">
           <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
             {matchingTracks.map((track, idx) => {
               const active = media.hasActiveMedia && current?.id === track.id;

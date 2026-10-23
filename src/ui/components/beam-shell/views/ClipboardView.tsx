@@ -116,7 +116,7 @@ export function ClipboardView({
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       {pendingCleanupCount > 0 && <div role="status" className="rounded-xl bg-hover p-2 text-xs text-muted">{pendingCleanupCount} {pendingCleanupCount === 1 ? 'image needs' : 'images need'} cleanup. Try clearing clipboard again in Settings.</div>}
-      <div className="shrink-0 border-b border-hairline pb-3">
+      <div className="shrink-0 rounded-[18px] border border-hairline bg-surface p-3">
         <div className="mb-3 flex items-end justify-between px-1 text-[11px] text-muted">
           <span className="text-[15px] font-semibold tracking-tight text-ink">History <span className="ml-1 tabular-nums">{visibleItems.length}</span></span>
           <span>Enter to paste</span>
@@ -155,14 +155,14 @@ export function ClipboardView({
         />
       ) : (
         <div className="beam-scroll min-h-0 flex-1 overflow-y-auto">
-          <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
+          <SurfaceList className="space-y-2">
             {visibleItems.map((item, idx) => {
               const urlHost = extractUrlHostname(item.content);
               return (
                 <RowItem
                   key={item.id}
                   selected={idx === selectedRowIndex}
-                  className="py-3 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
+                  className="rounded-[18px] border border-hairline bg-surface py-3 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
                   title="Click to paste"
                   onClick={(event) => { if (!event.shiftKey) onPasteClip(item); }}
                   leading={<ClipLeadingMark item={item} />}
