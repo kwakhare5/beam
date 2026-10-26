@@ -273,7 +273,7 @@ export function CalendarView({
               aria-selected={isSelected}
               aria-label={day.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
               onClick={() => setSelectedDateIso(day.dateIso)}
-              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-3 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                 isSelected
                   ? 'border border-transparent bg-ink text-white font-semibold'
                   : 'border border-transparent text-muted hover:bg-paper/70 hover:text-ink'
@@ -336,7 +336,7 @@ export function CalendarView({
           }
         />
       ) : (
-        <div className="beam-scroll min-h-0 flex-1 overflow-y-auto">
+        <div className="shrink-0">
           <SurfaceList>
             {dayEvents.map((evt, idx) => {
               const join = extractJoinLink(evt);
