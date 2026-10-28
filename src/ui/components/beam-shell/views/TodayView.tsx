@@ -17,10 +17,10 @@ import { GoogleCalendarMark, ProviderMark, SourceAppMark } from '@ui/components/
 import { Button, SurfaceTray } from '@ui/components/ui';
 import type { ActiveTimerState, BeamView, ViewKeyboardAdapter } from '../types';
 import { TodayAlertBanner } from './today/TodayAlertBanner';
-import { TodayBriefGrid, TodayMusicHero, type MiniTileItem } from './today/TodayBriefGrid';
+import { TodayBriefGrid, type MiniTileItem } from './today/TodayBriefGrid';
 import { TodayCompactTimerCard } from './today/TodayTimerCard';
 
-type HeroKind = 'alert' | 'music' | 'fallback';
+type HeroKind = 'alert' | 'fallback';
 
 export interface TodayViewProps {
   events: CalendarEvent[];
@@ -69,8 +69,6 @@ export function TodayView({
   onResetTimer,
   media,
   onTogglePlay,
-  onPrevTrack,
-  onNextTrack,
   shelfItems,
   clipboardItems,
   onCopyAllShelf,
@@ -93,9 +91,6 @@ export function TodayView({
   const nextJoin = nextEvent ? extractJoinLink(nextEvent) : null;
 
   const currentTrack = media.currentTrack;
-  const meetingImminent = Boolean(nextEvent && !nextEvent.allDay
-    && new Date(nextEvent.startIso).getTime() - 15 * 60_000 <= nowMs
-    && nowMs < new Date(nextEvent.endIso).getTime());
   const shelfPayload = useMemo(() => formatCopyAllPayload(shelfItems), [shelfItems]);
   const firstValidShelf = shelfItems.find((s) => !s.missing) ?? null;
   const latestClip = clipboardItems.reduce<ClipboardItem | null>(
@@ -103,11 +98,7 @@ export function TodayView({
     null,
   );
 
-  const heroKind: HeroKind = activeAlert
-    ? 'alert'
-    : !meetingImminent && media.hasActiveMedia && media.isPlaying && currentTrack
-        ? 'music'
-        : 'fallback';
+  const heroKind: HeroKind = activeAlert ? 'alert' : 'fallback';
 
   const miniTiles = useMemo<MiniTileItem[]>(() => {
     const meetingTile: MiniTileItem = {
@@ -251,23 +242,12 @@ export function TodayView({
           />
         )}
 
-        {heroKind === 'music' && currentTrack && (
-          <TodayMusicHero
-            track={currentTrack}
-            seekSec={media.seekSec}
-            onTogglePlay={onTogglePlay}
-            onPrevTrack={onPrevTrack}
-            onNextTrack={onNextTrack}
-            onNavigate={onNavigate}
-          />
-        )}
-
         {heroKind === 'fallback' && (
           <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1">
             <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Up next · Calendar</div>
             <h2 className="w-full truncate text-[24px] font-semibold leading-tight tracking-tight text-ink" title={nextEvent?.title}>{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'No upcoming events' : 'Your day, at a glance')}</h2>
             <p className="text-[12px] leading-relaxed text-muted">{nextEvent ? formatShortTime(nextEvent.startIso) : calendarError ? 'Calendar could not be refreshed.' : calendarConnected ? 'Your calendar is clear.' : 'Connect Calendar to see what’s next.'}</p>
-            <Button variant="primary" tone="ink" size="xs" onClick={() => onNavigate('calendar')}>Open Calendar</Button>
+            {nextJoin ? <Button variant="primary" tone="ink" size="xs" onClick={() => { onOpenExternal(nextJoin.url, `Joined ${nextJoin.provider}`); onCollapse(); }}>Join meeting</Button> : <Button variant="primary" tone="ink" size="xs" onClick={() => onNavigate('calendar')}>Open Calendar</Button>}
           </div>
         )}
       </SurfaceTray>

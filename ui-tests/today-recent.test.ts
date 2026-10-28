@@ -23,7 +23,9 @@ it('shows the newest clipboard item even when an older item is pinned first', ()
     onOpenExternal: noop, onNavigate: noop,
     onCollapse: noop, onRegisterKeyboard: noop,
   };
+  props.media = { ...props.media, hasActiveMedia: true, isPlaying: true, currentTrack: { id: 'track', title: 'Sample track', artist: 'Sample artist', durationSec: 180, sourceApp: 'Sample' } };
   const html = renderToStaticMarkup(createElement(TodayView, props));
+  expect(html).toContain('Your day, at a glance');
   expect(html).toContain('newest clip');
   expect(html).not.toContain('older pinned clip');
 });
