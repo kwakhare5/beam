@@ -99,7 +99,7 @@ export function BeamPill({
   shelfItems,
   onDropFilesOnPill,
   onDropDownloadOnPill,
-  nextEventSummary,
+
   quietMode = false,
   anchor = 'bottom-center',
   onOpenBeam,
@@ -304,7 +304,7 @@ export function BeamPill({
           type="button"
           aria-expanded={panelOpen}
           aria-label={`Beam pill, click to ${panelOpen ? 'collapse' : 'open'}`}
-          title={!hasInlineButtons && nextEventSummary ? nextEventSummary : undefined}
+
           onClick={handleActivatePill}
           className="inline-flex min-w-0 items-center gap-2 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
         >
@@ -321,7 +321,7 @@ export function BeamPill({
           ) : mode === 'alert' && activeAlert ? (
             <>
               <span className="max-w-[235px] truncate font-medium text-ink">
-                {activeAlert.title}
+                {activeAlert.kind === 'meeting_now' ? 'Meeting starting now' : activeAlert.kind === 'time_to_leave' ? 'Time to leave' : activeAlert.kind === 'upcoming_reminder' ? 'Upcoming event' : activeAlert.title}
               </span>
               {totalAlerts > 1 && (
                 <span
