@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Music2,
   Settings,
+  Search,
 } from 'lucide-react';
 import { StarLogo } from '@ui/components/brand';
 import type { BeamView } from './types';
@@ -37,12 +38,14 @@ export function BeamRail({
   activeView,
   onNavigate,
   onCollapse,
+  onSearch,
   onDropDownloadOnFiles,
   panelId,
 }: {
   activeView: BeamView;
   onNavigate: (view: BeamView) => void;
   onCollapse: () => void;
+  onSearch: () => void;
   onDropDownloadOnFiles?: (dlId: string) => void;
   panelId: string;
 }) {
@@ -52,8 +55,8 @@ export function BeamRail({
     const views: BeamView[] = [...RAIL_PRIMARY_VIEWS.map((view) => view.id), 'settings'];
     const current = views.indexOf(activeView);
     let next: number;
-    if (event.key === 'ArrowRight') next = (current + 1) % views.length;
-    else if (event.key === 'ArrowLeft') next = (current - 1 + views.length) % views.length;
+    if (event.key === 'ArrowDown') next = (current + 1) % views.length;
+    else if (event.key === 'ArrowUp') next = (current - 1 + views.length) % views.length;
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = views.length - 1;
     else return;
@@ -66,9 +69,9 @@ export function BeamRail({
   return (
     <aside
       aria-label="Beam navigation"
-      className="flex shrink-0 items-center border-b border-hairline bg-paper px-3 py-1.5"
+      className="flex w-28 shrink-0 flex-col border-r border-hairline bg-paper px-2 py-2"
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="flex min-h-0 flex-1 flex-col gap-2">
         <button
           type="button"
           onClick={() => {
@@ -88,12 +91,13 @@ export function BeamRail({
 
 
 
+        <button type="button" onClick={onSearch} className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-muted hover:bg-hover hover:text-ink"><Search className="h-4 w-4" />Search</button>
         <nav
           role="tablist"
-          aria-orientation="horizontal"
+          aria-orientation="vertical"
           aria-label="Beam views"
           onKeyDown={handleKeyDown}
-          className="flex min-w-0 flex-1 items-center gap-0.5"
+          className="flex min-h-0 flex-1 flex-col items-stretch gap-0.5"
         >
           {RAIL_PRIMARY_VIEWS.map((view) => {
             const Icon = view.icon;
@@ -160,7 +164,7 @@ export function BeamRail({
             tabIndex={activeView === 'settings' ? 0 : -1}
             title="Settings (Ctrl+,)"
             onClick={() => onNavigate('settings')}
-            className={`ml-auto flex h-8 items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium transition-colors motion-reduce:transition-none ${
+            className={`mt-auto flex h-8 items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium transition-colors motion-reduce:transition-none ${
               activeView === 'settings'
                 ? 'border-hairline bg-surface font-semibold text-ink'
                 : 'border-transparent text-muted hover:bg-hover hover:text-ink'
@@ -172,7 +176,7 @@ export function BeamRail({
               }`}
               strokeWidth={1.75}
             />
-            <span className="sr-only">Settings</span>
+            <span>Settings</span>
           </button>
         </nav>
       </div>

@@ -294,7 +294,7 @@ export function BeamShell({
         ref={panelRef}
         onMouseMove={ctrl.clearKeyboardNav}
         style={{ width: panelWidth }}
-        className={`panel panel-paper-shell beam-panel-enter mx-auto flex h-[346px] min-h-[310px] max-h-[366px] min-w-[480px] max-w-[660px] shrink-0 flex-col overflow-hidden rounded-[18px] text-ink ${
+        className={`panel panel-paper-shell beam-panel-enter mx-auto flex h-[346px] min-h-[310px] max-h-[366px] min-w-[480px] max-w-[660px] shrink-0 flex-row overflow-hidden rounded-[18px] text-ink ${
           frameless ? '' : 'transition-[width] duration-150'
         }`}
       >
@@ -302,6 +302,7 @@ export function BeamShell({
           activeView={ctrl.activeView}
           onNavigate={ctrl.navigateView}
           onCollapse={() => ctrl.setPanelOpen(false)}
+          onSearch={ctrl.openCommandBar}
           onDropDownloadOnFiles={(id) => void ctrl.addDownloadToShelfById(id)}
           panelId={panelId}
         />
