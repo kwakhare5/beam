@@ -84,6 +84,7 @@ export function usePanelKeyboard({
             setKeyboardNavActive(false);
           } else {
             closeCommandBar();
+            shellRef.current?.querySelector<HTMLButtonElement>('[data-search-trigger]')?.focus();
           }
           return;
         }
@@ -95,7 +96,11 @@ export function usePanelKeyboard({
       if (e.ctrlKey && !e.altKey && !e.metaKey && e.key >= '1' && e.key <= '5') {
         e.preventDefault();
         const nextView = VIEW_ORDER[Number(e.key) - 1];
-        if (nextView) navigateView(nextView);
+        if (nextView) {
+          const moveFocus = Boolean((e.target as HTMLElement | null)?.closest('[role="tablist"]')) || isCmd;
+          navigateView(nextView);
+          if (moveFocus) shellRef.current?.querySelector<HTMLButtonElement>(`[data-view="${nextView}"]`)?.focus();
+        }
         return;
       }
 

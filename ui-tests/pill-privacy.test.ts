@@ -19,3 +19,13 @@ describe('pill meeting privacy', () => {
   });
 });
 
+
+describe('pill alert priority', () => {
+  it('keeps alert actions visible during copy feedback', () => {
+    const html = renderToStaticMarkup(React.createElement(BeamPill, { ...base, mode: 'alert', flashMessage: 'Copied', alerts: [{ id: 'sample', kind: 'meeting_now', title: 'Meeting', subtitle: '', triggerAtMs: 0, priority: 1, status: 'active', joinUrl: 'https://example.com' }] }));
+    expect(html).toContain('Meeting starting now');
+    expect(html).toContain('Join');
+    expect(html).toContain('Snooze');
+    expect(html).not.toContain('Copied');
+  });
+});

@@ -126,10 +126,11 @@ export function BeamPill({
   const totalAlerts = (activeAlert ? 1 : 0) + pendingCount;
   const validShelfCount = shelfItems.filter((item) => !item.missing).length;
 
+  const visibleFlashMessage = mode === 'alert' && activeAlert ? null : flashMessage;
   const isQuiet = mode === 'quiet' || quietMode;
   const hasInlineButtons =
     !dragOver &&
-    !flashMessage &&
+    !visibleFlashMessage &&
     ((mode === 'alert' && Boolean(activeAlert)) ||
       (mode === 'timer' && Boolean(onToggleTimer)) ||
       (mode === 'now_playing' && Boolean(track)));
@@ -314,9 +315,9 @@ export function BeamPill({
 
           {dragOver ? (
             <span className="font-medium text-ink">Drop to add</span>
-          ) : flashMessage ? (
+          ) : visibleFlashMessage ? (
             <span role="status" className="inline-flex items-center gap-1 font-medium text-ink">
-              {flashMessage}
+              {visibleFlashMessage}
             </span>
           ) : mode === 'alert' && activeAlert ? (
             <>
@@ -367,7 +368,7 @@ export function BeamPill({
           )}
         </button>
 
-        {!dragOver && !flashMessage && mode === 'alert' && activeAlert && (
+        {!dragOver && !visibleFlashMessage && mode === 'alert' && activeAlert && (
           <div className="flex shrink-0 items-center gap-1">
             {activeAlert.joinUrl && (
               <Button
@@ -401,7 +402,7 @@ export function BeamPill({
           </div>
         )}
 
-        {!dragOver && !flashMessage && mode === 'timer' && onToggleTimer && (
+        {!dragOver && !visibleFlashMessage && mode === 'timer' && onToggleTimer && (
           <div className="flex shrink-0 items-center">
             <Button
               variant="ghost"
@@ -419,7 +420,7 @@ export function BeamPill({
           </div>
         )}
 
-        {!dragOver && !flashMessage && mode === 'now_playing' && track && (
+        {!dragOver && !visibleFlashMessage && mode === 'now_playing' && track && (
           <div className="flex shrink-0 items-center gap-1">
             <Button
               variant="primary"

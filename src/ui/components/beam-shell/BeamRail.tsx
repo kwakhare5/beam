@@ -91,7 +91,7 @@ export function BeamRail({
 
 
 
-        <button type="button" onClick={onSearch} className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-muted hover:bg-hover hover:text-ink"><Search className="h-4 w-4" />Search</button>
+        <button type="button" data-search-trigger onClick={onSearch} className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-muted hover:bg-hover hover:text-ink"><Search className="h-4 w-4" />Search</button>
         <nav
           role="tablist"
           aria-orientation="vertical"
