@@ -125,18 +125,19 @@ export function SearchCategoryGroup({
                 selected={isSelected}
                 onClick={(e) => onExecuteHit(hit, e.shiftKey)}
                 leading={<SourceAppMark app={clip?.sourceApp ?? 'Windows'} size={16} />}
-                primary={hit.title}
+                primary="Clipboard item"
                 secondary={hit.subtitle}
                 actions={
                   <>
                     <Button
                       variant="ghost"
-                      size="icon"
+                      size="sm"
                       aria-label="Copy"
                       title="Copy (Shift+Enter)"
                       onClick={() => onExecuteHit(hit, true)}
                     >
                       <Copy className="h-3 w-3" strokeWidth={1.75} />
+                      Copy
                     </Button>
                     <Button
                       variant="secondary"
