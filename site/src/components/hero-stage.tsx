@@ -3,7 +3,6 @@
 import React, { useMemo, useState } from 'react';
 import { Bell, Clock, Layers, Music2, Sparkles } from 'lucide-react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
-import { Windows11Mark } from '@ui/components/icons';
 import { createWebDemoHostAdapter, type DemoPresetId } from '../lib/web-host';
 
 const PILL_PRESETS: ReadonlyArray<{
@@ -38,7 +37,7 @@ export function HeroStage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <div className="studio-halo overflow-hidden rounded-[18px] border border-[#EBEDEF] bg-white px-4 pb-0 pt-5 shadow-[0_28px_70px_-35px_rgba(29,29,31,0.25)] sm:px-8">
+      <div className="overflow-hidden rounded-[24px] bg-[#dcecf7] px-4 pb-4 pt-5 sm:px-8">
         <div className="mb-4 flex flex-col items-center gap-2">
           <div
             role="group"
@@ -71,7 +70,14 @@ export function HeroStage() {
           </span>
         </div>
 
-        <div className="beam-scroll w-full overflow-x-auto pb-4">
+        <div className="mx-auto max-w-md rounded-xl bg-white p-5 text-left lg:hidden">
+          <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Guided sample preview</p>
+          <p className="mt-2 text-lg font-semibold text-ink">{PILL_PRESETS.find((preset) => preset.id === activePreset)?.label} on the pill</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">Choose a state above to explore what Beam can show. This is sample data; no actions affect your device.</p>
+          <a href="/app" className="mt-4 inline-flex min-h-11 items-center font-semibold text-cobalt underline">Explore the full sample</a>
+          <p className="mt-2 text-xs text-muted">Beam runs on Windows 11.</p>
+        </div>
+        <div className="beam-scroll hidden w-full overflow-x-auto pb-4 lg:block">
           <div className="mx-auto w-fit">
             <BeamShell
               host={host}
@@ -84,25 +90,7 @@ export function HeroStage() {
           </div>
         </div>
 
-        <div
-          aria-hidden="true"
-          className="-mx-4 flex h-10 items-center justify-between border-t border-hairline bg-paper/90 px-4 sm:-mx-8 sm:px-6"
-        >
-          <span className="text-[11px] font-medium tabular-nums text-muted">72°F Sunny</span>
 
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-hairline bg-surface text-cobalt shadow-2xs">
-              <Windows11Mark size={12} />
-            </span>
-            <span className="h-6 w-6 rounded-md border border-hairline bg-surface/80" />
-            <span className="h-6 w-6 rounded-md border border-hairline bg-surface/80" />
-            <span className="h-6 w-6 rounded-md border border-hairline bg-surface/80" />
-          </div>
-
-          <div className="text-right text-[10.5px] font-medium leading-tight tabular-nums text-muted">
-            <div>9:41 AM</div>
-          </div>
-        </div>
       </div>
     </div>
   );

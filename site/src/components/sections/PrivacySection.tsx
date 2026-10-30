@@ -11,7 +11,7 @@ export function PrivacySection() {
             Your history stays on your PC.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-ink">
-            Connected services receive what they need to work. This website uses analytics.
+            Beam monitors your clipboard and Downloads to provide history and recent files. Connected services receive what they need to work. This website uses analytics.
           </p>
           <Link href="/privacy" className="btn-hairline mt-6 inline-flex min-h-10 items-center rounded-lg bg-surface px-4 text-sm font-semibold text-ink">
             Read about privacy

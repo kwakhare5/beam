@@ -1,160 +1,31 @@
-'use client';
+import { CalendarDays, Clipboard, Clock3, Files, Music2 } from 'lucide-react';
+import { FEATURE_WALKTHROUGHS } from '../../content/site';
 
-import React, { useMemo, useRef, useState } from 'react';
-import { BeamShell } from '@ui/components/beam-shell/BeamShell';
-import type { BeamView } from '@ui/components/beam-shell/types';
-import { FEATURE_COLORS, FEATURE_WALKTHROUGHS } from '../../content/site';
-import { createWebDemoHostAdapter } from '../../lib/web-host';
-
-const SAMPLE_PREVIEWS: Record<string, string> = {
-  today: 'Focus timer - 25 minutes',
-  calendar: 'Project catch-up - 2:30 PM',
-  files: 'Project brief.pdf - Downloads',
-  clipboard: 'Meeting notes copied today',
-  music: 'Now playing - Morning playlist',
-};
-
-const QUICK_COMMANDS: ReadonlyArray<{
-  label: string;
-  view: BeamView;
-  openCommand?: boolean;
-}> = [
-  { label: 'Show timer', view: 'today' },
-  { label: 'Ctrl+2 Calendar', view: 'calendar' },
-  { label: 'Ctrl+3 Files', view: 'files' },
-  { label: 'Ctrl+4 Clipboard', view: 'clipboard' },
-  { label: 'Ctrl+5 Music', view: 'music' },
-  { label: '/ Search', view: 'today', openCommand: true },
+const visuals = [
+  { icon: Clock3, color: 'bg-[#f8e4d5]', example: '25:00 ? Focus time' },
+  { icon: CalendarDays, color: 'bg-[#dcecf7]', example: '2:30 PM ? Project catch-up' },
+  { icon: Files, color: 'bg-[#e7edcf]', example: 'Project brief.pdf ? Downloads' },
+  { icon: Clipboard, color: 'bg-[#f8e4e5]', example: 'Meeting notes ? Copied today' },
+  { icon: Music2, color: 'bg-[#e9e2f4]', example: 'Morning playlist ? Playing' },
 ];
 
 export function FeaturesSection() {
-  const [activeFeatureView, setActiveFeatureView] = useState<BeamView>('today');
-  const [trigger, setTrigger] = useState(0);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-
-  const { host } = useMemo(
-    () =>
-      createWebDemoHostAdapter({
-        initialOpen: true,
-        bindGlobalHotkeys: false,
-        collapseOnOutsideClick: false,
-      }),
-    [],
-  );
-
-  const handleSelectFeature = (view: BeamView, openCommand = false) => {
-    if (openCommand) {
-      host.shell.open(activeFeatureView, true);
-      return;
-    }
-    setActiveFeatureView(view);
-    setTrigger((prev) => prev + 1);
-  };
-
-  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    const count = FEATURE_WALKTHROUGHS.length;
-    let nextIdx: number | null = null;
-    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % count;
-    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + count) % count;
-    else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = count - 1;
-    if (nextIdx === null) return;
-    e.preventDefault();
-    const nextFeature = FEATURE_WALKTHROUGHS[nextIdx];
-    if (!nextFeature) return;
-    handleSelectFeature(nextFeature.id);
-    tabRefs.current[nextIdx]?.focus();
-  };
-
-  const activeFeature =
-    FEATURE_WALKTHROUGHS.find((item) => item.id === activeFeatureView) ?? FEATURE_WALKTHROUGHS[0];
-
   return (
-    <section id="features" className="bg-[#FBFBFC]">
-      <div className="mx-auto w-full max-w-6xl px-5 pb-24 pt-8 sm:px-8 sm:pb-32 sm:pt-12">
-        <div className="flex flex-col items-center">
-          <div
-            role="tablist"
-            aria-label="Beam features"
-            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-hairline bg-white p-1"
-          >
-            {FEATURE_WALKTHROUGHS.map((feature, idx) => {
-              const isActive = activeFeatureView === feature.id;
-              return (
-                <button
-                  key={feature.id}
-                  id={`site-tab-${feature.id}`}
-                  ref={(el) => {
-                    tabRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls="site-features-panel"
-                  tabIndex={isActive ? 0 : -1}
-                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  onClick={() => handleSelectFeature(feature.id)}
-                  className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition-all duration-150 ${
-                    isActive
-                      ? `${FEATURE_COLORS[feature.id] ?? 'bg-blue-100 text-cobalt'} border-transparent shadow-sm`
-                      : 'border-transparent text-muted hover:bg-[rgba(29,29,31,0.05)] hover:text-ink'
-                  }`}
-                >
-                  <span>{feature.tabLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-3.5 flex max-w-2xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-center">
-            <p className="text-[13.5px] leading-relaxed text-muted">{activeFeature.summary}</p>
-            <kbd className="kbd-cap text-[11px]">{activeFeature.shortcut}</kbd>
-          </div>
-        </div>
-
-        <div
-          id="site-features-panel"
-          role="tabpanel"
-          tabIndex={0}
-          aria-labelledby={`site-tab-${activeFeatureView}`}
-          className="mt-10 w-full rounded-[18px] border border-[#EBEDEF] bg-white p-5 sm:p-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
-        >
-          <div className="rounded-2xl border border-[#EBEDEF] bg-white p-6 shadow-sm lg:hidden">
-            <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Sample feature preview</p>
-            <h3 className="mt-2 text-lg font-bold text-ink">{activeFeature.title}</h3>
-            <p className="mt-1 text-sm leading-relaxed text-muted">{activeFeature.summary}</p>
-            <div className={`mt-4 rounded-xl p-4 ${FEATURE_COLORS[activeFeature.id]}`}>
-              <p className="text-xs font-semibold uppercase tracking-wide">Example: {activeFeature.tabLabel}</p>
-              <p className="mt-2 text-sm font-semibold">{SAMPLE_PREVIEWS[activeFeature.id]}</p>
-            </div>
-            <p className="mt-3 text-xs text-muted">Sample data. Beam runs on Windows 11.</p>
-          </div>
-          <div className="beam-scroll hidden w-full overflow-x-auto lg:block lg:overflow-visible">
-            <div className="mx-auto w-fit">
-              <BeamShell
-                host={host}
-                initialOpen
-                bare
-                bindGlobalHotkeys={false}
-                collapseOnOutsideClick={false}
-                externalView={activeFeatureView}
-                externalTrigger={trigger}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6 hidden flex-wrap items-center justify-center gap-1.5 lg:flex">
-          {QUICK_COMMANDS.map((cmd) => (
-            <button
-              key={cmd.label}
-              type="button"
-              onClick={() => handleSelectFeature(cmd.view, Boolean(cmd.openCommand))}
-              className="kbd-cap cursor-pointer px-2.5 py-1 text-[11px] motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:border-cobalt/40 active:translate-y-0"
-            >
-              {cmd.label}
-            </button>
-          ))}
+    <section id="features" className="bg-[#fbfbfc] px-5 py-20 sm:px-8 sm:py-28">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-sm font-semibold text-[#b43b1d]">A little space for your day</p>
+        <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-ink sm:text-5xl">The things you reach for, within reach.</h2>
+        <div className="mt-10 grid gap-4 md:grid-cols-6">
+          {FEATURE_WALKTHROUGHS.map((feature, index) => {
+            const visual = visuals[index];
+            const Icon = visual.icon;
+            return <article key={feature.id} className={`rounded-2xl p-6 sm:p-8 ${visual.color} ${index < 2 ? 'md:col-span-3' : 'md:col-span-2'}`}>
+              <Icon aria-hidden="true" className="h-6 w-6 text-ink" />
+              <h3 className="mt-8 text-xl font-semibold text-ink">{feature.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink">{feature.summary}</p>
+              <div className="mt-6 rounded-xl bg-white/75 p-4 text-sm font-medium text-ink"><span className="block text-xs font-normal text-muted">Sample</span>{visual.example}</div>
+            </article>;
+          })}
         </div>
       </div>
     </section>
