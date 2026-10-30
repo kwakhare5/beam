@@ -189,7 +189,9 @@ export function createWebDemoHostAdapter(options: {
       },
       toggle: async () => {
         const nextRunning = !timer.running;
-        const base = timer.remainingSec <= 0 ? timer.totalSec : timer.remainingSec;
+        const base = timer.running && timer.deadlineMs
+          ? Math.max(0, Math.ceil((timer.deadlineMs - Date.now()) / 1000))
+          : timer.remainingSec <= 0 ? timer.totalSec : timer.remainingSec;
         timer = {
           ...timer,
           remainingSec: base,

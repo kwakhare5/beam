@@ -38,3 +38,18 @@ it('marks an explicit view open as a one-time search dismissal', async () => {
   expect(states.at(-1)?.dismissSearch).toBe(false);
   expect((await host.shell.getState()).dismissSearch).toBeUndefined();
 });
+
+it('preserves elapsed time when a sample timer is paused and resumed', async () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date('2026-12-22T10:00:00Z'));
+    const { host } = createWebDemoHostAdapter();
+    await host.timer.start(7);
+    vi.setSystemTime(new Date('2026-12-22T10:00:10Z'));
+    expect(await host.timer.toggle()).toMatchObject({ running: false, remainingSec: 410 });
+    vi.setSystemTime(new Date('2026-12-22T10:01:00Z'));
+    expect(await host.timer.toggle()).toMatchObject({ running: true, remainingSec: 410, deadlineMs: Date.parse('2026-12-22T10:07:50Z') });
+  } finally {
+    vi.useRealTimers();
+  }
+});
