@@ -103,7 +103,7 @@ export function MusicView({
       : null;
 
   return (
-    <div className="beam-scroll flex h-full min-h-0 flex-col gap-3 overflow-y-auto">
+    <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden">
       {media.hasActiveMedia && current ? (
         <SurfaceList className="shrink-0 overflow-hidden rounded-[18px] border border-hairline bg-surface">
           <div className="bg-surface px-4 pt-3 text-[11px] font-semibold text-muted">{media.isPlaying ? 'Now playing' : 'Current session'}</div>
@@ -248,6 +248,7 @@ export function MusicView({
         </SurfaceList>
       ) : null}
 
+      <div className="beam-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
       {(media.spotifyConnected || totalRows > 0) && (
         <div className="flex shrink-0 items-center justify-between gap-2 px-1 pt-2">
           {media.spotifyConnected ? (
@@ -355,6 +356,7 @@ export function MusicView({
           </SurfaceList>
         </div>
       )}
+      </div>
     </div>
   );
 }
