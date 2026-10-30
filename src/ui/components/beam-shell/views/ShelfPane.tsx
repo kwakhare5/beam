@@ -6,6 +6,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  FolderOpen,
   Layers,
   Trash2,
   Undo2,
@@ -37,6 +38,7 @@ export function ShelfPane({
   onCopyAll,
   onStartDrag,
   onOpenPath,
+  onRevealPath,
   onAddDownloadToShelf,
 }: {
   shelfItems: ShelfItem[];
@@ -53,6 +55,7 @@ export function ShelfPane({
   onCopyAll: () => Promise<boolean>;
   onStartDrag: (paths: string[]) => void;
   onOpenPath: (path: string, name: string) => void;
+  onRevealPath: (path: string, name: string) => void;
   onAddDownloadToShelf: (dl: DownloadItem) => void;
 }) {
   const [dragOver, setDragOver] = useState(false);
@@ -277,7 +280,7 @@ export function ShelfPane({
                         {item.missing && (
                           <span className="inline-flex items-center gap-0.5 rounded-md bg-orange/10 px-1.5 py-0.5 text-[10px] font-semibold text-orange">
                             <AlertTriangle className="h-3 w-3" strokeWidth={1.75} />
-                            Missing
+                            Missing ? file may have moved; remove this shortcut or restore the file
                           </span>
                         )}
                       </>
@@ -293,6 +296,12 @@ export function ShelfPane({
                             title={`Open ${item.name}`}
                           >
                             <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          </Button>
+                        )}
+                        {!item.missing && (
+                          <Button variant="ghost" size="icon" onClick={() => onRevealPath(item.path, item.name)}
+                            aria-label={`Show ${item.name} in Explorer`} title="Show in Explorer">
+                            <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
                           </Button>
                         )}
                         <Button

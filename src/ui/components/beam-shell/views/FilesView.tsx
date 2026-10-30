@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DownloadItem, ShelfItem } from '@core/index.ts';
 import type { ViewKeyboardAdapter } from '../types';
 import { DownloadsPane } from './DownloadsPane';
@@ -45,9 +45,21 @@ export function FilesView({
   onCopyPath: (path: string, name: string) => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  const [activeTab, setActiveTab] = useState<'shelf' | 'downloads'>('shelf');
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < 560));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     onRegisterKeyboard({
-      rowCount: shelfItems.length,
+      rowCount: narrow && activeTab === 'downloads' ? 0 : shelfItems.length,
       onExecute: (idx, { shiftKey }) => {
         const item = shelfItems[idx];
         if (!item || item.missing) return;
@@ -59,11 +71,30 @@ export function FilesView({
       },
     });
     return () => onRegisterKeyboard(null);
-  }, [shelfItems, onRegisterKeyboard, onCopyPath, onOpenPath]);
+  }, [shelfItems, onRegisterKeyboard, onCopyPath, onOpenPath, narrow, activeTab]);
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] overflow-hidden rounded-[18px] border border-hairline bg-white">
-      <ShelfPane
+    <div ref={containerRef} className="flex h-full min-h-0 flex-col overflow-hidden rounded-[18px] border border-hairline bg-white">
+      {narrow && (
+        <div role="tablist" aria-label="Files" className="flex shrink-0 border-b border-hairline">
+          {(['shelf', 'downloads'] as const).map((tab) => (
+            <button key={tab} type="button" role="tab" aria-selected={activeTab === tab}
+              onClick={() => setActiveTab(tab)}
+              onKeyDown={(event) => {
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                event.preventDefault();
+                setActiveTab(tab === 'shelf' ? 'downloads' : 'shelf');
+                (event.currentTarget.parentElement?.querySelector(`[data-tab="${tab === 'shelf' ? 'downloads' : 'shelf'}"]`) as HTMLButtonElement | null)?.focus();
+              }}
+              data-tab={tab} tabIndex={activeTab === tab ? 0 : -1}
+              className="flex-1 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-cobalt aria-selected:border-b-2 aria-selected:border-cobalt">
+              {tab === 'shelf' ? 'Shelf' : 'Downloads'}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={`grid min-h-0 flex-1 ${narrow ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}>
+      <div className={narrow && activeTab !== 'shelf' ? 'hidden' : 'min-h-0 min-w-0'}><ShelfPane
         shelfItems={shelfItems}
         downloads={downloads}
         selectedRowIndex={selectedRowIndex}
@@ -78,16 +109,19 @@ export function FilesView({
         onCopyAll={onCopyAll}
         onStartDrag={onStartDrag}
         onOpenPath={onOpenPath}
+        onRevealPath={onRevealPath}
         onAddDownloadToShelf={(dl) => onAddDownloadToShelf(dl.id)}
       />
-      <DownloadsPane
+      </div>
+      <div className={narrow && activeTab !== 'downloads' ? 'hidden' : 'min-h-0 min-w-0'}><DownloadsPane
         shelfItems={shelfItems}
         downloads={downloads}
         onAddToShelf={(dl) => onAddDownloadToShelf(dl.id)}
         onOpenPath={onOpenPath}
         onRevealPath={onRevealPath}
         onCopyPath={onCopyPath}
-      />
+      /></div>
+      </div>
     </div>
   );
 }
