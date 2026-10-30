@@ -125,7 +125,7 @@ export function SearchCategoryGroup({
                 selected={isSelected}
                 onClick={(e) => onExecuteHit(hit, e.shiftKey)}
                 leading={<SourceAppMark app={clip?.sourceApp ?? 'Windows'} size={16} />}
-                primary="Clipboard item"
+                primary={Array.from(hit.title.replace(/\s+/g, ' ').trim()).slice(0, 40).join('') || 'Clipboard item'}
                 secondary={hit.subtitle}
                 actions={
                   <>
