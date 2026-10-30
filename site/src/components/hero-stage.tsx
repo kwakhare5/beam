@@ -3,10 +3,10 @@
 import React, { useMemo, useState } from 'react';
 import { Bell, Clock, Layers, Music2, Sparkles } from 'lucide-react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
-import { createWebDemoHostAdapter, type DemoPresetId } from '../lib/web-host';
+import { createWebDemoHostAdapter } from '../lib/web-host';
 
 const PILL_PRESETS: ReadonlyArray<{
-  id: DemoPresetId;
+  id: 'idle' | 'alert_meeting' | 'timer' | 'now_playing' | 'quiet';
   label: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }> = [
@@ -18,7 +18,8 @@ const PILL_PRESETS: ReadonlyArray<{
 ];
 
 export function HeroStage() {
-  const [activePreset, setActivePreset] = useState<DemoPresetId>('idle');
+  const [activePreset, setActivePreset] = useState<'idle' | 'alert_meeting' | 'timer' | 'now_playing' | 'quiet'>('idle');
+  const [sampleAction, setSampleAction] = useState(false);
 
   const { host, demo } = useMemo(
     () =>
@@ -30,8 +31,9 @@ export function HeroStage() {
     [],
   );
 
-  const handleSelectPreset = (preset: DemoPresetId) => {
+  const handleSelectPreset = (preset: typeof activePreset) => {
     setActivePreset(preset);
+    setSampleAction(false);
     demo.previewPillPreset(preset);
   };
 
@@ -73,7 +75,11 @@ export function HeroStage() {
         <div className="mx-auto max-w-md rounded-xl bg-white p-5 text-left lg:hidden">
           <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Guided sample preview</p>
           <p className="mt-2 text-lg font-semibold text-ink">{PILL_PRESETS.find((preset) => preset.id === activePreset)?.label} on the pill</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Choose a state above to explore what Beam can show. This is sample data; no actions affect your device.</p>
+          <div className="mt-4 rounded-xl bg-slate-100 p-4" aria-live="polite">
+            <p className="text-sm font-semibold text-ink">{({ idle: 'Your day at a glance', alert_meeting: 'Project catch-up - 2:30 PM', timer: '25:00 - Focus timer', now_playing: 'Morning playlist', quiet: 'Notifications are quiet' } as const)[activePreset]}</p>
+            <p className="mt-1 text-xs text-muted">{sampleAction ? 'Simulated action complete. Nothing changed on your device.' : 'Sample data - Choose an action to try it.'}</p>
+            <button type="button" onClick={() => setSampleAction(!sampleAction)} className="mt-3 min-h-11 rounded-lg bg-ink px-4 text-sm font-semibold text-white">{sampleAction ? 'Reset sample' : ({ idle: 'Open sample', alert_meeting: 'Try joining', timer: 'Try starting', now_playing: 'Try pausing', quiet: 'Try changing' } as const)[activePreset]}</button>
+          </div>
           <a href="/app" className="mt-4 inline-flex min-h-11 items-center font-semibold text-cobalt underline">Explore the full sample</a>
           <p className="mt-2 text-xs text-muted">Beam runs on Windows 11.</p>
         </div>
