@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { SHELL_FILES_PANEL_WIDTH, SHELL_PANEL_WIDTH } from '../../../shared/ipc';
 import { BeamHeader } from './BeamHeader';
 import { BeamPill } from './BeamPill';
@@ -80,6 +80,16 @@ export function BeamShell({
   });
 
   const frameless = host.capabilities.frameless;
+  const [showMonitoringDisclosure, setShowMonitoringDisclosure] = useState(false);
+
+  useEffect(() => {
+    if (!frameless || host.capabilities.simulatedActions) return;
+    let active = true;
+    void host.settings.get().then((settings) => {
+      if (active && !settings.monitoringDisclosureDismissed) setShowMonitoringDisclosure(true);
+    }).catch(() => { if (active) setShowMonitoringDisclosure(false); });
+    return () => { active = false; };
+  }, [host, frameless]);
 
   useEffect(() => {
     if (!frameless) return;
@@ -319,6 +329,18 @@ export function BeamShell({
             focusSearchTrigger={ctrl.focusSearchTrigger}
             onCollapse={() => ctrl.setPanelOpen(false)}
           />
+
+          {showMonitoringDisclosure && (
+            <div role="note" className="flex shrink-0 items-center gap-2 rounded-lg bg-slate-100 px-2 py-1 text-xs text-ink">
+              <span>Beam automatically monitors your clipboard and Downloads.</span>
+              <button type="button" className="ml-auto underline" onClick={() => {
+                setShowMonitoringDisclosure(false);
+                void host.settings.update({ monitoringDisclosureDismissed: true }).catch(() => {
+                  setShowMonitoringDisclosure(true);
+                });
+              }}>Dismiss</button>
+            </div>
+          )}
 
           <div
             id={panelId}

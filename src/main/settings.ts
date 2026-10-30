@@ -62,6 +62,7 @@ function normalizeSettings(raw: Partial<BeamSettings>): BeamSettings {
         : DEFAULT_BEAM_SETTINGS.soundEnabled,
     quietMode:
       typeof raw.quietMode === 'boolean' ? raw.quietMode : DEFAULT_BEAM_SETTINGS.quietMode,
+    monitoringDisclosureDismissed: raw.monitoringDisclosureDismissed === true,
     ...(typeof raw.googleClientId === 'string' && raw.googleClientId.trim()
       ? { googleClientId: raw.googleClientId.trim() }
       : {}),
@@ -123,6 +124,10 @@ export class SettingsStore {
   }
 
   update(patch: Partial<BeamSettings>): BeamSettings {
+    if (Object.keys(patch).length === 1 && typeof patch.monitoringDisclosureDismissed === 'boolean') {
+      this.upsertStmt.run('monitoringDisclosureDismissed', JSON.stringify(patch.monitoringDisclosureDismissed));
+      return this.getAll();
+    }
     const next = normalizeSettings({ ...this.getAll(), ...patch });
     const write = this.db.transaction((values: BeamSettings) => {
       for (const [key, value] of Object.entries(values)) {

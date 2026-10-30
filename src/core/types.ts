@@ -107,6 +107,7 @@ export interface BeamSettings {
   blockedClipboardApps: string[];
   soundEnabled: boolean;
   quietMode: boolean;
+  monitoringDisclosureDismissed: boolean;
   googleClientId?: string;
   googleClientSecret?: string;
   spotifyClientId?: string;
@@ -123,6 +124,7 @@ export const DEFAULT_BEAM_SETTINGS: BeamSettings = {
   blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
   soundEnabled: true,
   quietMode: false,
+  monitoringDisclosureDismissed: false,
 };
 
 export interface ActiveTimerState {
