@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Check, ChevronDown, Copy, Download, FolderOpen, Plus } from 'lucide-react';
 import {
   formatBytes,
@@ -15,6 +15,9 @@ import { DOWNLOAD_DRAG_MIME } from '../types';
 export function DownloadsPane({
   shelfItems,
   downloads,
+  selectedRowIndex,
+  collapsedDomains,
+  onCollapsedDomainsChange,
   onAddToShelf,
   onOpenPath,
   onRevealPath,
@@ -22,16 +25,19 @@ export function DownloadsPane({
 }: {
   shelfItems: ShelfItem[];
   downloads: DownloadItem[];
+  selectedRowIndex: number;
+  collapsedDomains: string[];
+  onCollapsedDomainsChange: React.Dispatch<React.SetStateAction<string[]>>;
   onAddToShelf: (dl: DownloadItem) => void;
   onOpenPath: (path: string, name: string) => void;
   onRevealPath: (path: string, name: string) => void;
   onCopyPath: (path: string, name: string) => void;
 }) {
   const groups = useMemo(() => groupDownloadsBySource(downloads), [downloads]);
-  const [collapsedDomains, setCollapsedDomains] = useState<string[]>([]);
+  const visibleDownloads = groups.filter((group) => !collapsedDomains.includes(group.domain)).flatMap((group) => group.items);
 
   const toggleDomain = (domain: string) => {
-    setCollapsedDomains((prev) =>
+    onCollapsedDomainsChange((prev) =>
       prev.includes(domain) ? prev.filter((d) => d !== domain) : [...prev, domain],
     );
   };
@@ -101,9 +107,13 @@ export function DownloadsPane({
                             e.dataTransfer.setData('text/plain', dl.path);
                             e.dataTransfer.effectAllowed = 'copy';
                           }}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter' && event.defaultPrevented) event.stopPropagation();
+                          }}
                           className="cursor-grab active:cursor-grabbing"
                         >
                           <RowItem
+                            selected={visibleDownloads[Math.min(selectedRowIndex, visibleDownloads.length - 1)]?.id === dl.id}
                             title={dl.path}
                             onClick={() => onOpenPath(dl.path, dl.fileName)}
                             leading={<FileTypeMark fileName={dl.fileName} size={17} />}

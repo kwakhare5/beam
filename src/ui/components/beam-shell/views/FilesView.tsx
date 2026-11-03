@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import type { DownloadItem, ShelfItem } from '@core/index.ts';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { groupDownloadsBySource, type DownloadItem, type ShelfItem } from '@core/index.ts';
 import type { ViewKeyboardAdapter } from '../types';
 import { DownloadsPane } from './DownloadsPane';
 import { ShelfPane } from './ShelfPane';
@@ -48,6 +48,10 @@ export function FilesView({
   const containerRef = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
   const [activeTab, setActiveTab] = useState<'shelf' | 'downloads'>('shelf');
+  const [collapsedDomains, setCollapsedDomains] = useState<string[]>([]);
+  const visibleDownloads = useMemo(() => groupDownloadsBySource(downloads)
+    .filter((group) => !collapsedDomains.includes(group.domain))
+    .flatMap((group) => group.items), [downloads, collapsedDomains]);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -59,8 +63,13 @@ export function FilesView({
 
   useEffect(() => {
     onRegisterKeyboard({
-      rowCount: narrow && activeTab === 'downloads' ? 0 : shelfItems.length,
+      rowCount: narrow && activeTab === 'downloads' ? visibleDownloads.length : shelfItems.length,
       onExecute: (idx, { shiftKey }) => {
+        if (narrow && activeTab === 'downloads') {
+          const download = visibleDownloads[idx];
+          if (download) onOpenPath(download.path, download.fileName);
+          return;
+        }
         const item = shelfItems[idx];
         if (!item || item.missing) return;
         if (shiftKey) {
@@ -71,7 +80,7 @@ export function FilesView({
       },
     });
     return () => onRegisterKeyboard(null);
-  }, [shelfItems, onRegisterKeyboard, onCopyPath, onOpenPath, narrow, activeTab]);
+  }, [shelfItems, onRegisterKeyboard, onCopyPath, onOpenPath, narrow, activeTab, visibleDownloads]);
 
   return (
     <div ref={containerRef} className="flex h-full min-h-0 flex-col overflow-hidden rounded-[18px] border border-hairline bg-white">
@@ -81,6 +90,14 @@ export function FilesView({
             <button key={tab} type="button" role="tab" aria-selected={activeTab === tab}
               onClick={() => setActiveTab(tab)}
               onKeyDown={(event) => {
+                if (event.key === 'Enter' && tab === 'downloads' && selectedRowIndex >= 0) {
+                  const download = visibleDownloads[Math.min(selectedRowIndex, visibleDownloads.length - 1)];
+                  if (download) {
+                    event.preventDefault();
+                    onOpenPath(download.path, download.fileName);
+                  }
+                  return;
+                }
                 if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
                 event.preventDefault();
                 setActiveTab(tab === 'shelf' ? 'downloads' : 'shelf');
@@ -116,6 +133,9 @@ export function FilesView({
       <div className={narrow && activeTab !== 'downloads' ? 'hidden' : 'min-h-0 min-w-0'}><DownloadsPane
         shelfItems={shelfItems}
         downloads={downloads}
+        selectedRowIndex={narrow && activeTab === 'downloads' ? selectedRowIndex : -1}
+        collapsedDomains={collapsedDomains}
+        onCollapsedDomainsChange={setCollapsedDomains}
         onAddToShelf={(dl) => onAddDownloadToShelf(dl.id)}
         onOpenPath={onOpenPath}
         onRevealPath={onRevealPath}
