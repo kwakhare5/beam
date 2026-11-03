@@ -25,6 +25,23 @@ afterEach(() => {
 });
 
 describe('ClipboardService (SQLite + exclusion + 200 cap + paste seam)', () => {
+  it('reopens the panel when the native paste fails', async () => {
+    const dir = makeTempDir();
+    const db = openBeamDatabase(join(dir, 'beam.db'));
+    const events: string[] = [];
+    try {
+      const svc = new ClipboardService(db, {
+        copyClipboard: async () => ({ ok: true }),
+        pasteClipboard: async () => { events.push('paste'); return { ok: false }; },
+      }, {
+        collapseWindow: () => events.push('collapse'),
+        reopenWindow: () => events.push('reopen'),
+      }, join(dir, 'images'));
+      const item = svc.recordCapture({ kind: 'text', textContent: 'sample', sourceApp: 'Test' }, [], 1000).items[0];
+      expect(await svc.pasteItem(item.id)).toBe(false);
+      expect(events).toEqual(['collapse', 'paste', 'reopen']);
+    } finally { db.close(); }
+  });
   it('keeps an out-of-directory image retryable without blocking new captures', () => {
     const dir = makeTempDir();
     const db = openBeamDatabase(join(dir, 'beam.db'));

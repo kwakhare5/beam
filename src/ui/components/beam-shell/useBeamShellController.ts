@@ -594,10 +594,19 @@ export function useBeamShellController({
     async (item: ClipboardItem) => {
       try {
         const pasted = await host.clipboard.pasteItem(item);
-        flashPill(pasted ? 'Pasted' : 'Could not paste');
-        if (pasted) collapsePanel();
+        if (pasted) {
+          flashPill('Pasted');
+          collapsePanel();
+          return;
+        }
       } catch {
-        flashPill('Could not paste');
+        // Attempt manual recovery below.
+      }
+      try {
+        const copied = await host.clipboard.copyItem(item);
+        flashPill(copied ? 'Could not paste. Copied for manual paste' : 'Could not paste. Could not copy');
+      } catch {
+        flashPill('Could not paste. Could not copy');
       }
     },
     [host, flashPill, collapsePanel],

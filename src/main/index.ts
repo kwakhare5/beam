@@ -152,7 +152,7 @@ function boot(): void {
   const clipboardService = new ClipboardService(
     db,
     bridge,
-    { collapseWindow: () => windowManager.collapse() },
+    { collapseWindow: () => windowManager.collapse(), reopenWindow: () => windowManager.openPanel() },
     clipboardImagesDir(),
     undefined,
     (buf) => {

@@ -28,6 +28,7 @@ export interface ClipboardBridgePort {
 
 export interface ClipboardShellPort {
   collapseWindow(): void;
+  reopenWindow?(): void;
 }
 
 export interface ClipboardCaptureInput {
@@ -382,7 +383,13 @@ export class ClipboardService {
     if (!row) return false;
     const item = this.toClipboardItem(row, false);
     this.shellPort.collapseWindow();
-    const res = await this.bridge.pasteClipboard(this.clipboardPayload(item));
-    return res.ok;
+    try {
+      const res = await this.bridge.pasteClipboard(this.clipboardPayload(item));
+      if (!res.ok) this.shellPort.reopenWindow?.();
+      return res.ok;
+    } catch (error) {
+      this.shellPort.reopenWindow?.();
+      throw error;
+    }
   }
 }
