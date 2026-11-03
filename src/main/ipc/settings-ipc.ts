@@ -42,7 +42,8 @@ export function registerSettingsIpc(deps: {
 
   ipcMain.handle(IPC.settingsUpdate, (_event, patch: Partial<BeamSettings>) => {
     const prev = getSettings();
-    const next = settingsStore.update({ ...patch, lastView: prev.lastView });
+    const { lastView: _ignoredLastView, ...safePatch } = patch;
+    const next = settingsStore.update(safePatch);
     setSettings(next);
 
     if (patch.restAnchor && patch.restAnchor !== prev.restAnchor) {
