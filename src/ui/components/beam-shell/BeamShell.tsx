@@ -206,6 +206,7 @@ export function BeamShell({
       case 'files':
         return (
           <FilesView
+            onClearKeyboardNav={ctrl.clearKeyboardNav}
             shelfItems={ctrl.shelfItems}
             downloads={ctrl.downloads}
             selectedRowIndex={ctrl.selectedRowIndex}

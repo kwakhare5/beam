@@ -25,6 +25,7 @@ export function FilesView({
   onRevealPath,
   onCopyPath,
   onRegisterKeyboard,
+  onClearKeyboardNav,
 }: {
   shelfItems: ShelfItem[];
   downloads: DownloadItem[];
@@ -44,11 +45,17 @@ export function FilesView({
   onRevealPath: (path: string, name: string) => void;
   onCopyPath: (path: string, name: string) => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
+  onClearKeyboardNav: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
   const [activeTab, setActiveTab] = useState<'shelf' | 'downloads'>('shelf');
   const [collapsedDomains, setCollapsedDomains] = useState<string[]>([]);
+  const switchTab = (tab: 'shelf' | 'downloads') => {
+    if (tab === activeTab) return;
+    onClearKeyboardNav();
+    setActiveTab(tab);
+  };
   const visibleDownloads = useMemo(() => groupDownloadsBySource(downloads)
     .filter((group) => !collapsedDomains.includes(group.domain))
     .flatMap((group) => group.items), [downloads, collapsedDomains]);
@@ -88,7 +95,7 @@ export function FilesView({
         <div role="tablist" aria-label="Files" className="flex shrink-0 border-b border-hairline">
           {(['shelf', 'downloads'] as const).map((tab) => (
             <button key={tab} type="button" role="tab" aria-selected={activeTab === tab}
-              onClick={() => setActiveTab(tab)}
+              onClick={() => switchTab(tab)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && tab === 'downloads' && selectedRowIndex >= 0) {
                   const download = visibleDownloads[Math.min(selectedRowIndex, visibleDownloads.length - 1)];
@@ -100,7 +107,7 @@ export function FilesView({
                 }
                 if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
                 event.preventDefault();
-                setActiveTab(tab === 'shelf' ? 'downloads' : 'shelf');
+                switchTab(tab === 'shelf' ? 'downloads' : 'shelf');
                 (event.currentTarget.parentElement?.querySelector(`[data-tab="${tab === 'shelf' ? 'downloads' : 'shelf'}"]`) as HTMLButtonElement | null)?.focus();
               }}
               data-tab={tab} tabIndex={activeTab === tab ? 0 : -1}
