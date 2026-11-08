@@ -164,7 +164,7 @@ export function CalendarView({
           onOpenExternal(join.url, `Joined ${join.provider}`);
           onCollapse();
         } else {
-          onFlashPill(evt.title);
+          onFlashPill('Calendar event');
         }
       },
     });
@@ -362,7 +362,7 @@ export function CalendarView({
                       onOpenExternal(join.url, `Joined ${join.provider}`);
                       onCollapse();
                     } else {
-                      onFlashPill(evt.title);
+                      onFlashPill('Calendar event');
                     }
                   }}
                   leading={
