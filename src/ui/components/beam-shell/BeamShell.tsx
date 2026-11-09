@@ -343,6 +343,13 @@ export function BeamShell({
             </div>
           )}
 
+          {ctrl.pasteRecovery && (
+            <div role="status" className="flex shrink-0 items-center gap-2 rounded-lg bg-slate-100 px-2 py-1 text-xs text-ink">
+              <span>{ctrl.pasteRecovery}</span>
+              <button type="button" className="ml-auto underline" onClick={ctrl.dismissPasteRecovery}>Dismiss</button>
+            </div>
+          )}
+
           <div
             id={panelId}
             role="tabpanel"

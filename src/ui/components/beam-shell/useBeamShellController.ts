@@ -58,6 +58,7 @@ export function useBeamShellController({
   const [launchAtStartup, setLaunchAtStartup] = useState(false);
   const [updateState, setUpdateState] = useState<UpdateSnapshot | null>(null);
   const [flashMessage, setFlashMessage] = useState<string | null>(null);
+  const [pasteRecovery, setPasteRecovery] = useState<string | null>(null);
   const [shelfBadgeActive, setShelfBadgeActive] = useState(false);
 
   const [shelfItems, setShelfItems] = useState<ShelfItem[]>([]);
@@ -592,6 +593,7 @@ export function useBeamShellController({
 
   const pasteClipboardItem = useCallback(
     async (item: ClipboardItem) => {
+      setPasteRecovery(null);
       try {
         const pasted = await host.clipboard.pasteItem(item);
         if (pasted) {
@@ -604,8 +606,10 @@ export function useBeamShellController({
       }
       try {
         const copied = await host.clipboard.copyItem(item);
+        setPasteRecovery(copied ? 'Could not paste. Copied for manual paste; paste it in your app.' : 'Could not paste or copy. Try copying the item again.');
         flashPill(copied ? 'Could not paste. Copied for manual paste' : 'Could not paste. Could not copy');
       } catch {
+        setPasteRecovery('Could not paste or copy. Try copying the item again.');
         flashPill('Could not paste. Could not copy');
       }
     },
@@ -751,6 +755,8 @@ export function useBeamShellController({
     toggleClipboardPin,
     copyClipboardItem,
     pasteClipboardItem,
+    pasteRecovery,
+    dismissPasteRecovery: () => setPasteRecovery(null),
     clearClipboardHistory,
     clearAllClipboard,
     openExternalUrl,
