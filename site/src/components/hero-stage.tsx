@@ -67,9 +67,10 @@ export function HeroStage() {
               );
             })}
           </div>
-          <span className="text-[11.5px] text-muted">
+          <span className="hidden text-[11.5px] text-muted lg:inline">
             Simulated preview with sample data. Click a state above or the pill to explore.
           </span>
+          <span className="text-[11.5px] text-muted lg:hidden">Simulated preview with sample data. Choose a state above and try its action below.</span>
         </div>
 
         <div className="mx-auto max-w-md rounded-xl bg-white p-5 text-left lg:hidden">
@@ -77,7 +78,7 @@ export function HeroStage() {
           <p className="mt-2 text-lg font-semibold text-ink">{PILL_PRESETS.find((preset) => preset.id === activePreset)?.label} on the pill</p>
           <div className="mt-4 rounded-xl bg-slate-100 p-4" aria-live="polite">
             <p className="text-sm font-semibold text-ink">{({ idle: 'Your day at a glance', alert_meeting: 'Project catch-up - 2:30 PM', timer: '25:00 - Focus timer', now_playing: 'Morning playlist', quiet: 'Notifications are quiet' } as const)[activePreset]}</p>
-            <p className="mt-1 text-xs text-muted">{sampleAction ? 'Simulated action complete. Nothing changed on your device.' : 'Sample data - Choose an action to try it.'}</p>
+            <p className="mt-1 text-xs text-muted">{sampleAction ? ({ idle: 'Sample opened.', alert_meeting: 'Sample meeting joined.', timer: 'Sample timer is running.', now_playing: 'Sample music paused.', quiet: 'Sample notifications changed.' } as const)[activePreset] + ' Simulated only; nothing changed on your device.' : 'Sample data - Choose an action to try it.'}</p>
             <button type="button" onClick={() => setSampleAction(!sampleAction)} className="mt-3 min-h-11 rounded-lg bg-ink px-4 text-sm font-semibold text-white">{sampleAction ? 'Reset sample' : ({ idle: 'Open sample', alert_meeting: 'Try joining', timer: 'Try starting', now_playing: 'Try pausing', quiet: 'Try changing' } as const)[activePreset]}</button>
           </div>
           <a href="/app" className="mt-4 inline-flex min-h-11 items-center font-semibold text-cobalt underline">Explore the full sample</a>
