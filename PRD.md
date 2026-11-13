@@ -2,7 +2,7 @@
 
 These are the current agreed goals, not a claim that all features are implemented or verified. Beam is a local-first Windows 11 utility with a floating pill and compact panel for search, calendar, files, clipboard, music and timers. Its website explains the product and provides a sample-data demo; there is no mobile app.
 ## Product requirements
-- Redesign the app and website UI first; then audit existing features and propose ordered product and UX improvements for approval. Visual direction is in [DESIGN.md](DESIGN.md).
+- Redesign the app and website UI first; then audit existing features and propose ordered product and UX improvements for approval.
 - Start clipboard and Downloads monitoring automatically, including after helper restart, without opt-in or monitoring switches. Explain this behavior clearly.
 - Preserve existing history, downloads-related data, settings, and other user data during upgrades. Keep clipboard exclusions and explicit, confirmed clearing controls.
 - Complete the documented features in dependency order and distinguish implemented, partial, and planned behavior using verification rather than assumptions. Website demos must label sample data and avoid presenting planned or simulated integrations as live.

@@ -1,7 +1,7 @@
-# 05: Simplify product actions
+﻿# 05: Simplify product actions
 
-**Status:** options identified; design and implementation not approved.
+**Status:** partially complete; paste recovery and remaining action review are open.
 
-Decision: make Clipboard Paste and Copy separate visible actions. If Paste fails, keep the panel open and explain whether copying succeeded. Implementation is pending.
+Clipboard has separate visible Copy and Paste actions, including Copy recent on Today. If Paste fails, keep the panel open and explain whether copying succeeded; this remains tracked in `docs/beam-reliability/issues/02-clipboard-paste.md`.
 
-Today and Clipboard hide copy behind Shift actions; Music offers rows that may do nothing; demo preset selection closes the preview. Prefer visible primary actions, truthful feedback and preserving the open preview. Coordinate behavior changes with the reliability tickets and obtain design approval where scope is not already agreed.
+Music rows and demo preset behavior need verification before changes. Prefer clear primary actions, truthful feedback and preserving the open preview.
