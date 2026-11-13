@@ -22,22 +22,6 @@ afterEach(() => {
 });
 
 describe('db schema & settings persistence', () => {
-  it('remembers dismissal of the monitoring disclosure across restarts', () => {
-    const path = makeTempDbPath();
-    const db = openBeamDatabase(path);
-    const store = new SettingsStore(db);
-    expect(store.getAll().monitoringDisclosureDismissed).toBe(false);
-    db.prepare('INSERT INTO settings (key, value_json) VALUES (?, ?)').run('googleClientSecret', JSON.stringify('legacy-placeholder'));
-    store.update({ monitoringDisclosureDismissed: true });
-    expect(db.prepare('SELECT count(*) AS count FROM settings WHERE key = ?').get('googleClientSecret')).toEqual({ count: 1 });
-    db.close();
-    const reopened = openBeamDatabase(path);
-    try {
-      expect(new SettingsStore(reopened).getAll().monitoringDisclosureDismissed).toBe(true);
-    } finally {
-      reopened.close();
-    }
-  });
   it('remembers the selected view across database reopen without changing other settings', () => {
     const dbPath = makeTempDbPath();
     const db1 = openBeamDatabase(dbPath);
@@ -97,12 +81,10 @@ describe('db schema & settings persistence', () => {
 
     const updated = store1.update({
       restAnchor: 'bottom-right',
-      defaultLeadBufferMin: 15,
       hotkey: 'Ctrl+Shift+Space',
       blockedClipboardApps: ['1Password.exe', 'Bitwarden.exe'],
     });
     expect(updated.restAnchor).toBe('bottom-right');
-    expect(updated.defaultLeadBufferMin).toBe(15);
     db1.close();
 
     const db2 = openBeamDatabase(dbPath);
@@ -110,7 +92,6 @@ describe('db schema & settings persistence', () => {
     expect(store2.getAll()).toEqual({
       ...DEFAULT_BEAM_SETTINGS,
       restAnchor: 'bottom-right',
-      defaultLeadBufferMin: 15,
       hotkey: 'Ctrl+Shift+Space',
       blockedClipboardApps: ['1Password.exe', 'Bitwarden.exe'],
     });

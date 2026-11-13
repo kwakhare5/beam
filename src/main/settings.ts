@@ -19,11 +19,6 @@ const VALID_VIEWS = new Set<BeamSettings['lastView']>([
 ]);
 
 function normalizeSettings(raw: Partial<BeamSettings>): BeamSettings {
-  const lead =
-    typeof raw.defaultLeadBufferMin === 'number' && Number.isFinite(raw.defaultLeadBufferMin)
-      ? Math.max(0, Math.min(120, Math.round(raw.defaultLeadBufferMin)))
-      : DEFAULT_BEAM_SETTINGS.defaultLeadBufferMin;
-
   const quietFade =
     typeof raw.quietFadeSeconds === 'number' && Number.isFinite(raw.quietFadeSeconds)
       ? Math.max(0, Math.min(60, Math.round(raw.quietFadeSeconds)))
@@ -41,9 +36,6 @@ function normalizeSettings(raw: Partial<BeamSettings>): BeamSettings {
     : [...DEFAULT_BEAM_SETTINGS.blockedClipboardApps];
 
   return {
-    originAddress:
-      typeof raw.originAddress === 'string' ? raw.originAddress : DEFAULT_BEAM_SETTINGS.originAddress,
-    defaultLeadBufferMin: lead,
     hotkey:
       typeof raw.hotkey === 'string' && raw.hotkey.trim().length > 0
         ? raw.hotkey.trim()
@@ -62,7 +54,6 @@ function normalizeSettings(raw: Partial<BeamSettings>): BeamSettings {
         : DEFAULT_BEAM_SETTINGS.soundEnabled,
     quietMode:
       typeof raw.quietMode === 'boolean' ? raw.quietMode : DEFAULT_BEAM_SETTINGS.quietMode,
-    monitoringDisclosureDismissed: raw.monitoringDisclosureDismissed === true,
     ...(typeof raw.googleClientId === 'string' && raw.googleClientId.trim()
       ? { googleClientId: raw.googleClientId.trim() }
       : {}),
@@ -124,10 +115,6 @@ export class SettingsStore {
   }
 
   update(patch: Partial<BeamSettings>): BeamSettings {
-    if (Object.keys(patch).length === 1 && typeof patch.monitoringDisclosureDismissed === 'boolean') {
-      this.upsertStmt.run('monitoringDisclosureDismissed', JSON.stringify(patch.monitoringDisclosureDismissed));
-      return this.getAll();
-    }
     const next = normalizeSettings({ ...this.getAll(), ...patch });
     const write = this.db.transaction((values: BeamSettings) => {
       for (const [key, value] of Object.entries(values)) {

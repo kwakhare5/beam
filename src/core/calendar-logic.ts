@@ -93,28 +93,3 @@ export function extractJoinLink(
   }
   return null;
 }
-
-/**
- * Computes the leave timestamp from event start, optional driving minutes, and lead buffer.
- */
-export function computeLeaveTime(
-  eventStartIso: string,
-  travelMinutes: number | null,
-  bufferMinutes: number = 10
-): { leaveAtIso: string; mode: 'route' | 'buffer'; totalLeadMinutes: number } {
-  const safeBuffer = Math.max(0, bufferMinutes);
-  const hasRoute = travelMinutes !== null && Number.isFinite(travelMinutes);
-  const totalLeadMinutes = hasRoute
-    ? Math.max(0, travelMinutes) + safeBuffer
-    : safeBuffer;
-  const mode: 'route' | 'buffer' = hasRoute ? 'route' : 'buffer';
-
-  const startMs = new Date(eventStartIso).getTime();
-  const leaveAtIso = new Date(startMs - totalLeadMinutes * 60_000).toISOString();
-
-  return {
-    leaveAtIso,
-    mode,
-    totalLeadMinutes,
-  };
-}

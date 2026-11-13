@@ -266,7 +266,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     const svc = new CalendarSyncService(
       db,
       async () => {},
-      () => ({ ...DEFAULT_BEAM_SETTINGS, originAddress: '' }),
+      () => ({ ...DEFAULT_BEAM_SETTINGS }),
       () => ({ clientId: 'cid' }),
     );
 
@@ -325,7 +325,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     const svc = new CalendarSyncService(
       db,
       async () => {},
-      () => ({ ...DEFAULT_BEAM_SETTINGS, originAddress: '' }),
+      () => ({ ...DEFAULT_BEAM_SETTINGS }),
       () => ({ clientId: 'cid' }),
     );
 
@@ -399,7 +399,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     const svc = new CalendarSyncService(
       db,
       async () => {},
-      () => ({ ...DEFAULT_BEAM_SETTINGS, originAddress: '100 Main St, Boston, MA' }),
+      () => ({ ...DEFAULT_BEAM_SETTINGS }),
       () => ({ clientId: 'cid' }),
     );
 
@@ -411,7 +411,6 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
       'acc-1:primary:video-evt',
       'acc-1:primary:in-window-evt',
     ]));
-    expect(state.travelMinutesByEventId).toEqual({});
 
     db.close();
   });
@@ -457,7 +456,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     const svc = new CalendarSyncService(
       db,
       async () => {},
-      () => ({ ...DEFAULT_BEAM_SETTINGS, originAddress: '' }),
+      () => ({ ...DEFAULT_BEAM_SETTINGS }),
       () => ({ clientId: 'cid' }),
     );
 

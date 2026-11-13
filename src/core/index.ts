@@ -24,7 +24,6 @@ export type {
 } from './types.ts';
 
 export {
-  computeLeaveTime,
   extractJoinLink,
 } from './calendar-logic.ts';
 export {

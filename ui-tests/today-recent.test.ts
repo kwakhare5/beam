@@ -7,7 +7,7 @@ import { TodayView, type TodayViewProps } from '../src/ui/components/beam-shell/
 it('shows the newest clipboard item even when an older item is pinned first', () => {
   const noop = () => {};
   const props: TodayViewProps = {
-    events: [], travelMinutesByEventId: {}, settings: DEFAULT_BEAM_SETTINGS,
+    events: [], settings: DEFAULT_BEAM_SETTINGS,
     calendarConnected: false, nowMs: 0, activeAlert: null,
     timer: { label: 'Focus', running: false, remainingSec: 1500, totalSec: 1500 },
     media: { currentTrack: null, hasActiveMedia: false, isPlaying: false, seekSec: 0, tracks: [], playlists: [], sessions: [], spotifyConnected: false },

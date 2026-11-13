@@ -281,7 +281,6 @@ export function buildDemoDownloads(nowMs: number = Date.now()): DownloadItem[] {
 
 export const DEMO_DEFAULT_SETTINGS: BeamSettings = {
   ...DEFAULT_BEAM_SETTINGS,
-  originAddress: 'Mission District, San Francisco',
   blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
 };
 

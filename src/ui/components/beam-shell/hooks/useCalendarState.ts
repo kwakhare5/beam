@@ -7,7 +7,6 @@ import type { BeamHostAdapter } from '../host-adapter';
 const EMPTY_CALENDAR: CalendarStateSnapshot = {
   accounts: [],
   events: [],
-  travelMinutesByEventId: {},
 };
 
 export function useCalendarState(

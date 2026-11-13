@@ -5,7 +5,6 @@ import {
   DEFAULT_BEAM_SETTINGS,
   addShelfItems,
   clearShelf,
-  computeLeaveTime,
   dismissActiveAlert,
   enqueueAlert,
   extractJoinLink,
@@ -95,20 +94,6 @@ test('calendar-logic: extractJoinLink detects providers in priority order', () =
     description: 'Bring laptop',
   });
   assert.equal(none, null);
-});
-
-test('calendar-logic: computeLeaveTime handles route and buffer modes', () => {
-  const startIso = '2026-12-17T18:00:00.000Z';
-
-  const route = computeLeaveTime(startIso, 25, 10);
-  assert.equal(route.mode, 'route');
-  assert.equal(route.totalLeadMinutes, 35);
-  assert.equal(route.leaveAtIso, '2026-12-17T17:25:00.000Z');
-
-  const buffer = computeLeaveTime(startIso, null);
-  assert.equal(buffer.mode, 'buffer');
-  assert.equal(buffer.totalLeadMinutes, 10);
-  assert.equal(buffer.leaveAtIso, '2026-12-17T17:50:00.000Z');
 });
 
 test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', () => {
@@ -441,6 +426,5 @@ test('search-commands: searches globally across calendar, clips, files, and musi
 test('types: DEFAULT_BEAM_SETTINGS exposes expected defaults', () => {
   assert.equal(DEFAULT_BEAM_SETTINGS.hotkey, 'Alt+Space');
   assert.equal(DEFAULT_BEAM_SETTINGS.restAnchor, 'bottom-center');
-  assert.equal(DEFAULT_BEAM_SETTINGS.defaultLeadBufferMin, 10);
   assert.deepEqual(DEFAULT_BEAM_SETTINGS.blockedClipboardApps, ['1Password', 'Bitwarden', 'KeePassXC']);
 });

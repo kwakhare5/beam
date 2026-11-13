@@ -107,7 +107,6 @@ export function createWebDemoHostAdapter(options: {
     return {
       accounts: calendarAccounts,
       events: calendarEvents,
-      travelMinutesByEventId: DEMO_TRAVEL_MIN,
     };
   }
 

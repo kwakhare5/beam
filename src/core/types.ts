@@ -97,8 +97,6 @@ export interface DownloadItem {
 }
 
 export interface BeamSettings {
-  originAddress: string;
-  defaultLeadBufferMin: number;
   hotkey: string;
   autoHideFullscreen: boolean;
   quietFadeSeconds: number;
@@ -107,15 +105,12 @@ export interface BeamSettings {
   blockedClipboardApps: string[];
   soundEnabled: boolean;
   quietMode: boolean;
-  monitoringDisclosureDismissed: boolean;
   googleClientId?: string;
   googleClientSecret?: string;
   spotifyClientId?: string;
 }
 
 export const DEFAULT_BEAM_SETTINGS: BeamSettings = {
-  originAddress: '',
-  defaultLeadBufferMin: 10,
   hotkey: 'Alt+Space',
   autoHideFullscreen: true,
   quietFadeSeconds: 5,
@@ -124,7 +119,6 @@ export const DEFAULT_BEAM_SETTINGS: BeamSettings = {
   blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
   soundEnabled: true,
   quietMode: false,
-  monitoringDisclosureDismissed: false,
 };
 
 export interface ActiveTimerState {
@@ -183,7 +177,6 @@ export interface CalendarAccountInfo {
 export interface CalendarStateSnapshot {
   accounts: CalendarAccountInfo[];
   events: CalendarEvent[];
-  travelMinutesByEventId: Record<string, number>;
   syncing?: boolean;
   error?: string;
 }

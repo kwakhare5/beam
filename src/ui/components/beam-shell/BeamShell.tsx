@@ -143,7 +143,6 @@ export function BeamShell({
         return (
           <TodayView
             events={ctrl.calendar.events}
-            travelMinutesByEventId={ctrl.calendar.travelMinutesByEventId}
             selectedRowIndex={ctrl.selectedRowIndex}
             nowMs={ctrl.nowMs}
             settings={ctrl.settings}
@@ -177,7 +176,6 @@ export function BeamShell({
           <CalendarView
             events={ctrl.calendar.events}
             accounts={ctrl.calendar.accounts}
-            travelMinutesByEventId={ctrl.calendar.travelMinutesByEventId}
             syncing={ctrl.calendar.syncing}
             error={ctrl.calendar.error}
             selectedRowIndex={ctrl.selectedRowIndex}

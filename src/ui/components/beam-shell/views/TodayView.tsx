@@ -24,7 +24,6 @@ type HeroKind = 'alert' | 'fallback';
 
 export interface TodayViewProps {
   events: CalendarEvent[];
-  travelMinutesByEventId: Record<string, number>;
   selectedRowIndex: number;
   nowMs: number;
   settings: BeamSettings;

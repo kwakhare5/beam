@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, RefreshCw, Video } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw, Video } from 'lucide-react';
 import {
-  computeLeaveTime,
   extractJoinLink,
   formatShortTime,
   toLocalDateKey,
@@ -45,7 +44,6 @@ function formatAgendaDateHeading(dateIso: string, todayIso: string): string {
 export interface CalendarViewProps {
   events: CalendarEvent[];
   accounts: CalendarAccountInfo[];
-  travelMinutesByEventId: Record<string, number>;
   syncing?: boolean;
   error?: string;
   selectedRowIndex: number;
@@ -64,7 +62,6 @@ export interface CalendarViewProps {
 export function CalendarView({
   events,
   accounts,
-  travelMinutesByEventId,
   syncing = false,
   error,
   selectedRowIndex,
@@ -340,12 +337,6 @@ export function CalendarView({
           <SurfaceList>
             {dayEvents.map((evt, idx) => {
               const join = extractJoinLink(evt);
-              const travelMin = travelMinutesByEventId[evt.id] ?? null;
-              const leave = computeLeaveTime(
-                evt.startIso,
-                travelMin,
-                settings.defaultLeadBufferMin,
-              );
               const isSelected = idx === selectedRowIndex;
               const isUpcoming = selectedDateIso === todayIso && !evt.allDay && new Date(evt.startIso).getTime() > nowMs;
               const isNext = isUpcoming && !dayEvents.slice(0, idx).some((event) =>
@@ -368,8 +359,6 @@ export function CalendarView({
                   leading={
                     join ? (
                       <ProviderMark provider={join.provider} size={16} />
-                    ) : leave.mode === 'route' ? (
-                      <MapPin className="h-4 w-4 text-ink" strokeWidth={1.75} />
                     ) : (
                       <GoogleCalendarMark size={16} />
                     )
@@ -383,11 +372,7 @@ export function CalendarView({
                           ? 'All day'
                           : `${formatShortTime(evt.startIso)} – ${formatShortTime(evt.endIso)}`}
                       </span>
-                      {leave.mode === 'route' ? (
-                        <span className="inline-flex items-center rounded-md bg-orange/10 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-orange">
-                          Leave {formatShortTime(leave.leaveAtIso)} · {travelMin}m
-                        </span>
-                      ) : evt.location && !join ? (
+                      {evt.location && !join ? (
                         <span className="truncate">· {evt.location}</span>
                       ) : join ? (
                         <span className="truncate">· {join.provider}</span>

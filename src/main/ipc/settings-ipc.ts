@@ -59,14 +59,6 @@ export function registerSettingsIpc(deps: {
         void bridge.checkFullscreen().then((active) => windowManager.setFullscreen(active));
       }
     }
-    if (
-      (patch.originAddress !== undefined && patch.originAddress !== prev.originAddress) ||
-      (patch.defaultLeadBufferMin !== undefined &&
-        patch.defaultLeadBufferMin !== prev.defaultLeadBufferMin)
-    ) {
-      onOriginOrBufferChanged?.();
-    }
-
     emitSettings(windowManager, next);
     return next;
   });

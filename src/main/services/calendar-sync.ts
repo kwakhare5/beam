@@ -152,12 +152,8 @@ export class CalendarSyncService {
       enabled: r.enabled === 1,
     }));
 
-    const travelMinutesByEventId: Record<string, number> = {};
     const events: CalendarEvent[] = eventRows.map((e) => {
       const acc = accountMap.get(e.account_id);
-      if (typeof e.travel_minutes === 'number') {
-        travelMinutesByEventId[e.id] = e.travel_minutes;
-      }
       return {
         id: e.id,
         accountEmail: acc?.email ?? e.account_id,
@@ -174,7 +170,6 @@ export class CalendarSyncService {
     return {
       accounts,
       events,
-      travelMinutesByEventId,
       syncing: this.syncing,
       error: this.lastError,
     };
