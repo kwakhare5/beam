@@ -59,17 +59,12 @@ export function FilesView({
   const visibleDownloads = useMemo(() => groupDownloadsBySource(downloads)
     .filter((group) => !collapsedDomains.includes(group.domain))
     .flatMap((group) => group.items), [downloads, collapsedDomains]);
-  const executeRow = (index: number, shiftKey: boolean) => {
-    if (narrow && activeTab === 'downloads') {
-      const download = visibleDownloads[Math.min(index, visibleDownloads.length - 1)];
-      if (download) onOpenPath(download.path, download.fileName);
-    } else {
-      const item = shelfItems[Math.min(index, shelfItems.length - 1)];
-      if (!item || item.missing) return;
-      if (shiftKey) onCopyPath(item.path, item.name);
-      else onOpenPath(item.path, item.name);
-    }
-  };
+
+  useEffect(() => {
+    if (selectedRowIndex < 0) return;
+    const pane = narrow && activeTab === 'downloads' ? 'downloads' : 'shelf';
+    containerRef.current?.querySelector<HTMLElement>(`[data-files-pane="${pane}"] [role="button"].bg-hover[title]`)?.focus();
+  }, [selectedRowIndex, narrow, activeTab, visibleDownloads, shelfItems]);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -101,12 +96,25 @@ export function FilesView({
   }, [shelfItems, onRegisterKeyboard, onCopyPath, onOpenPath, narrow, activeTab, visibleDownloads]);
 
   return (
-    <div ref={containerRef} onKeyDownCapture={(event) => {
+    <div ref={containerRef} onFocusCapture={(event) => {
       const target = event.target as HTMLElement;
-      if (event.key !== 'Enter' || selectedRowIndex < 0 || !target.matches('[role="button"]')) return;
+      if (selectedRowIndex >= 0 && !target.matches('[role="button"].bg-hover[title]')) onClearKeyboardNav();
+    }} onKeyDownCapture={(event) => {
+      if (event.key !== 'Enter' || !event.shiftKey || selectedRowIndex < 0 || (narrow && activeTab === 'downloads')) return;
+      if (!(event.target as HTMLElement).matches('[data-files-pane="shelf"] [role="button"].bg-hover[title]')) return;
+      const item = shelfItems[Math.min(selectedRowIndex, shelfItems.length - 1)];
+      if (!item || item.missing) return;
       event.preventDefault();
       event.stopPropagation();
-      executeRow(selectedRowIndex, event.shiftKey);
+      onCopyPath(item.path, item.name);
+    }} onKeyDown={(event) => {
+      if (narrow && (event.key === 'ArrowLeft' || event.key === 'ArrowRight') && (event.target as HTMLElement).matches('[role="button"][title]')) {
+        event.preventDefault();
+        const next = activeTab === 'shelf' ? 'downloads' : 'shelf';
+        switchTab(next);
+        containerRef.current?.querySelector<HTMLButtonElement>(`[data-tab="${next}"]`)?.focus();
+      }
+      if (event.defaultPrevented && event.key === 'Enter') event.stopPropagation();
     }} className="flex h-full min-h-0 flex-col overflow-hidden rounded-[18px] border border-hairline bg-white">
       {narrow && (
         <div role="tablist" aria-label="Files" className="flex shrink-0 border-b border-hairline">
@@ -114,11 +122,6 @@ export function FilesView({
             <button key={tab} type="button" role="tab" aria-selected={activeTab === tab}
               onClick={() => switchTab(tab)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && tab === activeTab && selectedRowIndex >= 0) {
-                  event.preventDefault();
-                  executeRow(selectedRowIndex, event.shiftKey);
-                  return;
-                }
                 if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
                 event.preventDefault();
                 switchTab(tab === 'shelf' ? 'downloads' : 'shelf');
@@ -132,7 +135,7 @@ export function FilesView({
         </div>
       )}
       <div className={`grid min-h-0 flex-1 ${narrow ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}>
-      <div className={narrow && activeTab !== 'shelf' ? 'hidden' : 'min-h-0 min-w-0'}><ShelfPane
+      <div data-files-pane="shelf" className={narrow && activeTab !== 'shelf' ? 'hidden' : 'min-h-0 min-w-0'}><ShelfPane
         shelfItems={shelfItems}
         downloads={downloads}
         selectedRowIndex={selectedRowIndex}
@@ -151,7 +154,7 @@ export function FilesView({
         onAddDownloadToShelf={(dl) => onAddDownloadToShelf(dl.id)}
       />
       </div>
-      <div className={narrow && activeTab !== 'downloads' ? 'hidden' : 'min-h-0 min-w-0'}><DownloadsPane
+      <div data-files-pane="downloads" className={narrow && activeTab !== 'downloads' ? 'hidden' : 'min-h-0 min-w-0'}><DownloadsPane
         shelfItems={shelfItems}
         downloads={downloads}
         selectedRowIndex={narrow && activeTab === 'downloads' ? selectedRowIndex : -1}
