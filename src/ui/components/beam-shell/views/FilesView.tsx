@@ -59,6 +59,17 @@ export function FilesView({
   const visibleDownloads = useMemo(() => groupDownloadsBySource(downloads)
     .filter((group) => !collapsedDomains.includes(group.domain))
     .flatMap((group) => group.items), [downloads, collapsedDomains]);
+  const executeRow = (index: number, shiftKey: boolean) => {
+    if (narrow && activeTab === 'downloads') {
+      const download = visibleDownloads[Math.min(index, visibleDownloads.length - 1)];
+      if (download) onOpenPath(download.path, download.fileName);
+    } else {
+      const item = shelfItems[Math.min(index, shelfItems.length - 1)];
+      if (!item || item.missing) return;
+      if (shiftKey) onCopyPath(item.path, item.name);
+      else onOpenPath(item.path, item.name);
+    }
+  };
 
   useEffect(() => {
     const element = containerRef.current;
@@ -90,19 +101,22 @@ export function FilesView({
   }, [shelfItems, onRegisterKeyboard, onCopyPath, onOpenPath, narrow, activeTab, visibleDownloads]);
 
   return (
-    <div ref={containerRef} className="flex h-full min-h-0 flex-col overflow-hidden rounded-[18px] border border-hairline bg-white">
+    <div ref={containerRef} onKeyDownCapture={(event) => {
+      const target = event.target as HTMLElement;
+      if (event.key !== 'Enter' || selectedRowIndex < 0 || !target.matches('[role="button"]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      executeRow(selectedRowIndex, event.shiftKey);
+    }} className="flex h-full min-h-0 flex-col overflow-hidden rounded-[18px] border border-hairline bg-white">
       {narrow && (
         <div role="tablist" aria-label="Files" className="flex shrink-0 border-b border-hairline">
           {(['shelf', 'downloads'] as const).map((tab) => (
             <button key={tab} type="button" role="tab" aria-selected={activeTab === tab}
               onClick={() => switchTab(tab)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && tab === 'downloads' && selectedRowIndex >= 0) {
-                  const download = visibleDownloads[Math.min(selectedRowIndex, visibleDownloads.length - 1)];
-                  if (download) {
-                    event.preventDefault();
-                    onOpenPath(download.path, download.fileName);
-                  }
+                if (event.key === 'Enter' && tab === activeTab && selectedRowIndex >= 0) {
+                  event.preventDefault();
+                  executeRow(selectedRowIndex, event.shiftKey);
                   return;
                 }
                 if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
