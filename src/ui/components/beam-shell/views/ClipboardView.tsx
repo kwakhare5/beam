@@ -186,8 +186,8 @@ export function ClipboardView({
                       {item.pinned && (
                         <>
                           <span>·</span>
-                          <span className="inline-flex items-center gap-1 rounded-md border border-cobalt/20 bg-cobalt/10 px-1.5 py-0.5 text-[10px] font-semibold text-cobalt">
-                            <Pin className="h-2.5 w-2.5 fill-cobalt/20" strokeWidth={1.75} />
+                          <span className="inline-flex items-center gap-1 rounded-md bg-black/[0.05] px-1.5 py-0.5 text-[10px] font-semibold text-ink">
+                            <Pin className="h-2.5 w-2.5" strokeWidth={1.75} />
                             Pinned
                           </span>
                         </>

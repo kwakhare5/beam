@@ -12,21 +12,18 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
   const prefix = home ? '' : '/';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-[#FBFBFC]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+    <header className="sticky top-0 z-40 border-b border-hairline bg-paper/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="shrink-0 transition-opacity hover:opacity-80">
-          <BrandLockup size={26} />
+          <BrandLockup size={24} />
         </Link>
 
-        <nav className="hidden items-center gap-6 text-[14px] font-medium text-muted md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-7 text-[14px] font-medium text-primary md:flex">
           <Link href={`${prefix}#features`} className="transition-colors hover:text-ink">
             Features
           </Link>
           <Link href={`${prefix}#privacy`} className="transition-colors hover:text-ink">
             Privacy
-          </Link>
-          <Link href={`${prefix}#faq`} className="transition-colors hover:text-ink">
-            FAQ
           </Link>
           <Link href="/changelog" className="transition-colors hover:text-ink">
             Changelog
@@ -36,24 +33,16 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
         <div className="flex items-center gap-2">
           <Link
             href="/app"
-            className="btn-hairline inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold text-ink"
+            className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-[10px] px-3 text-[13.5px] font-medium text-primary transition-colors hover:bg-black/[0.04] hover:text-ink"
           >
-            Explore the demo
+            Demo
           </Link>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-hairline hidden h-9 shrink-0 items-center rounded-lg px-3.5 text-[13px] font-semibold text-ink lg:inline-flex"
-          >
-            GitHub
-          </a>
           <a
             href={DOWNLOAD_URL}
             download="Beam-Setup.exe"
-            className="btn-graphite hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold text-white md:inline-flex"
+            className="btn-graphite hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] px-3.5 text-[13.5px] font-semibold md:inline-flex"
           >
-            <Windows11Mark size={15} />
+            <Windows11Mark size={14} />
             <span>Download</span>
           </a>
           <button
@@ -61,7 +50,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((o) => !o)}
-            className="btn-hairline inline-flex h-9 w-9 items-center justify-center rounded-lg md:hidden"
+            className="btn-hairline inline-flex h-9 w-9 items-center justify-center rounded-[10px] md:hidden"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -77,26 +66,18 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             <Link href={`${prefix}#privacy`} onClick={() => setMobileOpen(false)} className="py-1">
               Privacy
             </Link>
-            <Link href={`${prefix}#faq`} onClick={() => setMobileOpen(false)} className="py-1">
-              FAQ
-            </Link>
             <Link href="/changelog" onClick={() => setMobileOpen(false)} className="py-1">
               Changelog
             </Link>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-1 text-muted"
-            >
-              GitHub
-            </a>
+            <Link href="/app" onClick={() => setMobileOpen(false)} className="py-1 text-primary">
+              Explore demo
+            </Link>
             <a
               href={DOWNLOAD_URL}
               download="Beam-Setup.exe"
-              className="btn-graphite mt-1 inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold text-white"
+              className="btn-graphite mt-1 inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-4 text-[13.5px] font-semibold"
             >
-              <Windows11Mark size={15} />
+              <Windows11Mark size={14} />
               <span>Download for Windows 11</span>
             </a>
           </nav>
@@ -108,12 +89,12 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-hairline bg-[#FBFBFC]">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+    <footer className="border-t border-hairline bg-paper">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex items-center gap-3">
-          <StarLogo size={26} />
+          <StarLogo size={24} />
           <div>
-            <div className="font-[family-name:var(--font-display)] text-[15px] font-bold text-ink">
+            <div className="font-[family-name:var(--font-display)] text-[14.5px] font-semibold tracking-tight text-ink">
               beam
             </div>
             <p className="text-[12.5px] text-muted">Quick bar for Windows 11.</p>
@@ -122,7 +103,10 @@ export function SiteFooter() {
 
         <div className="flex flex-wrap items-center gap-5 text-[13px] font-medium text-muted">
           <Link href="/app" className="transition-colors hover:text-ink">
-            Explore the demo
+            Demo
+          </Link>
+          <Link href="/#faq" className="transition-colors hover:text-ink">
+            FAQ
           </Link>
           <Link href="/about" className="transition-colors hover:text-ink">
             About

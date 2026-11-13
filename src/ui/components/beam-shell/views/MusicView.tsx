@@ -302,7 +302,7 @@ export function MusicView({
         />
       ) : (
         <div ref={rowsRef} className="shrink-0 pb-3">
-          <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
+          <SurfaceList>
             {matchingTracks.map((track, idx) => {
               const active = media.hasActiveMedia && current?.id === track.id;
               return (

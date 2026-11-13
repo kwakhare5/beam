@@ -26,15 +26,6 @@ const VIEW_HEADER_TITLES: Record<BeamView, string> = {
   settings: 'Settings',
 };
 
-const VIEW_HEADER_SUBTITLES: Record<BeamView, string> = {
-  today: 'Your day, at a glance',
-  calendar: 'Your schedule, made simple',
-  files: 'Keep the things you need close',
-  clipboard: 'Find what you copied',
-  music: 'Your music, within reach',
-  settings: 'Make Beam yours',
-};
-
 /** Contextual top bar beside the navigation rail. */
 export function BeamHeader({
   activeView,
@@ -58,7 +49,7 @@ export function BeamHeader({
   const title = VIEW_HEADER_TITLES[activeView];
 
   return (
-    <header className="flex h-[48px] shrink-0 items-center justify-between gap-2 border-b border-hairline pb-2">
+    <header className="flex h-[40px] shrink-0 items-center justify-between gap-2 pb-1.5">
       {commandOpen ? (
         <>
           <SearchInput
@@ -86,10 +77,9 @@ export function BeamHeader({
       ) : (
         <>
           <div className="min-w-0 pl-0.5">
-            <h2 className="truncate font-[family-name:var(--font-display)] text-[20px] font-semibold leading-tight tracking-tight text-ink">
+            <h2 className="truncate font-[family-name:var(--font-display)] text-[17px] font-semibold leading-tight tracking-[-0.025em] text-ink">
               {title}
             </h2>
-            <p className="truncate mt-0.5 text-[10px] font-medium leading-tight text-muted">{VIEW_HEADER_SUBTITLES[activeView]}</p>
           </div>
 
           <Button

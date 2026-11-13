@@ -14,7 +14,7 @@ export function SurfaceTray({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-xl border border-hairline bg-paper p-2 shadow-[inset_0_1px_1px_rgba(29,29,31,0.03)] ${className}`}
+      className={`rounded-2xl bg-paper p-1.5 ring-1 ring-inset ring-black/[0.04] ${className}`}
       {...rest}
     >
       {children}
@@ -33,7 +33,7 @@ export function SurfaceList({
   return (
     <SurfaceListContext.Provider value={true}>
       <div
-        className={`overflow-hidden rounded-xl border border-hairline bg-surface divide-y divide-hairline ${className}`}
+        className={`overflow-hidden rounded-2xl bg-surface divide-y divide-hairline ring-1 ring-black/[0.05] shadow-[0_1px_2px_rgb(6_10_18_/_3%)] ${className}`}
         {...rest}
       >
         {children}
@@ -69,14 +69,14 @@ export function RowItem({
 }) {
   const inList = React.useContext(SurfaceListContext);
 
-  const layoutClass = inList ? 'px-2.5 py-1.5' : 'rounded-lg border px-2.5 py-1.5';
+  const layoutClass = inList ? 'px-3 py-2' : 'rounded-xl px-3 py-2';
   const surfaceClass = inList
     ? selected
       ? 'bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
-      : 'bg-surface hover:bg-[rgba(29,29,31,0.03)]'
+      : 'bg-surface hover:bg-hover/65'
     : selected
-      ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
-      : 'border-hairline bg-surface shadow-[0_1px_1px_rgba(29,29,31,0.03)] hover:border-bevel hover:bg-[rgba(29,29,31,0.03)]';
+      ? 'bg-hover ring-1 ring-black/[0.07] shadow-[inset_2px_0_0_var(--color-ink)]'
+      : 'bg-surface ring-1 ring-black/[0.05] shadow-[0_1px_2px_rgb(6_10_18_/_3%)] hover:bg-hover/65';
 
   return (
     <div

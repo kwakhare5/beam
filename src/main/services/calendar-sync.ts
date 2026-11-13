@@ -1,4 +1,4 @@
-import { computeLeaveTime, extractJoinLink } from '../../core/calendar-logic.ts';
+import { extractJoinLink } from '../../core/calendar-logic.ts';
 import type {
   BeamSettings,
   CalendarAccountInfo,
@@ -15,7 +15,6 @@ import {
   toOAuthErrorMessage,
   type StoredOAuthTokens,
 } from './oauth-pkce.ts';
-import { RoutingOsrmService } from './routing-osrm.ts';
 
 interface AccountRow {
   id: string;
@@ -75,8 +74,6 @@ interface PreparedEventRow {
 }
 
 const DEFAULT_CALENDAR_COLOR = '#286EF9';
-const ROUTE_PAST_GRACE_MS = 15 * 60_000;
-const ROUTE_HORIZON_MS = 48 * 60 * 60_000;
 const MAX_CALENDAR_PAGES = 5;
 
 export class CalendarSyncService {
@@ -89,7 +86,6 @@ export class CalendarSyncService {
   private readonly deleteCalendarEventsStmt;
   private readonly insertEventStmt;
 
-  private readonly routing = new RoutingOsrmService();
   private syncTimer: ReturnType<typeof setInterval> | null = null;
   private syncing = false;
   private resyncRequested = false;
@@ -275,9 +271,6 @@ export class CalendarSyncService {
       const now = new Date();
       const timeMin = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7).toISOString();
       const timeMax = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 21).toISOString();
-      const routeMinMs = now.getTime() - ROUTE_PAST_GRACE_MS;
-      const routeMaxMs = now.getTime() + ROUTE_HORIZON_MS;
-      const origin = this.getSettings().originAddress.trim();
 
       for (const acc of accounts) {
         if (acc.enabled !== 1) continue;
@@ -356,7 +349,6 @@ export class CalendarSyncService {
 
           succeededCalendarIds.push(cal.id);
 
-          // Process events sequentially so uncached routing destinations never fan out concurrently.
           for (const item of calItems) {
             const allDay = Boolean(item.start?.date && !item.start?.dateTime);
             const startIso = item.start?.dateTime ?? `${item.start?.date ?? ''}T00:00:00`;
@@ -367,14 +359,7 @@ export class CalendarSyncService {
               location: item.location,
               description: item.description,
             });
-            const startMs = new Date(startIso).getTime();
-            const inRoutingWindow =
-              Number.isFinite(startMs) && startMs >= routeMinMs && startMs <= routeMaxMs;
-            const shouldRoute =
-              !allDay && !join && Boolean(item.location?.trim()) && Boolean(origin) && inRoutingWindow;
-            const travelMin = shouldRoute
-              ? await this.routing.estimateDrivingMinutes(origin, item.location!)
-              : null;
+            const travelMin: number | null = null;
 
             const rowId = `${acc.id}:${cal.id}:${item.id}`;
             dedupedRows.set(rowId, {
@@ -418,7 +403,7 @@ export class CalendarSyncService {
               entry.colorHex,
               entry.item.etag ?? null,
               entry.travelMin,
-              origin || null,
+              null,
               entry.item.location ?? null,
             );
           }
@@ -495,7 +480,6 @@ export class CalendarSyncService {
       return;
     }
 
-    const bufferMin = this.getSettings().defaultLeadBufferMin;
     const now = Date.now();
     const horizon = now + 24 * 60 * 60_000;
     const generated: Array<Omit<QueuedAlert, 'priority' | 'status'>> = [];
@@ -507,7 +491,6 @@ export class CalendarSyncService {
       if (!Number.isFinite(startMs) || endMs < now || startMs > horizon) continue;
 
       const join = extractJoinLink(evt);
-      const travelMin = state.travelMinutesByEventId[evt.id] ?? null;
 
       if (join) {
         generated.push({
@@ -517,15 +500,6 @@ export class CalendarSyncService {
           subtitle: join.provider,
           joinUrl: join.url,
           triggerAtMs: startMs - 60_000,
-        });
-      } else if (travelMin !== null) {
-        const leave = computeLeaveTime(evt.startIso, travelMin, bufferMin);
-        generated.push({
-          id: `cal-leave-${evt.id}`,
-          kind: 'time_to_leave',
-          title: `Leave for ${evt.title}`,
-          subtitle: `${travelMin}m drive · +${bufferMin}m early`,
-          triggerAtMs: new Date(leave.leaveAtIso).getTime(),
         });
       } else {
         generated.push({

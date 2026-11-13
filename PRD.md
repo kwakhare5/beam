@@ -1,19 +1,19 @@
 # Beam — Product Requirements
 
-These are the current agreed goals, not a claim that all features are implemented or verified. Beam is a local-first Windows 11 utility with a floating pill and compact panel for search, calendar, files, clipboard, music and timers. Its website explains the product and provides a sample-data demo; there is no mobile app.
-## Product requirements
-- Redesign the app and website UI first; then audit existing features and propose ordered product and UX improvements for approval.
-- Start clipboard and Downloads monitoring automatically, including after helper restart, without opt-in or monitoring switches. Explain this behavior clearly.
-- Preserve existing history, downloads-related data, settings, and other user data during upgrades. Keep clipboard exclusions and explicit, confirmed clearing controls.
-- Complete the documented features in dependency order and distinguish implemented, partial, and planned behavior using verification rather than assumptions. Website demos must label sample data and avoid presenting planned or simulated integrations as live.
+Beam is a local-first Windows 11 utility with a floating Pill and compact Panel for Search, Calendar, Files (Shelf + Downloads), Clipboard, Focus Timer, and Music (Windows media + optional Spotify). Its website presents the product and an interactive sample-data preview.
 
-## Features and flows
-- Idle pill opens the last screen, remembered across restarts, with Today on first launch or when the saved view is unavailable or invalid. An active alert, music or file state opens the relevant view. `Alt+Space` opens search over the last screen; dismissing search returns there.
-- Today is a fixed, compact overview. Search groups results and makes each action clear, works with a keyboard, and does not store query history by default. Temporary filters reset after restart.
-- Calendar prioritizes upcoming events and Join, supports multiple accounts and offline cached events, and hides meeting titles on the pill by default. Show one alert at a time; expire ended meeting alerts. Travel estimates require explicit setup and external-service disclosure.
-- Timers survive sleep and restart. Beam does not promise notifications while it is closed.
-- Shelf stores references, not copies. Clearing it never deletes originals; missing items remain visible for recovery or removal. Files layout adapts to available space.
-- Clipboard supports clear Paste and Copy actions and preserves pinned clips by default when clearing. A failed paste leaves the item copied when possible and explains recovery.
-- Windows media controls work without Spotify sign-in for compatible sessions. Spotify connection is optional and Premium requirements are explained.
-- First launch is short and skippable. Empty, offline and failure states must be understandable. Keyboard access, visible focus, scaling and reduced motion are required.
-- Website previews identify sample data and simulated actions. Mobile visitors receive a guided preview and clear Windows installation requirements.
+## Core requirements
+- Match Notara's calm, tactile visual system across both app and website using shared tokens (`src/ui/styles/tokens.css`).
+- Start clipboard and Downloads monitoring automatically after launch/restart, explained clearly in Settings and a skippable first-run note (never blocking Today).
+- Preserve keyboard access, visible focus, scaling, and reduced motion.
+- Keep website demos clearly labeled as sample data with simulated actions.
+
+## Features
+- **Pill & Panel:** Dark resting Pill above the taskbar; opens last view (default Today) or active alert/media/file view. `Alt+Space` opens Search over the current screen.
+- **Today:** Compact 2-column overview (Next Event, Focus Timer) plus recent clip/file activity.
+- **Calendar:** Upcoming events from connected accounts or offline cache, meeting Join links, single-at-a-time alerts, meeting titles hidden on Pill by default.
+- **Files:** Shelf stores file references only (never deletes originals); Downloads tracks recent files from the Windows Downloads folder.
+- **Clipboard:** Local text/image history with clear Copy and Paste actions, pins preserved when clearing, app exclusions, and copy-fallback on paste failure.
+- **Focus Timer:** Quick presets (5m, 15m, 25m) and custom duration surviving sleep and restart.
+- **Music:** Compatible Windows media controls without Spotify sign-in; optional Spotify connection with Premium requirement explained.
+- **Settings:** Flat grouped sections (General, Accounts, Clipboard & Files, Shortcuts) with custom OAuth credentials under an Advanced toggle.

@@ -6,7 +6,7 @@
   --color-muted: #6B6B6A;
   --color-muted-decorative: #848483;
   --color-hairline: #EBEDEF;
-  --color-bevel: #EBEDEF;
+  --color-bevel: #DFE2E6;
   --color-hover: #F3F5F7;
   --color-cobalt: #46474D;
   --color-blue-light: #9CC7EC;
@@ -25,8 +25,8 @@
   --color-feature-clipboard-bg: #FBFBFC;
   --color-feature-music: #46474D;
   --color-feature-music-bg: #FBFBFC;
-  --font-sans: 'Inter Variable', Inter, sans-serif;
-  --font-display: 'Inter Variable', Inter, sans-serif;
-  --radius-control: 8px;
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --radius-control: 10px;
   --radius-card: 18px;
 }

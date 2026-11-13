@@ -38,13 +38,13 @@ export function HeroStage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
-      <div className="overflow-hidden rounded-[24px] bg-[#dcecf7] px-4 pb-4 pt-5 sm:px-8">
-        <div className="mb-4 flex flex-col items-center gap-2">
+    <div className="mx-auto w-full max-w-[1200px]">
+      <div className="sky-stage overflow-hidden rounded-[28px] px-4 pb-8 pt-7 sm:px-8 sm:pt-10">
+        <div className="mb-5 flex flex-col items-center gap-2">
           <div
             role="group"
             aria-label="Preview Beam pill states"
-            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-hairline bg-paper p-1"
+            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl bg-surface/80 p-1 shadow-[0_2px_10px_rgb(6_10_18_/_6%)] ring-1 ring-black/[0.06] backdrop-blur-sm"
           >
             {PILL_PRESETS.map((preset) => {
               const Icon = preset.icon;
@@ -55,10 +55,10 @@ export function HeroStage() {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => handleSelectPreset(preset.id)}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors duration-150 motion-reduce:transition-none ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors duration-150 motion-reduce:transition-none ${
                     isActive
-                      ? 'border-blue-300 bg-blue-100 text-blue-900 shadow-sm'
-                      : 'border-transparent text-muted hover:bg-[rgba(29,29,31,0.05)] hover:text-ink'
+                      ? 'tab-tactile-active font-semibold text-ink'
+                      : 'border-transparent text-primary hover:bg-black/[0.04] hover:text-ink'
                   }`}
                 >
                   <Icon className="h-3 w-3 shrink-0" strokeWidth={1.8} />
@@ -67,22 +67,22 @@ export function HeroStage() {
               );
             })}
           </div>
-          <span className="hidden text-[11.5px] text-muted lg:inline">
+          <span className="hidden text-[12px] font-medium text-primary/85 lg:inline">
             Simulated preview with sample data. Click a state above or the pill to explore.
           </span>
-          <span className="text-[11.5px] text-muted lg:hidden">Simulated preview with sample data. Choose a state above and try its action below.</span>
+          <span className="text-center text-[12px] font-medium text-primary/85 lg:hidden">Simulated preview with sample data. Choose a state above and try its action below.</span>
         </div>
 
-        <div className="mx-auto max-w-md rounded-xl bg-white p-5 text-left lg:hidden">
-          <p className="text-xs font-semibold uppercase tracking-wide text-cobalt">Guided sample preview</p>
-          <p className="mt-2 text-lg font-semibold text-ink">{PILL_PRESETS.find((preset) => preset.id === activePreset)?.label} on the pill</p>
-          <div className="mt-4 rounded-xl bg-slate-100 p-4" aria-live="polite">
+        <div className="mx-auto max-w-md rounded-2xl bg-surface p-5 text-left shadow-[0_8px_24px_rgb(6_10_18_/_8%)] ring-1 ring-black/[0.06] lg:hidden">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Guided sample preview</p>
+          <p className="mt-1.5 text-lg font-semibold text-ink">{PILL_PRESETS.find((preset) => preset.id === activePreset)?.label} on the pill</p>
+          <div className="mt-4 rounded-xl bg-paper p-4 ring-1 ring-black/[0.04]" aria-live="polite">
             <p className="text-sm font-semibold text-ink">{({ idle: 'Your day at a glance', alert_meeting: 'Project catch-up - 2:30 PM', timer: '25:00 - Focus timer', now_playing: 'Morning playlist', quiet: 'Notifications are quiet' } as const)[activePreset]}</p>
             <p className="mt-1 text-xs text-muted">{sampleAction ? ({ idle: 'Sample opened.', alert_meeting: 'Sample meeting joined.', timer: 'Sample timer is running.', now_playing: 'Sample music paused.', quiet: 'Sample notifications changed.' } as const)[activePreset] + ' Simulated only; nothing changed on your device.' : 'Sample data - Choose an action to try it.'}</p>
-            <button type="button" onClick={() => setSampleAction(!sampleAction)} className="mt-3 min-h-11 rounded-lg bg-ink px-4 text-sm font-semibold text-white">{sampleAction ? 'Reset sample' : ({ idle: 'Open sample', alert_meeting: 'Try joining', timer: 'Try starting', now_playing: 'Try pausing', quiet: 'Try changing' } as const)[activePreset]}</button>
+            <button type="button" onClick={() => setSampleAction(!sampleAction)} className="btn-graphite mt-3 min-h-10 rounded-[10px] px-4 text-[13px] font-semibold">{sampleAction ? 'Reset sample' : ({ idle: 'Open sample', alert_meeting: 'Try joining', timer: 'Try starting', now_playing: 'Try pausing', quiet: 'Try changing' } as const)[activePreset]}</button>
           </div>
-          <a href="/app" className="mt-4 inline-flex min-h-11 items-center font-semibold text-cobalt underline">Explore the full sample</a>
-          <p className="mt-2 text-xs text-muted">Beam runs on Windows 11.</p>
+          <a href="/app" className="mt-4 inline-flex min-h-10 items-center text-[13px] font-semibold text-ink underline decoration-hairline underline-offset-4 hover:decoration-ink">Explore the full sample</a>
+          <p className="mt-1 text-xs text-muted">Beam runs on Windows 11.</p>
         </div>
         <div className="beam-scroll hidden w-full overflow-x-auto pb-4 lg:block">
           <div className="mx-auto w-fit">

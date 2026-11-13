@@ -228,10 +228,10 @@ export function TodayView({
   }, [miniTiles, onRegisterKeyboard]);
 
   return (
-    <div className="beam-scroll grid h-full min-h-0 grid-cols-[minmax(0,1.05fr)_minmax(150px,0.95fr)] items-start gap-3 overflow-y-auto">
-      <div className="flex min-w-0 flex-col gap-2">
+    <div className="beam-scroll grid h-full min-h-0 grid-cols-[minmax(0,1.08fr)_minmax(160px,0.92fr)] items-start gap-2.5 overflow-y-auto pt-0.5">
+      <div className="flex min-w-0 flex-col gap-2.5">
       <SurfaceTray
-        className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-hairline bg-surface p-4"
+        className="card-elevated flex min-w-0 flex-col justify-between gap-3 p-4 ring-0"
       >
         {heroKind === 'alert' && activeAlert && (
           <TodayAlertBanner
@@ -243,22 +243,30 @@ export function TodayView({
         )}
 
         {heroKind === 'fallback' && (
-          <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1">
-            <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Up next · Calendar</div>
-            <h2 className="w-full truncate text-[24px] font-semibold leading-tight tracking-tight text-ink" title={nextEvent?.title}>{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'No upcoming events' : 'Your day, at a glance')}</h2>
-            <p className="text-[12px] leading-relaxed text-muted">{nextEvent ? formatShortTime(nextEvent.startIso) : calendarError ? 'Calendar could not be refreshed.' : calendarConnected ? 'Your calendar is clear.' : 'Connect Calendar to see what’s next.'}</p>
-            {nextJoin ? <Button variant="primary" tone="ink" size="xs" onClick={() => { onOpenExternal(nextJoin.url, `Joined ${nextJoin.provider}`); onCollapse(); }}>Join meeting</Button> : <Button variant="primary" tone="ink" size="xs" onClick={() => onNavigate('calendar')}>Open Calendar</Button>}
+          <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1.5">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Up next</div>
+            <h2 className="w-full text-[19px] font-semibold leading-[1.2] tracking-[-0.03em] text-ink" title={nextEvent?.title}>{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'Nothing coming up' : 'Connect Calendar')}</h2>
+            <p className="text-[12px] leading-relaxed text-muted">{nextEvent ? formatShortTime(nextEvent.startIso) : calendarError ? 'Calendar could not be refreshed.' : calendarConnected ? 'Your schedule is clear.' : 'See meetings and join in one click.'}</p>
+            <div className="pt-1.5">
+              {nextJoin ? <Button variant="primary" tone="ink" size="sm" onClick={() => { onOpenExternal(nextJoin.url, `Joined ${nextJoin.provider}`); onCollapse(); }}>Join meeting</Button> : <Button variant="primary" tone="ink" size="sm" onClick={() => onNavigate('calendar')}>Open Calendar</Button>}
+            </div>
           </div>
         )}
       </SurfaceTray>
       {calendarError && <p role="status" className="shrink-0 truncate text-xs text-ink" title={calendarError}>{calendarError} · Events may be out of date.</p>}
       {latestClip && (
-        <Button variant="secondary" size="xs" className="self-start" onClick={() => onCopyClipboard(latestClip)}>
-          Copy recent
-        </Button>
+        <div className="card-elevated flex min-w-0 items-center justify-between gap-2 px-3 py-2">
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Latest clip</div>
+            <div className="truncate text-[11.5px] font-medium text-ink">{latestClip.content}</div>
+          </div>
+          <Button variant="secondary" size="xs" onClick={() => onCopyClipboard(latestClip)}>
+            Copy recent
+          </Button>
+        </div>
       )}
       </div>
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-2.5">
         <TodayCompactTimerCard timer={timer} onStartTimer={onStartTimer} onToggleTimer={onToggleTimer} onResetTimer={onResetTimer} />
         <TodayBriefGrid tiles={miniTiles} selectedRowIndex={selectedRowIndex} />
       </div>

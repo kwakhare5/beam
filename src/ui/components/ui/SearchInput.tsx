@@ -27,8 +27,8 @@ export function SearchInput({
 }) {
   return (
     <div
-      className={`flex items-center gap-2 rounded-md border border-hairline bg-paper px-2.5 transition-colors focus-within:border-cobalt/50 focus-within:bg-surface focus-within:ring-2 focus-within:ring-cobalt/15 ${
-        size === 'md' ? 'h-8' : 'h-7'
+      className={`flex items-center gap-2 rounded-[10px] bg-black/[0.04] px-2.5 transition-colors focus-within:bg-surface focus-within:ring-1 focus-within:ring-black/[0.14] ${
+        size === 'md' ? 'h-8.5' : 'h-7.5'
       } ${className}`}
     >
       <Search className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />

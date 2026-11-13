@@ -128,6 +128,7 @@ export function BeamPill({
 
   const visibleFlashMessage = mode === 'alert' && activeAlert ? null : flashMessage;
   const isQuiet = mode === 'quiet' || quietMode;
+  const isResting = !dragOver && !visibleFlashMessage && (mode === 'idle' || mode === 'quiet');
   const hasInlineButtons =
     !dragOver &&
     !visibleFlashMessage &&
@@ -287,8 +288,10 @@ export function BeamPill({
             : undefined
         }
         data-state={mode}
-        className={`pill pill-paper-shell group relative inline-flex h-[34px] max-w-full whitespace-nowrap select-none items-center gap-2 overflow-hidden rounded-full text-[12px] text-ink motion-reduce:transition-none sm:max-w-[520px] ${
-          hasInlineButtons ? 'pl-3 pr-1.5' : 'px-3'
+        className={`pill group relative inline-flex h-[36px] max-w-full whitespace-nowrap select-none items-center gap-2 overflow-hidden rounded-full text-[12px] motion-reduce:transition-none sm:max-w-[520px] ${
+          isResting ? 'pill-rest text-white' : 'pill-paper-shell text-ink'
+        } ${
+          hasInlineButtons ? 'pl-3 pr-1.5' : 'px-3.5'
         } ${
           dragOffset
             ? 'z-40 cursor-grabbing transition-none'
@@ -309,8 +312,8 @@ export function BeamPill({
           onClick={handleActivatePill}
           className="inline-flex min-w-0 items-center gap-2 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
         >
-          <span className="inline-flex shrink-0 items-center">
-            <StarLogo size={16} />
+          <span className={`inline-flex shrink-0 items-center ${isResting ? 'rounded-md bg-white p-[3px] shadow-sm' : ''}`}>
+            <StarLogo size={isResting ? 14 : 16} />
           </span>
 
           {dragOver ? (
@@ -361,7 +364,7 @@ export function BeamPill({
             </span>
           ) : (
             <span className="inline-flex items-center pr-0.5">
-              <span className="font-[family-name:var(--font-display)] text-[12.5px] font-semibold tracking-tight text-ink">
+              <span className={`font-[family-name:var(--font-display)] text-[12.5px] font-semibold tracking-tight ${isResting ? 'text-white' : 'text-ink'}`}>
                 beam
               </span>
             </span>

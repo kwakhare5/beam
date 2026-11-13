@@ -19,9 +19,9 @@ export function TodayCompactTimerCard({ timer, onStartTimer, onToggleTimer, onRe
   const active = timer.running || timer.remainingSec < timer.totalSec;
 
   return (
-    <section aria-label="Timer" className="flex shrink-0 flex-col gap-1 rounded-xl border border-hairline bg-feature-music-bg p-2">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-muted">Timer</div>
-      <div className="timer-digits text-[24px] font-bold leading-none tracking-tight tabular-nums text-ink">{formatClock(timer.remainingSec)}</div>
+    <section aria-label="Timer" className="card-elevated flex shrink-0 flex-col gap-2 p-3">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Focus timer</div>
+      <div className="timer-digits text-[26px] font-semibold leading-none tabular-nums text-ink">{formatClock(timer.remainingSec)}</div>
       {active ? (
         <div className="flex flex-wrap gap-1">
           <Button variant="primary" tone="ink" size="xs" onClick={onToggleTimer}>{timer.running ? 'Pause' : 'Resume'}</Button>
@@ -39,7 +39,7 @@ export function TodayCompactTimerCard({ timer, onStartTimer, onToggleTimer, onRe
             onStartTimer(clamped, `${clamped}m timer`);
             setMinutes('');
           }}>
-            <input type="number" inputMode="numeric" min={1} max={180} value={minutes} onChange={e => setMinutes(e.target.value)} placeholder="Min" aria-label="Custom timer minutes" className="beam-input-no-spin h-6 min-w-0 w-full rounded-md border border-bevel bg-surface px-1.5 text-[11px] text-ink focus:outline-none focus:ring-2 focus:ring-cobalt/30" />
+            <input type="number" inputMode="numeric" min={1} max={180} value={minutes} onChange={e => setMinutes(e.target.value)} placeholder="Min" aria-label="Custom timer minutes" className="beam-input-no-spin h-6 min-w-0 w-full rounded-lg bg-black/[0.04] px-2 text-[11px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-black/[0.15]" />
             <Button type="submit" variant="primary" tone="ink" size="xs" data-timer-start disabled={!valid}>Go</Button>
           </form>
         </>

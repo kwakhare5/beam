@@ -1,7 +1,9 @@
-# Beam — Current Implementation Specification
+# Beam — Implementation Specification
 
-Requirements here are planned or in progress, not a claim of completed behavior. Beam uses Electron, a React renderer, a typed preload bridge, a Windows native helper and a shared website UI. Google, Spotify and optional routing connect to external providers; Windows protects locally stored account tokens.
-## Implementation constraints
-- Follow the product requirements in [PRD.md](PRD.md) and reliability work in [docs/beam-reliability/spec.md](docs/beam-reliability/spec.md).
-- Preserve existing user data during upgrades; verify monitoring, startup and restart against preserved data.
-- Treat documented behavior as a requirement, not proof of implementation. Verify features and website claims before describing them as working.
+Beam uses Electron, a React renderer, a typed preload bridge, a Windows native helper (`native/BeamBridge`), and a Next.js website (`site/`) sharing UI components and styles from `src/ui`.
+
+## Constraints
+- Follow [PRD.md](PRD.md), [GLOSSARY.md](GLOSSARY.md), and the active redesign spec at `.scratch/beam-notara-redesign/spec.md`.
+- Keep all styling aligned with `src/ui/styles/tokens.css`.
+- Store account tokens locally using Windows encryption.
+- Never delete original user files or external accounts.

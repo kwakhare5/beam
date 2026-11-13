@@ -23,11 +23,11 @@ const RELEASES = [
 
 export default function ChangelogPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="flex min-h-screen flex-col bg-[#fafafa] text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-5 py-16 sm:px-10 sm:py-24 lg:px-16">
         <div className="max-w-5xl">
-          <div className="mb-8 inline-flex items-center rounded-full border border-hairline bg-feature-music-bg px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Beam / Changelog</div>
+          <div className="mb-8 text-sm font-medium text-muted">Beam / Changelog</div>
           <h1 className="max-w-4xl text-[42px] font-semibold leading-[1.03] tracking-[-0.04em] sm:text-[64px] lg:text-[72px]">Changelog</h1>
           <p className="mt-6 max-w-2xl text-base leading-6 text-[#46474D]">
             What's new in Beam for Windows 11.

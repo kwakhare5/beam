@@ -80,16 +80,6 @@ export function BeamShell({
   });
 
   const frameless = host.capabilities.frameless;
-  const [showMonitoringDisclosure, setShowMonitoringDisclosure] = useState(false);
-
-  useEffect(() => {
-    if (!frameless || host.capabilities.simulatedActions) return;
-    let active = true;
-    void host.settings.get().then((settings) => {
-      if (active && !settings.monitoringDisclosureDismissed) setShowMonitoringDisclosure(true);
-    }).catch(() => { if (active) setShowMonitoringDisclosure(false); });
-    return () => { active = false; };
-  }, [host, frameless]);
 
   useEffect(() => {
     if (!frameless) return;
@@ -331,22 +321,10 @@ export function BeamShell({
             onCollapse={() => ctrl.setPanelOpen(false)}
           />
 
-          {showMonitoringDisclosure && (
-            <div role="note" className="flex shrink-0 items-center gap-2 rounded-lg bg-slate-100 px-2 py-1 text-xs text-ink">
-              <span>Beam automatically monitors your clipboard and Downloads.</span>
-              <button type="button" className="ml-auto underline" onClick={() => {
-                setShowMonitoringDisclosure(false);
-                void host.settings.update({ monitoringDisclosureDismissed: true }).catch(() => {
-                  setShowMonitoringDisclosure(true);
-                });
-              }}>Dismiss</button>
-            </div>
-          )}
-
           {ctrl.pasteRecovery && (
-            <div role="status" className="flex shrink-0 items-center gap-2 rounded-lg bg-slate-100 px-2 py-1 text-xs text-ink">
+            <div role="status" className="flex shrink-0 items-center gap-2 rounded-xl bg-black/[0.04] px-3 py-1.5 text-xs text-ink">
               <span>{ctrl.pasteRecovery}</span>
-              <button type="button" className="ml-auto underline" onClick={ctrl.dismissPasteRecovery}>Dismiss</button>
+              <button type="button" className="ml-auto font-medium underline" onClick={ctrl.dismissPasteRecovery}>Dismiss</button>
             </div>
           )}
 

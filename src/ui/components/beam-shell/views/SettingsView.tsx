@@ -19,14 +19,6 @@ const ANCHOR_OPTIONS: ReadonlyArray<SegmentedTabItem<PillAnchor>> = [
   { id: 'top-center', label: 'Top' },
 ];
 
-type BufferOption = '5' | '10' | '15';
-
-const BUFFER_OPTIONS: ReadonlyArray<SegmentedTabItem<BufferOption>> = [
-  { id: '5', label: '+5m' },
-  { id: '10', label: '+10m' },
-  { id: '15', label: '+15m' },
-];
-
 function formatKeyChord(e: KeyboardEvent): string | null {
   const mods: string[] = [];
   if (e.ctrlKey) mods.push('Ctrl');
@@ -46,9 +38,9 @@ function formatKeyChord(e: KeyboardEvent): string | null {
   return `${mods.join('+')}+${normalizedKey}`;
 }
 
-function SettingToggle({ enabled, onClick }: { enabled: boolean; onClick: () => void }) {
+function SettingToggle({ label, enabled, onClick }: { label: string; enabled: boolean; onClick: () => void }) {
   return (
-    <Button variant={enabled ? 'primary' : 'secondary'} tone="ink" size="sm" aria-pressed={enabled} onClick={onClick}>
+    <Button variant={enabled ? 'primary' : 'secondary'} tone="ink" size="sm" aria-label={label} aria-pressed={enabled} onClick={onClick}>
       {enabled ? 'On' : 'Off'}
     </Button>
   );
@@ -110,7 +102,6 @@ export function SettingsView({
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
   const [capturingShortcut, setCapturingShortcut] = useState(false);
-  const [addressDraft, setAddressDraft] = useState(settings.originAddress);
   const [googleIdDraft, setGoogleIdDraft] = useState(settings.googleClientId ?? '');
   const [googleSecretDraft, setGoogleSecretDraft] = useState(settings.googleClientSecret ?? '');
   const [spotifyIdDraft, setSpotifyIdDraft] = useState(settings.spotifyClientId ?? '');
@@ -123,10 +114,6 @@ export function SettingsView({
     if (!clearAllSnapshot) return;
     if (!clipboardSnapshotMatches(clipboardItems, clearAllSnapshot.keys)) setClearAllSnapshot(null);
   }, [clipboardItems, clearAllSnapshot]);
-
-  useEffect(() => {
-    setAddressDraft(settings.originAddress);
-  }, [settings.originAddress]);
 
   useEffect(() => {
     setGoogleIdDraft(settings.googleClientId ?? '');
@@ -170,21 +157,6 @@ export function SettingsView({
   }, [capturingShortcut, onRebindHotkey]);
 
   const quietAutoFadeOn = settings.quietFadeSeconds > 0;
-  const hasCustomOAuthCredentials = Boolean(
-    settings.googleClientId || settings.googleClientSecret || settings.spotifyClientId,
-  );
-  const bufferValue: BufferOption =
-    settings.defaultLeadBufferMin === 5 ||
-    settings.defaultLeadBufferMin === 10 ||
-    settings.defaultLeadBufferMin === 15
-      ? (String(settings.defaultLeadBufferMin) as BufferOption)
-      : '10';
-
-  const commitAddress = () => {
-    if (addressDraft !== settings.originAddress) {
-      onUpdateSettings((prev) => ({ ...prev, originAddress: addressDraft }));
-    }
-  };
 
   const commitGoogleId = () => {
     const next = googleIdDraft.trim();
@@ -222,16 +194,16 @@ export function SettingsView({
 
   return (
     <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-0.5 pb-3">
-      <nav aria-label="Settings sections" className="flex shrink-0 flex-wrap gap-1 rounded-[18px] border border-hairline bg-surface p-2">
-        {[['general', 'General'], ['accounts', 'Accounts'], ['travel', 'Travel'], ['clipboard', 'Clipboard & downloads'], ...(supportsUpdates && updateState ? [['updates', 'Updates']] : [])].map(([id, label]) => (
-          <button key={id} type="button" onClick={(event) => event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' })} className="rounded-full bg-paper px-3 py-1.5 text-[11px] font-medium text-ink hover:bg-hover focus-visible:outline-2 focus-visible:outline-cobalt">{label}</button>
+      <nav aria-label="Settings sections" className="flex shrink-0 flex-wrap gap-1 rounded-2xl bg-black/[0.03] p-1.5">
+        {[['general', 'General'], ['accounts', 'Accounts'], ['clipboard', 'Clipboard & Files'], ...(supportsUpdates && updateState ? [['updates', 'Updates']] : [])].map(([id, label]) => (
+          <button key={id} type="button" onClick={(event) => event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' })} className="rounded-xl bg-surface px-3 py-1.5 text-[11px] font-medium text-ink ring-1 ring-black/[0.05] transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ink">{label}</button>
         ))}
       </nav>
       <section data-settings-section="general" className="space-y-2">
         <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">
           General
         </h3>
-        <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
+        <SurfaceList>
             <RowItem
               primary="Global shortcut"
               secondary="Open Beam from anywhere"
@@ -284,7 +256,7 @@ export function SettingsView({
               primary="Dim when idle"
               secondary="Fade the pill after 5s when idle"
               actions={
-                <SettingToggle enabled={quietAutoFadeOn} onClick={() =>
+                <SettingToggle label="Dim when idle" enabled={quietAutoFadeOn} onClick={() =>
                     onUpdateSettings((prev) => ({
                       ...prev,
                       quietFadeSeconds: prev.quietFadeSeconds > 0 ? 0 : 5,
@@ -297,7 +269,7 @@ export function SettingsView({
               primary="Sound alerts"
               secondary="Play a chime for timers and meetings"
               actions={
-                <SettingToggle enabled={settings.soundEnabled} onClick={() =>
+                <SettingToggle label="Sound alerts" enabled={settings.soundEnabled} onClick={() =>
                     onUpdateSettings((prev) => ({
                       ...prev,
                       soundEnabled: !prev.soundEnabled,
@@ -310,7 +282,7 @@ export function SettingsView({
               primary="Hide during fullscreen apps"
               secondary="Hide the pill during games or fullscreen video"
               actions={
-                <SettingToggle enabled={settings.autoHideFullscreen} onClick={() =>
+                <SettingToggle label="Hide during fullscreen apps" enabled={settings.autoHideFullscreen} onClick={() =>
                     onUpdateSettings((prev) => ({
                       ...prev,
                       autoHideFullscreen: !prev.autoHideFullscreen,
@@ -324,7 +296,7 @@ export function SettingsView({
                 primary="Open on startup"
                 secondary="Launch automatically when you sign in"
                 actions={
-                  <SettingToggle enabled={launchAtStartup} onClick={onToggleStartup} />
+                  <SettingToggle label="Open on startup" enabled={launchAtStartup} onClick={onToggleStartup} />
                 }
               />
             )}
@@ -336,18 +308,19 @@ export function SettingsView({
           <h3 className="text-[12px] font-semibold text-ink">
             Accounts
           </h3>
-          {supportsOAuthClientConfig && hasCustomOAuthCredentials && (
+          {supportsOAuthClientConfig && (
             <button
               type="button"
+              aria-expanded={showAppCredentials}
               onClick={() => setShowAppCredentials((s) => !s)}
               className="text-[10.5px] font-medium text-muted hover:text-ink"
             >
-              {showAppCredentials ? 'Hide app credentials' : 'App credentials'}
+              {showAppCredentials ? 'Hide advanced' : 'Advanced'}
             </button>
           )}
         </div>
 
-        <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
+        <SurfaceList>
             {calendarAccounts.length === 0 ? (
               <RowItem
                 leading={<GoogleCalendarMark size={16} />}
@@ -440,7 +413,7 @@ export function SettingsView({
               }
             />
 
-            {supportsOAuthClientConfig && hasCustomOAuthCredentials && showAppCredentials && (
+            {supportsOAuthClientConfig && showAppCredentials && (
               <div className="space-y-1.5 bg-surface px-2.5 py-2 text-[11px]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium text-muted">Google client ID</span>
@@ -492,55 +465,12 @@ export function SettingsView({
           </SurfaceList>
       </section>
 
-      <section data-settings-section="travel" className="space-y-1.5">
-        <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">
-          Travel reminders
-        </h3>
-        <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
-            <RowItem
-              primary="Travel start address"
-              actions={
-                <input
-                  type="text"
-                  value={addressDraft}
-                  onChange={(e) => setAddressDraft(e.target.value)}
-                  onBlur={commitAddress}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') commitAddress();
-                  }}
-                  placeholder="Home or office address"
-                  aria-label="Start address"
-                  className="h-7 w-48 rounded-md border border-bevel bg-paper px-2 text-[11.5px] font-medium text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
-                />
-              }
-            />
-
-            <RowItem
-              primary="Extra travel time"
-              actions={
-                <SegmentedTabs
-                  items={BUFFER_OPTIONS}
-                  value={bufferValue}
-                  tone="cobalt"
-                  onChange={(next) =>
-                    onUpdateSettings((prev) => ({
-                      ...prev,
-                      defaultLeadBufferMin: Number(next),
-                    }))
-                  }
-                  ariaLabel="Leave early by"
-                />
-              }
-            />
-          </SurfaceList>
-      </section>
-
       <section data-settings-section="clipboard" className="space-y-1.5">
         <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">
-          Clipboard & downloads
+          Clipboard & Files
         </h3>
-        <p className="rounded-xl border border-hairline bg-surface px-3 py-2 text-[11px] leading-snug text-muted">Beam automatically captures clipboard history and watches your Downloads folder.</p>
-        <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
+        <p className="rounded-2xl bg-surface px-3 py-2 text-[11px] leading-snug text-muted ring-1 ring-black/[0.04]">Beam automatically watches your clipboard and Downloads folder while running. Everything stays locally on your PC.</p>
+        <SurfaceList>
             <div className="space-y-1.5 bg-surface px-2.5 py-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[12px] font-medium text-ink">Ignored clipboard apps</span>
@@ -633,7 +563,7 @@ export function SettingsView({
           <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">
             Updates
           </h3>
-          <SurfaceList className="overflow-hidden rounded-[18px] border border-hairline bg-surface">
+          <SurfaceList>
               <RowItem
                 primary={`Beam v${updateState.version}`}
                 secondary={

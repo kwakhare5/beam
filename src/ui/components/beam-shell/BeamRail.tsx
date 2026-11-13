@@ -69,7 +69,7 @@ export function BeamRail({
   return (
     <aside
       aria-label="Beam navigation"
-      className="flex w-28 shrink-0 flex-col border-r border-hairline bg-paper px-2 py-2"
+      className="flex w-[124px] shrink-0 flex-col bg-paper/70 px-2.5 py-2.5"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-2">
         <button
@@ -91,7 +91,7 @@ export function BeamRail({
 
 
 
-        <button type="button" data-search-trigger onClick={onSearch} className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-muted hover:bg-hover hover:text-ink"><Search className="h-4 w-4" />Search</button>
+        <button type="button" data-search-trigger onClick={onSearch} className="flex h-8 items-center gap-2 rounded-lg px-2 text-[11.5px] font-medium text-muted transition-colors hover:bg-black/[0.04] hover:text-ink"><Search className="h-3.5 w-3.5" strokeWidth={1.75} />Search</button>
         <nav
           role="tablist"
           aria-orientation="vertical"
@@ -136,16 +136,16 @@ export function BeamRail({
                       }
                     : undefined
                 }
-                className={`relative flex h-8 items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium transition-colors motion-reduce:transition-none ${
+                className={`relative flex h-8 items-center gap-2 rounded-lg px-2 text-[11.5px] transition-colors motion-reduce:transition-none ${
                   isFilesTarget && filesDragOver
-                    ? 'border-gold bg-gold/15 text-ink'
+                    ? 'bg-black/[0.08] font-semibold text-ink ring-1 ring-ink/20'
                     : isActive
-                      ? 'border-hairline bg-surface font-semibold text-ink'
-                      : 'border-transparent text-muted hover:bg-hover hover:text-ink'
+                      ? 'bg-black/[0.06] font-semibold text-ink'
+                      : 'font-medium text-muted hover:bg-black/[0.04] hover:text-ink'
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 ${isActive ? 'text-primary' : 'text-muted'}`}
+                  className={`h-3.5 w-3.5 ${isActive ? 'text-ink' : 'text-muted'}`}
                   strokeWidth={1.75}
                 />
                 <span>{view.label}</span>
@@ -164,15 +164,15 @@ export function BeamRail({
             tabIndex={activeView === 'settings' ? 0 : -1}
             title="Settings (Ctrl+,)"
             onClick={() => onNavigate('settings')}
-            className={`mt-auto flex h-8 items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium transition-colors motion-reduce:transition-none ${
+            className={`mt-auto flex h-8 items-center gap-2 rounded-lg px-2 text-[11.5px] transition-colors motion-reduce:transition-none ${
               activeView === 'settings'
-                ? 'border-hairline bg-surface font-semibold text-ink'
-                : 'border-transparent text-muted hover:bg-hover hover:text-ink'
+                ? 'bg-black/[0.06] font-semibold text-ink'
+                : 'font-medium text-muted hover:bg-black/[0.04] hover:text-ink'
             }`}
           >
             <Settings
-              className={`h-4 w-4 ${
-                activeView === 'settings' ? 'text-ink' : ''
+              className={`h-3.5 w-3.5 ${
+                activeView === 'settings' ? 'text-ink' : 'text-muted'
               }`}
               strokeWidth={1.75}
             />

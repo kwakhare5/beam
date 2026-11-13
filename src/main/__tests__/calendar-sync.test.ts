@@ -15,7 +15,6 @@ import { DEFAULT_BEAM_SETTINGS } from '../../core/types.ts';
 import { openBeamDatabase, type BeamDatabase } from '../db/client.ts';
 import { encryptSecret } from '../security/secrets.ts';
 import { CalendarSyncService } from '../services/calendar-sync.ts';
-import { RoutingOsrmService } from '../services/routing-osrm.ts';
 
 const tempDirs: string[] = [];
 const openDbs: BeamDatabase[] = [];
@@ -348,18 +347,17 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     db.close();
   });
 
-  it('only routes upcoming non-all-day non-video events within 48h and caches travel_minutes', async () => {
+  it('syncs upcoming events without calling external routing services', async () => {
     const db = makeTempDb();
     seedAccount(db, 'acc-1', 'alex@example.com');
 
-    const geocodedQueries: string[] = [];
-    const osrmRequests: string[] = [];
+    const requestedUrls: string[] = [];
     const now = Date.now();
     const isoOffset = (msOffset: number) => new Date(now + msOffset).toISOString();
-    const todayDate = new Date(now + 4 * 3_600_000).toISOString().slice(0, 10);
 
     globalThis.fetch = (async (input: string | URL | Request) => {
       const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      requestedUrls.push(urlStr);
 
       if (urlStr.includes('calendarList')) {
         return new Response(
@@ -374,27 +372,6 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
         return new Response(
           JSON.stringify({
             items: [
-              {
-                id: 'past-evt',
-                summary: 'Past Meeting',
-                location: 'Past Place',
-                start: { dateTime: isoOffset(-2 * 3_600_000) },
-                end: { dateTime: isoOffset(-1 * 3_600_000) },
-              },
-              {
-                id: 'far-evt',
-                summary: 'Next Week Coffee',
-                location: 'Far Future Place',
-                start: { dateTime: isoOffset(60 * 3_600_000) },
-                end: { dateTime: isoOffset(61 * 3_600_000) },
-              },
-              {
-                id: 'all-day-evt',
-                summary: 'Conference Day',
-                location: 'All Day Place',
-                start: { date: todayDate },
-                end: { date: todayDate },
-              },
               {
                 id: 'video-evt',
                 summary: 'Zoom Sync',
@@ -416,24 +393,6 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
         );
       }
 
-      if (urlStr.startsWith('https://nominatim.openstreetmap.org/search')) {
-        const parsed = new URL(urlStr);
-        const q = parsed.searchParams.get('q') ?? '';
-        geocodedQueries.push(q);
-        if (q.includes('100 Main St')) {
-          return new Response(JSON.stringify([{ lat: '42.3601', lon: '-71.0589' }]), { status: 200 });
-        }
-        if (q.includes('200 Beacon St')) {
-          return new Response(JSON.stringify([{ lat: '42.3555', lon: '-71.0700' }]), { status: 200 });
-        }
-        return new Response(JSON.stringify([]), { status: 200 });
-      }
-
-      if (urlStr.startsWith('https://router.project-osrm.org/route/v1/driving/')) {
-        osrmRequests.push(urlStr);
-        return new Response(JSON.stringify({ routes: [{ duration: 900 }] }), { status: 200 });
-      }
-
       return new Response('Not found', { status: 404 });
     }) as typeof fetch;
 
@@ -446,18 +405,13 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
 
     await svc.syncAll();
 
-    expect(geocodedQueries).toEqual(['100 Main St, Boston, MA', '200 Beacon St, Boston, MA']);
-    expect(osrmRequests).toHaveLength(1);
-
+    expect(requestedUrls.some((u) => u.includes('nominatim') || u.includes('project-osrm'))).toBe(false);
     const state = svc.getState();
     expect(state.events.map((event) => event.id)).toEqual(expect.arrayContaining([
-      'acc-1:primary:past-evt',
-      'acc-1:primary:far-evt',
-      'acc-1:primary:all-day-evt',
       'acc-1:primary:video-evt',
       'acc-1:primary:in-window-evt',
     ]));
-    expect(state.travelMinutesByEventId).toEqual({ 'acc-1:primary:in-window-evt': 15 });
+    expect(state.travelMinutesByEventId).toEqual({});
 
     db.close();
   });
@@ -515,55 +469,5 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     ]);
 
     db.close();
-  });
-});
-
-describe('RoutingOsrmService rate limiting & 429 handling', () => {
-  it('spaces uncached Nominatim requests sequentially and does not cache HTTP 429 errors', async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(10_000);
-    try {
-      const nominatimTimestamps: number[] = [];
-      let failFirstDestWith429 = true;
-
-      globalThis.fetch = (async (input: string | URL | Request) => {
-        const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-
-        if (urlStr.startsWith('https://nominatim.openstreetmap.org/search')) {
-          nominatimTimestamps.push(Date.now());
-          const q = new URL(urlStr).searchParams.get('q') ?? '';
-          if (q === 'Dest One' && failFirstDestWith429) {
-            failFirstDestWith429 = false;
-            return new Response('Too Many Requests', { status: 429 });
-          }
-          return new Response(JSON.stringify([{ lat: '42.36', lon: '-71.06' }]), { status: 200 });
-        }
-
-        if (urlStr.startsWith('https://router.project-osrm.org/route/v1/driving/')) {
-          return new Response(JSON.stringify({ routes: [{ duration: 600 }] }), { status: 200 });
-        }
-
-        return new Response('Not found', { status: 404 });
-      }) as typeof fetch;
-
-      const routing = new RoutingOsrmService(350, 0);
-
-      const firstPending = routing.estimateDrivingMinutes('Origin A', 'Dest One');
-      await vi.runAllTimersAsync();
-      const firstResult = await firstPending;
-      expect(firstResult).toBeNull();
-
-      const retryPending = routing.estimateDrivingMinutes('Origin A', 'Dest One');
-      await vi.runAllTimersAsync();
-      const retryResult = await retryPending;
-      expect(retryResult).toBe(10);
-
-      expect(nominatimTimestamps.length).toBe(3);
-      for (let i = 1; i < nominatimTimestamps.length; i += 1) {
-        expect(nominatimTimestamps[i] - nominatimTimestamps[i - 1]).toBeGreaterThanOrEqual(350);
-      }
-    } finally {
-      vi.useRealTimers();
-    }
   });
 });
