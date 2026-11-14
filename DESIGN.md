@@ -1,0 +1,27 @@
+# Beam Design Guide
+
+Beam pairs Apple's crisp light neutrals with five distinct, balanced feature colors.
+
+## Palette
+- **Canvas / paper:** `#F5F5F7`
+- **Cards / surface:** `#FFFFFF`
+- **Hover / recessed:** `#E8E8ED`
+- **Hairlines:** `#E5E5EA` / bevel `#D2D2D7`
+- **Text:** `#1D1D1F` ink, `#424245` body, `#6E6E73` muted.
+- **Urgent / destructive (reserved):** `#DC2626` (red).
+- **Feature colors:**
+  - Calendar / Join (Blue): `#2563EB` · tint `#EFF6FF`
+  - Music / Spotify (Green): `#16A34A` · tint `#F0FDF4`
+  - Focus Timer (Amber): `#D97706` · tint `#FFFBEB`
+  - Files / Shelf (Rose): `#E11D48` · tint `#FFF1F2`
+  - Clipboard / Paste (Graphite): `#1D1D1F` · tint `#F5F5F7`
+
+## Controls & backdrop
+- Primary global CTA (`Download`, resting Pill, `Paste`): dark tactile gradient `#323339 → #111216`.
+- Feature action buttons: matching color tactile gradient (`blue`, `green`, `amber`, `rose`).
+- Website showcase backdrop: `site/public/showcase-bg.jpg` (golden-hour alpine ridge).
+
+## Type scale & spacing
+- **Website hero:** `clamp(2.5rem, 4.6vw, 3.75rem)` headline (40–60px), `17–18px` subtext, `44px` buttons, `pt-16 pb-12 sm:pt-24 sm:pb-16`.
+- **Website sections:** `32–38px` headings, `15–16px` body, `py-20 sm:py-24`.
+- **App:** `11px` floor for labels/badges, `12.5–13px` body/rows, `17px` view titles, `24–26px` timer digits.

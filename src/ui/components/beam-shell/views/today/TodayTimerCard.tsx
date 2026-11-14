@@ -20,11 +20,11 @@ export function TodayCompactTimerCard({ timer, onStartTimer, onToggleTimer, onRe
 
   return (
     <section aria-label="Timer" className="card-elevated flex shrink-0 flex-col gap-2 p-3">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Focus timer</div>
+      <div className="inline-flex w-fit items-center rounded-full bg-feature-today-bg px-2 py-0.5 text-[11px] font-semibold text-feature-today">Focus timer</div>
       <div className="timer-digits text-[26px] font-semibold leading-none tabular-nums text-ink">{formatClock(timer.remainingSec)}</div>
       {active ? (
         <div className="flex flex-wrap gap-1">
-          <Button variant="primary" tone="ink" size="xs" onClick={onToggleTimer}>{timer.running ? 'Pause' : 'Resume'}</Button>
+          <Button variant="primary" tone="amber" size="xs" onClick={onToggleTimer}>{timer.running ? 'Pause' : 'Resume'}</Button>
           <Button variant="secondary" size="xs" onClick={onResetTimer}>Reset</Button>
         </div>
       ) : (
@@ -40,7 +40,7 @@ export function TodayCompactTimerCard({ timer, onStartTimer, onToggleTimer, onRe
             setMinutes('');
           }}>
             <input type="number" inputMode="numeric" min={1} max={180} value={minutes} onChange={e => setMinutes(e.target.value)} placeholder="Min" aria-label="Custom timer minutes" className="beam-input-no-spin h-6 min-w-0 w-full rounded-lg bg-black/[0.04] px-2 text-[11px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-black/[0.15]" />
-            <Button type="submit" variant="primary" tone="ink" size="xs" data-timer-start disabled={!valid}>Go</Button>
+            <Button type="submit" variant="primary" tone="amber" size="xs" data-timer-start disabled={!valid}>Go</Button>
           </form>
         </>
       )}

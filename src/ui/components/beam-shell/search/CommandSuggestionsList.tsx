@@ -37,7 +37,7 @@ export function CommandSuggestionsList({
         <EmptyState
           icon={<Terminal className="h-4 w-4" strokeWidth={1.75} />}
           title="No matching action"
-          description="Try > timer 25m, > 15m, > quiet, or > settings"
+          description="Try searching for a timer, meeting, file, or clip."
         />
       </div>
     );
@@ -68,12 +68,7 @@ export function CommandSuggestionsList({
                 </div>
               }
               primary={
-                <span className="inline-flex items-center gap-2">
-                  <span className="truncate">{cmd.title}</span>
-                  <span className="rounded-md border border-orange/20 bg-orange/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-orange">
-                    {cmd.command}
-                  </span>
-                </span>
+                <span className="truncate">{cmd.title}</span>
               }
               secondary={cmd.subtitle}
               actions={

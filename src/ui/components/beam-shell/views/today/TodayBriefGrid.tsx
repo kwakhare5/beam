@@ -17,10 +17,10 @@ export interface MiniTileItem {
 }
 
 const TILE_ACCENTS: Record<MiniTileItem['id'], string> = {
-  meeting: 'bg-paper text-ink',
-  music: 'bg-paper text-ink',
-  shelf: 'bg-paper text-ink',
-  clipboard: 'bg-paper text-ink',
+  meeting: 'bg-feature-calendar-bg text-feature-calendar',
+  music: 'bg-feature-music-bg text-feature-music',
+  shelf: 'bg-feature-files-bg text-feature-files',
+  clipboard: 'bg-feature-clipboard-bg text-feature-clipboard',
 };
 
 export function TodayMusicHero({

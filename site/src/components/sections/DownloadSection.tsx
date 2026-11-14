@@ -4,47 +4,45 @@ import { DOWNLOAD_SPECS, DOWNLOAD_URL, RELEASE_URL } from '../../content/site';
 
 export function DownloadSection() {
   return (
-    <section id="download" className="border-t border-hairline bg-[#FBFBFC] px-5 py-24 sm:px-8 sm:py-32">
-      <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-        <StarLogo size={48} />
+    <section id="download" className="border-t border-hairline bg-paper px-5 py-16 sm:px-8 sm:py-20">
+      <div className="beam-stage mx-auto flex max-w-[1160px] flex-col items-center rounded-[24px] px-6 py-12 text-center sm:px-10 sm:py-16">
+        <StarLogo size={40} />
 
-        <h2 className="mt-7 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[49px]">
-          Bring Beam to <span className="text-[#46474D]">your desktop.</span>
+        <h2 className="mt-5 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[36px]">
+          Download Beam for Windows 11.
         </h2>
 
-        <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">
-          For Windows 11. Your local history stays on your PC.
+        <p className="mt-2.5 max-w-md text-[15px] leading-relaxed text-primary">
+          Free, lightweight, and keeps your history on your PC.
         </p>
 
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
             href={DOWNLOAD_URL}
             download="Beam-Setup.exe"
-            className="inline-flex bg-[#060A12] hover:bg-[#46474D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6FA8E6] h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-semibold text-white"
+            className="btn-graphite inline-flex h-11 items-center gap-2.5 rounded-xl px-5 text-[14px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             <Windows11Mark size={16} />
-            <span>Download for Windows 11</span>
+            <span>Download</span>
           </a>
           <a
             href={RELEASE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-hairline inline-flex h-10 items-center rounded-lg px-4 text-[13.5px] font-semibold text-ink"
+            className="btn-hairline inline-flex h-11 items-center rounded-xl px-5 text-[14px] font-semibold text-ink"
           >
-            Release notes
+            Releases
           </a>
         </div>
 
-        <div className="mt-12 w-full border-t border-hairline pt-6">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-[12.5px] sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-0 sm:divide-x sm:divide-hairline">
-            {DOWNLOAD_SPECS.map((spec) => (
-              <div key={spec.label} className="sm:px-4 sm:first:pl-0 sm:last:pr-0">
-                <dt className="sr-only">{spec.label}</dt>
-                <dd className="whitespace-nowrap font-medium text-muted">{spec.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <dl className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium text-primary">
+          {DOWNLOAD_SPECS.map((spec) => (
+            <div key={spec.label}>
+              <dt className="sr-only">{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

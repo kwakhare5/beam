@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { BrandLockup, StarLogo } from '@ui/components/brand';
 import { Windows11Mark } from '@ui/components/icons';
-import { DOWNLOAD_URL, REPO_URL, SUPPORT_URL } from '../content/site';
+import { DOWNLOAD_URL, RELEASE_URL, REPO_URL, SUPPORT_URL } from '../content/site';
 
 export function SiteHeader({ home = false }: { home?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -13,7 +13,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-paper/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="mx-auto flex h-15 w-full max-w-[1160px] items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="shrink-0 transition-opacity hover:opacity-80">
           <BrandLockup size={24} />
         </Link>
@@ -22,21 +22,15 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           <Link href={`${prefix}#features`} className="transition-colors hover:text-ink">
             Features
           </Link>
-          <Link href={`${prefix}#privacy`} className="transition-colors hover:text-ink">
+          <Link href="/privacy" className="transition-colors hover:text-ink">
             Privacy
           </Link>
-          <Link href="/changelog" className="transition-colors hover:text-ink">
-            Changelog
+          <Link href="/app" className="transition-colors hover:text-ink">
+            Demo
           </Link>
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/app"
-            className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-[10px] px-3 text-[13.5px] font-medium text-primary transition-colors hover:bg-black/[0.04] hover:text-ink"
-          >
-            Demo
-          </Link>
           <a
             href={DOWNLOAD_URL}
             download="Beam-Setup.exe"
@@ -63,14 +57,11 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             <Link href={`${prefix}#features`} onClick={() => setMobileOpen(false)} className="py-1">
               Features
             </Link>
-            <Link href={`${prefix}#privacy`} onClick={() => setMobileOpen(false)} className="py-1">
+            <Link href="/privacy" onClick={() => setMobileOpen(false)} className="py-1">
               Privacy
             </Link>
-            <Link href="/changelog" onClick={() => setMobileOpen(false)} className="py-1">
-              Changelog
-            </Link>
-            <Link href="/app" onClick={() => setMobileOpen(false)} className="py-1 text-primary">
-              Explore demo
+            <Link href="/app" onClick={() => setMobileOpen(false)} className="py-1">
+              Demo
             </Link>
             <a
               href={DOWNLOAD_URL}
@@ -90,47 +81,28 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
 export function SiteFooter() {
   return (
     <footer className="border-t border-hairline bg-paper">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <div className="flex items-center gap-3">
-          <StarLogo size={24} />
-          <div>
-            <div className="font-[family-name:var(--font-display)] text-[14.5px] font-semibold tracking-tight text-ink">
-              beam
-            </div>
-            <p className="text-[12.5px] text-muted">Quick bar for Windows 11.</p>
-          </div>
+      <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="flex items-center gap-2.5">
+          <StarLogo size={22} />
+          <span className="font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-tight text-ink">
+            beam
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-5 text-[13px] font-medium text-muted">
           <Link href="/app" className="transition-colors hover:text-ink">
             Demo
           </Link>
-          <Link href="/#faq" className="transition-colors hover:text-ink">
-            FAQ
-          </Link>
-          <Link href="/about" className="transition-colors hover:text-ink">
-            About
-          </Link>
           <Link href="/privacy" className="transition-colors hover:text-ink">
             Privacy
           </Link>
-          <Link href="/changelog" className="transition-colors hover:text-ink">
-            Changelog
-          </Link>
-          <a
-            href={SUPPORT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-ink"
-          >
+          <a href={RELEASE_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
+            Releases
+          </a>
+          <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
             Support
           </a>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-ink"
-          >
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
             GitHub
           </a>
         </div>

@@ -186,21 +186,29 @@ export function CalendarView({
   }
 
   return (
-    <div className="beam-scroll flex h-full min-h-0 flex-col gap-2 overflow-y-auto rounded-[18px] border border-hairline bg-white p-3">
-      {error && <p role="status" className="shrink-0 rounded-xl border border-orange/20 bg-orange/10 px-3 py-1 text-xs text-ink">{error} · Events may be out of date.</p>}
-      <div className="flex shrink-0 flex-wrap-reverse items-center justify-between gap-2 border-b border-hairline pb-1">
-        <SegmentedTabs
-          items={ACCOUNT_FILTER_ITEMS}
-          value={accountFilter}
-          onChange={setAccountFilter}
-          tone="cobalt"
-          ariaLabel="Filter calendars"
-        />
-
-        <div className="flex items-center gap-1">
-          <span className="mr-1 text-[12px] font-semibold tabular-nums text-ink">
+    <div className="beam-scroll flex h-full min-h-0 flex-col gap-2 overflow-y-auto pt-0.5">
+      {error && <p role="status" className="shrink-0 rounded-xl bg-feature-today-bg px-3 py-1.5 text-xs text-ink ring-1 ring-feature-today/20">{error} · Events may be out of date.</p>}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 pb-0.5">
+        {accounts.length > 1 ? (
+          <SegmentedTabs
+            items={ACCOUNT_FILTER_ITEMS}
+            value={accountFilter}
+            onChange={setAccountFilter}
+            tone="cobalt"
+            ariaLabel="Filter calendars"
+          />
+        ) : (
+          <span className="text-[12.5px] font-semibold tabular-nums text-ink">
             {weekMonthLabel}
           </span>
+        )}
+
+        <div className="ml-auto flex items-center gap-1">
+          {accounts.length > 1 && (
+            <span className="mr-1 text-[12px] font-semibold tabular-nums text-ink">
+              {weekMonthLabel}
+            </span>
+          )}
           {onSyncCalendar && (
             <Button
               variant="ghost"
@@ -366,7 +374,7 @@ export function CalendarView({
                   primary={<span className={isNext ? 'font-semibold' : ''}>{evt.title}</span>}
                   secondary={
                     <>
-                      {isNext && <span className="rounded-md bg-hover px-1.5 py-0.5 font-semibold text-feature-calendar">Next</span>}
+                      {isNext && <span className="rounded-full bg-feature-calendar-bg px-1.5 py-0.5 text-[10px] font-semibold text-feature-calendar">Next</span>}
                       <span>
                         {evt.allDay
                           ? 'All day'

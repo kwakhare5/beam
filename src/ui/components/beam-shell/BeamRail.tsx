@@ -138,14 +138,14 @@ export function BeamRail({
                 }
                 className={`relative flex h-8 items-center gap-2 rounded-lg px-2 text-[11.5px] transition-colors motion-reduce:transition-none ${
                   isFilesTarget && filesDragOver
-                    ? 'bg-black/[0.08] font-semibold text-ink ring-1 ring-ink/20'
+                    ? 'bg-feature-files-bg font-semibold text-feature-files ring-1 ring-feature-files/30'
                     : isActive
-                      ? 'bg-black/[0.06] font-semibold text-ink'
+                      ? `${view.active} font-semibold`
                       : 'font-medium text-muted hover:bg-black/[0.04] hover:text-ink'
                 }`}
               >
                 <Icon
-                  className={`h-3.5 w-3.5 ${isActive ? 'text-ink' : 'text-muted'}`}
+                  className={`h-3.5 w-3.5 ${isActive ? view.accent : 'text-muted'}`}
                   strokeWidth={1.75}
                 />
                 <span>{view.label}</span>

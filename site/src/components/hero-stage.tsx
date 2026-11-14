@@ -8,13 +8,14 @@ import { createWebDemoHostAdapter } from '../lib/web-host';
 const PILL_PRESETS: ReadonlyArray<{
   id: 'idle' | 'alert_meeting' | 'timer' | 'now_playing' | 'quiet';
   label: string;
+  activeClass: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }> = [
-  { id: 'idle', label: 'Resting', icon: Sparkles },
-  { id: 'alert_meeting', label: 'Meeting', icon: Bell },
-  { id: 'timer', label: 'Timer', icon: Clock },
-  { id: 'now_playing', label: 'Music', icon: Music2 },
-  { id: 'quiet', label: 'Quiet', icon: Layers },
+  { id: 'idle', label: 'Resting', activeClass: 'tab-tactile-active font-semibold text-ink', icon: Sparkles },
+  { id: 'alert_meeting', label: 'Meeting', activeClass: 'tab-tactile-active font-semibold text-feature-calendar', icon: Bell },
+  { id: 'timer', label: 'Timer', activeClass: 'tab-tactile-active font-semibold text-feature-today', icon: Clock },
+  { id: 'now_playing', label: 'Music', activeClass: 'tab-tactile-active font-semibold text-feature-music', icon: Music2 },
+  { id: 'quiet', label: 'Quiet', activeClass: 'tab-tactile-active font-semibold text-feature-clipboard', icon: Layers },
 ];
 
 export function HeroStage() {
@@ -39,12 +40,12 @@ export function HeroStage() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px]">
-      <div className="sky-stage overflow-hidden rounded-[28px] px-4 pb-8 pt-7 sm:px-8 sm:pt-10">
+      <div className="beam-stage overflow-hidden rounded-[28px] px-5 py-10 sm:px-10 sm:py-12">
         <div className="mb-5 flex flex-col items-center gap-2">
           <div
             role="group"
             aria-label="Preview Beam pill states"
-            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl bg-surface/80 p-1 shadow-[0_2px_10px_rgb(6_10_18_/_6%)] ring-1 ring-black/[0.06] backdrop-blur-sm"
+            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl bg-surface/85 p-1 shadow-[0_2px_10px_rgb(6_10_18_/_6%)] ring-1 ring-black/[0.06] backdrop-blur-sm"
           >
             {PILL_PRESETS.map((preset) => {
               const Icon = preset.icon;
@@ -57,7 +58,7 @@ export function HeroStage() {
                   onClick={() => handleSelectPreset(preset.id)}
                   className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors duration-150 motion-reduce:transition-none ${
                     isActive
-                      ? 'tab-tactile-active font-semibold text-ink'
+                      ? preset.activeClass
                       : 'border-transparent text-primary hover:bg-black/[0.04] hover:text-ink'
                   }`}
                 >
@@ -67,10 +68,10 @@ export function HeroStage() {
               );
             })}
           </div>
-          <span className="hidden text-[12px] font-medium text-primary/85 lg:inline">
-            Simulated preview with sample data. Click a state above or the pill to explore.
+          <span className="hidden text-[12px] font-medium text-muted lg:inline">
+            Interactive preview with sample data — click a state above or try the pill below.
           </span>
-          <span className="text-center text-[12px] font-medium text-primary/85 lg:hidden">Simulated preview with sample data. Choose a state above and try its action below.</span>
+          <span className="text-center text-[12px] font-medium text-muted lg:hidden">Sample preview. Pick a state above to see how Beam looks.</span>
         </div>
 
         <div className="mx-auto max-w-md rounded-2xl bg-surface p-5 text-left shadow-[0_8px_24px_rgb(6_10_18_/_8%)] ring-1 ring-black/[0.06] lg:hidden">

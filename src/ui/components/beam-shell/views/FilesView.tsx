@@ -115,9 +115,9 @@ export function FilesView({
         containerRef.current?.querySelector<HTMLButtonElement>(`[data-tab="${next}"]`)?.focus();
       }
       if (event.defaultPrevented && event.key === 'Enter') event.stopPropagation();
-    }} className="flex h-full min-h-0 flex-col overflow-hidden rounded-[18px] border border-hairline bg-white">
+    }} className="flex h-full min-h-0 flex-col gap-2 overflow-hidden pt-0.5">
       {narrow && (
-        <div role="tablist" aria-label="Files" className="flex shrink-0 border-b border-hairline">
+        <div role="tablist" aria-label="Files" className="inline-flex shrink-0 items-center gap-0.5 rounded-[10px] bg-black/[0.05] p-0.5">
           {(['shelf', 'downloads'] as const).map((tab) => (
             <button key={tab} type="button" role="tab" aria-selected={activeTab === tab}
               onClick={() => switchTab(tab)}
@@ -128,13 +128,15 @@ export function FilesView({
                 (event.currentTarget.parentElement?.querySelector(`[data-tab="${tab === 'shelf' ? 'downloads' : 'shelf'}"]`) as HTMLButtonElement | null)?.focus();
               }}
               data-tab={tab} tabIndex={activeTab === tab ? 0 : -1}
-              className="flex-1 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-cobalt aria-selected:border-b-2 aria-selected:border-cobalt">
+              className={`flex-1 rounded-lg border border-transparent px-3 py-1.5 text-[12px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-feature-files ${
+                activeTab === tab ? 'tab-tactile-active font-semibold text-feature-files' : 'text-muted hover:text-ink'
+              }`}>
               {tab === 'shelf' ? 'Shelf' : 'Downloads'}
             </button>
           ))}
         </div>
       )}
-      <div className={`grid min-h-0 flex-1 ${narrow ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}>
+      <div className={`grid min-h-0 flex-1 gap-2.5 ${narrow ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]'}`}>
       <div data-files-pane="shelf" className={narrow && activeTab !== 'shelf' ? 'hidden' : 'min-h-0 min-w-0'}><ShelfPane
         shelfItems={shelfItems}
         downloads={downloads}

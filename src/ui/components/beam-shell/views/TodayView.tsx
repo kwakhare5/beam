@@ -243,31 +243,47 @@ export function TodayView({
 
         {heroKind === 'fallback' && (
           <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1.5">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Up next</div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-feature-calendar-bg px-2 py-0.5 text-[11px] font-semibold text-feature-calendar">Up next</div>
             <h2 className="w-full text-[19px] font-semibold leading-[1.2] tracking-[-0.03em] text-ink" title={nextEvent?.title}>{nextEvent?.title ?? (calendarError ? 'Calendar unavailable' : calendarConnected ? 'Nothing coming up' : 'Connect Calendar')}</h2>
             <p className="text-[12px] leading-relaxed text-muted">{nextEvent ? formatShortTime(nextEvent.startIso) : calendarError ? 'Calendar could not be refreshed.' : calendarConnected ? 'Your schedule is clear.' : 'See meetings and join in one click.'}</p>
             <div className="pt-1.5">
-              {nextJoin ? <Button variant="primary" tone="ink" size="sm" onClick={() => { onOpenExternal(nextJoin.url, `Joined ${nextJoin.provider}`); onCollapse(); }}>Join meeting</Button> : <Button variant="primary" tone="ink" size="sm" onClick={() => onNavigate('calendar')}>Open Calendar</Button>}
+              {nextJoin ? <Button variant="primary" tone="blue" size="sm" onClick={() => { onOpenExternal(nextJoin.url, `Joined ${nextJoin.provider}`); onCollapse(); }}>Join meeting</Button> : <Button variant="primary" tone="blue" size="sm" onClick={() => onNavigate('calendar')}>Open Calendar</Button>}
             </div>
           </div>
         )}
       </SurfaceTray>
       {calendarError && <p role="status" className="shrink-0 truncate text-xs text-ink" title={calendarError}>{calendarError} · Events may be out of date.</p>}
-      {latestClip && (
-        <div className="card-elevated flex min-w-0 items-center justify-between gap-2 px-3 py-2">
+      {latestClip ? (
+        <div className="card-elevated flex min-w-0 items-center justify-between gap-2 px-3 py-2.5">
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Latest clip</div>
-            <div className="truncate text-[11.5px] font-medium text-ink">{latestClip.content}</div>
+            <div className="text-[11px] font-semibold text-feature-clipboard">Latest clip</div>
+            <div className="truncate text-[12.5px] font-medium text-ink">{latestClip.content}</div>
           </div>
-          <Button variant="secondary" size="xs" onClick={() => onCopyClipboard(latestClip)}>
-            Copy recent
-          </Button>
+          <div className="flex shrink-0 items-center gap-1">
+            <Button variant="primary" tone="ink" size="xs" onClick={() => onPasteClipboard(latestClip)}>
+              Paste
+            </Button>
+            <Button variant="secondary" size="xs" onClick={() => onCopyClipboard(latestClip)}>
+              Copy recent
+            </Button>
+          </div>
         </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => onNavigate('clipboard')}
+          className="card-elevated flex min-w-0 items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-hover/60"
+        >
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-semibold text-feature-clipboard">Clipboard</div>
+            <div className="truncate text-[12.5px] text-muted">Nothing copied yet</div>
+          </div>
+        </button>
       )}
       </div>
       <div className="flex min-w-0 flex-col gap-2.5">
         <TodayCompactTimerCard timer={timer} onStartTimer={onStartTimer} onToggleTimer={onToggleTimer} onResetTimer={onResetTimer} />
-        <TodayBriefGrid tiles={miniTiles} selectedRowIndex={selectedRowIndex} />
+        <TodayBriefGrid tiles={miniTiles.filter((t) => t.id === 'music' || t.id === 'shelf')} selectedRowIndex={selectedRowIndex} />
       </div>
     </div>
   );

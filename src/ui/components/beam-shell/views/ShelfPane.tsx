@@ -130,8 +130,8 @@ export function ShelfPane({
         }
         addFilesFromList(e.dataTransfer.files);
       }}
-      className={`flex h-full min-h-0 min-w-0 flex-col overflow-hidden border-r bg-white transition-colors motion-reduce:transition-none ${
-        dragOver ? 'border-dashed border-cobalt bg-hover' : 'border-hairline'
+      className={`card-elevated flex h-full min-h-0 min-w-0 flex-col overflow-hidden transition-colors motion-reduce:transition-none ${
+        dragOver ? 'bg-feature-files-bg ring-2 ring-feature-files/45' : ''
       }`}
     >
       <input
@@ -145,14 +145,13 @@ export function ShelfPane({
         }}
       />
 
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline bg-white px-3 py-3">
-        <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-semibold tracking-tight text-ink">
-          <Layers
-            className="h-3.5 w-3.5 shrink-0 text-ink"
-            strokeWidth={1.75}
-          />
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline px-3 py-2.5">
+        <span className="inline-flex min-w-0 items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-feature-files-bg text-feature-files">
+            <Layers className="h-3.5 w-3.5" strokeWidth={1.85} />
+          </span>
           <span className="truncate" title={`${shelfItems.length} shelf items`}>Shelf</span>
-          <span className="rounded-full bg-paper px-2 py-0.5 text-[10px] font-semibold tabular-nums text-ink">{shelfItems.length}</span>
+          <span className="rounded-full bg-paper px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted">{shelfItems.length}</span>
         </span>
 
         {shelfItems.length > 0 && (
@@ -186,7 +185,7 @@ export function ShelfPane({
             </Button>
             <Button
               variant="primary"
-              tone="ink"
+              tone="rose"
               size="xs"
               title="Copy all file paths"
               onClick={() => {
@@ -231,8 +230,6 @@ export function ShelfPane({
           </Button>
         </div>
       )}
-
-      <p className="shrink-0 bg-white px-3 pb-2 pt-3 text-[11px] leading-relaxed text-muted">Saved shortcuts - Originals stay on your device</p>
 
       <div className="beam-scroll flex-1 min-h-0 overflow-y-auto">
         {shelfItems.length === 0 ? (

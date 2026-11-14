@@ -11,7 +11,7 @@ export const FEATURE_COLORS: Record<string, string> = {
 export const SITE_URL = 'https://beamm.vercel.app';
 export const SITE_TITLE = 'Beam for Windows 11';
 export const SITE_DESCRIPTION =
-  'Check your calendar, control Windows music, keep files handy, and search your clipboard with Alt+Space.';
+  'Check meetings, pause music, find files, grab copied stuff, and set a quick timer with Alt+Space.';
 export const APP_VERSION = '0.1.0';
 
 export const RELEASE_URL = 'https://github.com/kwakhare5/beam/releases/latest';
@@ -32,35 +32,35 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     id: 'today',
     tabLabel: 'Today',
     title: 'Today & timer',
-    summary: 'See your day and set a timer.',
-    shortcut: '> timer 25m',
+    summary: "See what's next and start a quick countdown.",
+    shortcut: 'Ctrl+1',
   },
   {
     id: 'calendar',
     tabLabel: 'Calendar',
-    title: 'Calendar & reminders',
-    summary: 'See meetings, join calls and get reminders.',
+    title: 'Calendar',
+    summary: 'Check your schedule and jump into calls in one click.',
     shortcut: 'Ctrl+2',
   },
   {
     id: 'files',
     tabLabel: 'Files',
     title: 'Shelf & downloads',
-    summary: 'Keep files handy and find recent downloads.',
+    summary: "Pin files you're using and spot new downloads fast.",
     shortcut: 'Ctrl+3',
   },
   {
     id: 'clipboard',
     tabLabel: 'Clipboard',
-    title: 'Clipboard history',
-    summary: 'Find and paste things you copied.',
+    title: 'Clipboard',
+    summary: 'Find things you copied earlier and paste them back.',
     shortcut: 'Ctrl+4',
   },
   {
     id: 'music',
     tabLabel: 'Music',
     title: 'Music & Spotify',
-    summary: 'Control music or connect Spotify.',
+    summary: 'Play, pause, or skip from any app — or connect Spotify.',
     shortcut: 'Ctrl+5',
   },
 ];
@@ -72,64 +72,64 @@ export interface PrivacyProof {
 
 export const PRIVACY_PROOFS: PrivacyProof[] = [
   {
-    title: 'Encrypted logins',
-    body: 'Account sign-ins stay encrypted with your Windows user login.',
+    title: 'Encrypted sign-ins',
+    body: 'Google and Spotify logins stay locked with your Windows account.',
   },
   {
-    title: 'Stored on your drive',
-    body: 'Your file shelf, clipboard history, and saved events stay on your PC.',
+    title: 'Saved on your PC',
+    body: 'Your clipboard, file shelf, and saved events never leave your computer.',
   },
   {
-    title: 'Clipboard exclusions',
-    body: 'Beam filters listed password managers and Windows copies marked as sensitive.',
+    title: 'Password apps skipped',
+    body: 'Beam skips known password managers, and you can block any extra app.',
   },
 ];
 
 export const TRUST_POINTS = [
   {
     title: 'Direct connections',
-    body: 'Google Calendar and Spotify talk straight to your PC.',
+    body: 'Google Calendar and Spotify talk straight to your PC — no middleman server.',
   },
   {
-    title: 'Encrypted on Windows',
-    body: 'Your account tokens are encrypted using Windows protection.',
+    title: 'Locked by Windows',
+    body: 'Saved logins are encrypted using Windows protection.',
   },
   {
     title: 'Clipboard controls',
-    body: 'Beam filters known password managers and lets you exclude extra apps.',
+    body: 'Skips password managers by default, plus lets you add any app to ignore.',
   },
   {
-    title: 'Stays tucked away',
-    body: 'Rests above your taskbar, hides during fullscreen apps, and opens on Alt+Space.',
+    title: 'Out of your way',
+    body: 'Sits quietly above the taskbar, hides in fullscreen, and opens on Alt+Space.',
   },
 ];
 
 export const FAQ_ITEMS = [
   {
     q: 'How does Beam stay out of my way?',
-    a: 'It rests above your Windows 11 taskbar and hides during fullscreen apps. Click it or press Alt+Space to open, then Esc to close.',
+    a: 'It rests above your Windows 11 taskbar and hides during fullscreen apps or games. Press Alt+Space or click it to open, and press Esc to close.',
   },
   {
-    q: 'How do I switch views and run actions?',
-    a: 'Click a side icon, press Ctrl+1 through Ctrl+5 for views, or press Ctrl+, for Settings. Press / to search or type > timer 25m to start a timer.',
+    q: 'How do I jump between features?',
+    a: 'Click any item in the sidebar, press Ctrl+1 through Ctrl+5, or hit Ctrl+, for Settings.',
   },
   {
-    q: 'Why do alerts show one at a time?',
-    a: 'Only the top alert shows on the bar so notices stay clear. Snooze or dismiss it to see the next one.',
+    q: 'Why do I only see one alert at a time?',
+    a: 'One clear alert is easier to read than a stack. Snooze or dismiss it to see the next one.',
   },
   {
-    q: 'Does Shelf copy my files?',
-    a: 'No. Shelf saves file paths on disk, and Downloads groups files by website using saved Windows download info.',
+    q: 'Does Shelf duplicate my files?',
+    a: 'No. It only saves a shortcut to the file on disk. Removing it from Shelf never deletes your original file.',
   },
   {
     q: 'Do I need Spotify Premium?',
-    a: 'Beam can control compatible Windows media sessions without Spotify. Starting tracks in Spotify needs Spotify Premium.',
+    a: 'No. Beam controls music from compatible Windows apps without signing in. Starting specific Spotify tracks requires Spotify Premium.',
   },
 ];
 
 export const DOWNLOAD_SPECS = [
   { label: 'OS', value: 'Windows 11' },
-  { label: 'Shortcut', value: 'Alt+Space shortcut' },
-  { label: 'Storage', value: 'Local storage' },
-  { label: 'Account', value: 'No Beam account required' },
+  { label: 'Shortcut', value: 'Alt+Space' },
+  { label: 'Storage', value: 'Stays on your PC' },
+  { label: 'Account', value: 'No Beam account needed' },
 ];

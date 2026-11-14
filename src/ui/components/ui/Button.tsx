@@ -3,17 +3,27 @@
 import React from 'react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-export type ButtonTone = 'ink' | 'cobalt';
+export type ButtonTone = 'ink' | 'cobalt' | 'blue' | 'green' | 'amber' | 'rose' | 'red';
 export type ButtonSize = 'xs' | 'xs-icon' | 'sm' | 'md' | 'lg' | 'icon';
 
 const PRIMARY_TONE_CLASSES: Record<ButtonTone, string> = {
   ink: 'btn-graphite text-white',
-  cobalt: 'btn-cobalt text-white',
+  cobalt: 'btn-blue text-white',
+  blue: 'btn-blue text-white',
+  green: 'btn-green text-white',
+  amber: 'btn-amber text-white',
+  rose: 'btn-rose text-white',
+  red: 'btn-red text-white',
 };
 
 const SECONDARY_TONE_CLASSES: Record<ButtonTone, string> = {
   ink: 'btn-hairline text-ink',
-  cobalt: 'btn-hairline text-ink',
+  cobalt: 'btn-hairline text-feature-calendar',
+  blue: 'btn-hairline text-feature-calendar',
+  green: 'btn-hairline text-feature-music',
+  amber: 'btn-hairline text-feature-today',
+  rose: 'btn-hairline text-feature-files',
+  red: 'btn-hairline text-red',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

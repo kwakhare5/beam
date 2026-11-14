@@ -43,17 +43,16 @@ export function DownloadsPane({
   };
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-white">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-white px-3 py-3">
-        <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-semibold tracking-tight text-ink">
-          <Download className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.75} />
+    <div className="card-elevated flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-3 py-2.5">
+        <span className="inline-flex min-w-0 items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-feature-files-bg text-feature-files">
+            <Download className="h-3.5 w-3.5" strokeWidth={1.85} />
+          </span>
           <span className="truncate">Downloads</span>
-          <span className="rounded-full bg-paper px-2 py-0.5 text-[10px] font-semibold tabular-nums text-ink">{downloads.length}</span>
+          <span className="rounded-full bg-paper px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted">{downloads.length}</span>
         </span>
       </div>
-
-
-      <p className="shrink-0 bg-white px-3 pb-2 pt-3 text-[11px] leading-relaxed text-muted">Grouped by source. Use + to add to Shelf</p>
 
       <div className="beam-scroll min-h-0 flex-1 divide-y divide-hairline overflow-y-auto">
         {groups.length === 0 ? (

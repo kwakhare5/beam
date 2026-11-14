@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { ChevronDown, Search, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { Button, SearchInput } from '@ui/components/ui';
 import type { BeamView } from './types';
 
@@ -57,8 +57,8 @@ export function BeamHeader({
             value={searchQuery}
             onChange={onSearchChange}
             size="md"
-            placeholder="Search or type > for actions"
-            ariaLabel="Search or type > for actions"
+            placeholder="Search Beam"
+            ariaLabel="Search Beam"
             className="min-w-0 flex-1"
           />
 
@@ -81,21 +81,6 @@ export function BeamHeader({
               {title}
             </h2>
           </div>
-
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onOpenCommand}
-            aria-label="Search or actions"
-            title="Search or actions (/)"
-            className="ml-auto px-2 font-medium text-primary"
-          >
-            <Search className="h-3 w-3 shrink-0" strokeWidth={1.75} />
-            <span>Search</span>
-            <kbd className="rounded border border-hairline bg-paper px-1 py-0.5 text-[10px] font-medium leading-none text-primary">
-              &gt;
-            </kbd>
-          </Button>
         </>
       )}
 
