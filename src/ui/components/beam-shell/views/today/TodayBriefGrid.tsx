@@ -47,7 +47,7 @@ export function TodayMusicHero({
     <>
       <div className="shrink-0 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
             Now Playing
           </span>
           <button
@@ -82,7 +82,7 @@ export function TodayMusicHero({
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          <div className="flex justify-between text-[10.5px] font-medium tabular-nums text-muted">
+          <div className="flex justify-between text-[11px] font-medium tabular-nums text-muted">
             <span>{formatTrackDuration(seekSec)}</span>
             <span>{formatTrackDuration(track.durationSec)}</span>
           </div>
@@ -118,7 +118,7 @@ export function TodayBriefGrid({
 }) {
   return (
     <div className="grid shrink-0 grid-cols-2 gap-1.5" aria-label="Quick actions">
-      <div className="col-span-2 px-0.5 pt-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Quick actions</div>
+      <div className="col-span-2 px-0.5 pt-0.5 text-[11px] font-semibold text-muted">Quick actions</div>
       {tiles.map((tile, idx) => {
         const isSelected = idx === selectedRowIndex;
         return (
@@ -137,7 +137,7 @@ export function TodayBriefGrid({
             <span className={`flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-lg ${TILE_ACCENTS[tile.id]}`}>{tile.icon}</span>
             <div className="flex w-full min-w-0 flex-1 flex-col">
               <span className="truncate text-[11px] font-semibold text-ink">{tile.label}</span>
-              <span className="truncate text-[10.5px] tabular-nums text-muted">{tile.status}</span>
+              <span className="truncate text-[11px] tabular-nums text-muted">{tile.status}</span>
             </div>
           </button>
         );

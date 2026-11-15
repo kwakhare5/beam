@@ -12,18 +12,17 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#fafafa] text-ink">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader />
-      <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-5 py-16 sm:px-10 sm:py-24 lg:px-16">
-        <div className="max-w-5xl">
-          <div className="mb-8 text-sm font-medium text-muted">Beam / Privacy</div>
-          <h1 className="max-w-4xl text-[42px] font-semibold leading-[1.03] tracking-[-0.04em] sm:text-[64px] lg:text-[72px]">How Beam protects your data</h1>
-          <p className="mt-6 max-w-2xl text-base leading-6 text-[#46474D]">
-            Beam keeps history and account tokens on your computer. Connected services and optional travel
-            estimates send information to their providers.
+      <main id="content" className="mx-auto w-full max-w-5xl flex-1 px-5 py-14 sm:px-10 sm:py-20">
+        <div className="max-w-4xl">
+          <div className="mb-5 text-sm font-medium text-muted">Beam / Privacy</div>
+          <h1 className="max-w-3xl text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-ink">How Beam protects your data</h1>
+          <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-primary">
+            Beam keeps clipboard history, file shortcuts, and encrypted account logins on your computer. Connected accounts talk straight to Google or Spotify.
           </p>
 
-          <div className="mt-16 max-w-4xl divide-y divide-hairline rounded-[18px] border border-hairline bg-[#ffffff] px-6 text-[16px] leading-relaxed text-ink sm:px-9">
+          <div className="card-elevated mt-12 divide-y divide-hairline bg-surface px-6 text-[15px] leading-relaxed text-ink sm:px-9">
             <div className="py-8 sm:grid sm:grid-cols-[13rem_1fr] sm:gap-8">
               <h2 className="text-[18px] font-bold tracking-[-0.02em] text-ink">App updates</h2>
               <p className="mt-3 sm:mt-0">The installed app checks for updates and downloads available updates automatically.</p>

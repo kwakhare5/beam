@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function AppPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#FBFBFC] text-ink">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <header className="sticky top-0 z-40 shrink-0 border-b border-hairline bg-surface/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
           <Link href="/" className="transition-opacity hover:opacity-80">
@@ -39,7 +39,7 @@ export default function AppPage() {
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-ink">Choose a view in the bar to explore your day, files, clipboard, and music.</p>
         </div>
-        <p className="mb-6 w-full rounded-2xl border border-[#EBEDEF] bg-white px-5 py-4 text-sm text-ink">
+        <p className="card-elevated mb-6 w-full px-5 py-4 text-sm text-ink">
           <strong>Demo:</strong> This experience uses sample data and simulated actions.
         </p>
         <SandboxStage />

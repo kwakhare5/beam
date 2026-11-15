@@ -85,7 +85,7 @@ export function HeroStage() {
           <a href="/app" className="mt-4 inline-flex min-h-10 items-center text-[13px] font-semibold text-ink underline decoration-hairline underline-offset-4 hover:decoration-ink">Explore the full sample</a>
           <p className="mt-1 text-xs text-muted">Beam runs on Windows 11.</p>
         </div>
-        <div className="beam-scroll hidden w-full overflow-x-auto pb-4 lg:block">
+        <div id="hero-showcase-shell" className="beam-scroll hidden w-full overflow-x-auto pb-4 lg:block">
           <div className="mx-auto w-fit">
             <BeamShell
               host={host}

@@ -46,10 +46,10 @@ export function CommandSuggestionsList({
   return (
     <div className="beam-scroll flex min-h-0 flex-auto flex-col gap-1.5 overflow-y-auto pr-0.5">
       <div className="flex items-center justify-between px-0.5">
-        <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
           Actions
         </span>
-        <span className="text-[10.5px] text-muted">
+        <span className="text-[11px] text-muted">
           {hasQuery ? 'Press Enter to run' : 'Pick an action or type to search'}
         </span>
       </div>

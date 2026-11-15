@@ -153,31 +153,28 @@ export function ClipboardView({
           }
         />
       ) : (
-        <div className="beam-scroll min-h-0 flex-1 overflow-y-auto">
-          <SurfaceList className="space-y-2">
+        <div className="beam-scroll min-h-0 flex-1 overflow-y-auto pb-2">
+          <SurfaceList>
             {visibleItems.map((item, idx) => {
               const urlHost = extractUrlHostname(item.content);
               return (
                 <RowItem
                   key={item.id}
                   selected={idx === selectedRowIndex}
-                  className="rounded-[18px] border border-hairline bg-surface py-3 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
+                  className="py-2.5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink"
                   title="Click to paste"
                   onClick={(event) => { if (!event.shiftKey) onPasteClip(item); }}
                   leading={<ClipLeadingMark item={item} />}
                   primary={item.content}
                   secondary={
                     <>
-                      <span className="inline-flex items-center gap-1.5 text-ink/80">
-                        <ClipAppIcon item={item} size={12} />
-                        {item.sourceApp}
-                      </span>
+                      <span>{item.sourceApp}</span>
                       <span>·</span>
                       <span>{formatRelativeAge(item.createdAtMs, nowMs)}</span>
                       {item.kind === 'file' && item.filePaths && item.filePaths.length > 0 && (
                         <>
                           <span>·</span>
-                          <span className="rounded border border-hairline bg-paper px-1 py-0.5 text-[10px] font-medium text-ink">
+                          <span className="rounded-md bg-paper px-1.5 py-0.5 text-[11px] font-medium text-ink">
                             {item.filePaths.length} {item.filePaths.length === 1 ? 'file' : 'files'}
                           </span>
                         </>
@@ -185,7 +182,7 @@ export function ClipboardView({
                       {item.pinned && (
                         <>
                           <span>·</span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-feature-clipboard-bg px-1.5 py-0.5 text-[10px] font-semibold text-feature-clipboard">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-paper px-1.5 py-0.5 text-[11px] font-semibold text-ink">
                             <Pin className="h-2.5 w-2.5" strokeWidth={1.75} />
                             Pinned
                           </span>
@@ -233,10 +230,10 @@ export function ClipboardView({
                         aria-pressed={item.pinned}
                         title={item.pinned ? 'Unpin' : 'Pin'}
                         onClick={() => onTogglePin(item.id)}
-                        className={item.pinned ? 'text-cobalt' : ''}
+                        className={item.pinned ? 'text-ink' : ''}
                       >
                         <Pin
-                          className={`h-3.5 w-3.5 ${item.pinned ? 'fill-cobalt/15 text-cobalt' : ''}`}
+                          className={`h-3.5 w-3.5 ${item.pinned ? 'fill-ink/15 text-ink' : ''}`}
                           strokeWidth={1.75}
                         />
                       </Button>

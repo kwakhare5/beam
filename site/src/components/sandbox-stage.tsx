@@ -37,7 +37,7 @@ export function SandboxStage() {
 
   return (
     <>
-      <div className="w-full max-w-md rounded-[28px] border border-[#EBEDEF] bg-white p-5 shadow-[0_24px_60px_-40px_rgba(29,29,31,0.25)] sm:p-7 md:hidden">
+      <div className="card-elevated w-full max-w-md rounded-[24px] p-5 sm:p-7 md:hidden">
         <p className="text-xs font-semibold uppercase tracking-wide text-feature-calendar">Mobile preview</p>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink">Explore Beam for Windows</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -52,7 +52,7 @@ export function SandboxStage() {
               onClick={() => setSelectedFeature(index)}
               className={`rounded-xl border px-3 py-2 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                 selectedFeature === index
-                  ? 'border-cobalt bg-blue-100 text-blue-900 shadow-sm'
+                  ? 'tab-tactile-active text-ink'
                   : 'border-hairline bg-paper text-muted'
               }`}
             >
@@ -68,7 +68,7 @@ export function SandboxStage() {
           <p className="mt-1 text-sm leading-relaxed text-ink">{feature.summary}</p>
           {sample && (
             <div className="mt-5 rounded-xl border border-hairline bg-white p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink">{sample.label} · Sample data</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{sample.label} · Sample data</p>
               <p className="mt-1 text-sm font-semibold text-ink">{sample.value}</p>
               <p className="mt-0.5 text-xs text-muted">{sample.detail}</p>
             </div>
@@ -94,7 +94,7 @@ export function SandboxStage() {
           </button>
         </div>
       </div>
-      <div className="beam-scroll hidden w-full overflow-x-auto rounded-[28px] border border-[#EBEDEF] bg-[#FBFBFC] px-6 py-10 md:block md:overflow-visible">
+      <div className="beam-scroll hidden w-full overflow-x-auto rounded-[28px] border border-hairline bg-paper px-6 py-10 md:block md:overflow-visible">
         <div className="mx-auto w-fit">
           <BeamShell
             host={host}

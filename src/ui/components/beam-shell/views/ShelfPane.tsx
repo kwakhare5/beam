@@ -275,7 +275,7 @@ export function ShelfPane({
                       <>
                         <span>{formatBytes(item.sizeBytes)}</span>
                         {item.missing && (
-                          <span className="inline-flex items-center gap-0.5 rounded-md bg-orange/10 px-1.5 py-0.5 text-[10px] font-semibold text-orange">
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-feature-today-bg px-1.5 py-0.5 text-[11px] font-semibold text-feature-today">
                             <AlertTriangle className="h-3 w-3" strokeWidth={1.75} />
                             Missing: file may have moved; remove this shortcut or restore the file
                           </span>

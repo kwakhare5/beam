@@ -329,7 +329,7 @@ export function BeamPill({
               </span>
               {totalAlerts > 1 && (
                 <span
-                  className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                  className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                     activeAlert.kind === 'meeting_now'
                       ? 'bg-cobalt/10 text-cobalt'
                       : 'bg-orange/10 text-orange'
@@ -344,7 +344,7 @@ export function BeamPill({
               <span className="timer-digits text-[12px] font-semibold text-ink">
                 {formatClock(timer.remainingSec)}
               </span>
-              <span className="max-w-[90px] truncate rounded-md bg-orange/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-orange">
+              <span className="max-w-[90px] truncate rounded-md bg-feature-today-bg px-1.5 py-0.5 text-[11px] font-semibold text-feature-today">
                 {timer.label}
               </span>
             </span>
@@ -353,13 +353,13 @@ export function BeamPill({
               <span className="max-w-[140px] truncate text-[11.5px] font-medium text-ink">
                 {track.title}
               </span>
-              <span className="rounded-md bg-emerald/10 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-emerald">
+              <span className="rounded-md bg-feature-music-bg px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-feature-music">
                 {formatTrackDuration(seekSec)}
               </span>
             </span>
           ) : mode === 'shelf_badge' && validShelfCount > 0 ? (
             <span className="inline-flex items-center gap-1 text-[11.5px] font-medium tabular-nums text-ink">
-              <span className="font-semibold text-gold">{validShelfCount}</span>
+              <span className="font-semibold text-feature-files">{validShelfCount}</span>
               <span>{validShelfCount === 1 ? 'file' : 'files'}</span>
             </span>
           ) : (
@@ -511,7 +511,7 @@ export function BeamPill({
               <EyeOff className="h-3 w-3 text-muted" strokeWidth={1.75} />
               Dim pill
             </span>
-            <span className="text-[10px] font-semibold text-muted">
+            <span className="text-[11px] font-semibold text-muted">
               {quietMode ? 'On' : 'Off'}
             </span>
           </button>

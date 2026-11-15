@@ -285,7 +285,7 @@ export function CalendarView({
               }`}
             >
               <span
-                className={`text-[10px] leading-none ${
+                className={`text-[11px] leading-none ${
                   isSelected ? 'font-semibold text-white' : isToday ? 'font-semibold text-ink' : 'font-medium text-muted'
                 }`}
               >
@@ -374,7 +374,7 @@ export function CalendarView({
                   primary={<span className={isNext ? 'font-semibold' : ''}>{evt.title}</span>}
                   secondary={
                     <>
-                      {isNext && <span className="rounded-full bg-feature-calendar-bg px-1.5 py-0.5 text-[10px] font-semibold text-feature-calendar">Next</span>}
+                      {isNext && <span className="rounded-full bg-feature-calendar-bg px-1.5 py-0.5 text-[11px] font-semibold text-feature-calendar">Next</span>}
                       <span>
                         {evt.allDay
                           ? 'All day'

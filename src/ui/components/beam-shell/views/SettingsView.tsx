@@ -313,7 +313,7 @@ export function SettingsView({
               type="button"
               aria-expanded={showAppCredentials}
               onClick={() => setShowAppCredentials((s) => !s)}
-              className="text-[10.5px] font-medium text-muted hover:text-ink"
+              className="text-[11px] font-medium text-muted hover:text-ink"
             >
               {showAppCredentials ? 'Hide advanced' : 'Advanced'}
             </button>
@@ -393,7 +393,7 @@ export function SettingsView({
               primary="Spotify"
               secondary={
                 spotifyConnected ? (
-                  <span className="inline-flex rounded-md bg-emerald/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald">
+                  <span className="inline-flex rounded-full bg-feature-music-bg px-2 py-0.5 text-[11px] font-semibold text-feature-music">
                     {simulatedActions ? 'Connected · sample' : 'Connected'}
                   </span>
                 ) : (
@@ -426,7 +426,7 @@ export function SettingsView({
                       if (e.key === 'Enter') commitGoogleId();
                     }}
                     placeholder="Client ID"
-                    className="h-7 w-52 rounded-md border border-bevel bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                    className="h-7 w-52 rounded-lg bg-black/[0.04] px-2.5 text-[11.5px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink/25"
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -440,7 +440,7 @@ export function SettingsView({
                       if (e.key === 'Enter') commitGoogleSecret();
                     }}
                     placeholder="Client secret"
-                    className="h-7 w-52 rounded-md border border-bevel bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                    className="h-7 w-52 rounded-lg bg-black/[0.04] px-2.5 text-[11.5px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink/25"
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -454,10 +454,10 @@ export function SettingsView({
                       if (e.key === 'Enter') commitSpotifyId();
                     }}
                     placeholder="Spotify client ID"
-                    className="h-7 w-52 rounded-md border border-bevel bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                    className="h-7 w-52 rounded-lg bg-black/[0.04] px-2.5 text-[11.5px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink/25"
                   />
                 </div>
-                <p className="text-[10.5px] text-muted">
+                <p className="text-[11px] text-muted">
                   Redirect URI: <span className="font-medium text-ink">http://127.0.0.1:43821/callback</span>
                 </p>
               </div>
@@ -481,7 +481,7 @@ export function SettingsView({
                     onChange={(e) => setNewBlockedApp(e.target.value)}
                     placeholder="Add app name..."
                     aria-label="Add ignored app"
-                    className="h-7 w-32 rounded-md border border-bevel bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                    className="h-7 w-32 rounded-lg bg-black/[0.04] px-2.5 text-[11.5px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink/25"
                   />
                   <Button
                     type="submit"
@@ -494,12 +494,12 @@ export function SettingsView({
                   </Button>
                 </form>
               </div>
-              <p className="text-[10.5px] leading-snug text-muted">Clipboard captures from these apps are ignored.</p>
+              <p className="text-[11px] leading-snug text-muted">Clipboard captures from these apps are ignored.</p>
               <div className="flex flex-wrap gap-1">
                 {settings.blockedClipboardApps.map((appName) => (
                   <span
                     key={appName}
-                    className="inline-flex items-center gap-1 rounded-full border border-hairline bg-paper px-1.5 py-0.5 text-[10.5px] font-medium text-ink"
+                    className="inline-flex items-center gap-1 rounded-full bg-paper px-2 py-0.5 text-[11px] font-medium text-ink"
                   >
                     <span>{appName}</span>
                     <button

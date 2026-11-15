@@ -64,10 +64,10 @@ export function SearchCategoryGroup({
   return (
     <section className="space-y-1">
       <div className="flex items-center justify-between px-0.5">
-        <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted">
           {meta.groupLabel}
         </h3>
-        <span className="text-[10.5px] tabular-nums text-muted">{items.length}</span>
+        <span className="text-[11px] tabular-nums text-muted">{items.length}</span>
       </div>
 
       <SurfaceList>
@@ -168,7 +168,7 @@ export function SearchCategoryGroup({
                 secondary={hit.subtitle}
                 actions={
                   missing ? (
-                    <span className="rounded-md bg-orange/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-orange">
+                    <span className="rounded-md bg-feature-today-bg px-1.5 py-0.5 text-[11px] font-semibold text-feature-today">
                       Missing
                     </span>
                   ) : (
@@ -209,7 +209,7 @@ export function SearchCategoryGroup({
                 secondary={hit.subtitle}
                 actions={
                   onShelf ? (
-                    <span className="px-1.5 text-[10.5px] font-semibold text-muted">
+                    <span className="px-1.5 text-[11px] font-semibold text-muted">
                       Already on shelf
                     </span>
                   ) : (
