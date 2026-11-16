@@ -17,8 +17,8 @@ Beam pairs Apple's crisp light neutrals with five distinct, balanced feature col
   - Clipboard / Paste (Graphite): `#1D1D1F` · tint `#F5F5F7`
 
 ## Controls & backdrop
-- Primary global CTA (`Download`, resting Pill, `Paste`): dark tactile gradient `#323339 → #111216`.
-- Feature action buttons: matching color tactile gradient (`blue`, `green`, `amber`, `rose`).
+- **Normal chrome (flat):** All cards (`#FFFFFF` on `#F5F5F7` with single `#E5E5EA` hairline), lists, inputs, segmented tab tracks (`#E8E8ED` track, only active tab `#FFFFFF`), secondary buttons, and Settings `On/Off` switches use crisp flat Apple styling.
+- **Tactile 3D gradient (reserved):** Primary action buttons (`Open Calendar`, `Join`, `Paste`, `Go`, `Add files`, website `Download`) and the floating resting `beam` pill use tactile gradients (`#323339 → #111216` for dark; matching feature color gradients for `blue`, `green`, `amber`, `rose`).
 - Website showcase backdrop: `site/public/showcase-bg.jpg` (golden-hour alpine ridge).
 
 ## Type scale & spacing

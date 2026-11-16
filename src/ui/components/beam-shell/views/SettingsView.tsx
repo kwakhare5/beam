@@ -40,9 +40,24 @@ function formatKeyChord(e: KeyboardEvent): string | null {
 
 function SettingToggle({ label, enabled, onClick }: { label: string; enabled: boolean; onClick: () => void }) {
   return (
-    <Button variant={enabled ? 'primary' : 'secondary'} tone="ink" size="sm" aria-label={label} aria-pressed={enabled} onClick={onClick}>
-      {enabled ? 'On' : 'Off'}
-    </Button>
+    <button
+      type="button"
+      role="switch"
+      aria-label={label}
+      aria-checked={enabled}
+      aria-pressed={enabled}
+      onClick={onClick}
+      className={`relative inline-flex h-[22px] w-[38px] shrink-0 cursor-pointer items-center rounded-full border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${
+        enabled ? 'bg-ink' : 'bg-bevel'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`inline-block h-[18px] w-[18px] rounded-full bg-surface shadow-[0_1px_2px_rgb(0_0_0_/_18%)] transition-transform ${
+          enabled ? 'translate-x-[18px]' : 'translate-x-[2px]'
+        }`}
+      />
+    </button>
   );
 }
 
@@ -101,6 +116,7 @@ export function SettingsView({
   onClearAllClipboard: (expected: string[]) => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
+  const [activeSection, setActiveSection] = useState<'general' | 'accounts' | 'clipboard' | 'updates'>('general');
   const [capturingShortcut, setCapturingShortcut] = useState(false);
   const [googleIdDraft, setGoogleIdDraft] = useState(settings.googleClientId ?? '');
   const [googleSecretDraft, setGoogleSecretDraft] = useState(settings.googleClientSecret ?? '');
@@ -194,10 +210,33 @@ export function SettingsView({
 
   return (
     <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-0.5 pb-3">
-      <nav aria-label="Settings sections" className="flex shrink-0 flex-wrap gap-1 rounded-2xl bg-black/[0.03] p-1.5">
-        {[['general', 'General'], ['accounts', 'Accounts'], ['clipboard', 'Clipboard & Files'], ...(supportsUpdates && updateState ? [['updates', 'Updates']] : [])].map(([id, label]) => (
-          <button key={id} type="button" onClick={(event) => event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' })} className="rounded-xl bg-surface px-3 py-1.5 text-[11px] font-medium text-ink ring-1 ring-black/[0.05] transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ink">{label}</button>
-        ))}
+      <nav aria-label="Settings sections" className="inline-flex w-fit shrink-0 flex-wrap items-center gap-0.5 rounded-[10px] bg-hover p-0.5">
+        {([
+          ['general', 'General'],
+          ['accounts', 'Accounts'],
+          ['clipboard', 'Clipboard & Files'],
+          ...(supportsUpdates && updateState ? [['updates', 'Updates'] as const] : []),
+        ] as ReadonlyArray<readonly ['general' | 'accounts' | 'clipboard' | 'updates', string]>).map(([id, label]) => {
+          const isActive = activeSection === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-current={isActive ? 'true' : undefined}
+              onClick={(event) => {
+                setActiveSection(id);
+                event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' });
+              }}
+              className={`inline-flex h-6.5 items-center rounded-lg px-2.5 text-[11.5px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${
+                isActive
+                  ? 'tab-tactile-active font-semibold text-ink'
+                  : 'font-medium text-muted hover:text-ink'
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </nav>
       <section data-settings-section="general" className="space-y-2">
         <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">

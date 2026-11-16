@@ -312,8 +312,8 @@ export function BeamPill({
           onClick={handleActivatePill}
           className="inline-flex min-w-0 items-center gap-2 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
         >
-          <span className={`inline-flex shrink-0 items-center ${isResting ? 'rounded-md bg-white p-[3px] shadow-sm' : ''}`}>
-            <StarLogo size={isResting ? 14 : 16} />
+          <span className="inline-flex shrink-0 items-center">
+            <StarLogo size={isResting ? 18 : 16} />
           </span>
 
           {dragOver ? (

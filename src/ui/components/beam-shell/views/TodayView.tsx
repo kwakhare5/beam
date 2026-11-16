@@ -14,7 +14,7 @@ import {
   type ShelfItem,
 } from '@core/index.ts';
 import { GoogleCalendarMark, ProviderMark, SourceAppMark } from '@ui/components/icons';
-import { Button, SurfaceTray } from '@ui/components/ui';
+import { Button } from '@ui/components/ui';
 import type { ActiveTimerState, BeamView, ViewKeyboardAdapter } from '../types';
 import { TodayAlertBanner } from './today/TodayAlertBanner';
 import { TodayBriefGrid, type MiniTileItem } from './today/TodayBriefGrid';
@@ -214,23 +214,28 @@ export function TodayView({
     shelfPayload.count,
   ]);
 
+  const quickActionTiles = useMemo(
+    () => miniTiles.filter((t) => t.id === 'music' || t.id === 'shelf'),
+    [miniTiles],
+  );
+
   useEffect(() => {
     onRegisterKeyboard({
-      rowCount: miniTiles.length,
+      rowCount: quickActionTiles.length,
       onExecute: (idx, { shiftKey }) => {
         if (shiftKey) return;
-        const tile = miniTiles[idx];
+        const tile = quickActionTiles[idx];
         if (tile) tile.onExecute();
       },
     });
     return () => onRegisterKeyboard(null);
-  }, [miniTiles, onRegisterKeyboard]);
+  }, [quickActionTiles, onRegisterKeyboard]);
 
   return (
     <div className="beam-scroll grid h-full min-h-0 grid-cols-[minmax(0,1.08fr)_minmax(160px,0.92fr)] items-start gap-2.5 overflow-y-auto pt-0.5">
       <div className="flex min-w-0 flex-col gap-2.5">
-      <SurfaceTray
-        className="card-elevated flex min-w-0 flex-col justify-between gap-3 p-4 ring-0"
+      <div
+        className="card-elevated flex min-w-0 flex-col justify-between gap-3 bg-surface p-4"
       >
         {heroKind === 'alert' && activeAlert && (
           <TodayAlertBanner
@@ -251,10 +256,10 @@ export function TodayView({
             </div>
           </div>
         )}
-      </SurfaceTray>
+      </div>
       {calendarError && <p role="status" className="shrink-0 truncate text-xs text-ink" title={calendarError}>{calendarError} · Events may be out of date.</p>}
       {latestClip ? (
-        <div className="card-elevated flex min-w-0 items-center justify-between gap-2 px-3 py-2.5">
+        <div className="card-elevated flex min-w-0 items-center justify-between gap-2 bg-surface px-3 py-2.5">
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-semibold text-feature-clipboard">Latest clip</div>
             <div className="truncate text-[12.5px] font-medium text-ink">{latestClip.content}</div>
@@ -272,7 +277,7 @@ export function TodayView({
         <button
           type="button"
           onClick={() => onNavigate('clipboard')}
-          className="card-elevated flex min-w-0 items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-hover/60"
+          className="card-elevated flex min-w-0 items-center justify-between gap-2 bg-surface px-3 py-2.5 text-left transition-colors hover:bg-hover/60"
         >
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-semibold text-feature-clipboard">Clipboard</div>
@@ -283,7 +288,7 @@ export function TodayView({
       </div>
       <div className="flex min-w-0 flex-col gap-2.5">
         <TodayCompactTimerCard timer={timer} onStartTimer={onStartTimer} onToggleTimer={onToggleTimer} onResetTimer={onResetTimer} />
-        <TodayBriefGrid tiles={miniTiles.filter((t) => t.id === 'music' || t.id === 'shelf')} selectedRowIndex={selectedRowIndex} />
+        <TodayBriefGrid tiles={quickActionTiles} selectedRowIndex={selectedRowIndex} />
       </div>
     </div>
   );
