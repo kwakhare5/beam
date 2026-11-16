@@ -9,7 +9,7 @@ export function DownloadSection() {
         <StarLogo size={40} />
 
         <h2 className="mt-5 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[36px]">
-          Download Beam for Windows 11.
+          Give your desktop a calmer shortcut.
         </h2>
 
         <p className="mt-2.5 max-w-md text-[15px] leading-relaxed text-primary">

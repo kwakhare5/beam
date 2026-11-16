@@ -4,7 +4,9 @@ import { DownloadSection } from '../components/sections/DownloadSection';
 import { FaqSection } from '../components/sections/FaqSection';
 import { FeaturesSection } from '../components/sections/FeaturesSection';
 import { HeroSection } from '../components/sections/HeroSection';
+import { HowItWorksStrip } from '../components/sections/HowItWorksStrip';
 import { PrivacySection } from '../components/sections/PrivacySection';
+import { TrustStrip } from '../components/sections/TrustStrip';
 import { SiteFooter, SiteHeader } from '../components/site-chrome';
 import { FAQ_ITEMS, SITE_DESCRIPTION, SITE_TITLE } from '../content/site';
 
@@ -38,7 +40,9 @@ export default function HomePage() {
 
       <main id="content" className="flex-1">
         <HeroSection />
+        <HowItWorksStrip />
         <FeaturesSection />
+        <TrustStrip />
         <PrivacySection />
         <FaqSection />
         <DownloadSection />

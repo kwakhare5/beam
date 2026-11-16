@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
+import type { BeamView } from '@ui/components/beam-shell/types';
 import { FEATURE_COLORS, FEATURE_WALKTHROUGHS } from '../content/site';
 import { createWebDemoHostAdapter } from '../lib/web-host';
 
@@ -16,12 +17,23 @@ const MOBILE_SAMPLES: Record<string, { label: string; value: string; detail: str
 export function SandboxStage() {
   const [selectedFeature, setSelectedFeature] = useState(0);
   const [desktopVisible, setDesktopVisible] = useState(false);
+  const [initialView, setInitialView] = useState<BeamView | undefined>(undefined);
+  const [viewTrigger, setViewTrigger] = useState(0);
   useEffect(() => {
     const query = window.matchMedia('(min-width: 48rem)');
     const update = () => setDesktopVisible(query.matches);
     update();
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
+  }, []);
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('view');
+    const idx = FEATURE_WALKTHROUGHS.findIndex((item) => item.id === requested);
+    if (idx >= 0) {
+      setSelectedFeature(idx);
+      setInitialView(FEATURE_WALKTHROUGHS[idx]!.id);
+      setViewTrigger((n) => n + 1);
+    }
   }, []);
   const feature = FEATURE_WALKTHROUGHS[selectedFeature]!;
   const sample = MOBILE_SAMPLES[feature.id];
@@ -100,6 +112,8 @@ export function SandboxStage() {
             host={host}
             initialOpen
             bare
+            externalView={initialView}
+            externalTrigger={viewTrigger}
             bindGlobalHotkeys={desktopVisible}
             collapseOnOutsideClick={desktopVisible}
             showCollapsedHint={false}

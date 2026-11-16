@@ -8,12 +8,12 @@ export function HeroSection() {
     <section className="overflow-hidden bg-paper px-5 pb-12 pt-16 sm:px-8 sm:pb-16 sm:pt-24">
       <div className="mx-auto max-w-3xl text-center">
         <h1 className="text-[clamp(2.5rem,4.6vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-ink">
-          Everything you need.
+          Your desktop,
           <br />
-          One shortcut.
+          without the tab chaos.
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-[17px] leading-[1.6] text-primary sm:text-[18px]">
-          Meetings, music, files, clipboard, and timer — right above your Windows taskbar.
+          One calm bar above your taskbar for your next call, the right file, the song you&apos;re playing, and whatever you just copied.
         </p>
 
         <div id="hero-cta" className="mt-8 flex flex-wrap items-center justify-center gap-3">

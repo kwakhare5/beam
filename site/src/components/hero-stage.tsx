@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Bell, Clock, Layers, Music2, Sparkles } from 'lucide-react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
 import { createWebDemoHostAdapter } from '../lib/web-host';
@@ -21,6 +21,22 @@ const PILL_PRESETS: ReadonlyArray<{
 export function HeroStage() {
   const [activePreset, setActivePreset] = useState<'idle' | 'alert_meeting' | 'timer' | 'now_playing' | 'quiet'>('idle');
   const [sampleAction, setSampleAction] = useState(false);
+
+  const toggleHeroPill = () => {
+    const pillBtn = document.querySelector<HTMLButtonElement>('#hero-showcase-shell .pill > button');
+    pillBtn?.click();
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && e.code === 'Space') {
+        e.preventDefault();
+        toggleHeroPill();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const { host, demo } = useMemo(
     () =>
@@ -68,8 +84,16 @@ export function HeroStage() {
               );
             })}
           </div>
-          <span className="hidden text-[12px] font-medium text-muted lg:inline">
-            Interactive preview with sample data — click a state above or try the pill below.
+          <span className="hidden items-center gap-1.5 text-[12px] font-medium text-muted lg:inline-flex">
+            Press{' '}
+            <button
+              type="button"
+              onClick={toggleHeroPill}
+              className="kbd-cap cursor-pointer transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              Alt+Space
+            </button>{' '}
+            to toggle preview · Sample data
           </span>
           <span className="text-center text-[12px] font-medium text-muted lg:hidden">Sample preview. Pick a state above to see how Beam looks.</span>
         </div>

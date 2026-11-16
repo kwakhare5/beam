@@ -7,7 +7,7 @@ export function PrivacySection() {
       <div className="card-elevated mx-auto max-w-[1160px] bg-surface px-6 py-9 sm:px-10 sm:py-12">
         <div className="max-w-xl">
           <h2 className="text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[34px]">
-            Your data stays on your PC.
+            Private by default. Not by promise.
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-primary">
             Beam keeps clipboard history, file shortcuts, and saved events locally. Connected accounts talk straight to Google or Spotify.
