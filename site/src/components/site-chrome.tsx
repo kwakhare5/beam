@@ -12,7 +12,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
   const prefix = home ? '' : '/';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-paper/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex h-15 w-full max-w-[1160px] items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="shrink-0 transition-opacity hover:opacity-80">
           <BrandLockup size={24} />
@@ -22,11 +22,11 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           <Link href={`${prefix}#features`} className="transition-colors hover:text-ink">
             Features
           </Link>
+          <Link href="/app" className="transition-colors hover:text-ink">
+            Live Demo
+          </Link>
           <Link href="/privacy" className="transition-colors hover:text-ink">
             Privacy
-          </Link>
-          <Link href="/app" className="transition-colors hover:text-ink">
-            Demo
           </Link>
         </nav>
 
@@ -57,11 +57,11 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             <Link href={`${prefix}#features`} onClick={() => setMobileOpen(false)} className="py-1">
               Features
             </Link>
+            <Link href="/app" onClick={() => setMobileOpen(false)} className="py-1">
+              Live Demo
+            </Link>
             <Link href="/privacy" onClick={() => setMobileOpen(false)} className="py-1">
               Privacy
-            </Link>
-            <Link href="/app" onClick={() => setMobileOpen(false)} className="py-1">
-              Demo
             </Link>
             <a
               href={DOWNLOAD_URL}
