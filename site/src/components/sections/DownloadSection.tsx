@@ -35,7 +35,7 @@ export function DownloadSection() {
           </a>
         </div>
 
-        <dl className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium text-primary">
+        <dl className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl bg-white/85 px-5 py-2 text-[13px] font-medium text-ink shadow-sm ring-1 ring-black/[0.06] backdrop-blur-sm sm:rounded-full">
           {DOWNLOAD_SPECS.map((spec) => (
             <div key={spec.label}>
               <dt className="sr-only">{spec.label}</dt>

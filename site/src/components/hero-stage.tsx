@@ -84,7 +84,7 @@ export function HeroStage() {
               );
             })}
           </div>
-          <span className="hidden items-center gap-1.5 text-[12px] font-medium text-muted lg:inline-flex">
+          <span className="hidden items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[12px] font-medium text-ink ring-1 ring-black/[0.06] backdrop-blur-sm lg:inline-flex">
             Press{' '}
             <button
               type="button"
@@ -95,7 +95,7 @@ export function HeroStage() {
             </button>{' '}
             to toggle preview · Sample data
           </span>
-          <span className="text-center text-[12px] font-medium text-muted lg:hidden">Sample preview. Pick a state above to see how Beam looks.</span>
+          <span className="rounded-full bg-white/80 px-3 py-1 text-center text-[12px] font-medium text-ink ring-1 ring-black/[0.06] backdrop-blur-sm lg:hidden">Sample preview. Pick a state above to see how Beam looks.</span>
         </div>
 
         <div className="mx-auto max-w-md rounded-2xl bg-surface p-5 text-left shadow-[0_8px_24px_rgb(6_10_18_/_8%)] ring-1 ring-black/[0.06] lg:hidden">
