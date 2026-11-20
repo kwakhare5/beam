@@ -6,7 +6,6 @@ import {
   type BeamSettings,
   type ClipboardItem,
   type DownloadItem,
-  type PillMode,
   type QuickCommandAction,
   type ShelfItem,
   type UpdateSnapshot,
@@ -16,6 +15,7 @@ import { useAlertQueue } from './hooks/useAlertQueue';
 import { useCalendarState } from './hooks/useCalendarState';
 import { useMediaState } from './hooks/useMediaState';
 import { usePanelKeyboard } from './hooks/usePanelKeyboard';
+import { usePillMode } from './hooks/usePillMode';
 import { useTimerState } from './hooks/useTimerState';
 import type { BeamView, ViewKeyboardAdapter } from './types';
 
@@ -53,7 +53,6 @@ export function useBeamShellController({
   const [focusSearchTrigger, setFocusSearchTrigger] = useState(0);
   const [selectedRowIndex, setSelectedRowIndex] = useState(0);
   const [keyboardNavActive, setKeyboardNavActive] = useState(false);
-  const [autoFaded, setAutoFaded] = useState(false);
   const [settings, setSettings] = useState<BeamSettings>(DEFAULT_BEAM_SETTINGS);
   const [launchAtStartup, setLaunchAtStartup] = useState(false);
   const [updateState, setUpdateState] = useState<UpdateSnapshot | null>(null);
@@ -88,9 +87,11 @@ export function useBeamShellController({
     keyboardAdapterRef.current = adapter;
   }, []);
 
+  const setAutoFadedRef = useRef<(value: boolean) => void>(() => {});
+
   const flashPill = useCallback((message: string) => {
     setFlashMessage(host.capabilities.simulatedActions ? `Demo: ${message}` : message);
-    setAutoFaded(false);
+    setAutoFadedRef.current(false);
   }, [host]);
 
   useEffect(() => {
@@ -276,32 +277,17 @@ export function useBeamShellController({
   }, [panelOpen, timer.running, hasActiveAlert, hasPendingAlerts]);
 
   const validShelfCount = shelfItems.filter((item) => !item.missing).length;
-  const pillMode: PillMode = activeAlert
-    ? 'alert'
-    : timer.running
-      ? 'timer'
-      : media.hasActiveMedia && media.isPlaying
-        ? 'now_playing'
-        : shelfBadgeActive && validShelfCount > 0
-          ? 'shelf_badge'
-          : settings.quietMode || autoFaded
-            ? 'quiet'
-            : 'idle';
-
-  useEffect(() => {
-    if (
-      settings.quietFadeSeconds <= 0 ||
-      panelOpen ||
-      activeAlert ||
-      timer.running ||
-      (media.hasActiveMedia && media.isPlaying)
-    ) {
-      setAutoFaded(false);
-      return;
-    }
-    const timeout = window.setTimeout(() => setAutoFaded(true), settings.quietFadeSeconds * 1000);
-    return () => window.clearTimeout(timeout);
-  }, [settings.quietFadeSeconds, panelOpen, activeAlert, timer.running, media.hasActiveMedia, media.isPlaying]);
+  const { pillMode, autoFaded, setAutoFaded } = usePillMode({
+    hasActiveAlert,
+    timerRunning: timer.running,
+    isPlaying: media.hasActiveMedia && media.isPlaying,
+    shelfBadgeActive,
+    validShelfCount,
+    quietMode: settings.quietMode,
+    quietFadeSeconds: settings.quietFadeSeconds,
+    panelOpen,
+  });
+  setAutoFadedRef.current = setAutoFaded;
 
   const openCommandBar = useCallback(() => {
     setCommandOpen(true);

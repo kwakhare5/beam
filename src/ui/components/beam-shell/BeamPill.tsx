@@ -12,8 +12,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  formatClock,
-  formatTrackDuration,
   getActiveAlert,
   getPendingCount,
   type MediaTrack,
@@ -25,6 +23,8 @@ import { StarLogo } from '@ui/components/brand';
 import { Button } from '@ui/components/ui';
 import { DOWNLOAD_DRAG_MIME } from './types';
 import type { ActiveTimerState, PillAnchor } from './types';
+import { PillContent } from './pill/PillContent';
+import { usePillDrag } from './pill/usePillDrag';
 
 interface BeamPillProps {
   mode: PillMode;
@@ -61,24 +61,6 @@ interface BeamPillProps {
   onNativeContextMenu?: () => void;
 }
 
-function resolveSnapAnchor(
-  clientX: number,
-  clientY: number,
-  boundsEl: HTMLElement | null,
-): PillAnchor {
-  const rect = boundsEl?.getBoundingClientRect();
-  const relY = rect
-    ? (clientY - rect.top) / Math.max(1, rect.height)
-    : clientY / Math.max(1, window.innerHeight);
-  const relX = rect
-    ? (clientX - rect.left) / Math.max(1, rect.width)
-    : clientX / Math.max(1, window.innerWidth);
-
-  if (relY < 0.42) return 'top-center';
-  if (relX > 0.62) return 'bottom-right';
-  return 'bottom-center';
-}
-
 export function BeamPill({
   mode,
   panelOpen,
@@ -99,7 +81,6 @@ export function BeamPill({
   shelfItems,
   onDropFilesOnPill,
   onDropDownloadOnPill,
-
   quietMode = false,
   anchor = 'bottom-center',
   onOpenBeam,
@@ -116,10 +97,19 @@ export function BeamPill({
   const [dragOver, setDragOver] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuBelow, setMenuBelow] = useState(false);
-  const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(null);
-
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const suppressClickRef = useRef(false);
+
+  const { dragOffset, handlePointerDown, consumeSuppressedClick } = usePillDrag({
+    anchor,
+    panelOpen,
+    onDragSnap,
+    onDragPreviewAnchor,
+    dragBoundsRef,
+    onNativeDragStart,
+    onNativeDragMove,
+    onNativeDragEnd,
+    onDragBegin: () => setMenuOpen(false),
+  });
 
   const activeAlert = getActiveAlert(alerts, nowMs);
   const pendingCount = getPendingCount(alerts, nowMs);
@@ -165,74 +155,8 @@ export function BeamPill({
     };
   }, [menuOpen]);
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const canNativeDrag = Boolean(onNativeDragStart && onNativeDragMove && onNativeDragEnd && !panelOpen);
-    if ((!onDragSnap && !canNativeDrag) || e.button !== 0) return;
-    const target = e.target as HTMLElement | null;
-    if (target?.closest('[data-pill-action="true"]')) return;
-
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const startScreenX = e.screenX;
-    const startScreenY = e.screenY;
-    let moved = false;
-    let latestTarget: PillAnchor = anchor;
-
-    const onPointerMove = (moveEvt: PointerEvent) => {
-      if ((moveEvt.buttons & 1) === 0) return;
-      const dx = moveEvt.clientX - startX;
-      const dy = moveEvt.clientY - startY;
-      if (!moved && Math.hypot(dx, dy) > 6) {
-        moved = true;
-        setMenuOpen(false);
-        if (canNativeDrag) {
-          onNativeDragStart?.(startScreenX, startScreenY);
-        }
-      }
-      if (moved) {
-        if (canNativeDrag) {
-          onNativeDragMove?.(moveEvt.screenX, moveEvt.screenY, moveEvt.shiftKey);
-          return;
-        }
-        setDragOffset({ x: dx, y: dy });
-        latestTarget = resolveSnapAnchor(
-          moveEvt.clientX,
-          moveEvt.clientY,
-          dragBoundsRef?.current ?? null,
-        );
-        onDragPreviewAnchor?.(latestTarget);
-      }
-    };
-
-    const onPointerUp = (upEvt: PointerEvent) => {
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-      if (moved) {
-        suppressClickRef.current = true;
-        window.setTimeout(() => {
-          suppressClickRef.current = false;
-        }, 60);
-        if (canNativeDrag) {
-          onNativeDragEnd?.(upEvt.screenX, upEvt.screenY, upEvt.shiftKey);
-          return;
-        }
-        setDragOffset(null);
-        onDragPreviewAnchor?.(null);
-        onDragSnap?.(latestTarget);
-      }
-    };
-
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
-  };
-
   const handleActivatePill = () => {
-    if (suppressClickRef.current) {
-      suppressClickRef.current = false;
-      return;
-    }
+    if (consumeSuppressedClick()) return;
     if (menuOpen) {
       setMenuOpen(false);
       return;
@@ -308,7 +232,6 @@ export function BeamPill({
           type="button"
           aria-expanded={panelOpen}
           aria-label={`Beam pill, click to ${panelOpen ? 'collapse' : 'open'}`}
-
           onClick={handleActivatePill}
           className="inline-flex min-w-0 items-center gap-2 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
         >
@@ -316,59 +239,18 @@ export function BeamPill({
             <StarLogo size={isResting ? 18 : 16} />
           </span>
 
-          {dragOver ? (
-            <span className="font-medium text-ink">Drop to add</span>
-          ) : visibleFlashMessage ? (
-            <span role="status" className="inline-flex items-center gap-1 font-medium text-ink">
-              {visibleFlashMessage}
-            </span>
-          ) : mode === 'alert' && activeAlert ? (
-            <>
-              <span className="max-w-[235px] truncate font-medium text-ink">
-                {activeAlert.kind === 'meeting_now' ? 'Meeting starting now' : activeAlert.kind === 'time_to_leave' ? 'Time to leave' : activeAlert.kind === 'upcoming_reminder' ? 'Upcoming event' : activeAlert.title}
-              </span>
-              {totalAlerts > 1 && (
-                <span
-                  className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
-                    activeAlert.kind === 'meeting_now'
-                      ? 'bg-cobalt/10 text-cobalt'
-                      : 'bg-orange/10 text-orange'
-                  }`}
-                >
-                  1 of {totalAlerts}
-                </span>
-              )}
-            </>
-          ) : mode === 'timer' ? (
-            <span className="inline-flex items-center gap-1.5">
-              <span className="timer-digits text-[12px] font-semibold text-ink">
-                {formatClock(timer.remainingSec)}
-              </span>
-              <span className="max-w-[90px] truncate rounded-md bg-feature-today-bg px-1.5 py-0.5 text-[11px] font-semibold text-feature-today">
-                {timer.label}
-              </span>
-            </span>
-          ) : mode === 'now_playing' && track ? (
-            <span className="inline-flex items-center gap-2">
-              <span className="max-w-[140px] truncate text-[11.5px] font-medium text-ink">
-                {track.title}
-              </span>
-              <span className="rounded-md bg-feature-music-bg px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-feature-music">
-                {formatTrackDuration(seekSec)}
-              </span>
-            </span>
-          ) : mode === 'shelf_badge' && validShelfCount > 0 ? (
-            <span className="inline-flex items-center gap-1 text-[11.5px] font-medium tabular-nums text-ink">
-              <span className="font-semibold text-feature-files">{validShelfCount}</span>
-              <span>{validShelfCount === 1 ? 'file' : 'files'}</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center pr-0.5">
-              <span className={`font-[family-name:var(--font-display)] text-[12.5px] font-semibold tracking-tight ${isResting ? 'text-white' : 'text-ink'}`}>
-                beam
-              </span>
-            </span>
-          )}
+          <PillContent
+            mode={mode}
+            dragOver={dragOver}
+            visibleFlashMessage={visibleFlashMessage}
+            activeAlert={activeAlert}
+            totalAlerts={totalAlerts}
+            timer={timer}
+            track={track}
+            seekSec={seekSec}
+            validShelfCount={validShelfCount}
+            isResting={isResting}
+          />
         </button>
 
         {!dragOver && !visibleFlashMessage && mode === 'alert' && activeAlert && (
