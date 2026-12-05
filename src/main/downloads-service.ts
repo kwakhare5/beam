@@ -34,7 +34,6 @@ export class DownloadsService {
   private generation = 0;
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
   private resolvedDir: string | null = null;
-  private items: DownloadItem[] = [];
   private readonly maxItems: number;
   private readonly settleDelayMs: number;
 
@@ -58,8 +57,7 @@ export class DownloadsService {
   async scan(): Promise<DownloadItem[]> {
     const dir = await this.resolveDirectory();
     if (!existsSync(dir)) {
-      this.items = [];
-      return this.items;
+      return [];
     }
 
     const candidates: Array<{
@@ -93,7 +91,7 @@ export class DownloadsService {
     const recent = candidates.slice(0, this.maxItems);
     const zones = await this.bridge.readZones(recent.map((c) => c.path));
 
-    this.items = recent.map((c) => {
+    return recent.map((c) => {
       const rawZone = zones[c.path] ?? undefined;
       return {
         id: stableDownloadId(c.path),
@@ -105,8 +103,6 @@ export class DownloadsService {
         sourceDomain: extractSourceDomain(rawZone),
       };
     });
-
-    return this.items;
   }
 
   async start(): Promise<DownloadItem[]> {

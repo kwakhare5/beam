@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { Clipboard, Layers, Music2 } from 'lucide-react';
+import { Layers, Music2 } from 'lucide-react';
 import {
   extractJoinLink,
   formatCopyAllPayload,
@@ -13,7 +13,7 @@ import {
   type QueuedAlert,
   type ShelfItem,
 } from '@core/index.ts';
-import { GoogleCalendarMark, ProviderMark, SourceAppMark } from '@ui/components/icons';
+import { SourceAppMark } from '@ui/components/icons';
 import { Button } from '@ui/components/ui';
 import type { ActiveTimerState, BeamView, ViewKeyboardAdapter } from '../types';
 import { TodayAlertBanner } from './today/TodayAlertBanner';
@@ -99,37 +99,7 @@ export function TodayView({
 
   const heroKind: HeroKind = activeAlert ? 'alert' : 'fallback';
 
-  const miniTiles = useMemo<MiniTileItem[]>(() => {
-    const meetingTile: MiniTileItem = {
-      id: 'meeting',
-      icon: nextJoin ? (
-        <ProviderMark provider={nextJoin.provider} size={14} />
-      ) : (
-        <GoogleCalendarMark size={14} />
-      ),
-      label: calendarConnected && nextJoin ? 'Join meeting' : 'Calendar',
-      status: nextEvent
-        ? `${nextEvent.title} · ${formatShortTime(nextEvent.startIso)}`
-        : calendarError
-          ? 'Calendar unavailable'
-          : calendarConnected
-          ? 'No upcoming meetings'
-          : 'Connect Google',
-      title: nextEvent
-        ? `${nextEvent.title} (${formatShortTime(nextEvent.startIso)})`
-        : 'Open Calendar',
-      onExecute: () => {
-        if (!calendarConnected) {
-          onNavigate('calendar');
-        } else if (nextJoin) {
-          onOpenExternal(nextJoin.url, `Joined ${nextJoin.provider}`);
-          onCollapse();
-        } else {
-          onNavigate('calendar');
-        }
-      },
-    };
-
+  const quickActionTiles = useMemo<MiniTileItem[]>(() => {
     const musicTile: MiniTileItem = {
       id: 'music',
       icon: currentTrack ? (
@@ -175,49 +145,17 @@ export function TodayView({
       },
     };
 
-    const clipboardTile: MiniTileItem = {
-      id: 'clipboard',
-      icon: latestClip ? (
-        <SourceAppMark app={latestClip.sourceApp} size={14} />
-      ) : (
-        <Clipboard className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
-      ),
-      label: latestClip ? 'Paste recent' : 'Clipboard',
-      status: latestClip ? latestClip.content : 'Empty',
-      title: latestClip ? 'Paste recent' : 'Open Clipboard',
-      onExecute: () => {
-        if (!latestClip) {
-          onNavigate('clipboard');
-        } else {
-          onPasteClipboard(latestClip);
-        }
-      },
-    };
-
-    return [meetingTile, musicTile, shelfTile, clipboardTile];
+    return [musicTile, shelfTile];
   }, [
-    calendarConnected,
-    calendarError,
     currentTrack,
     firstValidShelf,
-    latestClip,
     media.hasActiveMedia,
     media.isPlaying,
-    nextEvent,
-    nextJoin,
-    onCollapse,
     onCopyAllShelf,
     onNavigate,
-    onOpenExternal,
-    onPasteClipboard,
     onTogglePlay,
     shelfPayload.count,
   ]);
-
-  const quickActionTiles = useMemo(
-    () => miniTiles.filter((t) => t.id === 'music' || t.id === 'shelf'),
-    [miniTiles],
-  );
 
   useEffect(() => {
     onRegisterKeyboard({

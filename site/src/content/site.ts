@@ -85,25 +85,6 @@ export const PRIVACY_PROOFS: PrivacyProof[] = [
   },
 ];
 
-export const TRUST_POINTS = [
-  {
-    title: 'Direct connections',
-    body: 'Google Calendar and Spotify talk straight to your PC — no middleman server.',
-  },
-  {
-    title: 'Locked by Windows',
-    body: 'Saved logins are encrypted using Windows protection.',
-  },
-  {
-    title: 'Clipboard controls',
-    body: 'Skips password managers by default, plus lets you add any app to ignore.',
-  },
-  {
-    title: 'Out of your way',
-    body: 'Sits quietly above the taskbar, hides in fullscreen, and opens on Alt+Space.',
-  },
-];
-
 export const FAQ_ITEMS = [
   {
     q: 'How does Beam stay out of my way?',

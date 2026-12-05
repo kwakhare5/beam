@@ -15,14 +15,12 @@
     box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%);
   }
 
-  .btn-cobalt,
   .btn-blue {
     background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
     border: 1px solid #1D4ED8;
     color: #FFFFFF;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%), 0 2px 6px rgb(37 99 235 / 24%), 0 1px 2px rgb(37 99 235 / 16%);
   }
-  .btn-cobalt:hover:not(:disabled),
   .btn-blue:hover:not(:disabled) {
     background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
     border-color: #1D4ED8;
@@ -39,17 +37,13 @@
     border-color: #15803D;
   }
 
-  .btn-red,
-  .btn-slate,
-  .btn-violet {
+  .btn-red {
     background: linear-gradient(180deg, #EF4444 0%, #DC2626 100%);
     border: 1px solid #B91C1C;
     color: #FFFFFF;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%), 0 2px 6px rgb(220 38 38 / 24%), 0 1px 2px rgb(220 38 38 / 16%);
   }
-  .btn-red:hover:not(:disabled),
-  .btn-slate:hover:not(:disabled),
-  .btn-violet:hover:not(:disabled) {
+  .btn-red:hover:not(:disabled) {
     background: linear-gradient(180deg, #F87171 0%, #DC2626 100%);
     border-color: #B91C1C;
   }
@@ -65,15 +59,13 @@
     border-color: #B45309;
   }
 
-  .btn-rose,
-  .btn-teal {
+  .btn-rose {
     background: linear-gradient(180deg, #F43F5E 0%, #E11D48 100%);
     border: 1px solid #BE123C;
     color: #FFFFFF;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%), 0 2px 6px rgb(225 29 72 / 24%), 0 1px 2px rgb(225 29 72 / 16%);
   }
-  .btn-rose:hover:not(:disabled),
-  .btn-teal:hover:not(:disabled) {
+  .btn-rose:hover:not(:disabled) {
     background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
     border-color: #BE123C;
   }

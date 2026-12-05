@@ -93,10 +93,6 @@ export function buildDemoCalendarEvents(baseDate: Date = new Date()): CalendarEv
   ];
 }
 
-export const DEMO_TRAVEL_MIN: Record<string, number> = {
-  'evt-coffee': 18,
-};
-
 export function buildDemoAlerts(nowMs: number = Date.now()): QueuedAlert[] {
   return [
     {

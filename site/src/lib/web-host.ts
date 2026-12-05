@@ -31,7 +31,6 @@ import {
   DEMO_MUSIC_TRACKS,
   DEMO_SHELF_ITEMS,
   DEMO_SPOTIFY_PLAYLISTS,
-  DEMO_TRAVEL_MIN,
   filesToDemoShelfItems,
 } from './demo-seed';
 
@@ -46,8 +45,6 @@ export type DemoPresetId =
 
 export interface WebDemoControls {
   previewPillPreset: (preset: DemoPresetId) => void;
-  addSampleFileToShelf: () => void;
-  togglePanel: () => void;
 }
 
 export function createWebDemoHostAdapter(options: {
@@ -482,27 +479,6 @@ export function createWebDemoHostAdapter(options: {
         settings = { ...settings, quietMode: true };
         emitSettings();
       }
-    },
-
-    addSampleFileToShelf: () => {
-      const t = Date.now();
-      shelfItems = addShelfItems(shelfItems, [
-        {
-          id: `sample-${t}`,
-          path: 'C:\\Users\\alex\\Desktop\\project-notes.pdf',
-          name: 'project-notes.pdf',
-          sizeBytes: 1_420_800,
-          isDir: false,
-          missing: false,
-          addedAtMs: t,
-        },
-      ]);
-      emitShelf();
-    },
-
-    togglePanel: () => {
-      shellState = { ...shellState, open: !shellState.open };
-      emitShell();
     },
   };
 

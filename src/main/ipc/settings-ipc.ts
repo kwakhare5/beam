@@ -24,7 +24,6 @@ export function registerSettingsIpc(deps: {
   setSettings: (next: BeamSettings) => void;
   toggleFromHotkey: () => void;
   onHotkeyChanged?: () => void;
-  onOriginOrBufferChanged?: () => void;
 }): void {
   const {
     windowManager,
@@ -35,7 +34,6 @@ export function registerSettingsIpc(deps: {
     setSettings,
     toggleFromHotkey,
     onHotkeyChanged,
-    onOriginOrBufferChanged,
   } = deps;
 
   ipcMain.handle(IPC.settingsGet, () => getSettings());

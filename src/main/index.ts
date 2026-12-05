@@ -254,9 +254,6 @@ function boot(): void {
     },
     toggleFromHotkey,
     onHotkeyChanged: () => updateMenu(),
-    onOriginOrBufferChanged: () => {
-      void calendarService.syncAll();
-    },
   });
 
   registerFilesIpc({ windowManager, shelfService, downloadsService, emitShelf });

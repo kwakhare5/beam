@@ -5,24 +5,6 @@ import React from 'react';
 const SurfaceListContext = React.createContext(false);
 
 /**
- * Tier-2 grouped grey tray container inside #FFFFFF panel/cards.
- */
-export function SurfaceTray({
-  children,
-  className = '',
-  ...rest
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={`rounded-2xl bg-paper p-1.5 ring-1 ring-inset ring-black/[0.04] ${className}`}
-      {...rest}
-    >
-      {children}
-    </div>
-  );
-}
-
-/**
  * Single bordered white list container whose RowItem children render as flat hairline-divided rows.
  */
 export function SurfaceList({
