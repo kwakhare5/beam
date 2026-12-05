@@ -44,6 +44,7 @@ Global rules: read C:\Users\kwakh\.agents\AGENTS.md first. This file adds projec
 ## 4. UI rules (only for projects with a UI)
 - Design source of truth: Follow `DESIGN.md` tokens exactly. No invented colors, radii, or shadows.
 - UI style skills: `svg-logo-designer` and `illustration-style` loaded only for mascot or vector work.
+- Specialist library skills (`C:\Users\kwakh\.agents\docs\SKILL-CATALOG.md`): `library/ui-and-polish/` (`accessibility-engineering`), `library/verify-and-audit/` (`maintain-verification-skill`), and `library/stack/vercel-react-best-practices` when editing `site/`.
 - Review app UI in `showcase/app-preview.html` only (`npm run ui`). Every phase adds states there; never create separate mocks. Preview and app change together in the same task at the same measured sizes.
 - Handle loading, empty and error states for every async call.
 
@@ -53,7 +54,7 @@ Global rules: read C:\Users\kwakh\.agents\AGENTS.md first. This file adds projec
 - Done check: `npm run typecheck` + `npm run build` pass and the affected feature journey in `.agents/skills/verify-beam/` passes with pasted evidence.
 
 ## 6. Project-specific stops
-- The phase checklist (Plan -> Scout -> Build -> Review -> Fix -> Verify -> Close) lives in TASKS.md, not here.
+- Task progress lives in `TASKS.md`, not here.
 - Never make network requests. Never ship anything from `showcase/`. Never start a task whose dependencies in `TASKS.md` are not done.
 
 ## 7. Folder map
