@@ -7,6 +7,7 @@ import type {
   ClipboardItem,
   UpdateSnapshot,
 } from '@core/index.ts';
+import { SegmentedTabs, type SegmentedTabItem } from '@ui/components/ui';
 import type { ViewKeyboardAdapter } from '../types';
 import { AccountsSection } from './settings/AccountsSection';
 import { ClipboardSection } from './settings/ClipboardSection';
@@ -117,38 +118,27 @@ export function SettingsView({
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [capturingShortcut, onRebindHotkey, supportsHotkeyRebind]);
 
-  const sections: ReadonlyArray<readonly ['general' | 'accounts' | 'clipboard' | 'updates', string]> = [
-    ['general', 'General'],
-    ['accounts', 'Accounts'],
-    ['clipboard', 'Clipboard & Files'],
-    ...(supportsUpdates && updateState ? [['updates', 'Updates'] as const] : []),
+  const tabItems: ReadonlyArray<SegmentedTabItem<'general' | 'accounts' | 'clipboard' | 'updates'>> = [
+    { id: 'general', label: 'General' },
+    { id: 'accounts', label: 'Accounts' },
+    { id: 'clipboard', label: 'Clipboard & Files' },
+    ...(supportsUpdates && updateState ? [{ id: 'updates' as const, label: 'Updates' }] : []),
   ];
 
   return (
     <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-0.5 pb-4 [mask-image:linear-gradient(to_bottom,black_90%,transparent)]">
-      <nav aria-label="Settings sections" className="inline-flex w-fit shrink-0 flex-wrap items-center gap-0.5 rounded-[10px] bg-hover p-0.5">
-        {sections.map(([id, label]) => {
-          const isActive = activeSection === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-current={isActive ? 'true' : undefined}
-              onClick={(event) => {
-                setActiveSection(id);
-                event.currentTarget.closest('[data-settings-panel]')?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' });
-              }}
-              className={`inline-flex h-6.5 items-center rounded-lg px-2.5 text-[11.5px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${
-                isActive
-                  ? 'tab-tactile-active font-semibold text-ink'
-                  : 'font-medium text-muted hover:text-ink'
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </nav>
+      <div className="shrink-0">
+        <SegmentedTabs
+          items={tabItems}
+          value={activeSection}
+          onChange={(id) => {
+            setActiveSection(id);
+            document.querySelector(`[data-settings-panel] [data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' });
+          }}
+          tone="ink"
+          ariaLabel="Settings sections"
+        />
+      </div>
 
       <GeneralSection
         settings={settings}

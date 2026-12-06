@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeftRight, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ArrowLeftRight, Music2, Play, SkipBack, SkipForward } from 'lucide-react';
 import { formatTrackDuration, type MediaStateSnapshot } from '@core/index.ts';
 import { SourceAppMark, SpotifyMark } from '@ui/components/icons';
 import {
   Button,
   EmptyState,
+  PlayPauseButton,
   RowItem,
   SegmentedTabs,
   SurfaceList,
@@ -130,19 +131,7 @@ export function MusicView({
               <Button variant="ghost" size="icon" onClick={onPrevTrack} aria-label="Previous track">
                 <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
               </Button>
-              <Button
-                variant="primary"
-                tone="green"
-                size="icon"
-                onClick={onTogglePlay}
-                aria-label={media.isPlaying ? 'Pause' : 'Play'}
-              >
-                {media.isPlaying ? (
-                  <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
-                ) : (
-                  <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
-                )}
-              </Button>
+              <PlayPauseButton playing={media.isPlaying} onClick={onTogglePlay} />
               <Button variant="ghost" size="icon" onClick={onNextTrack} aria-label="Next track">
                 <SkipForward className="h-3.5 w-3.5" strokeWidth={1.75} />
               </Button>

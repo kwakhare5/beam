@@ -2,9 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { groupDownloadsBySource, type DownloadItem, type ShelfItem } from '@core/index.ts';
+import { SegmentedTabs, type SegmentedTabItem } from '@ui/components/ui';
 import type { ViewKeyboardAdapter } from '../types';
 import { DownloadsPane } from './DownloadsPane';
 import { ShelfPane } from './ShelfPane';
+
+const FILES_TABS: ReadonlyArray<SegmentedTabItem<'shelf' | 'downloads'>> = [
+  { id: 'shelf', label: 'Shelf' },
+  { id: 'downloads', label: 'Downloads' },
+];
 
 export function FilesView({
   shelfItems,
@@ -117,23 +123,19 @@ export function FilesView({
       if (event.defaultPrevented && event.key === 'Enter') event.stopPropagation();
     }} className="flex h-full min-h-0 flex-col gap-2 overflow-hidden pt-0.5">
       {narrow && (
-        <div role="tablist" aria-label="Files" className="inline-flex shrink-0 items-center gap-0.5 rounded-[10px] bg-black/[0.05] p-0.5">
-          {(['shelf', 'downloads'] as const).map((tab) => (
-            <button key={tab} type="button" role="tab" aria-selected={activeTab === tab}
-              onClick={() => switchTab(tab)}
-              onKeyDown={(event) => {
-                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-                event.preventDefault();
-                switchTab(tab === 'shelf' ? 'downloads' : 'shelf');
-                (event.currentTarget.parentElement?.querySelector(`[data-tab="${tab === 'shelf' ? 'downloads' : 'shelf'}"]`) as HTMLButtonElement | null)?.focus();
-              }}
-              data-tab={tab} tabIndex={activeTab === tab ? 0 : -1}
-              className={`flex-1 rounded-lg border border-transparent px-3 py-1.5 text-[12px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-feature-files ${
-                activeTab === tab ? 'tab-tactile-active font-semibold text-feature-files' : 'text-muted hover:text-ink'
-              }`}>
-              {tab === 'shelf' ? 'Shelf' : 'Downloads'}
-            </button>
-          ))}
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <SegmentedTabs
+            items={FILES_TABS}
+            value={activeTab}
+            onChange={switchTab}
+            tone="ink"
+            ariaLabel="Files"
+          />
+          <span className="text-[11px] font-medium tabular-nums text-muted">
+            {activeTab === 'shelf'
+              ? `${shelfItems.length} ${shelfItems.length === 1 ? 'file' : 'files'}`
+              : `${downloads.length} ${downloads.length === 1 ? 'download' : 'downloads'}`}
+          </span>
         </div>
       )}
       <div className={`grid min-h-0 flex-1 gap-2.5 ${narrow ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]'}`}>

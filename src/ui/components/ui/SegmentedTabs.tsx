@@ -35,7 +35,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex items-center gap-0.5 rounded-[10px] bg-black/[0.04] p-0.5 ${className}`}
+      className={`inline-flex items-center gap-0.5 rounded-[10px] border border-hairline bg-paper p-0.5 ${className}`}
     >
       {items.map((item) => {
         const active = item.id === value;
@@ -59,7 +59,7 @@ export function SegmentedTabs<T extends string>({
               (event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role=tab]')[next])?.focus();
             }}
             onClick={() => onChange(item.id)}
-            className={`inline-flex h-6.5 items-center gap-1.5 rounded-lg border border-transparent px-2.5 text-[11.5px] font-medium whitespace-nowrap transition-colors ${
+            className={`inline-flex h-[26px] items-center gap-1.5 rounded-lg border border-transparent px-2.5 text-[11.5px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${
               active ? `${ACTIVE_CHIP_CLASS[tone]} font-semibold` : 'text-muted hover:text-ink'
             }`}
           >
