@@ -47,7 +47,7 @@ const STATIC_COMMANDS: QuickCommandSuggestion[] = [
     id: 'timer',
     command: '> timer 25m',
     title: 'Timer',
-    subtitle: 'Start a countdown, like > 10m or > 45s',
+    subtitle: 'Start a quick countdown (e.g. 10m or 45s)',
     action: { kind: 'timer', seconds: 25 * 60, label: '25m timer' },
   },
   {

@@ -44,7 +44,7 @@ export function ScrollFloatingPill() {
     <div
       ref={containerRef}
       aria-hidden={!visible}
-      className={`fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:block ${
+      className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:bottom-5 ${
         visible
           ? 'visible pointer-events-auto translate-y-0 scale-100 opacity-100 delay-100'
           : 'invisible pointer-events-none -translate-y-6 scale-90 opacity-0'

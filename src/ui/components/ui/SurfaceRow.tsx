@@ -15,7 +15,7 @@ export function SurfaceList({
   return (
     <SurfaceListContext.Provider value={true}>
       <div
-        className={`overflow-hidden rounded-2xl bg-surface divide-y divide-hairline ring-1 ring-black/[0.05] shadow-[0_1px_2px_rgb(6_10_18_/_3%)] ${className}`}
+        className={`overflow-hidden rounded-2xl border border-hairline bg-surface divide-y divide-hairline shadow-[0_1px_2px_rgb(6_10_18_/_3%)] ${className}`}
         {...rest}
       >
         {children}
@@ -57,8 +57,8 @@ export function RowItem({
       ? 'bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
       : 'bg-surface hover:bg-hover/65'
     : selected
-      ? 'bg-hover ring-1 ring-black/[0.07] shadow-[inset_2px_0_0_var(--color-ink)]'
-      : 'bg-surface ring-1 ring-black/[0.05] shadow-[0_1px_2px_rgb(6_10_18_/_3%)] hover:bg-hover/65';
+      ? 'border border-ink/20 bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
+      : 'border border-hairline bg-surface shadow-[0_1px_2px_rgb(6_10_18_/_3%)] hover:bg-hover/65';
 
   return (
     <div

@@ -145,16 +145,16 @@ export function ShelfPane({
         }}
       />
 
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline px-3 py-2.5">
-        <span className="inline-flex min-w-0 items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-feature-files-bg text-feature-files">
-            <Layers className="h-3.5 w-3.5" strokeWidth={1.85} />
+      {shelfItems.length > 0 && (
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline px-3 py-2.5">
+          <span className="inline-flex min-w-0 items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-feature-files-bg text-feature-files">
+              <Layers className="h-3.5 w-3.5" strokeWidth={1.85} />
+            </span>
+            <span className="truncate" title={`${shelfItems.length} shelf items`}>Shelf</span>
+            <span className="rounded-full bg-paper px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted">{shelfItems.length}</span>
           </span>
-          <span className="truncate" title={`${shelfItems.length} shelf items`}>Shelf</span>
-          <span className="rounded-full bg-paper px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted">{shelfItems.length}</span>
-        </span>
 
-        {shelfItems.length > 0 && (
           <div className="flex shrink-0 items-center gap-1">
             <Button
               variant="secondary"
@@ -209,8 +209,8 @@ export function ShelfPane({
               )}
             </Button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
 
       {undoSnapshot && (
@@ -238,7 +238,7 @@ export function ShelfPane({
             title={dragOver ? 'Drop to add' : 'Drop files here or on the pill'}
             description="Keep files handy here, or add a download with +"
             action={
-              <Button variant="secondary" size="sm" onClick={handleOpenPicker} data-add-files>
+              <Button variant="primary" tone="rose" size="sm" onClick={handleOpenPicker} data-add-files>
                 <Upload className="h-3 w-3" strokeWidth={1.75} />
                 Add files
               </Button>

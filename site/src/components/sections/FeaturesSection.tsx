@@ -6,21 +6,21 @@ import { FileTypeMark, GoogleCalendarMark, SourceAppMark } from '@ui/components/
 import { Button, RowItem, SurfaceList } from '@ui/components/ui';
 import { FEATURE_WALKTHROUGHS } from '../../content/site';
 
-function BentoPreview({ id }: { id: string }) {
+function FeaturePreview({ id }: { id: string }) {
   if (id === 'today') {
     return (
-      <div className="card-elevated flex items-center justify-between gap-4 bg-surface p-3.5">
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-site-line bg-white p-4">
         <div>
-          <span className="inline-flex rounded-full bg-feature-today-bg px-2 py-0.5 text-[11px] font-semibold text-feature-today">
+          <span className="inline-flex rounded-full bg-feature-today-bg px-2.5 py-0.5 text-[11px] font-semibold text-feature-today">
             Focus timer
           </span>
-          <div className="timer-digits mt-1.5 text-[28px] font-semibold leading-none text-ink">25:00</div>
+          <div className="timer-digits mt-2 text-[32px] font-semibold leading-none text-site-ink">25:00</div>
         </div>
-        <div className="flex flex-col items-end gap-1.5">
+        <div className="flex flex-col items-end gap-2">
           <div className="flex gap-1">
-            <span className="rounded-lg bg-paper px-2 py-1 text-[11px] font-medium text-ink">5m</span>
-            <span className="rounded-lg bg-paper px-2 py-1 text-[11px] font-medium text-ink">15m</span>
-            <span className="rounded-lg bg-hover px-2 py-1 text-[11px] font-semibold text-ink">25m</span>
+            <span className="rounded-lg bg-site-canvas px-2 py-1 text-[11px] font-medium text-site-body">5m</span>
+            <span className="rounded-lg bg-site-canvas px-2 py-1 text-[11px] font-medium text-site-body">15m</span>
+            <span className="rounded-lg bg-site-track px-2 py-1 text-[11px] font-semibold text-site-ink">25m</span>
           </div>
           <Button variant="primary" tone="amber" size="xs" tabIndex={-1}>
             Start
@@ -32,7 +32,7 @@ function BentoPreview({ id }: { id: string }) {
 
   if (id === 'calendar') {
     return (
-      <SurfaceList>
+      <SurfaceList className="rounded-xl border-site-line bg-white">
         <RowItem
           leading={<GoogleCalendarMark size={16} />}
           primary="Project catch-up"
@@ -60,7 +60,7 @@ function BentoPreview({ id }: { id: string }) {
 
   if (id === 'files') {
     return (
-      <SurfaceList>
+      <SurfaceList className="rounded-xl border-site-line bg-white">
         <RowItem
           leading={<FileTypeMark fileName="Project brief.pdf" size={16} />}
           primary="Project brief.pdf"
@@ -82,14 +82,14 @@ function BentoPreview({ id }: { id: string }) {
 
   if (id === 'clipboard') {
     return (
-      <SurfaceList>
+      <SurfaceList className="rounded-xl border-site-line bg-white">
         <RowItem
           leading={<SourceAppMark app="Notes" size={15} />}
           primary="Meeting notes"
           secondary={
             <>
               <span>2m ago</span>
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-paper px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-site-canvas px-1.5 py-0.5 text-[11px] font-semibold text-site-ink">
                 <Pin className="h-2.5 w-2.5" strokeWidth={1.75} />
                 Pinned
               </span>
@@ -111,20 +111,20 @@ function BentoPreview({ id }: { id: string }) {
   }
 
   return (
-    <div className="card-elevated bg-surface p-3">
+    <div className="rounded-xl border border-site-line bg-white p-3.5">
       <div className="flex items-center gap-2.5">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-feature-music-bg text-feature-music">
           <SourceAppMark app="Spotify" size={17} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] font-semibold text-ink">Morning light</div>
-          <div className="truncate text-[11px] text-muted">Playing · Spotify</div>
+          <div className="truncate text-[13px] font-semibold text-site-ink">Morning light</div>
+          <div className="truncate text-[11px] text-site-muted">Playing · Spotify</div>
         </div>
         <Button variant="primary" tone="green" size="xs-icon" tabIndex={-1} aria-hidden="true">
           <Pause className="h-3 w-3" strokeWidth={1.9} />
         </Button>
       </div>
-      <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-hairline">
+      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-site-track">
         <div className="h-full w-3/5 rounded-full bg-feature-music" />
       </div>
     </div>
@@ -132,53 +132,117 @@ function BentoPreview({ id }: { id: string }) {
 }
 
 const META = [
-  { icon: Clock3, chip: 'bg-feature-today-bg text-feature-today' },
-  { icon: CalendarDays, chip: 'bg-feature-calendar-bg text-feature-calendar' },
-  { icon: Files, chip: 'bg-feature-files-bg text-feature-files' },
-  { icon: Clipboard, chip: 'bg-feature-clipboard-bg text-feature-clipboard' },
-  { icon: Music2, chip: 'bg-feature-music-bg text-feature-music' },
+  { icon: Clock3, badge: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]', well: 'bg-[#FFFBEB]' },
+  { icon: CalendarDays, badge: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]', well: 'bg-[#EFF6FF]' },
+  { icon: Files, badge: 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]', well: 'bg-[#FFF1F2]' },
+  { icon: Clipboard, badge: 'bg-[#EEF2FF] text-[#4338CA] border-[#C7D2FE]', well: 'bg-[#F1F5F9]' },
+  { icon: Music2, badge: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]', well: 'bg-[#F0FDF4]' },
 ];
 
 export function FeaturesSection() {
+  const topFeatures = FEATURE_WALKTHROUGHS.slice(0, 2);
+  const bottomFeatures = FEATURE_WALKTHROUGHS.slice(2);
+
   return (
-    <section id="features" className="bg-paper px-5 py-16 sm:px-8 sm:py-20">
+    <section id="features" className="bg-surface px-5 py-16 sm:px-8 sm:py-24">
       <div className="mx-auto max-w-[1160px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[34px]">
-            Everything you reach for. Zero clutter.
-          </h2>
-          <p className="text-[14px] text-muted">Click any card to try it live.</p>
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-feature-calendar">
+              Five tools, one bar
+            </p>
+            <h2 className="mt-2 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-site-ink sm:text-[38px]">
+              Everything you reach for. Zero clutter.
+            </h2>
+          </div>
+          <Link
+            href="/app"
+            className="inline-flex items-center gap-1 text-[14px] font-semibold text-site-ink transition-colors hover:text-feature-calendar"
+          >
+            <span>Open live demo</span>
+            <ArrowUpRight className="h-4 w-4" strokeWidth={1.85} />
+          </Link>
         </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-6">
-          {FEATURE_WALKTHROUGHS.map((feature, index) => {
-            const meta = META[index]!;
-            const Icon = meta.icon;
-            return (
-              <Link
-                key={feature.id}
-                href={`/app?view=${feature.id}`}
-                className={`card-elevated group flex flex-col justify-between bg-surface p-5 transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgb(29_29_31_/_7%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transform-none sm:p-6 ${index < 2 ? 'md:col-span-3' : 'md:col-span-2'}`}
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${meta.chip}`}>
-                      <Icon aria-hidden="true" className="h-4.5 w-4.5" strokeWidth={1.85} />
+
+        <div className="mt-10 overflow-hidden rounded-[22px] border border-site-line bg-surface">
+          {/* Top asymmetric editorial split rows */}
+          <div className="divide-y divide-site-line">
+            {topFeatures.map((feature, index) => {
+              const meta = META[index]!;
+              const Icon = meta.icon;
+              const reversed = index === 1;
+              return (
+                <Link
+                  key={feature.id}
+                  href={`/app?view=${feature.id}`}
+                  className="group grid items-center gap-8 p-6 transition-colors hover:bg-site-canvas/50 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-site-ink sm:p-9 lg:grid-cols-12"
+                >
+                  <div className={`lg:col-span-5 ${reversed ? 'lg:order-2' : ''}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border ${meta.badge}`}>
+                        <Icon aria-hidden="true" className="h-4.5 w-4.5" strokeWidth={1.85} />
+                      </span>
+                      <span className="rounded-md border border-site-line bg-site-canvas px-2 py-0.5 text-[11px] font-semibold text-site-muted">
+                        {feature.shortcut}
+                      </span>
+                    </div>
+                    <h3 className="mt-5 text-[22px] font-semibold tracking-[-0.025em] text-site-ink sm:text-[24px]">
+                      {feature.title}
+                    </h3>
+                    <p className="mt-2 text-[15px] leading-relaxed text-site-body">
+                      {feature.summary}
+                    </p>
+                    <span className="mt-5 inline-flex items-center gap-1 text-[13.5px] font-semibold text-site-ink group-hover:text-feature-calendar">
+                      Try {feature.tabLabel}
+                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
                     </span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="h-4 w-4 text-muted opacity-0 transition-opacity group-hover:opacity-100"
-                      strokeWidth={1.75}
-                    />
                   </div>
-                  <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.02em] text-ink">{feature.title}</h3>
-                  <p className="mt-1 text-[14.5px] leading-relaxed text-primary">{feature.summary}</p>
-                </div>
-                <div className="pointer-events-none mt-5 rounded-2xl bg-paper p-2.5 ring-1 ring-black/[0.04]" aria-hidden="true">
-                  <BentoPreview id={feature.id} />
-                </div>
-              </Link>
-            );
-          })}
+                  <div className={`pointer-events-none lg:col-span-7 ${reversed ? 'lg:order-1' : ''}`} aria-hidden="true">
+                    <div className={`rounded-2xl border border-site-line p-5 sm:p-7 ${meta.well}`}>
+                      <FeaturePreview id={feature.id} />
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Bottom connected 3-column hairline matrix */}
+          <div className="grid divide-y divide-site-line border-t border-site-line md:grid-cols-3 md:divide-x md:divide-y-0">
+            {bottomFeatures.map((feature, idx) => {
+              const meta = META[idx + 2]!;
+              const Icon = meta.icon;
+              return (
+                <Link
+                  key={feature.id}
+                  href={`/app?view=${feature.id}`}
+                  className="group flex flex-col justify-between p-6 transition-colors hover:bg-site-canvas/50 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-site-ink sm:p-7"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border ${meta.badge}`}>
+                        <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={1.85} />
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="h-4 w-4 text-site-muted opacity-0 transition-opacity group-hover:opacity-100"
+                        strokeWidth={1.75}
+                      />
+                    </div>
+                    <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.02em] text-site-ink">
+                      {feature.title}
+                    </h3>
+                    <p className="mt-1 text-[14px] leading-relaxed text-site-body">
+                      {feature.summary}
+                    </p>
+                  </div>
+                  <div className={`pointer-events-none mt-6 rounded-xl border border-site-line p-3 ${meta.well}`} aria-hidden="true">
+                    <FeaturePreview id={feature.id} />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

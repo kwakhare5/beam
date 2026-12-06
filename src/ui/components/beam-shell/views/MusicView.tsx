@@ -189,7 +189,7 @@ export function MusicView({
           <div className="flex items-center gap-2">
             {!media.spotifyConnected && (
               <Button variant="primary" tone="green" size="xs" onClick={onConnectSpotify}>
-                <SpotifyMark size={12} />
+                <SpotifyMark size={12} monochrome />
                 {simulatedActions ? 'Connect sample' : 'Connect Spotify'}
               </Button>
             )}
@@ -226,7 +226,7 @@ export function MusicView({
                 </Button>
               ) : !media.spotifyConnected ? (
                 <Button variant="primary" tone="green" size="sm" onClick={onConnectSpotify}>
-                  <SpotifyMark size={13} />
+                  <SpotifyMark size={13} monochrome />
                   {simulatedActions ? 'Connect sample' : 'Connect Spotify'}
                 </Button>
               ) : undefined

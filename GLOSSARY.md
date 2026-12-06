@@ -10,7 +10,7 @@ Canonical domain terms for Beam's Windows utility and website.
 
 ## Views & features
 - **Today**: The default overview showing the next upcoming event, Focus Timer, and recent clipboard/file activity.
-- **Search**: The global lookup and command view (`Alt+Space` or `/`), supporting `>` action commands without saving query history by default.
+- **Search**: The global lookup and command view (`Alt+Space` or `/`), supporting `>` action commands silently without noisy prefix hints or saving query history by default.
 - **Calendar**: Upcoming events from connected accounts or offline cache, with quick Join for recognized meeting links and single-at-a-time alerts.
 - **Files**: The combined workspace for Shelf and Downloads.
 - **Shelf**: User-pinned file references (never copies). Clearing Shelf never deletes original files on disk.

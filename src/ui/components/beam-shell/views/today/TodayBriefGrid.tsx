@@ -30,8 +30,7 @@ export function TodayBriefGrid({
   selectedRowIndex: number;
 }) {
   return (
-    <div className="grid shrink-0 grid-cols-2 gap-1.5" aria-label="Quick actions">
-      <div className="col-span-2 px-0.5 pt-0.5 text-[11px] font-semibold text-muted">Quick actions</div>
+    <div className="grid flex-1 grid-cols-2 gap-2" aria-label="Quick actions">
       {tiles.map((tile, idx) => {
         const isSelected = idx === selectedRowIndex;
         return (
@@ -41,15 +40,15 @@ export function TodayBriefGrid({
             type="button"
             title={tile.title}
             onClick={(event) => { if (!event.shiftKey) tile.onExecute(); }}
-            className={`flex min-w-0 flex-col items-start gap-1.5 rounded-2xl px-2.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/25 ${
+            className={`flex min-w-0 flex-col items-start justify-between gap-2 rounded-2xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/25 ${
               isSelected
-                ? 'bg-hover ring-1 ring-ink/20'
-                : 'bg-surface ring-1 ring-black/[0.05] shadow-[0_1px_2px_rgb(6_10_18_/_3%)] hover:bg-hover/65'
+                ? 'border-ink/25 bg-hover'
+                : 'border-hairline bg-surface hover:bg-hover/65'
             }`}
           >
-            <span className={`flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-lg ${TILE_ACCENTS[tile.id]}`}>{tile.icon}</span>
-            <div className="flex w-full min-w-0 flex-1 flex-col">
-              <span className="truncate text-[11px] font-semibold text-ink">{tile.label}</span>
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${TILE_ACCENTS[tile.id]}`}>{tile.icon}</span>
+            <div className="flex w-full min-w-0 flex-col">
+              <span className="truncate text-[12px] font-semibold text-ink">{tile.label}</span>
               <span className="truncate text-[11px] tabular-nums text-muted">{tile.status}</span>
             </div>
           </button>

@@ -17,10 +17,10 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-5 text-center ring-1 ring-black/[0.04] ${className}`}
+      className={`flex flex-col items-center justify-center gap-2 rounded-2xl border border-hairline bg-surface p-5 text-center ${className}`}
     >
       {icon && (
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-paper text-muted ring-1 ring-black/[0.05]">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-paper text-muted">
           {icon}
         </div>
       )}

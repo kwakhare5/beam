@@ -62,7 +62,6 @@ export function GeneralSection({
 
   return (
     <section data-settings-section="general" className="space-y-2">
-      <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">General</h3>
       <SurfaceList>
         <RowItem
           primary="Global shortcut"

@@ -44,7 +44,7 @@ export function CommandSuggestionsList({
   }
 
   return (
-    <div className="beam-scroll flex min-h-0 flex-auto flex-col gap-1.5 overflow-y-auto pr-0.5">
+    <div className="beam-scroll flex min-h-0 flex-auto flex-col gap-1.5 overflow-y-auto pb-4 pr-0.5 [mask-image:linear-gradient(to_bottom,black_88%,transparent)]">
       <div className="flex items-center justify-between px-0.5">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
           Actions

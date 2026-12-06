@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { Bell, Clock, Layers, Music2, Sparkles } from 'lucide-react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
 import { createWebDemoHostAdapter } from '../lib/web-host';
@@ -21,6 +22,36 @@ const PILL_PRESETS: ReadonlyArray<{
 export function HeroStage() {
   const [activePreset, setActivePreset] = useState<'idle' | 'alert_meeting' | 'timer' | 'now_playing' | 'quiet'>('idle');
   const [sampleAction, setSampleAction] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 64rem)');
+    const update = () => setIsDesktop(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        const shift = Math.max(-24, Math.min(24, window.scrollY * 0.04));
+        document.documentElement.style.setProperty('--cloud-shift', `${shift.toFixed(1)}px`);
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+      document.documentElement.style.removeProperty('--cloud-shift');
+    };
+  }, []);
 
   const toggleHeroPill = () => {
     const pillBtn = document.querySelector<HTMLButtonElement>('#hero-showcase-shell .pill > button');
@@ -89,7 +120,7 @@ export function HeroStage() {
             <button
               type="button"
               onClick={toggleHeroPill}
-              className="kbd-cap cursor-pointer transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="kbd-cap keycap-press cursor-pointer hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               Alt+Space
             </button>{' '}
@@ -106,21 +137,23 @@ export function HeroStage() {
             <p className="mt-1 text-xs text-muted">{sampleAction ? ({ idle: 'Sample opened.', alert_meeting: 'Sample meeting joined.', timer: 'Sample timer is running.', now_playing: 'Sample music paused.', quiet: 'Sample notifications changed.' } as const)[activePreset] + ' Simulated only; nothing changed on your device.' : 'Sample data - Choose an action to try it.'}</p>
             <button type="button" onClick={() => setSampleAction(!sampleAction)} className="btn-graphite mt-3 min-h-10 rounded-[10px] px-4 text-[13px] font-semibold">{sampleAction ? 'Reset sample' : ({ idle: 'Open sample', alert_meeting: 'Try joining', timer: 'Try starting', now_playing: 'Try pausing', quiet: 'Try changing' } as const)[activePreset]}</button>
           </div>
-          <a href="/app" className="mt-4 inline-flex min-h-10 items-center text-[13px] font-semibold text-ink underline decoration-hairline underline-offset-4 hover:decoration-ink">Explore the full sample</a>
+          <Link href="/app" className="mt-4 inline-flex min-h-10 items-center text-[13px] font-semibold text-ink underline decoration-hairline underline-offset-4 hover:decoration-ink">Explore the full sample</Link>
           <p className="mt-1 text-xs text-muted">Beam runs on Windows 11.</p>
         </div>
-        <div id="hero-showcase-shell" className="beam-scroll hidden w-full overflow-x-auto pb-4 lg:block">
-          <div className="mx-auto w-fit">
-            <BeamShell
-              host={host}
-              initialOpen
-              bare
-              bindGlobalHotkeys={false}
-              collapseOnOutsideClick={false}
-              showCollapsedHint={false}
-            />
+        {isDesktop && (
+          <div id="hero-showcase-shell" className="beam-scroll hidden w-full overflow-x-auto pb-4 lg:block">
+            <div className="mx-auto w-fit">
+              <BeamShell
+                host={host}
+                initialOpen
+                bare
+                bindGlobalHotkeys={false}
+                collapseOnOutsideClick={false}
+                showCollapsedHint={false}
+              />
+            </div>
           </div>
-        </div>
+        )}
 
 
       </div>

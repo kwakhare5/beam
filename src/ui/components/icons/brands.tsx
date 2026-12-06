@@ -29,7 +29,11 @@ export function Windows11Mark({
   );
 }
 
-export function SpotifyMark({ size = 16, className = '' }: IconProps) {
+export function SpotifyMark({
+  size = 16,
+  className = '',
+  monochrome = false,
+}: IconProps & { monochrome?: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -39,7 +43,7 @@ export function SpotifyMark({ size = 16, className = '' }: IconProps) {
       aria-hidden="true"
     >
       <path
-        fill="#1DB954"
+        fill={monochrome ? 'currentColor' : '#1DB954'}
         d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-1.2.6-1.32 4.56-1.38 8.52-.96 11.88 1.08.36.18.48.66.24 1.02zm1.44-3.84c-.301.48-.9.66-1.38.36-3.24-1.98-8.16-2.58-11.94-1.44-.54.18-1.14-.12-1.32-.66-.18-.54.12-1.14.66-1.32 4.26-1.26 9.66-.6 13.44 1.62.48.3.66.9.36 1.38zm.12-4.08C14.7 7.32 8.52 7.14 4.98 8.22c-.66.18-1.38-.18-1.56-.84-.18-.66.18-1.38.84-1.56 4.14-1.26 11.1-1.02 15.42 1.56.6.36.78 1.14.42 1.74-.36.6-1.14.78-1.74.42z"
       />
     </svg>

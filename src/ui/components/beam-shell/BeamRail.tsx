@@ -36,6 +36,7 @@ const RAIL_PRIMARY_VIEWS: RailViewMeta[] = [
 
 export function BeamRail({
   activeView,
+  searchOpen = false,
   onNavigate,
   onCollapse,
   onSearch,
@@ -43,6 +44,7 @@ export function BeamRail({
   panelId,
 }: {
   activeView: BeamView;
+  searchOpen?: boolean;
   onNavigate: (view: BeamView) => void;
   onCollapse: () => void;
   onSearch: () => void;
@@ -69,7 +71,7 @@ export function BeamRail({
   return (
     <aside
       aria-label="Beam navigation"
-      className="flex w-[124px] shrink-0 flex-col bg-paper/70 px-2.5 py-2.5"
+      className="flex w-[124px] shrink-0 flex-col border-r border-hairline bg-surface px-2.5 py-2.5"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-2">
         <button
@@ -83,15 +85,28 @@ export function BeamRail({
           }}
           title={activeView === 'today' ? 'Collapse (Esc)' : 'Today (Ctrl+1)'}
           aria-label={activeView === 'today' ? 'Collapse Beam' : 'Return to Today'}
-          className="flex h-9 items-center rounded-lg px-1 font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-tight text-ink transition-colors hover:bg-hover"
+          className="flex h-9 items-center gap-2 rounded-lg px-2 font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-tight text-ink transition-colors hover:bg-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/50"
         >
           <StarLogo size={18} />
-          <span className="sr-only">beam</span>
+          <span>beam</span>
         </button>
 
 
 
-        <button type="button" data-search-trigger onClick={onSearch} className="flex h-8 items-center gap-2 rounded-lg px-2 text-[11.5px] font-medium text-muted transition-colors hover:bg-black/[0.04] hover:text-ink"><Search className="h-3.5 w-3.5" strokeWidth={1.75} />Search</button>
+        <button
+          type="button"
+          data-search-trigger
+          aria-pressed={searchOpen}
+          onClick={onSearch}
+          className={`flex h-8 items-center gap-2 rounded-lg px-2 text-[11.5px] transition-colors ${
+            searchOpen
+              ? 'bg-black/[0.06] font-semibold text-ink'
+              : 'font-medium text-muted hover:bg-black/[0.04] hover:text-ink'
+          }`}
+        >
+          <Search className={`h-3.5 w-3.5 ${searchOpen ? 'text-ink' : 'text-muted'}`} strokeWidth={1.75} />
+          Search
+        </button>
         <nav
           role="tablist"
           aria-orientation="vertical"
@@ -101,7 +116,7 @@ export function BeamRail({
         >
           {RAIL_PRIMARY_VIEWS.map((view) => {
             const Icon = view.icon;
-            const isActive = activeView === view.id;
+            const isActive = !searchOpen && activeView === view.id;
             const isFilesTarget = view.id === 'files';
 
             return (
@@ -165,14 +180,14 @@ export function BeamRail({
             title="Settings (Ctrl+,)"
             onClick={() => onNavigate('settings')}
             className={`mt-auto flex h-8 items-center gap-2 rounded-lg px-2 text-[11.5px] transition-colors motion-reduce:transition-none ${
-              activeView === 'settings'
+              !searchOpen && activeView === 'settings'
                 ? 'bg-black/[0.06] font-semibold text-ink'
                 : 'font-medium text-muted hover:bg-black/[0.04] hover:text-ink'
             }`}
           >
             <Settings
               className={`h-3.5 w-3.5 ${
-                activeView === 'settings' ? 'text-ink' : 'text-muted'
+                !searchOpen && activeView === 'settings' ? 'text-ink' : 'text-muted'
               }`}
               strokeWidth={1.75}
             />

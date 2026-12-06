@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
 import type { BeamView } from '@ui/components/beam-shell/types';
 import { FEATURE_COLORS, FEATURE_WALKTHROUGHS } from '../content/site';
@@ -19,6 +20,20 @@ export function SandboxStage() {
   const [desktopVisible, setDesktopVisible] = useState(false);
   const [initialView, setInitialView] = useState<BeamView | undefined>(undefined);
   const [viewTrigger, setViewTrigger] = useState(0);
+  const [resetKey, setResetKey] = useState(0);
+
+  const syncViewUrl = useCallback((view: BeamView) => {
+    const url = new URL(window.location.href);
+    if (view === 'today') url.searchParams.delete('view');
+    else url.searchParams.set('view', view);
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    const idx = FEATURE_WALKTHROUGHS.findIndex((item) => item.id === view);
+    if (idx >= 0) setSelectedFeature(idx);
+  }, []);
+
+  const handleResetSample = () => {
+    setResetKey((k) => k + 1);
+  };
   useEffect(() => {
     const query = window.matchMedia('(min-width: 48rem)');
     const update = () => setDesktopVisible(query.matches);
@@ -44,7 +59,7 @@ export function SandboxStage() {
         bindGlobalHotkeys: true,
         collapseOnOutsideClick: true,
       }),
-    [],
+    [resetKey],
   );
 
   return (
@@ -107,13 +122,25 @@ export function SandboxStage() {
         </div>
       </div>
       <div className="beam-scroll hidden w-full overflow-x-auto rounded-[28px] border border-hairline bg-paper px-6 py-10 md:block md:overflow-visible">
+        <div className="mb-3 hidden justify-end md:flex">
+          <button
+            type="button"
+            onClick={handleResetSample}
+            className="btn-hairline inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium text-muted hover:text-ink"
+          >
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Reset sample
+          </button>
+        </div>
         <div className="mx-auto w-fit">
           <BeamShell
+            key={resetKey}
             host={host}
             initialOpen
             bare
             externalView={initialView}
             externalTrigger={viewTrigger}
+            onViewChange={syncViewUrl}
             bindGlobalHotkeys={desktopVisible}
             collapseOnOutsideClick={desktopVisible}
             showCollapsedHint={false}

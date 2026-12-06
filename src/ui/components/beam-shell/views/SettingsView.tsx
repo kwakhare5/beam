@@ -125,7 +125,7 @@ export function SettingsView({
   ];
 
   return (
-    <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-0.5 pb-3">
+    <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-0.5 pb-4 [mask-image:linear-gradient(to_bottom,black_90%,transparent)]">
       <nav aria-label="Settings sections" className="inline-flex w-fit shrink-0 flex-wrap items-center gap-0.5 rounded-[10px] bg-hover p-0.5">
         {sections.map(([id, label]) => {
           const isActive = activeSection === id;

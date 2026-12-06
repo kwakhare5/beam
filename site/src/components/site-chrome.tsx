@@ -12,7 +12,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
   const prefix = home ? '' : '/';
 
   return (
-    <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-site-line bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex h-15 w-full max-w-[1160px] items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="shrink-0 transition-opacity hover:opacity-80">
           <BrandLockup size={24} />
@@ -80,7 +80,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-hairline bg-paper">
+    <footer className="border-t border-site-line bg-surface">
       <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex items-center gap-2.5">
           <StarLogo size={22} />

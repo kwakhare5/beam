@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { Layers, Music2 } from 'lucide-react';
+import { Clipboard, Layers, Music2 } from 'lucide-react';
 import {
   extractJoinLink,
   formatCopyAllPayload,
@@ -170,10 +170,10 @@ export function TodayView({
   }, [quickActionTiles, onRegisterKeyboard]);
 
   return (
-    <div className="beam-scroll grid h-full min-h-0 grid-cols-[minmax(0,1.08fr)_minmax(160px,0.92fr)] items-start gap-2.5 overflow-y-auto pt-0.5">
+    <div className="beam-scroll grid h-full min-h-0 grid-cols-[minmax(0,1.08fr)_minmax(160px,0.92fr)] items-stretch gap-2.5 overflow-y-auto pt-0.5">
       <div className="flex min-w-0 flex-col gap-2.5">
       <div
-        className="card-elevated flex min-w-0 flex-col justify-between gap-3 bg-surface p-4"
+        className="card-elevated flex min-w-0 flex-1 flex-col justify-between gap-3 bg-surface p-4"
       >
         {heroKind === 'alert' && activeAlert && (
           <TodayAlertBanner
@@ -197,17 +197,22 @@ export function TodayView({
       </div>
       {calendarError && <p role="status" className="shrink-0 truncate text-xs text-ink" title={calendarError}>{calendarError} · Events may be out of date.</p>}
       {latestClip ? (
-        <div className="card-elevated flex min-w-0 items-center justify-between gap-2 bg-surface px-3 py-2.5">
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold text-feature-clipboard">Latest clip</div>
-            <div className="truncate text-[12.5px] font-medium text-ink">{latestClip.content}</div>
+        <div className="card-elevated flex min-w-0 shrink-0 items-center justify-between gap-2.5 bg-surface px-3 py-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-feature-clipboard-bg text-feature-clipboard">
+              <Clipboard className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-semibold text-muted">Last copied</div>
+              <div className="truncate text-[12.5px] font-medium text-ink">{latestClip.content}</div>
+            </div>
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <Button variant="primary" tone="ink" size="xs" onClick={() => onPasteClipboard(latestClip)}>
               Paste
             </Button>
             <Button variant="secondary" size="xs" onClick={() => onCopyClipboard(latestClip)}>
-              Copy recent
+              Copy
             </Button>
           </div>
         </div>
@@ -215,12 +220,18 @@ export function TodayView({
         <button
           type="button"
           onClick={() => onNavigate('clipboard')}
-          className="card-elevated flex min-w-0 items-center justify-between gap-2 bg-surface px-3 py-2.5 text-left transition-colors hover:bg-hover/60"
+          className="card-elevated flex min-w-0 shrink-0 items-center justify-between gap-2.5 bg-surface px-3 py-3 text-left transition-colors hover:bg-hover/60"
         >
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold text-feature-clipboard">Clipboard</div>
-            <div className="truncate text-[12.5px] text-muted">Nothing copied yet</div>
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-feature-clipboard-bg text-muted">
+              <Clipboard className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-semibold text-muted">Last copied</div>
+              <div className="truncate text-[12.5px] text-ink">Nothing copied yet</div>
+            </div>
           </div>
+          <span className="shrink-0 text-[11px] font-medium text-muted">Open</span>
         </button>
       )}
       </div>

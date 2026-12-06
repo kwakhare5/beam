@@ -40,7 +40,7 @@ export function TodayCompactTimerCard({ timer, onStartTimer, onToggleTimer, onRe
             setMinutes('');
           }}>
             <input type="number" inputMode="numeric" min={1} max={180} value={minutes} onChange={e => setMinutes(e.target.value)} placeholder="Min" aria-label="Custom timer minutes" className="beam-input-no-spin h-6 min-w-0 w-full rounded-lg bg-black/[0.04] px-2 text-[11px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-black/[0.15]" />
-            <Button type="submit" variant="primary" tone="amber" size="xs" data-timer-start disabled={!valid}>Go</Button>
+            <Button type="submit" variant={valid ? 'primary' : 'secondary'} tone={valid ? 'amber' : 'ink'} size="xs" data-timer-start disabled={!valid}>Go</Button>
           </form>
         </>
       )}

@@ -30,6 +30,7 @@ export interface BeamShellProps {
   collapseOnOutsideClick?: boolean;
   showCollapsedHint?: boolean;
   bare?: boolean;
+  onViewChange?: (view: BeamView) => void;
   onDragPreviewAnchor?: (anchor: PillAnchor | null) => void;
   dragBoundsRef?: React.RefObject<HTMLDivElement | null>;
   renderTopBar?: (ctrl: BeamShellController) => React.ReactNode;
@@ -57,6 +58,7 @@ export function BeamShell({
   collapseOnOutsideClick,
   showCollapsedHint = false,
   bare = false,
+  onViewChange,
   onDragPreviewAnchor,
   dragBoundsRef,
   renderTopBar,
@@ -88,6 +90,10 @@ export function BeamShell({
 
   const showCommandOverlay = ctrl.commandOpen || ctrl.searchQuery.trim().length > 0;
   const panelWidth = ctrl.activeView === 'files' ? SHELL_FILES_PANEL_WIDTH : SHELL_PANEL_WIDTH;
+
+  useEffect(() => {
+    onViewChange?.(ctrl.activeView);
+  }, [ctrl.activeView, onViewChange]);
 
   useEffect(() => {
     if (!frameless) return;
@@ -299,6 +305,7 @@ export function BeamShell({
       >
         <BeamRail
           activeView={ctrl.activeView}
+          searchOpen={showCommandOverlay}
           onNavigate={ctrl.navigateView}
           onCollapse={() => ctrl.setPanelOpen(false)}
           onSearch={ctrl.openCommandBar}
