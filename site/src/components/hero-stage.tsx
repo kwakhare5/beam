@@ -92,7 +92,7 @@ export function HeroStage() {
           <div
             role="group"
             aria-label="Preview Beam pill states"
-            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl bg-surface/85 p-1 shadow-[0_2px_10px_rgb(6_10_18_/_6%)] ring-1 ring-black/[0.06] backdrop-blur-sm"
+            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-hairline bg-surface/85 p-1 shadow-[0_2px_10px_rgb(6_10_18_/_6%)] backdrop-blur-sm"
           >
             {PILL_PRESETS.map((preset) => {
               const Icon = preset.icon;
@@ -106,7 +106,7 @@ export function HeroStage() {
                   className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors duration-150 motion-reduce:transition-none ${
                     isActive
                       ? preset.activeClass
-                      : 'border-transparent text-primary hover:bg-black/[0.04] hover:text-ink'
+                      : 'border-transparent text-primary hover:bg-hover/70 hover:text-ink'
                   }`}
                 >
                   <Icon className="h-3 w-3 shrink-0" strokeWidth={1.8} />
@@ -115,7 +115,7 @@ export function HeroStage() {
               );
             })}
           </div>
-          <span className="hidden items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[12px] font-medium text-ink ring-1 ring-black/[0.06] backdrop-blur-sm lg:inline-flex">
+          <span className="hidden items-center gap-1.5 rounded-full border border-hairline bg-white/80 px-3 py-1 text-[12px] font-medium text-ink backdrop-blur-sm lg:inline-flex">
             Press{' '}
             <button
               type="button"
@@ -126,13 +126,13 @@ export function HeroStage() {
             </button>{' '}
             to toggle preview · Sample data
           </span>
-          <span className="rounded-full bg-white/80 px-3 py-1 text-center text-[12px] font-medium text-ink ring-1 ring-black/[0.06] backdrop-blur-sm lg:hidden">Sample preview. Pick a state above to see how Beam looks.</span>
+          <span className="rounded-full border border-hairline bg-white/80 px-3 py-1 text-center text-[12px] font-medium text-ink backdrop-blur-sm lg:hidden">Sample preview. Pick a state above to see how Beam looks.</span>
         </div>
 
-        <div className="mx-auto max-w-md rounded-2xl bg-surface p-5 text-left shadow-[0_8px_24px_rgb(6_10_18_/_8%)] ring-1 ring-black/[0.06] lg:hidden">
+        <div className="mx-auto max-w-md rounded-2xl border border-hairline bg-surface p-5 text-left shadow-[0_8px_24px_rgb(6_10_18_/_8%)] lg:hidden">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Guided sample preview</p>
           <p className="mt-1.5 text-lg font-semibold text-ink">{PILL_PRESETS.find((preset) => preset.id === activePreset)?.label} on the pill</p>
-          <div className="mt-4 rounded-xl bg-paper p-4 ring-1 ring-black/[0.04]" aria-live="polite">
+          <div className="mt-4 rounded-xl border border-hairline bg-paper p-4" aria-live="polite">
             <p className="text-sm font-semibold text-ink">{({ idle: 'Your day at a glance', alert_meeting: 'Project catch-up - 2:30 PM', timer: '25:00 - Focus timer', now_playing: 'Morning playlist', quiet: 'Notifications are quiet' } as const)[activePreset]}</p>
             <p className="mt-1 text-xs text-muted">{sampleAction ? ({ idle: 'Sample opened.', alert_meeting: 'Sample meeting joined.', timer: 'Sample timer is running.', now_playing: 'Sample music paused.', quiet: 'Sample notifications changed.' } as const)[activePreset] + ' Simulated only; nothing changed on your device.' : 'Sample data - Choose an action to try it.'}</p>
             <button type="button" onClick={() => setSampleAction(!sampleAction)} className="btn-graphite mt-3 min-h-10 rounded-[10px] px-4 text-[13px] font-semibold">{sampleAction ? 'Reset sample' : ({ idle: 'Open sample', alert_meeting: 'Try joining', timer: 'Try starting', now_playing: 'Try pausing', quiet: 'Try changing' } as const)[activePreset]}</button>

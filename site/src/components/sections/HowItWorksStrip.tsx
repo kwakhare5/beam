@@ -45,7 +45,7 @@ function StepCue({ kind }: { kind: 'pill' | 'shortcut' | 'done' }) {
     );
   }
   return (
-    <span className="keycap-press inline-flex h-7 cursor-default items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 text-[11.5px] font-semibold text-[#15803D]">
+    <span className="keycap-press inline-flex h-7 cursor-default items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-feature-music-bg px-2.5 text-[11.5px] font-semibold text-[#15803D]">
       <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
       <span>Esc to close</span>
     </span>

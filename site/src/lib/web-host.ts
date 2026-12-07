@@ -34,7 +34,7 @@ import {
   filesToDemoShelfItems,
 } from './demo-seed';
 
-export type DemoPresetId =
+type DemoPresetId =
   | 'idle'
   | 'now_playing'
   | 'timer'
@@ -43,7 +43,7 @@ export type DemoPresetId =
   | 'shelf_badge'
   | 'quiet';
 
-export interface WebDemoControls {
+interface WebDemoControls {
   previewPillPreset: (preset: DemoPresetId) => void;
 }
 

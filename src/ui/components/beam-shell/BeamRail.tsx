@@ -100,8 +100,8 @@ export function BeamRail({
           onClick={onSearch}
           className={`flex h-8 items-center gap-2 rounded-lg px-2 text-[11.5px] transition-colors ${
             searchOpen
-              ? 'bg-black/[0.06] font-semibold text-ink'
-              : 'font-medium text-muted hover:bg-black/[0.04] hover:text-ink'
+              ? 'bg-hover font-semibold text-ink'
+              : 'font-medium text-muted hover:bg-hover/70 hover:text-ink'
           }`}
         >
           <Search className={`h-3.5 w-3.5 ${searchOpen ? 'text-ink' : 'text-muted'}`} strokeWidth={1.75} />
@@ -156,7 +156,7 @@ export function BeamRail({
                     ? 'bg-feature-files-bg font-semibold text-feature-files ring-1 ring-feature-files/30'
                     : isActive
                       ? `${view.active} font-semibold`
-                      : 'font-medium text-muted hover:bg-black/[0.04] hover:text-ink'
+                      : 'font-medium text-muted hover:bg-hover/70 hover:text-ink'
                 }`}
               >
                 <Icon
@@ -181,8 +181,8 @@ export function BeamRail({
             onClick={() => onNavigate('settings')}
             className={`mt-auto flex h-8 items-center gap-2 rounded-lg px-2 text-[11.5px] transition-colors motion-reduce:transition-none ${
               !searchOpen && activeView === 'settings'
-                ? 'bg-black/[0.06] font-semibold text-ink'
-                : 'font-medium text-muted hover:bg-black/[0.04] hover:text-ink'
+                ? 'bg-hover font-semibold text-ink'
+                : 'font-medium text-muted hover:bg-hover/70 hover:text-ink'
             }`}
           >
             <Settings

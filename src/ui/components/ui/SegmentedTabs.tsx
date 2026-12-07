@@ -42,6 +42,7 @@ export function SegmentedTabs<T extends string>({
         return (
           <button
             key={item.id}
+            data-tab={item.id}
             type="button"
             role="tab"
             aria-selected={active}

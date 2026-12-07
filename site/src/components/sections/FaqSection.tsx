@@ -16,7 +16,7 @@ export function FaqSection() {
             href={SUPPORT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex text-[14px] font-semibold text-feature-calendar underline decoration-[#BFDBFE] underline-offset-4 hover:decoration-feature-calendar"
+            className="mt-4 inline-flex text-[14px] font-semibold text-feature-calendar underline decoration-blue-light underline-offset-4 hover:decoration-feature-calendar"
           >
             Ask a question on GitHub
           </a>

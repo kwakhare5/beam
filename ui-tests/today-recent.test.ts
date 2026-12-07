@@ -1,13 +1,12 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
-import { DEFAULT_BEAM_SETTINGS } from '../src/core/index';
 import { TodayView, type TodayViewProps } from '../src/ui/components/beam-shell/views/TodayView';
 
 it('shows the newest clipboard item even when an older item is pinned first', () => {
   const noop = () => {};
   const props: TodayViewProps = {
-    events: [], settings: DEFAULT_BEAM_SETTINGS,
+    events: [],
     calendarConnected: false, nowMs: 0, activeAlert: null,
     timer: { label: 'Focus', running: false, remainingSec: 1500, totalSec: 1500 },
     media: { currentTrack: null, hasActiveMedia: false, isPlaying: false, seekSec: 0, tracks: [], playlists: [], sessions: [], spotifyConnected: false },
@@ -18,8 +17,8 @@ it('shows the newest clipboard item even when an older item is pinned first', ()
     ],
     onJoinAlert: noop, onSnoozeAlert: noop, onDismissAlert: noop,
     onStartTimer: noop, onToggleTimer: noop, onResetTimer: noop,
-    onTogglePlay: noop, onPrevTrack: noop, onNextTrack: noop,
-    onCopyAllShelf: noop, onPasteClipboard: noop, onCopyClipboard: noop,
+    onTogglePlay: noop,
+    onCopyAllShelf: noop, onPasteClipboard: noop,
     onOpenExternal: noop, onNavigate: noop,
     onCollapse: noop, onRegisterKeyboard: noop,
   };

@@ -48,7 +48,7 @@ export function ClipboardSection({
   return (
     <section data-settings-section="clipboard" className="space-y-1.5">
       <h3 className="px-1 py-1 text-[12px] font-semibold text-ink">Clipboard & Files</h3>
-      <p className="rounded-2xl bg-surface px-3 py-2 text-[11px] leading-snug text-muted ring-1 ring-black/[0.04]">
+      <p className="rounded-2xl border border-hairline bg-surface px-3 py-2 text-[11px] leading-snug text-muted">
         Beam automatically watches your clipboard and Downloads folder while running. Everything stays locally on your PC.
       </p>
       <SurfaceList>
@@ -62,7 +62,7 @@ export function ClipboardSection({
                 onChange={(e) => setNewBlockedApp(e.target.value)}
                 placeholder="Add app name..."
                 aria-label="Add ignored app"
-                className="h-7 w-32 rounded-lg bg-black/[0.04] px-2.5 text-[11.5px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink/25"
+                className="h-7 w-32 rounded-lg border border-hairline bg-paper px-2.5 text-[11.5px] text-ink focus:border-bevel focus:bg-surface"
               />
               <Button
                 type="submit"

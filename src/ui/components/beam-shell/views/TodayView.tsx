@@ -3,10 +3,10 @@
 import { useEffect, useMemo } from 'react';
 import {
   extractJoinLink,
+  extractUrlHostname,
   formatClock,
   formatCopyAllPayload,
   formatShortTime,
-  type BeamSettings,
   type CalendarEvent,
   type ClipboardItem,
   type MediaStateSnapshot,
@@ -23,7 +23,6 @@ export interface TodayViewProps {
   events: CalendarEvent[];
   selectedRowIndex: number;
   nowMs: number;
-  settings: BeamSettings;
   calendarConnected: boolean;
   calendarError?: string;
   activeAlert: QueuedAlert | null;
@@ -36,13 +35,10 @@ export interface TodayViewProps {
   onResetTimer: () => void;
   media: MediaStateSnapshot;
   onTogglePlay: () => void;
-  onPrevTrack: () => void;
-  onNextTrack: () => void;
   shelfItems: ShelfItem[];
   clipboardItems: ClipboardItem[];
   onCopyAllShelf: () => void;
   onPasteClipboard: (item: ClipboardItem) => void;
-  onCopyClipboard: (item: ClipboardItem) => void;
   onOpenExternal: (url: string, label?: string) => void;
   onNavigate: (view: BeamView) => void;
   onCollapse: () => void;
@@ -90,6 +86,12 @@ export function TodayView({
     (latest, item) => !latest || item.createdAtMs > latest.createdAtMs ? item : latest,
     null,
   );
+  const latestClipHost = latestClip?.kind === 'link' ? extractUrlHostname(latestClip.content) : null;
+  const latestClipPreview = latestClip
+    ? latestClip.kind === 'image'
+      ? 'Image copied'
+      : latestClipHost ?? latestClip.content
+    : 'Nothing copied';
   const timerActive = timer.running || timer.remainingSec < timer.totalSec;
 
   const quickActions = useMemo(
@@ -182,7 +184,12 @@ export function TodayView({
         </section>
 
         {/* Timer — 5 cols */}
-        <section aria-label="Timer" className="card-elevated col-span-5 flex min-w-0 flex-col justify-between p-3.5">
+        <section
+          aria-label="Timer"
+          className={`card-elevated col-span-5 flex min-w-0 flex-col justify-between p-3.5 transition-colors ${
+            timer.running && !activeAlert ? 'border-feature-today/50 bg-feature-today-bg/40' : ''
+          }`}
+        >
           <div>
             <span className="inline-flex rounded-full bg-feature-today-bg px-2 py-0.5 text-[11px] font-semibold text-feature-today">
               Timer
@@ -247,14 +254,25 @@ export function TodayView({
           <div className="min-w-0">
             <div className="text-[11.5px] font-semibold text-ink">Last copied</div>
             <div className="mt-0.5 truncate text-[11px] text-muted">
-              {latestClip ? latestClip.content : 'Nothing copied'}
+              {latestClipPreview}
             </div>
           </div>
-          <div className="pt-2" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-1 pt-2" onClick={(e) => e.stopPropagation()}>
             {latestClip ? (
-              <Button variant="primary" tone="ink" size="xs" onClick={() => onPasteClipboard(latestClip)}>
-                Paste
-              </Button>
+              <>
+                <Button variant="primary" tone="ink" size="xs" onClick={() => onPasteClipboard(latestClip)}>
+                  Paste
+                </Button>
+                {latestClipHost && (
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    onClick={() => onOpenExternal(latestClip.content, `Opened ${latestClipHost}`)}
+                  >
+                    Open
+                  </Button>
+                )}
+              </>
             ) : (
               <Button variant="secondary" size="xs" onClick={() => onNavigate('clipboard')}>
                 Open

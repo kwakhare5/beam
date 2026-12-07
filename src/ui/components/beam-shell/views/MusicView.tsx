@@ -99,7 +99,7 @@ export function MusicView({
       {media.hasActiveMedia && current && (
         <section aria-label="Now playing" className="card-elevated shrink-0 p-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-feature-music-bg text-feature-music ring-1 ring-black/[0.05]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-hairline bg-feature-music-bg text-feature-music">
               {current.artworkDataUrl ? (
                 <img src={current.artworkDataUrl} alt="" className="h-full w-full object-cover" />
               ) : (

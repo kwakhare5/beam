@@ -71,7 +71,7 @@ export function AccountsSection({
 
   return (
     <section data-settings-section="accounts" className="space-y-1">
-      <div className="flex items-center justify-between px-0.5">
+      <div className="flex items-center justify-between px-1 py-1">
         <h3 className="text-[12px] font-semibold text-ink">Accounts</h3>
         {supportsOAuthClientConfig && (
           <button
@@ -191,7 +191,7 @@ export function AccountsSection({
                   if (e.key === 'Enter') commitGoogleId();
                 }}
                 placeholder="Client ID"
-                className="h-7 w-52 rounded-lg bg-black/[0.04] px-2.5 text-[11.5px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink/25"
+                className="h-7 w-52 rounded-lg border border-hairline bg-paper px-2.5 text-[11.5px] text-ink focus:border-bevel focus:bg-surface"
               />
             </div>
             <div className="flex items-center justify-between gap-2">
@@ -205,7 +205,7 @@ export function AccountsSection({
                   if (e.key === 'Enter') commitGoogleSecret();
                 }}
                 placeholder="Client secret"
-                className="h-7 w-52 rounded-lg bg-black/[0.04] px-2.5 text-[11.5px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink/25"
+                className="h-7 w-52 rounded-lg border border-hairline bg-paper px-2.5 text-[11.5px] text-ink focus:border-bevel focus:bg-surface"
               />
             </div>
             <div className="flex items-center justify-between gap-2">
@@ -219,7 +219,7 @@ export function AccountsSection({
                   if (e.key === 'Enter') commitSpotifyId();
                 }}
                 placeholder="Spotify client ID"
-                className="h-7 w-52 rounded-lg bg-black/[0.04] px-2.5 text-[11.5px] text-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink/25"
+                className="h-7 w-52 rounded-lg border border-hairline bg-paper px-2.5 text-[11.5px] text-ink focus:border-bevel focus:bg-surface"
               />
             </div>
             <p className="text-[11px] text-muted">

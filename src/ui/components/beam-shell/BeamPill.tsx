@@ -46,7 +46,6 @@ interface BeamPillProps {
   shelfItems: ShelfItem[];
   onDropFilesOnPill?: (files: FileList) => void;
   onDropDownloadOnPill?: (dlId: string) => void;
-  nextEventSummary?: string | null;
   quietMode?: boolean;
   anchor?: PillAnchor;
   onOpenBeam?: () => void;

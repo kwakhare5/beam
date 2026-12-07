@@ -1,9 +1,9 @@
 import { extractUrlHostname } from './formatters.ts';
 import type { DownloadItem } from './types.ts';
 
-export const UNKNOWN_DOWNLOAD_SOURCE = 'Direct / Unknown';
+const UNKNOWN_DOWNLOAD_SOURCE = 'Direct / Unknown';
 
-export interface ZoneIdentifierInfo {
+interface ZoneIdentifierInfo {
   zoneId?: number;
   hostUrl?: string;
   referrerUrl?: string;

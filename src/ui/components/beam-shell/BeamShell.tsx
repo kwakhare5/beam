@@ -151,7 +151,6 @@ export function BeamShell({
             events={ctrl.calendar.events}
             selectedRowIndex={ctrl.selectedRowIndex}
             nowMs={ctrl.nowMs}
-            settings={ctrl.settings}
             calendarConnected={ctrl.calendarConnected}
             calendarError={ctrl.calendar.error}
             activeAlert={ctrl.activeAlert}
@@ -164,13 +163,10 @@ export function BeamShell({
             onResetTimer={() => void ctrl.resetTimer()}
             media={ctrl.media}
             onTogglePlay={ctrl.togglePlay}
-            onPrevTrack={ctrl.prevTrack}
-            onNextTrack={ctrl.nextTrack}
             shelfItems={ctrl.shelfItems}
             clipboardItems={ctrl.clipboardItems}
             onCopyAllShelf={() => void ctrl.copyAllShelf()}
             onPasteClipboard={(item) => void ctrl.pasteClipboardItem(item)}
-            onCopyClipboard={(item) => void ctrl.copyClipboardItem(item)}
             onOpenExternal={(url, label) => void ctrl.openExternalUrl(url, label)}
             onNavigate={ctrl.navigateView}
             onCollapse={() => ctrl.setPanelOpen(false)}
@@ -327,7 +323,7 @@ export function BeamShell({
           />
 
           {ctrl.pasteRecovery && (
-            <div role="status" className="flex shrink-0 items-center gap-2 rounded-xl bg-black/[0.04] px-3 py-1.5 text-xs text-ink">
+            <div role="status" className="flex shrink-0 items-center gap-2 rounded-xl border border-hairline bg-paper px-3 py-1.5 text-xs text-ink">
               <span>{ctrl.pasteRecovery}</span>
               <button type="button" className="ml-auto font-medium underline" onClick={ctrl.dismissPasteRecovery}>Dismiss</button>
             </div>
@@ -402,7 +398,6 @@ export function BeamShell({
         shelfItems={ctrl.shelfItems}
         onDropFilesOnPill={ctrl.handleDropFilesOnPill}
         onDropDownloadOnPill={(id) => void ctrl.addDownloadToShelfById(id)}
-        nextEventSummary={ctrl.nextEventSummary}
         quietMode={ctrl.settings.quietMode || ctrl.autoFaded}
         anchor={anchor}
         onOpenBeam={ctrl.openRememberedView}

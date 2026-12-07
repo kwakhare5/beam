@@ -40,6 +40,7 @@ export function ShelfPane({
   onOpenPath,
   onRevealPath,
   onAddDownloadToShelf,
+  hideHeader = false,
 }: {
   shelfItems: ShelfItem[];
   downloads: DownloadItem[];
@@ -57,6 +58,7 @@ export function ShelfPane({
   onOpenPath: (path: string, name: string) => void;
   onRevealPath: (path: string, name: string) => void;
   onAddDownloadToShelf: (dl: DownloadItem) => void;
+  hideHeader?: boolean;
 }) {
   const [dragOver, setDragOver] = useState(false);
   const [clearArmed, setClearArmed] = useState(false);
@@ -146,14 +148,18 @@ export function ShelfPane({
       />
 
       {shelfItems.length > 0 && (
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline px-3 py-2.5">
-          <span className="inline-flex min-w-0 items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-feature-files-bg text-feature-files">
-              <Layers className="h-3.5 w-3.5" strokeWidth={1.85} />
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline px-3 py-2">
+          {!hideHeader ? (
+            <span className="inline-flex min-w-0 items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-feature-files-bg text-feature-files">
+                <Layers className="h-3.5 w-3.5" strokeWidth={1.85} />
+              </span>
+              <span className="truncate" title={`${shelfItems.length} shelf items`}>Shelf</span>
+              <span className="rounded-full bg-paper px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted">{shelfItems.length}</span>
             </span>
-            <span className="truncate" title={`${shelfItems.length} shelf items`}>Shelf</span>
-            <span className="rounded-full bg-paper px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted">{shelfItems.length}</span>
-          </span>
+          ) : (
+            <span className="text-[11px] font-medium text-muted">Drag out or copy paths</span>
+          )}
 
           <div className="flex shrink-0 items-center gap-1">
             <Button

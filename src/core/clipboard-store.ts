@@ -8,7 +8,7 @@ export function clipboardSnapshotMatches(items: ReadonlyArray<Pick<ClipboardItem
   return Array.isArray(expected) && JSON.stringify(clipboardSnapshot(items).sort()) === JSON.stringify([...expected].sort());
 }
 
-export const BUILTIN_EXCLUDED_CLIPBOARD_APPS = [
+const BUILTIN_EXCLUDED_CLIPBOARD_APPS = [
   '1password',
   'bitwarden',
   'keepass',

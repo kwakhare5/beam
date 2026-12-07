@@ -156,6 +156,7 @@ export function FilesView({
         onOpenPath={onOpenPath}
         onRevealPath={onRevealPath}
         onAddDownloadToShelf={(dl) => onAddDownloadToShelf(dl.id)}
+        hideHeader={narrow}
       />
       </div>
       <div data-files-pane="downloads" className={narrow && activeTab !== 'downloads' ? 'hidden' : 'min-h-0 min-w-0'}><DownloadsPane
@@ -168,6 +169,7 @@ export function FilesView({
         onOpenPath={onOpenPath}
         onRevealPath={onRevealPath}
         onCopyPath={onCopyPath}
+        hideHeader={narrow}
       /></div>
       </div>
     </div>

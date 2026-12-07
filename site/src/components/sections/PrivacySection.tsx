@@ -3,9 +3,9 @@ import { HardDrive, Lock, ShieldOff } from 'lucide-react';
 import { PRIVACY_PROOFS } from '../../content/site';
 
 const PROOF_ICONS = [
-  { icon: Lock, style: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]' },
-  { icon: HardDrive, style: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]' },
-  { icon: ShieldOff, style: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' },
+  { icon: Lock, style: 'bg-feature-calendar-bg text-[#1D4ED8] border-blue-light' },
+  { icon: HardDrive, style: 'bg-feature-music-bg text-[#15803D] border-[#BBF7D0]' },
+  { icon: ShieldOff, style: 'bg-feature-today-bg text-[#B45309] border-[#FDE68A]' },
 ];
 
 export function PrivacySection() {

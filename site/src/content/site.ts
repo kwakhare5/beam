@@ -19,7 +19,7 @@ export const REPO_URL = 'https://github.com/kwakhare5/beam';
 export const SUPPORT_URL = `${REPO_URL}/issues`;
 export const DOWNLOAD_URL = `${RELEASE_URL}/download/Beam-Setup.exe`;
 
-export interface FeatureWalkthrough {
+interface FeatureWalkthrough {
   id: BeamView;
   tabLabel: string;
   title: string;
@@ -65,7 +65,7 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
   },
 ];
 
-export interface PrivacyProof {
+interface PrivacyProof {
   title: string;
   body: string;
 }

@@ -132,11 +132,11 @@ function FeaturePreview({ id }: { id: string }) {
 }
 
 const META = [
-  { icon: Clock3, badge: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]', well: 'bg-[#FFFBEB]' },
-  { icon: CalendarDays, badge: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]', well: 'bg-[#EFF6FF]' },
-  { icon: Files, badge: 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]', well: 'bg-[#FFF1F2]' },
+  { icon: Clock3, badge: 'bg-feature-today-bg text-[#B45309] border-[#FDE68A]', well: 'bg-feature-today-bg' },
+  { icon: CalendarDays, badge: 'bg-feature-calendar-bg text-[#1D4ED8] border-blue-light', well: 'bg-feature-calendar-bg' },
+  { icon: Files, badge: 'bg-feature-files-bg text-[#BE123C] border-[#FECDD3]', well: 'bg-feature-files-bg' },
   { icon: Clipboard, badge: 'bg-[#EEF2FF] text-[#4338CA] border-[#C7D2FE]', well: 'bg-[#F1F5F9]' },
-  { icon: Music2, badge: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]', well: 'bg-[#F0FDF4]' },
+  { icon: Music2, badge: 'bg-feature-music-bg text-[#15803D] border-[#BBF7D0]', well: 'bg-feature-music-bg' },
 ];
 
 export function FeaturesSection() {

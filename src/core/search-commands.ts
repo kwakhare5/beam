@@ -20,7 +20,7 @@ export interface QuickCommandSuggestion {
   action: QuickCommandAction;
 }
 
-export interface SearchableTrack {
+interface SearchableTrack {
   id: string;
   title: string;
   artist: string;

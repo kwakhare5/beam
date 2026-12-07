@@ -162,14 +162,11 @@
   }
 
   input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button,
-  .beam-input-no-spin::-webkit-inner-spin-button,
-  .beam-input-no-spin::-webkit-outer-spin-button {
+  input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
-  input[type="number"],
-  .beam-input-no-spin {
+  input[type="number"] {
     appearance: textfield;
   }
 

@@ -17,7 +17,7 @@ Canonical domain terms for Beam's Windows utility and website.
 - **Downloads**: Recent files observed in the user's Windows Downloads folder.
 - **Clipboard**: Local history of copied text and images, supporting Pin, Copy, Paste, and app exclusions.
 - **Clip**: A single saved text or image entry in Clipboard history.
-- **Focus Timer**: Countdown timer with quick presets (5m, 15m, 25m) and custom duration that persists across sleep and restart.
+- **Focus Timer**: Countdown timer with quick presets (`5m`, `15m`) and a `Start` button (25m) that persists across sleep and restart.
 - **Music**: Media controls for compatible Windows playback sessions, plus optional Spotify connection.
 - **Settings**: Flat configuration view for general behavior, connected accounts, clipboard/file monitoring disclosure, and shortcuts.
 

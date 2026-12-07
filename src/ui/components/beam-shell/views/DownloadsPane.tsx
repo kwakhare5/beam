@@ -22,6 +22,7 @@ export function DownloadsPane({
   onOpenPath,
   onRevealPath,
   onCopyPath,
+  hideHeader = false,
 }: {
   shelfItems: ShelfItem[];
   downloads: DownloadItem[];
@@ -32,6 +33,7 @@ export function DownloadsPane({
   onOpenPath: (path: string, name: string) => void;
   onRevealPath: (path: string, name: string) => void;
   onCopyPath: (path: string, name: string) => void;
+  hideHeader?: boolean;
 }) {
   const groups = useMemo(() => groupDownloadsBySource(downloads), [downloads]);
   const visibleDownloads = groups.filter((group) => !collapsedDomains.includes(group.domain)).flatMap((group) => group.items);
@@ -44,15 +46,17 @@ export function DownloadsPane({
 
   return (
     <div className="card-elevated flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-3 py-2.5">
-        <span className="inline-flex min-w-0 items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-feature-files-bg text-feature-files">
-            <Download className="h-3.5 w-3.5" strokeWidth={1.85} />
+      {!hideHeader && (
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-3 py-2.5">
+          <span className="inline-flex min-w-0 items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-feature-files-bg text-feature-files">
+              <Download className="h-3.5 w-3.5" strokeWidth={1.85} />
+            </span>
+            <span className="truncate">Downloads</span>
+            <span className="rounded-full bg-paper px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted">{downloads.length}</span>
           </span>
-          <span className="truncate">Downloads</span>
-          <span className="rounded-full bg-paper px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted">{downloads.length}</span>
-        </span>
-      </div>
+        </div>
+      )}
 
       <div className="beam-scroll min-h-0 flex-1 divide-y divide-hairline overflow-y-auto">
         {groups.length === 0 ? (

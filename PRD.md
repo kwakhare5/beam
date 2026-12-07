@@ -3,7 +3,7 @@
 Beam is a local-first Windows 11 utility with a floating Pill and compact Panel for Search, Calendar, Files (Shelf + Downloads), Clipboard, Focus Timer, and Music (Windows media + optional Spotify). Its website presents the product and an interactive sample-data preview.
 
 ## Core requirements
-- Match Notara's calm, tactile visual system across both app and website using shared tokens (`src/ui/styles/tokens.css`).
+- Match Beam's calm, tactile visual system across both app and website using shared tokens (`src/ui/styles/tokens.css`).
 - Start clipboard and Downloads monitoring automatically after launch/restart, explained clearly in Settings and a skippable first-run note (never blocking Today).
 - Preserve keyboard access, visible focus, scaling, and reduced motion.
 - Keep website demos clearly labeled as sample data with simulated actions.
@@ -14,6 +14,6 @@ Beam is a local-first Windows 11 utility with a floating Pill and compact Panel 
 - **Calendar:** Upcoming events from connected accounts or offline cache, meeting Join links, single-at-a-time alerts, meeting titles hidden on Pill by default.
 - **Files:** Shelf stores file references only (never deletes originals); Downloads tracks recent files from the Windows Downloads folder.
 - **Clipboard:** Local text/image history with clear Copy and Paste actions, pins preserved when clearing, app exclusions, and copy-fallback on paste failure.
-- **Focus Timer:** Quick presets (5m, 15m, 25m) and custom duration surviving sleep and restart.
+- **Focus Timer:** Quick presets (`5m`, `15m`) and a `Start` button (25m) surviving sleep and restart.
 - **Music:** Compatible Windows media controls without Spotify sign-in; optional Spotify connection with Premium requirement explained.
-- **Settings:** Flat grouped sections (General, Accounts, Clipboard & Files, Shortcuts) with custom OAuth credentials under an Advanced toggle.
+- **Settings:** Flat grouped sections (General, Accounts, Clipboard & Files, Updates) with shortcuts in General and custom OAuth credentials under an Advanced toggle.

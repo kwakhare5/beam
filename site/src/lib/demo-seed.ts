@@ -11,7 +11,7 @@ import {
   type SpotifyPlaylistSummary,
 } from '@core/index.ts';
 
-export const DEMO_ANCHOR_MS = Date.UTC(2026, 11, 17, 11, 30, 0);
+const DEMO_ANCHOR_MS = Date.UTC(2026, 11, 17, 11, 30, 0);
 
 function toLocalDayIso(baseDate: Date, dayOffset: number, hour: number, minute: number): string {
   const d = new Date(
