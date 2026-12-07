@@ -139,10 +139,15 @@ const META = [
   { icon: Music2, badge: 'bg-feature-music-bg text-[#15803D] border-[#BBF7D0]', well: 'bg-feature-music-bg' },
 ];
 
-export function FeaturesSection() {
-  const topFeatures = FEATURE_WALKTHROUGHS.slice(0, 2);
-  const bottomFeatures = FEATURE_WALKTHROUGHS.slice(2);
+const BENTO_SPANS = [
+  'md:col-span-6 lg:col-span-5', // Today & timer
+  'md:col-span-6 lg:col-span-7', // Calendar
+  'md:col-span-6 lg:col-span-4', // Shelf & downloads
+  'md:col-span-6 lg:col-span-4', // Clipboard
+  'md:col-span-12 lg:col-span-4', // Music & Spotify
+] as const;
 
+export function FeaturesSection() {
   return (
     <section id="features" className="bg-surface px-5 py-16 sm:px-8 sm:py-24">
       <div className="mx-auto max-w-[1160px]">
@@ -164,85 +169,66 @@ export function FeaturesSection() {
           </Link>
         </div>
 
-        <div className="mt-10 overflow-hidden rounded-[22px] border border-site-line bg-surface">
-          {/* Top asymmetric editorial split rows */}
-          <div className="divide-y divide-site-line">
-            {topFeatures.map((feature, index) => {
-              const meta = META[index]!;
-              const Icon = meta.icon;
-              const reversed = index === 1;
-              return (
-                <Link
-                  key={feature.id}
-                  href={`/app?view=${feature.id}`}
-                  className="group grid items-center gap-8 p-6 transition-colors hover:bg-site-canvas/50 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-site-ink sm:p-9 lg:grid-cols-12"
-                >
-                  <div className={`lg:col-span-5 ${reversed ? 'lg:order-2' : ''}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border ${meta.badge}`}>
-                        <Icon aria-hidden="true" className="h-4.5 w-4.5" strokeWidth={1.85} />
-                      </span>
-                      <span className="rounded-md border border-site-line bg-site-canvas px-2 py-0.5 text-[11px] font-semibold text-site-muted">
-                        {feature.shortcut}
-                      </span>
-                    </div>
-                    <h3 className="mt-5 text-[22px] font-semibold tracking-[-0.025em] text-site-ink sm:text-[24px]">
-                      {feature.title}
-                    </h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-site-body">
-                      {feature.summary}
-                    </p>
-                    <span className="mt-5 inline-flex items-center gap-1 text-[13.5px] font-semibold text-site-ink group-hover:text-feature-calendar">
-                      Try {feature.tabLabel}
-                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-12">
+          {FEATURE_WALKTHROUGHS.map((feature, index) => {
+            const meta = META[index]!;
+            const Icon = meta.icon;
+            const spanClass = BENTO_SPANS[index] ?? 'md:col-span-6 lg:col-span-4';
+            const isTopRow = index < 2;
+            return (
+              <Link
+                key={feature.id}
+                href={`/app?view=${feature.id}`}
+                className={`group flex flex-col justify-between rounded-[20px] border border-site-line bg-surface transition-colors hover:border-[#C5D3E4] hover:bg-site-canvas/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-ink ${
+                  isTopRow ? 'p-6 sm:p-7' : 'p-5 sm:p-6'
+                } ${spanClass}`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center justify-center rounded-xl border ${
+                        isTopRow ? 'h-9 w-9' : 'h-8 w-8 rounded-lg'
+                      } ${meta.badge}`}
+                    >
+                      <Icon
+                        aria-hidden="true"
+                        className={isTopRow ? 'h-4.5 w-4.5' : 'h-4 w-4'}
+                        strokeWidth={1.85}
+                      />
+                    </span>
+                    <span className="rounded-md border border-site-line bg-site-canvas px-2 py-0.5 text-[11px] font-semibold text-site-muted">
+                      {feature.shortcut}
                     </span>
                   </div>
-                  <div className={`pointer-events-none lg:col-span-7 ${reversed ? 'lg:order-1' : ''}`} aria-hidden="true">
-                    <div className={`rounded-2xl border border-site-line p-5 sm:p-7 ${meta.well}`}>
-                      <FeaturePreview id={feature.id} />
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+                  <h3
+                    className={`mt-4 font-semibold tracking-[-0.02em] text-site-ink ${
+                      isTopRow ? 'text-[20px] sm:text-[22px]' : 'text-[17px]'
+                    }`}
+                  >
+                    {feature.title}
+                  </h3>
+                  <p className={`mt-1.5 leading-relaxed text-site-body ${isTopRow ? 'text-[14.5px]' : 'text-[13.5px]'}`}>
+                    {feature.summary}
+                  </p>
+                </div>
 
-          {/* Bottom connected 3-column hairline matrix */}
-          <div className="grid divide-y divide-site-line border-t border-site-line md:grid-cols-3 md:divide-x md:divide-y-0">
-            {bottomFeatures.map((feature, idx) => {
-              const meta = META[idx + 2]!;
-              const Icon = meta.icon;
-              return (
-                <Link
-                  key={feature.id}
-                  href={`/app?view=${feature.id}`}
-                  className="group flex flex-col justify-between p-6 transition-colors hover:bg-site-canvas/50 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-site-ink sm:p-7"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border ${meta.badge}`}>
-                        <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={1.85} />
-                      </span>
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="h-4 w-4 text-site-muted opacity-0 transition-opacity group-hover:opacity-100"
-                        strokeWidth={1.75}
-                      />
-                    </div>
-                    <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.02em] text-site-ink">
-                      {feature.title}
-                    </h3>
-                    <p className="mt-1 text-[14px] leading-relaxed text-site-body">
-                      {feature.summary}
-                    </p>
-                  </div>
-                  <div className={`pointer-events-none mt-6 rounded-xl border border-site-line p-3 ${meta.well}`} aria-hidden="true">
+                <div className="mt-5 flex flex-col gap-3.5">
+                  <div
+                    className={`pointer-events-none rounded-2xl border border-site-line ${
+                      isTopRow ? 'p-4 sm:p-5' : 'p-3'
+                    } ${meta.well}`}
+                    aria-hidden="true"
+                  >
                     <FeaturePreview id={feature.id} />
                   </div>
-                </Link>
-              );
-            })}
-          </div>
+                  <span className="inline-flex w-fit items-center gap-1 text-[13px] font-semibold text-site-ink transition-colors group-hover:text-feature-calendar">
+                    Try {feature.tabLabel}
+                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
