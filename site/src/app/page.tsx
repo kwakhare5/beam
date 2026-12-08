@@ -13,7 +13,7 @@ import {
 } from '../content/site';
 import { StarLogo } from '../components/brand';
 import { FeaturePreview, QuietExtraPreview, SearchShowcase } from '../components/feature-previews';
-import { HeroStage, SeeItLiveButton } from '../components/hero-stage';
+import { HeroStage } from '../components/hero-stage';
 import { SiteFooter, SiteHeader } from '../components/site-chrome';
 import { faqGraph } from '../components/structured-data';
 
@@ -27,48 +27,49 @@ export default function HomePage() {
       <SiteHeader home />
 
       <main id="content" className="mx-auto w-full max-w-5xl px-5 sm:px-8">
-        <section className="pb-14 pt-10 sm:pb-16 sm:pt-14">
-          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3.5 py-1 text-[12px] font-medium text-muted">
-              <span className="h-2 w-2 rounded-full bg-[#ffaa00]" aria-hidden="true" />
-              <span>5 tools · ~100 MB RAM · 0 network calls</span>
+        <section className="pb-16 pt-12 sm:pb-20 sm:pt-16">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="mx-auto flex max-w-lg flex-col items-center text-center lg:col-span-6 lg:mx-0 lg:items-start lg:text-left">
+              <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3.5 py-1 text-[12px] font-medium text-muted">
+                <span className="h-2 w-2 rounded-full bg-[#ffaa00]" aria-hidden="true" />
+                <span>5 tools · ~100 MB RAM · 0 network calls</span>
+              </div>
+
+              <h1 className="relative mt-5 inline-block text-[clamp(2.45rem,5.4vw,3.9rem)] font-semibold leading-[1]">
+                meet
+                <StarLogo size={44} className="mx-1 inline-block h-[0.72em] w-[0.72em] align-[-0.06em]" />
+                beam.
+              </h1>
+
+              <p className="mt-4 text-[18px] font-medium leading-relaxed text-ink sm:text-[20px]">
+                Search, music, files, timer, and calendar — one{' '}
+                <span className="inline-flex items-center gap-1 align-baseline">
+                  <kbd className="rounded-md border border-hairline bg-surface px-1.5 py-0.5 font-sans text-[14px] font-medium text-ink">
+                    Alt
+                  </kbd>
+                  <span className="text-[15px] text-muted">+</span>
+                  <kbd className="rounded-md border border-hairline bg-surface px-1.5 py-0.5 font-sans text-[14px] font-medium text-ink">
+                    Space
+                  </kbd>
+                </span>{' '}
+                away.
+              </p>
+
+              <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
+                <a
+                  href={DOWNLOAD_URL}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black"
+                >
+                  Download for Windows 11
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </a>
+                <span className="text-[13px] text-muted">{VERSION} · per-user installer · free &amp; MIT</span>
+              </div>
             </div>
 
-            <h1 className="relative mt-6 inline-block text-[clamp(2.35rem,5.6vw,3.9rem)] font-semibold leading-[1]">
-              meet
-              <StarLogo size={44} className="mx-1 inline-block h-[0.72em] w-[0.72em] align-[-0.06em]" />
-              beam.
-            </h1>
-
-            <p className="mt-4 text-[18px] font-medium leading-relaxed text-ink sm:text-[21px]">
-              Search, music, files, timer, and calendar — one{' '}
-              <span className="inline-flex items-center gap-1 align-baseline">
-                <kbd className="rounded-md border border-hairline bg-surface px-1.5 py-0.5 font-sans text-[14px] font-medium text-ink">
-                  Alt
-                </kbd>
-                <span className="text-[15px] text-muted">+</span>
-                <kbd className="rounded-md border border-hairline bg-surface px-1.5 py-0.5 font-sans text-[14px] font-medium text-ink">
-                  Space
-                </kbd>
-              </span>{' '}
-              away.
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href={DOWNLOAD_URL}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black"
-              >
-                Download
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </a>
-              <SeeItLiveButton />
-              <span className="w-full text-[13px] text-muted sm:w-auto">{VERSION} · Windows 11 · free &amp; MIT</span>
+            <div className="lg:col-span-6">
+              <HeroStage />
             </div>
-          </div>
-
-          <div className="mt-10 sm:mt-12">
-            <HeroStage />
           </div>
         </section>
 

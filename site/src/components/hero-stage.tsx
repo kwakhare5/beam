@@ -3,21 +3,8 @@
 import { useState } from 'react';
 import { Check, Copy, Monitor } from 'lucide-react';
 import { REPO, SITE_URL } from '../content/site';
-import { LiveDemo, openLiveDemoTab } from './live-demo';
+import { LiveDemo } from './live-demo';
 import { ShowcaseFrame } from './showcase-frame';
-
-export function SeeItLiveButton() {
-  return (
-    <button
-      type="button"
-      data-demo-trigger="true"
-      onClick={() => openLiveDemoTab('music')}
-      className="hidden min-h-[44px] items-center gap-2 rounded-lg border border-hairline bg-surface px-4 py-2.5 text-sm font-medium transition-colors hover:bg-hover sm:inline-flex"
-    >
-      See it live
-    </button>
-  );
-}
 
 export function HeroStage() {
   const [copied, setCopied] = useState(false);
@@ -35,8 +22,8 @@ export function HeroStage() {
 
   return (
     <div id="demo" className="w-full">
-      {/* Desktop: pill only */}
-      <div className="hidden justify-center py-2 sm:flex">
+      {/* Desktop / tablet (>= 640px): pill only, fixed reserve height to prevent jump on open */}
+      <div className="hidden min-h-[364px] items-center justify-center sm:flex">
         <LiveDemo />
       </div>
 

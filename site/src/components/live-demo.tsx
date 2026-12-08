@@ -1,14 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { DEMO_PATH, type FeatureId } from '../content/site';
+import { DEMO_PATH } from '../content/site';
 import { StarLogo } from './brand';
 
 const INSTANCE = 'hero';
-
-export function openLiveDemoTab(tab: FeatureId = 'music'): void {
-  window.dispatchEvent(new CustomEvent('beam-demo-open', { detail: { tab } }));
-}
 
 export function LiveDemo() {
   const [open, setOpen] = useState(false);
@@ -39,30 +35,10 @@ export function LiveDemo() {
   }, [mountedDesktop]);
 
   useEffect(() => {
-    const onOpenEvent = (event: Event) => {
-      const detail = (event as CustomEvent<{ tab?: FeatureId }>).detail;
-      const tab = detail?.tab ?? 'music';
-      const stage = stageRef.current;
-      if (stage) {
-        stage.scrollIntoView({
-          block: 'center',
-          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-        });
-      }
-      frameRef.current?.contentWindow?.postMessage(
-        { source: 'beam-host', instance: INSTANCE, type: 'open-tab', tab },
-        window.location.origin
-      );
-    };
-    window.addEventListener('beam-demo-open', onOpenEvent);
-    return () => window.removeEventListener('beam-demo-open', onOpenEvent);
-  }, []);
-
-  useEffect(() => {
     if (!open) return;
     const onDocumentClick = (event: MouseEvent) => {
       const target = event.target as Element | null;
-      if (target?.closest('.demo-shell, [data-demo-trigger]')) return;
+      if (target?.closest('.demo-shell')) return;
       requestClose();
     };
     document.addEventListener('click', onDocumentClick);
