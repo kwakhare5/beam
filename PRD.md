@@ -15,12 +15,12 @@ Beam is a lightweight floating Windows 11 capsule that keeps media controls, a m
 ## 3. Core Features (v1 Scope)
 
 ### 1. Floating Pill Shell & Window Anchoring
-- **User Flow:** Sits 12px above the Windows taskbar at bottom-center. Every state hugs its content and shows one fact, with the star and label centered as one unit; idle dims, files shows a count, timer and done keep an always-visible 28px ×, and music is the only state that expands — to 126×30 on hover or focus, showing Prev / Play-Pause / Next / Panel as four 24px controls. One 136×42 window holds every state. Clicking anywhere on the resting pill opens the four content tabs plus Settings as a 420×284 panel inside a 452×316 window with a 150ms grow, opening to what the pill shows: Timer while it runs or is done, Music while a session exists, Files when the shelf has rows, otherwise the last-used tab. The panel opens downward in the upper half of the display and upward in the lower half. Dragging repositions and persists coordinates across app restarts. Clicking outside or pressing `Esc` closes the panel. Automatically hides when a full-screen window (game/movie) is active.
+- **User Flow:** Sits 12px above the Windows taskbar at bottom-center. Every state hugs its content and shows one fact, with the star and label centered as one unit; idle is translucent (`0.78` opacity) at rest and rises to solid on hover, files shows a count, timer and done keep an always-visible 28px ×, and music is the only state that expands — to 126×30 on hover or focus, showing Prev / Play-Pause / Next / Panel as four 24px controls. After 5s unused, idle, music (after a 5s peek on track/play change), and files fade smoothly to `0` opacity and click-through (`quiet`), waking when the cursor enters the resting pill box (`+8px` margin). Clicking anywhere on the resting pill opens the four content tabs plus Settings as a 420×284 panel inside a 452×316 window with a 150ms grow, opening to what the pill shows: Timer while it runs or is done, Music while a session exists, Files when the shelf has rows, otherwise the last-used tab. The panel opens downward in the upper half of the display and upward in the lower half. Dragging repositions and persists coordinates across app restarts. Clicking outside or pressing `Esc` closes the panel. Automatically hides when a full-screen window (game/movie) is active.
 - **Acceptance Criteria:**
   - `alwaysOnTop: true` with automatic hide on fullscreen detection.
   - Draggable with position persisted across app restarts.
-  - Dimmed capsule when idle (no music playing, no timer active).
-  - System Tray icon (bottom-right near clock) with right-click menu: Settings, Reset Position, Quit.
+  - Translucent idle capsule that fades to click-through `quiet` after 5s unused and wakes on hover/near cursor (`+8px`).
+  - System Tray icon (bottom-right near clock) with right-click menu: Settings, Reset Position, Hide, Quit (confirms while the shelf holds files).
   - Windows startup launch toggle in settings.
   - Light and dark themes, switchable in Settings and remembered across restarts.
   - Global configurable keyboard shortcut to toggle panel visibility (default `Alt + Space`, rebindable in settings).
@@ -36,7 +36,7 @@ Beam is a lightweight floating Windows 11 capsule that keeps media controls, a m
   - A seek slider shows elapsed and total time and seeks through SMTC (built 2026-11-08; the helper clamps to the session timeline and a refusal repaints the last position).
 
 ### 3. File Drop Shelf (In-Memory Stash + 1-Click Clipboard Copy)
-- **User Flow:** User drags files from any folder onto Beam → files park on the shelf with a count badge (e.g. "3 files"). User can drag them out into another app/folder, copy one row, or click "Copy All" and immediately paste with `Ctrl + V`. If an original file is deleted from disk, the shelf displays a "Missing" badge on that row and a red pip on the capsule.
+- **User Flow:** User drags files from any folder onto Beam or picks them via **Add files** → files park on the shelf with a count badge (e.g. "3 files"). User can drag them out into another app/folder, copy one row, or click "Copy all" and immediately paste with `Ctrl + V`, remove with a 5s **Undo**, or arm and confirm **Clear all?**. If an original file is deleted from disk, the shelf displays a "Missing" badge on that row and a red dot on the capsule.
 - **Acceptance Criteria:**
   - In-memory file path references only (0 MB disk duplication, instant response).
   - Multi-file drop support with compact list and "Clear All" button.
@@ -79,8 +79,7 @@ Beam is a lightweight floating Windows 11 capsule that keeps media controls, a m
 ## 4. What We Are NOT Building (Out of Scope for v1)
 - **File Content Search:** Search indexes names and paths only; reading inside files is out of scope.
 - **Clipboard History Manager:** Cut to future releases.
-- **Cloud Accounts, Sync & Multi-Device Sharing:** Fully out of scope; Beam is 100% offline.
-- **Music Scrubbing / Timeline Seeker:** Delivered on 2026-11-08 (U2); seeking goes through SMTC and the bar reports the accepted position.
+- **Cloud Accounts, Sync & Multi-Device Sharing:** Fully out of scope.
 - **Hardware Controls (Monitor Brightness / Volume Sliders):** Hardware-dependent, cut from V1.
 
 ---

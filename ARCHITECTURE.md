@@ -27,13 +27,13 @@
 
 No network. No database. No server. Four parts, three seams.
 
-### Current vs target (2026-11-18)
+### Current vs target (2026-12-08)
 
-Implemented: the Electron shell and single-instance lock; the 136×42 window anchored above the taskbar; the content-hugged capsule (idle 78×30, files 80–88, music/paused 69–108, timer 122, done 108, drag 88, error 127, quiet 26×26; music expands once to 126×30 with prev / play-pause / next / panel at 24px); tray; the 452×316 panel with a ~150ms transform; pointer-captured window drag with a saved position; the 4Hz near poll; hide-on-fullscreen with tray restore; the paths-only file shelf (drop, picker, copy, drag-out, missing badge, Undo, Clear All, 50 cap); the Music tab with 148px art and a real seek slider; the main-owned timer with one chime and a Windows notification; the live Calendar and Settings tabs; startup, hotkey rebinding, volume, and theme; the canonical preview; and the local verification skill (`.agents/skills/verify-beam/`) with a CDP helper and a six-feature map. The last full suite run (2026-11-15) was green at 30/30 with no skips; its evidence is in JOURNAL 151. The old single-file runner and `measure.ps1` are retired.
+Implemented: the Electron shell and single-instance lock; the shaped pill window anchored above the taskbar (`136×44` content / `136×45` settled outer at 125% scaling); the content-hugged capsule (idle `78×30` translucent at rest, files `80–88`, music/paused `69–108`, timer `122`, done `108`, drag `88`, error `127`, quiet `0` opacity click-through; music expands once to `126×30` with prev / play-pause / next / panel at `24px`); tray; the `452×316` panel with a ~150ms transform; pointer-captured window drag (`WindowDragController`) with a saved position; the 150ms resting-box (`+8px` margin) cursor wake poll; hide-on-fullscreen with tray restore; the paths-only file shelf (`Shelf` + shared `FilesStatus`: drop, picker, keyboard-accessible copy, drag-out, missing badge, 5s Undo, Clear all? with Escape disarm, 50 cap); the Music tab with `148px` art and a real seek slider; the main-owned timer with one chime and a Windows notification; the live Calendar and Settings tabs; startup, hotkey rebinding, volume, and theme; Search (`Alt+Space`); the canonical showcase preview; and the 10-feature local verification skill (`.agents/skills/verify-beam/`) with `beam.mjs` and `measure.ps1`.
 
-Built in the helper: stdio client, SMTC read with PNG artwork, CF_HDROP clipboard, fullscreen detection, ping, and in-memory app/file search index.
+Built in the helper: stdio client, SMTC read with PNG artwork, `CF_HDROP` clipboard, fullscreen detection, ping, and in-memory app/file search index.
 
-Landed 2026-11-07 by R4: main is split into `geometry.ts`, `shelf.ts`, `panel.ts`, `music.ts`, `hotkey.ts`, `timer.ts`, and `dev/harness.ts` (excluded from packaged files); the renderer's shared core lives in `src/renderer/core/` and the site demo imports the same modules. R6 added `startup.ts` and filled the Settings screen. Landed 2026-11-08 by C1: settings IPC lives in `settings-ipc.ts`; `dev/harness.ts` also owns every `BEAM_*` flag and its scheduling (`readHooks`, `scheduleReady`, `afterShow`, `onMusicPayload`, `onFullscreen`), so `index.ts` has no env reads; the renderer split into `files.ts`, `music.ts`, `quiet.ts`, and `settings.ts`, leaving `renderer.ts` with rendering, panel wiring, and gestures. `v0.1.1` ships as a per-user installer, and a push to `main` auto-deploys the site (2026-11-18).
+Retired test hooks: `src/main/dev/harness.ts`, `BEAM_*` test flags (except `BEAM_SETTINGS_PATH` for isolated settings during verification runs), `scaleMs`, and `music.sessions` / `music.pick` were removed on 2026-12-08. `WindowDragController` (`window-drag.ts`), `PillView` (`pill-view.ts`), and `core/shortcut.ts` hold the extracted drag, capsule, and shortcut logic. `v0.1.1` ships as a per-user installer on GitHub, and a push to `main` auto-deploys `site/`.
 
 ---
 
@@ -71,20 +71,21 @@ D:\Beam
 │   ├── main/
 │   │   ├── index.ts          app lifecycle, single-instance lock, wiring
 │   │   ├── geometry.ts       pill/panel sizes, anchoring, saved-bounds restore, clamping
+│   │   ├── window-drag.ts    pointer-captured window drag + work-area clamp + save position
 │   │   ├── shelf.ts          MAX_SHELF + Shelf (add, canonical, remove, clear, rows)
 │   │   ├── panel.ts          PanelController (show/hide/collapse/blur + shape)
 │   │   ├── music.ts          MusicService (current payload, last-session forwarding)
 │   │   ├── tray.ts           tray icon + menu (Settings, Reset Position, Hide, Quit)
 │   │   ├── hotkey.ts         default/fallback registration, chord validation, rebind with rollback
-│   │   ├── settings.ts       read/write settings.json, defaults, versioned shape
+│   │   ├── settings.ts       read/write settings.json, defaults, versioned shape (`BEAM_SETTINGS_PATH` override)
 │   │   ├── settings-ipc.ts   snapshot, validation, settings IPC handlers
-│   │   ├── app-ipc.ts        drag, files, music, timer, pill-size and panel IPC handlers
+│   │   ├── app-ipc.ts        drag, files, music, timer, search, pill-size and panel IPC handlers
 │   │   ├── startup.ts        HKCU Run value read/write for Start with Windows
 │   │   ├── timer.ts          deadline, 200ms ticker, one-shot completion
 │   │   └── bridge.ts         spawn helper + JSON-lines client (8s request timeout, 3/60s restart policy, 16M buffer cap)
 │   ├── preload/index.ts      contextBridge surface (the only door)
 │   ├── renderer/
-│   │   ├── core/             tabs, timer view, calendar shift, undo slot (shared with the site demo)
+│   │   ├── core/             tabs, timer view, calendar shift, shortcut parser, undo slot (shared with site demo)
 │   │   ├── ui/
 │   │   │   ├── index.ts      public view API
 │   │   │   ├── capsule/
@@ -120,7 +121,7 @@ D:\Beam
 │   │   └── assets.d.ts       .svg/.woff2 module declarations
 │   └── shared/
 │       └── ipc.ts            channel names + payload types
-├── native/BeamBridge/        .NET 10 console, stdio JSON lines, ping, SMTC music events + PNG art, CF_HDROP clipboard, fullscreen detection, in-memory app/file search index; 9.8 MB private idle (2026-11-15)
+├── native/BeamBridge/        .NET 10 console, stdio JSON lines, ping, SMTC music events + PNG art, CF_HDROP clipboard, fullscreen detection, in-memory app/file search index; 13.4 MB private idle (2026-12-08)
 ├── assets/
 │   ├── mascot/*.svg          shipped
 │   ├── fonts/                InterVariable.woff2 + OFL.txt
@@ -205,9 +206,9 @@ All channels prefixed `beam:`. Renderer can call, main can push. The 32 channel 
 
 Fullscreen hide is main-only: main calls `win.hide()` / `win.showInactive()` itself and never messages the renderer for it.
 
-**Drops:** the renderer accepts file drops on the window, reads each real path with `webUtils.getPathForFile` (exposed through the preload; Electron 45 removed `File.path`), and sends the list over `beam:files:add`. Main owns the shelf as an in-memory string array: duplicates are skipped case-insensitively, the 50th entry is the cap, and the reply carries `{ count, accepted, truncated, limit }`. The renderer prints `N files` in the pill and shows `Max 50` for 2.4s when a drop was truncated. Nothing is copied or cached, and the shelf dies with the process. Check 16 drags real files from Explorer through the real-mouse harness; `BEAM_DROP_TEST=1` is only a passive drag-state probe now.
+**Drops:** the renderer accepts file drops on the window, reads each real path with `webUtils.getPathForFile` (exposed through the preload; Electron 45 removed `File.path`), and sends the list over `beam:files:add`. Main owns the shelf as an in-memory string array: duplicates are skipped case-insensitively, the 50th entry is the cap, and the reply carries `{ count, accepted, truncated, limit }`. The renderer prints `N files` in the pill and shows `Max 50` for 2.4s when a drop was truncated. Nothing is copied or cached, and the shelf dies with the process.
 
-**Copy:** every panel open stats each shelf path in main (name, byte size, folder/file, missing after a failed stat) and sends the rows with `beam:panel:open`; the renderer re-renders the Files tab from that payload and formats sizes. A row's 24px copy button or Copy All sends `{ paths, source }` over `beam:files:copy`; main maps each path back to its exact shelf entry, rejecting anything else, and calls `files.copy`. The renderer flips the button to a check (`Copied` on Copy All) for ~1.5s. `BEAM_COPY_TEST=1` drops 3 real files, opens the Files tab, clicks the first row's copy then Copy All; verify check 17 reads `CF_HDROP` after each step and pastes with Ctrl+V into a real Explorer folder. A missing row keeps the red `Missing` text and `File moved or deleted` tooltip, loses copy and drag, and the open toggles the pill's danger pip; there is no filesystem watcher, so this refreshes only on the next panel open. A row's × sends `beam:files:remove`, and the armed Clear All sends `beam:files:clear`; both reply with fresh rows, so the renderer re-renders the tab and resets the pill from main's shelf rather than guessing. The list carries a quiet `Files clear on quit` line beside the actions while it holds anything; the empty state says the same in its subtitle.
+**Copy:** every panel open stats each shelf path in main (name, byte size, folder/file, missing after a failed stat) and sends the rows with `beam:panel:open`; the renderer re-renders the Files tab from that payload and formats sizes. A row's 24px copy button or Copy all sends `{ paths, source }` over `beam:files:copy`; main maps each path back to its exact shelf entry, rejecting anything else, and calls `files.copy`. Shared `FilesStatus` owns `[data-files-status]` timing (`Copied to clipboard`, `Copy failed`, `Removed`, `Restored`, `2500ms`) and keeps timed status messages intact across re-renders. A missing row keeps the `Missing` badge and `File moved or deleted` tooltip, loses copy and drag, and toggles `.media-pip.danger` on the pill; this refreshes on the next panel open. A row's × sends `beam:files:remove` (leaving a 5s Undo button), and the armed `Clear` → `Clear all?` (disarmed by `Escape` or outside click) sends `beam:files:clear`.
 
 ---
 
@@ -253,9 +254,8 @@ renderer sends beam:timer:start {minutes} → beam:timer:start sets deadline = n
 → at 0: the ticker clears itself, sets phase done, pushes one alert:true snapshot
 → the renderer plays src/renderer/assets/beam-chime.wav once per timer id and acks beam:timer:chimed
 → main logs the completion and fires an Electron Notification (tray balloon fallback)
-→ hidden or fullscreen: same path, because the window does not own the clock
+→ Hidden or fullscreen: same path, because the window does not own the clock
 ```
-The 1-minute test scale (`BEAM_TIMER_SCALE_MS=1000`) exists only for checks 28–29.
 
 **Fullscreen hide**
 ```
@@ -351,27 +351,27 @@ UI decisions: ADR-0001 (component boundaries), ADR-0002 (original mascot), ADR-0
 
 ## 8. Status
 
-Last status audit: 2026-11-18.
+Last status audit: 2026-12-08.
 
-**Built and proven:** every feature in TASKS blocks A–F and Settings; the 2026-11-15 suite run was green at 30/30 with no skips (JOURNAL 151). The Add files picker and the quit confirm were proven 2026-11-15 (JOURNAL 154–155); resources were measured 2026-11-17 (JOURNAL 160). Search shipped in v1: index, IPC, panel UI, and the journey (JOURNAL 167–170). `v0.1.1` installs per-user and opens the panel on first run; the release carries `SHA256SUMS.txt`.
+**Built and proven:** shell/capsule (idle, `.media-pip.danger`, unfocused `quiet`), panel + Calendar, Files shelf (`Add files` picker, keyboard `Tab`+`Enter` copy & `Copy all` `CF_HDROP`, `Remove`+`Undo`, missing state, `Clear all?` + `Escape` disarm), Settings (theme, volume/chime test, shortcut rebind, HKCU startup toggle, reset, restart persistence), Timer (cancel + 1m countdown → chime + notification → dismiss), and idle Resources (`93.8 MB` app, `13.4 MB` helper, `0.08%` CPU, `0` sockets) verified live in `.scratch/verify/`. Interactive desktop OS paths (live SMTC `music`, OS `Alt+Space` `search`, `tray`/`quit`, Explorer DnD, OS cursor wake/drag) require an unlocked interactive desktop session.
 
-**Blocked:** R7 multi-monitor restore, 100/150% scaling, and Windows 10; no hardware for the first two.
+**Blocked:** R7 multi-monitor restore, 100/150% scaling, and Windows 10 (single display attached: `AllScreens.Count = 1`).
 
-**Verification:** `.agents/skills/verify-beam/` is the current proof path: `SKILL.md`, a feature map (capsule, panel and tabs, files, music, search, timer, settings, resources, displays), and a Node CDP helper. The old 30-check single-file runner is retired; its green run remains historical evidence.
+**Verification:** `.agents/skills/verify-beam/` is the active verification skill (`SKILL.md`, 10-feature map in `features/`, `beam.mjs`, and `measure.ps1`).
 
-**Packaging:** `extraResources` lists `BeamBridge.exe` and `tray.ico`, and `src/main/paths.ts` resolves them when packaged. `npm run dist` only calls electron-builder, so the helper publish and `npm run build` must run first. `v0.1.1` (140,818,841 B ≈ 141 MB) is published at https://github.com/kwakhare5/beam/releases/tag/v0.1.1 with `SHA256SUMS.txt` and linked from the site. The local `release/` output was deleted after publishing; rebuild it when needed.
+**Packaging:** `extraResources` lists `BeamBridge.exe` and `tray.ico`, and `src/main/paths.ts` resolves them when packaged. `npm run dist` only calls electron-builder, so the helper publish and `npm run build` must run first. `v0.1.1` (140,818,841 B ≈ 141 MB) is published at https://github.com/kwakhare5/beam/releases/tag/v0.1.1 with `SHA256SUMS.txt` and linked from the site.
 
 ## 9. Known Risks
 
 | Risk | Honest read | Mitigation |
 |---|---|---|
-| RAM budget | Electron ≤130 MB, helper ≤60 MB. Last measured 2026-11-15: helper 9.8 MB, app 90.3 MB, 0% CPU, 0 TCP sockets. Not yet automated in the verification skill. | Both under cap. Measure with `Get-Process` and `Get-NetTCPConnection` before a release; over either cap → stop and report. |
+| RAM budget | Electron ≤130 MB, helper ≤60 MB. Measured 2026-12-08: app `93.8 MB`, helper `13.4 MB`, `0.08%` CPU, `0` TCP sockets (`measure.ps1`). | Run `.agents/skills/verify-beam/` `resources` journey before every release; over either cap → stop and report. |
 | Rest margins | Fixed 2026-11-04: `setShape` clips the window to the visible pill plus a 6px halo, so margin clicks reach the desktop. | Keep the shape in sync with pill width/height whenever a state changes. |
 | DOM churn during drag | Replacing the pill title node on every drag event turned each `dragover` into a fresh `dragenter`; real OS drops never fired. Fixed 2026-11-07 by updating the title in place. | The Files journey uses a real Explorer drop; never replace the node under the cursor during a drag. |
 | `Alt+Space` steal | Registering it kills the system window menu for every app while Beam runs | Accepted by user 2026-10-27 |
-| Multi-file drag-out | Solved 2026-10-29: helper OLE drag spun at 100% CPU; Electron's `webContents.startDrag` with a `files` array is the path | Prove with a real drop into Explorer at 3.4 |
+| Multi-file drag-out | Solved 2026-10-29: helper OLE drag spun at 100% CPU; Electron's `webContents.startDrag` with a `files` array is the path | Re-test with Explorer DnD in interactive desktop runs |
 | SMTC on some players | Some apps publish partial metadata, no artwork | Show text without art, never crash |
-| Helper death | Fixed 2026-11-07: requests reject after 8s, a dead helper is restarted up to 3 times in 60s, and a spawn error resets the child. The 2026-11-15 run proved a paste after a real helper kill (JOURNAL 151). | Keep the restart and timeout logic; re-prove after touching the helper. |
-| Timer ownership | Fixed 2026-11-07 (R3): the deadline, tick push, and one-shot completion live in `src/main/timer.ts`; the renderer only displays snapshots. The 2026-11-15 run proved replace, done face, chime, notification, and completion behind fullscreen. | Keep every new alert path behind that engine; never reintroduce a renderer clock. |
-| Packaging | `npm run dist` skips prerequisite builds; `v0.1.0` is published, and a rebuild needs the helper publish and `npm run build` first. | Build main, renderer, preload, and the helper first, verify `app.asar` + `extraResources`, then replace the release. |
-| Doc drift | README/TASKS/ARCHITECTURE had stale claims about published state and old checks. | Tick a box only after a real journey and pasted evidence; update the docs in the same change. |
+| Helper death | Fixed 2026-11-07: requests reject after 8s, a dead helper is restarted up to 3 times in 60s, and a spawn error resets the child. | Keep the restart and timeout logic; re-prove after touching the helper. |
+| Timer ownership | Fixed 2026-11-07 (R3): the deadline, tick push, and one-shot completion live in `src/main/timer.ts`; the renderer only displays snapshots. | Keep every new alert path behind that engine; never reintroduce a renderer clock. |
+| Packaging | `npm run dist` skips prerequisite builds; rebuild helper + `npm run build` before packing. | Build main, renderer, preload, and helper first, verify `app.asar` + `extraResources`, then publish. |
+| Doc drift | README/TASKS/ARCHITECTURE previously held obsolete checks and retired harness hooks. | Update docs alongside code changes and verify via `.agents/skills/verify-beam/`. |
