@@ -1,8 +1,8 @@
-import { app, BrowserWindow, dialog, globalShortcut, nativeImage, Notification, screen } from 'electron';
+import { app, BrowserWindow, dialog, globalShortcut, Menu, nativeImage, Notification, screen } from 'electron';
 import { join } from 'node:path';
 import { Bridge, type HelperEvent } from './bridge';
 import { BeamTimer } from './timer';
-import { IPC, type TimerSnapshot, type UpdateSnapshot } from '../shared/ipc';
+import { IPC, type PanelTab, type TimerSnapshot, type UpdateSnapshot } from '../shared/ipc';
 import { getSettingsPath, isFirstRun, loadSettings, saveSettings, SETTINGS_DEFAULTS, type BeamSettings } from './settings';
 import { helperPath, trayIconPath } from './paths';
 import { createTray } from './tray';
@@ -23,6 +23,7 @@ import { DEFAULT_HOTKEY, registerHotkey } from './hotkey';
 import { isStartupEnabled } from './startup';
 import { MusicService, type MusicPayload } from './music';
 import { PanelController } from './panel';
+import { IconCache } from './icons';
 import { registerSettingsIpc } from './settings-ipc';
 import { registerAppIpc } from './app-ipc';
 
@@ -88,13 +89,27 @@ function boot(): void {
     }
   };
 
-  const refreshSearch = (): void => {
+  const refreshPanelData = (): void => {
     void bridge.searchRefresh().catch((error: unknown) => {
       console.error(`[search] refresh failed ${error instanceof Error ? error.message : String(error)}`);
     });
+    const rows = shelf.rows();
+    if (icons.hasUncachedFiles(rows)) {
+      void icons.enrichFiles(rows).then((enriched) => {
+        if (win && !win.isDestroyed() && panel.open) {
+          win.webContents.send(IPC.filesState, enriched);
+        }
+      });
+    }
   };
 
-  const panel = new PanelController(() => win, () => pillPosition, () => shelf.rows(), applyWindowShape, refreshSearch);
+  const panel = new PanelController(
+    () => win,
+    () => pillPosition,
+    () => icons.attachCachedFiles(shelf.rows()),
+    applyWindowShape,
+    refreshPanelData
+  );
 
   const windowDrag = new WindowDragController(
     () => win,
@@ -155,7 +170,7 @@ function boot(): void {
     }
   );
 
-  const openPanel = (tab?: 'settings', search = false): void => {
+  const openPanel = (tab?: PanelTab, search = false): void => {
     pillQuiet = false;
     if (win) syncIgnoreMouse(win);
     panel.show(tab, search);
@@ -204,6 +219,24 @@ function boot(): void {
     } else if (hiddenByFullscreen) {
       showPill('fullscreen exit');
     }
+  };
+
+  const showPillMenu = (): void => {
+    if (!win || win.isDestroyed() || panel.open) return;
+    const menu = Menu.buildFromTemplate([
+      { label: 'Search', click: () => openPanel(undefined, true) },
+      { type: 'separator' },
+      { label: 'Music', click: () => openPanel('music') },
+      { label: 'Files', click: () => openPanel('files') },
+      { label: 'Timer', click: () => openPanel('timer') },
+      { label: 'Calendar', click: () => openPanel('calendar') },
+      { label: 'Settings', click: () => openPanel('settings') },
+      { type: 'separator' },
+      { label: 'Reset Position', click: resetPosition },
+      { label: 'Hide', click: hideFromTray },
+      { label: 'Quit', click: quitWithConfirm }
+    ]);
+    menu.popup({ window: win });
   };
 
   const toggleFromTrigger = (source: string, search: boolean): void => {
@@ -338,6 +371,7 @@ function boot(): void {
         });
     }
   );
+  const icons = new IconCache(bridge);
 
   const createWindow = (restored: boolean): BrowserWindow => {
     const target = new BrowserWindow({
@@ -495,12 +529,15 @@ function boot(): void {
       window,
       shelf,
       bridge,
+      icons,
+      settings,
+      saveSettings: () => saveSettings(settings),
       timer,
       music,
       windowDrag: {
         start: (x, y) => windowDrag.start(x, y),
-        move: (x, y) => windowDrag.move(x, y),
-        end: (x, y) => windowDrag.end(x, y)
+        move: (x, y, bypassSnap) => windowDrag.move(x, y, bypassSnap),
+        end: (x, y, bypassSnap) => windowDrag.end(x, y, bypassSnap)
       },
       setPillSize: (width, height) => {
         pillSize = { width, height };
@@ -514,6 +551,7 @@ function boot(): void {
         pickingFiles = picking;
       },
       openPanel: () => openPanel(),
+      showPillMenu,
       panelCollapsed: () => panel.collapsed()
     });
 

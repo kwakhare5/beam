@@ -96,6 +96,7 @@ if (app && beam) {
 
   beam.onPanelOpen((files, tab, search) => view.open(files, tab, search));
   beam.onPanelDismiss(() => view.dismiss());
+  beam.onFilesState((files) => view.shelf.apply(files));
   beam.onHelperState((state) => {
     pillView.setHelperOk(state.ok);
     if (!state.ok) {
@@ -134,6 +135,29 @@ if (app && beam) {
   );
 
   window.addEventListener('keydown', (event) => {
+    if (isOpen() && !view.rebinding && (event.ctrlKey || event.metaKey)) {
+      if (event.key.toLowerCase() === 'v' && view.currentTab === 'files' && !view.search.isActive) {
+        event.preventDefault();
+        stamp('files');
+        view.shelf.paste();
+        return;
+      }
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        view.stepTab(event.shiftKey ? -1 : 1);
+        return;
+      }
+      const tabs: ReadonlyArray<Tab> = ['music', 'files', 'timer', 'calendar', 'settings'];
+      const digit = Number(event.key);
+      if (digit >= 1 && digit <= tabs.length) {
+        const targetTab = tabs[digit - 1];
+        if (targetTab) {
+          event.preventDefault();
+          view.switchTab(targetTab);
+          return;
+        }
+      }
+    }
     if (event.key === 'Escape') {
       view.dismiss();
       return;

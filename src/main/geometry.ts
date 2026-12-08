@@ -66,6 +66,38 @@ export function clampToWorkArea(bounds: Rectangle, workArea: Rectangle): Rectang
   };
 }
 
+const SNAP_DISTANCE = 8;
+
+function snapAxis(value: number, targets: number[]): number {
+  let best = value;
+  let bestDist = SNAP_DISTANCE + 1;
+  for (const target of targets) {
+    const dist = Math.abs(value - target);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = target;
+    }
+  }
+  return best;
+}
+
+export function snapToWorkArea(bounds: Rectangle, workArea: Rectangle): Rectangle {
+  const inset = (WINDOW_HEIGHT - PILL_HEIGHT) / 2;
+  const x = snapAxis(bounds.x, [
+    workArea.x,
+    Math.round(workArea.x + (workArea.width - bounds.width) / 2),
+    workArea.x + workArea.width - bounds.width
+  ]);
+  const y = snapAxis(bounds.y, [
+    workArea.y,
+    Math.round(workArea.y + (workArea.height - bounds.height) / 2),
+    workArea.y + PILL_GAP - inset,
+    workArea.y + workArea.height - PILL_GAP - PILL_HEIGHT - inset,
+    workArea.y + workArea.height - bounds.height
+  ]);
+  return clampToWorkArea({ x, y, width: bounds.width, height: bounds.height }, workArea);
+}
+
 export function savedPillBounds(saved: SavedPosition | null): Rectangle | null {
   if (!saved) return null;
   const bounds = { x: saved.x, y: saved.y, width: WINDOW_WIDTH, height: WINDOW_HEIGHT };

@@ -85,6 +85,10 @@
   letter-spacing: -0.02em;
 }
 
+.mode-paused .timer-face .digits {
+  color: var(--muted-foreground);
+}
+
 .timer-done {
   gap: var(--space-2);
 }

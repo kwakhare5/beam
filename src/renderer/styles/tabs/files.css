@@ -103,10 +103,12 @@
   flex: none;
 }
 
-.row-icon-box svg {
-  width: 14px;
-  height: 14px;
+.row-icon-box svg,
+.row-file-icon {
+  width: 16px;
+  height: 16px;
   color: var(--muted-foreground);
+  object-fit: contain;
 }
 
 .row .name {
@@ -223,6 +225,12 @@
   border-top: 1px solid var(--border);
   justify-content: space-between;
   align-items: center;
+}
+
+.panel-files-list .actions-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .panel-files-list .actions .btn {

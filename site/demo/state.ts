@@ -3,7 +3,7 @@ import type { FileRow } from '../../src/renderer/ui/panel/tabs/files';
 import type { SettingsData } from '../../src/renderer/ui/panel/tabs/settings';
 import type { TimerMode } from '../../src/renderer/ui/panel/tabs/timer';
 import { UndoSlot } from '../../src/renderer/core/undo';
-import { clampMinutes, clock, timerData as buildTimerData, type TimerPreset } from '../../src/renderer/core/timer';
+import { clampMinutes, clock, timerData as buildTimerData, timerProgressPercent, type TimerPreset } from '../../src/renderer/core/timer';
 import { shiftMonth } from '../../src/renderer/core/calendar';
 import { ENABLED_TABS } from '../../src/renderer/core/tabs';
 import { formatSize } from '../../src/renderer/ui/shared/format';
@@ -31,7 +31,12 @@ export class DemoState {
   private timerPreset: TimerPreset = '25';
   private timerCustom = '25';
   private timerDeadline = 0;
+  private timerTotalMs = 0;
+  private timerPausedRemainingMs = 0;
   private calendarView = new Date();
+  private calendarPicking = false;
+  private calendarCopied = false;
+  private calendarCopyTimer: number | undefined;
   private settings: SettingsData = { startup: false, shortcut: 'Alt + Space', volume: 70, theme: 'dark' };
   private files: FileRow[] = [];
 
@@ -110,7 +115,7 @@ export class DemoState {
   seek(positionMs: number): void {
     if (!Number.isFinite(this.audio.duration) || this.audio.duration <= 0) return;
     this.unlock();
-    this.audio.currentTime = Math.min(positionMs, this.audio.duration * 1000) / 1000;
+    this.audio.currentTime = Math.max(0, Math.min(positionMs, this.audio.duration * 1000)) / 1000;
     this.hooks.renderPanel();
   }
 
@@ -155,15 +160,58 @@ export class DemoState {
 
   startTimer(minutes: number): void {
     const mins = clampMinutes(minutes);
-    this.timerDeadline = Date.now() + mins * 60000;
+    this.timerTotalMs = mins * 60000;
+    this.timerPausedRemainingMs = 0;
+    this.timerDeadline = Date.now() + this.timerTotalMs;
     this.timerMode = 'running';
     this.hooks.renderPill();
     this.hooks.renderPanel();
   }
 
+  pauseTimer(): void {
+    if (this.timerMode !== 'running') return;
+    this.timerPausedRemainingMs = Math.max(0, this.timerDeadline - Date.now());
+    this.timerDeadline = 0;
+    this.timerMode = 'paused';
+    this.hooks.renderPill();
+    this.hooks.renderPanel();
+  }
+
+  resumeTimer(): void {
+    if (this.timerMode !== 'paused') return;
+    this.timerDeadline = Date.now() + this.timerPausedRemainingMs;
+    this.timerPausedRemainingMs = 0;
+    this.timerMode = 'running';
+    this.hooks.renderPill();
+    this.hooks.renderPanel();
+  }
+
+  extendTimer(minutes: number): void {
+    const mins = clampMinutes(minutes);
+    const addMs = mins * 60000;
+    if (this.timerMode === 'running') {
+      this.timerDeadline += addMs;
+      const remaining = Math.max(0, this.timerDeadline - Date.now());
+      this.timerTotalMs = Math.max(this.timerTotalMs, remaining);
+      this.hooks.renderPill();
+      this.hooks.renderPanel();
+      return;
+    }
+    if (this.timerMode === 'paused') {
+      this.timerPausedRemainingMs += addMs;
+      this.timerTotalMs = Math.max(this.timerTotalMs, this.timerPausedRemainingMs);
+      this.hooks.renderPill();
+      this.hooks.renderPanel();
+      return;
+    }
+    this.startTimer(mins);
+  }
+
   cancelTimer(): void {
     this.timerMode = 'idle';
     this.timerDeadline = 0;
+    this.timerTotalMs = 0;
+    this.timerPausedRemainingMs = 0;
     this.hooks.renderPill();
     this.hooks.renderPanel();
   }
@@ -172,6 +220,9 @@ export class DemoState {
     if (this.timerMode !== 'running') return false;
     if (this.timerDeadline - Date.now() <= 0) {
       this.timerMode = 'done';
+      this.timerDeadline = 0;
+      this.timerTotalMs = 0;
+      this.timerPausedRemainingMs = 0;
       this.hooks.renderPill();
       if (this.panelOpen) this.hooks.renderPanel();
     }
@@ -179,7 +230,13 @@ export class DemoState {
   }
 
   remainingMs(): number {
+    if (this.timerMode === 'paused') return this.timerPausedRemainingMs;
+    if (this.timerMode !== 'running') return 0;
     return Math.max(0, this.timerDeadline - Date.now());
+  }
+
+  timerProgress(): number {
+    return timerProgressPercent(this.timerTotalMs, this.remainingMs());
   }
 
   setTimerPreset(preset: string): void {
@@ -203,6 +260,50 @@ export class DemoState {
     return this.timerCustom;
   }
 
+  toggleCalendarPicker(): void {
+    this.calendarPicking = !this.calendarPicking;
+    this.hooks.renderPanel();
+  }
+
+  closeCalendarPicker(): boolean {
+    if (!this.calendarPicking) return false;
+    this.calendarPicking = false;
+    this.hooks.renderPanel();
+    return true;
+  }
+
+  resetCalendarPicker(): void {
+    this.calendarPicking = false;
+  }
+
+  shiftCalendarYear(delta: number): void {
+    this.calendarView = new Date(this.calendarView.getFullYear() + delta, this.calendarView.getMonth(), 1);
+    this.hooks.renderPanel();
+  }
+
+  pickCalendarMonth(month: number): void {
+    if (!Number.isFinite(month) || month < 0 || month > 11) return;
+    this.calendarView = new Date(this.calendarView.getFullYear(), month, 1);
+    this.calendarPicking = false;
+    this.hooks.renderPanel();
+  }
+
+  async copyCalendarDate(iso: string): Promise<void> {
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(iso);
+    } catch {
+      /* fallback below still shows Copied feedback in demo */
+    }
+    this.calendarCopied = true;
+    if (this.calendarCopyTimer !== undefined) window.clearTimeout(this.calendarCopyTimer);
+    this.calendarCopyTimer = window.setTimeout(() => {
+      this.calendarCopyTimer = undefined;
+      this.calendarCopied = false;
+      if (this.panelOpen) this.hooks.renderPanel();
+    }, 1500);
+    this.hooks.renderPanel();
+  }
+
   shiftCalendar(delta: number): void {
     this.calendarView = shiftMonth(this.calendarView, delta);
     this.hooks.renderPanel();
@@ -210,6 +311,7 @@ export class DemoState {
 
   todayCalendar(): void {
     this.calendarView = new Date();
+    this.calendarPicking = false;
     this.hooks.renderPanel();
   }
 
@@ -243,15 +345,27 @@ export class DemoState {
       },
       files: this.files,
       timer: buildTimerData(this.timerMode, this.remainingMs(), this.timerPreset, this.timerCustom),
-      calendar: { view: this.calendarView, today: new Date() },
+      calendar: {
+        view: this.calendarView,
+        today: new Date(),
+        picking: this.calendarPicking,
+        copied: this.calendarCopied
+      },
       settings: this.settings,
+      searchButton: false,
       enabledTabs: ENABLED_TABS
     };
   }
 
   pillData() {
-    if (this.timerMode === 'running') {
-      return { state: 'timer' as const, title: '', digits: clock(this.remainingMs()) };
+    if (this.timerMode === 'running' || this.timerMode === 'paused') {
+      return {
+        state: 'timer' as const,
+        title: '',
+        digits: clock(this.remainingMs()),
+        paused: this.timerMode === 'paused',
+        progress: this.timerProgress()
+      };
     }
     if (this.timerMode === 'done') {
       return { state: 'done' as const, title: 'Done' };

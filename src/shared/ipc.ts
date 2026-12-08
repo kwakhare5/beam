@@ -4,6 +4,7 @@ export type ShelfFile = {
   sizeBytes: number;
   kind: 'file' | 'folder';
   missing: boolean;
+  icon?: string;
 };
 
 export type AddResult = {
@@ -25,6 +26,15 @@ export type SearchResult = {
   name: string;
   detail: string;
   launch: string;
+  icon?: string;
+};
+
+export type SearchOpenAction = 'open' | 'reveal' | 'shelf';
+
+export type SearchOpenResult = {
+  ok: boolean;
+  error?: string;
+  files?: ShelfFile[];
 };
 
 export type SearchReply = {
@@ -37,21 +47,25 @@ export type SearchReply = {
 export type MusicState = {
   title: string;
   artist: string;
+  app?: string;
   playing: boolean;
   art: string | null;
   positionMs: number;
   durationMs: number;
+  sessionCount?: number;
 };
 
 export type HelperState = { ok: boolean };
 
 export type Theme = 'dark' | 'light';
+export type PanelTab = 'music' | 'files' | 'timer' | 'calendar' | 'settings';
 
 export type SettingsSnapshot = {
   startup: boolean;
   shortcut: string;
   volume: number;
   theme: Theme;
+  customMinutes?: number;
   error?: string;
 };
 
@@ -60,6 +74,7 @@ export type SettingsPatch = {
   shortcut?: string;
   volume?: number;
   theme?: Theme;
+  customMinutes?: number;
 };
 
 export type SettingsResult = { ok: boolean; settings: SettingsSnapshot };
@@ -76,8 +91,9 @@ export type UpdateSnapshot = {
 };
 
 export type TimerSnapshot = {
-  phase: 'idle' | 'running' | 'done';
+  phase: 'idle' | 'running' | 'paused' | 'done';
   minutes: number;
+  totalMs: number;
   remainingMs: number;
   id: number;
   alert: boolean;
@@ -86,17 +102,24 @@ export type TimerSnapshot = {
 export const IPC = {
   filesAdd: 'beam:files:add',
   filesPick: 'beam:files:pick',
+  filesPaste: 'beam:files:paste',
+  filesOpen: 'beam:files:open',
+  filesState: 'beam:files:state',
   filesCopy: 'beam:files:copy',
   filesDrag: 'beam:files:drag',
   filesRemove: 'beam:files:remove',
   filesClear: 'beam:files:clear',
   musicCommand: 'beam:music:command',
   musicSeek: 'beam:music:seek',
+  musicCycle: 'beam:music:cycle',
   musicState: 'beam:music:state',
   searchQuery: 'beam:search:query',
   searchOpen: 'beam:search:open',
   helperState: 'beam:helper:state',
   timerStart: 'beam:timer:start',
+  timerPause: 'beam:timer:pause',
+  timerResume: 'beam:timer:resume',
+  timerExtend: 'beam:timer:extend',
   timerCancel: 'beam:timer:cancel',
   timerDismiss: 'beam:timer:dismiss',
   timerState: 'beam:timer:state',
@@ -117,6 +140,7 @@ export const IPC = {
   pillSize: 'beam:pill:size',
   pillQuiet: 'beam:pill:quiet',
   pillNear: 'beam:pill:near',
+  pillMenu: 'beam:pill:menu',
   windowDragStart: 'beam:window:drag-start',
   windowDragMove: 'beam:window:drag-move',
   windowDragEnd: 'beam:window:drag-end'

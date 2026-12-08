@@ -5,10 +5,12 @@ import { MASCOTS } from '../../shared/mascots';
 export interface MusicData {
   title: string;
   subtitle: string;
+  app?: string;
   art?: string;
   playing?: boolean;
   positionMs?: number;
   durationMs?: number;
+  sessionCount?: number;
 }
 
 export function musicClock(ms: number): string {
@@ -153,10 +155,15 @@ export function musicPanel(data: MusicData, active = true): string {
 
   const state = data.playing ? 'Playing' : 'Paused';
   const pip = `<span class="status-pip ${data.playing ? 'green' : 'amber'}"></span><span class="sr-only">${state}</span>`;
+  const app = data.app ? `<span class="music-app">· ${esc(data.app)}</span>` : '';
+  const cycle =
+    (data.sessionCount ?? 0) > 1
+      ? `<button type="button" class="music-cycle" data-action="cycle" aria-label="Switch player" title="Switch player">${icon('switchPlayer')}</button>`
+      : '';
 
   return panelBody(
     'music',
-    `${art}<div class="panel-music-content"><div class="panel-meta"><div class="panel-title" title="${esc(data.title)}">${esc(data.title)}</div><div class="panel-sub music-artist"><span class="music-artist-name" title="${esc(data.subtitle)}">${esc(data.subtitle)}</span>${pip}</div></div>${progress(data)}${controls}</div>`,
+    `${art}<div class="panel-music-content"><div class="panel-meta"><div class="panel-title" title="${esc(data.title)}">${esc(data.title)}</div><div class="panel-sub music-artist"><span class="music-artist-name" title="${esc(data.subtitle)}">${esc(data.subtitle)}</span>${app}${pip}${cycle}</div></div>${progress(data)}${controls}</div>`,
     'panel-music',
     active
   );

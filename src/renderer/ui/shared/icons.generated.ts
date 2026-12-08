@@ -15,5 +15,7 @@ export const ICON_PATHS: Record<string, string> = {
   "plus": "<path d=\"M5 12h14\" />\n  <path d=\"M12 5v14\" />",
   "chevronLeft": "<path d=\"m15 18-6-6 6-6\" />",
   "chevronRight": "<path d=\"m9 18 6-6-6-6\" />",
-  "chevronUp": "<path d=\"m18 15-6-6-6 6\" />"
+  "chevronUp": "<path d=\"m18 15-6-6-6 6\" />",
+  "grip": "<circle cx=\"9\" cy=\"12\" r=\"1\" />\n  <circle cx=\"9\" cy=\"5\" r=\"1\" />\n  <circle cx=\"9\" cy=\"19\" r=\"1\" />\n  <circle cx=\"15\" cy=\"12\" r=\"1\" />\n  <circle cx=\"15\" cy=\"5\" r=\"1\" />\n  <circle cx=\"15\" cy=\"19\" r=\"1\" />",
+  "switchPlayer": "<path d=\"M8 3 4 7l4 4\" />\n  <path d=\"M4 7h16\" />\n  <path d=\"m16 21 4-4-4-4\" />\n  <path d=\"M20 17H4\" />"
 };

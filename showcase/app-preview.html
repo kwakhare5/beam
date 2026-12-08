@@ -212,6 +212,10 @@
           <div class="compare-window"><div data-pill="timer"></div></div>
         </div>
         <div class="g-board-card">
+          <div class="g-card-meta"><span>timer · paused (dimmed + paused hairline)</span><code>122×30</code></div>
+          <div class="compare-window"><div data-pill="timerPaused"></div></div>
+        </div>
+        <div class="g-board-card">
           <div class="g-card-meta"><span>done · finished (Done + dismiss)</span><code>108×30</code></div>
           <div class="compare-window"><div data-pill="done"></div></div>
         </div>
@@ -371,8 +375,12 @@
           <div class="f-pill"><div data-pill="paused"></div></div>
         </div>
         <div class="g-row">
-          <div class="g-label"><b>Timer · running</b><span>star + digits + green dot; the 28px cancel is always there</span><code>122 · digits + 28px cancel</code></div>
+          <div class="g-label"><b>Timer · running</b><span>star + digits + green dot; 2px progress hairline; 28px cancel</span><code>122 · digits + 28px cancel</code></div>
           <div class="f-pill"><div data-pill="timer"></div></div>
+        </div>
+        <div class="g-row">
+          <div class="g-label"><b>Timer · paused</b><span>dimmed digits + paused progress hairline; 28px cancel</span><code>122 · paused</code></div>
+          <div class="f-pill"><div data-pill="timerPaused"></div></div>
         </div>
         <div class="g-row">
           <div class="g-label"><b>Done · finished</b><span>star + Done + gold border; the 28px dismiss is always there</span><code>108 · Done + 28px dismiss</code></div>
@@ -425,6 +433,7 @@
         <button type="button" data-panel-key="timer" aria-pressed="false">Timer</button>
         <button type="button" data-panel-key="timerCustom" aria-pressed="false">Timer custom</button>
         <button type="button" data-panel-key="timerRunning" aria-pressed="false">Timer running</button>
+        <button type="button" data-panel-key="timerPaused" aria-pressed="false">Timer paused</button>
         <button type="button" data-panel-key="timerDone" aria-pressed="false">Timer done</button>
         <button type="button" data-panel-key="calendar" aria-pressed="false">Calendar</button>
         <button type="button" data-panel-key="settings" aria-pressed="false">Settings</button>
@@ -434,7 +443,7 @@
       <div class="g-panel-stage">
         <div class="f-open"><div id="panel-stage"></div></div>
       </div>
-      <p class="g-stage-note">Demo only: tab switching, month arrows, Today, timer presets, and the Clear all arm step run here. Seeking and transport need the app.</p>
+      <p class="g-stage-note">Demo only: tab switching, month/year jump, Today, timer presets/pause/extend, and the Clear all arm step run here. Seeking and transport need the app.</p>
     </section>
 
     <section class="g-page" data-page="rules" hidden>
@@ -517,12 +526,23 @@
     duration: 243000
   };
 
+  const svgIcon = (bg, fg, path) =>
+    `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="${bg}"/><path d="${path}" fill="${fg}"/></svg>`)}`;
+
+  const sampleIcons = {
+    pdf: svgIcon('#c2410c', '#fff7ed', 'M4 3h6l2 2v8H4V3zm2 5h4v1H6V8zm0 2h4v1H6v-1z'),
+    doc: svgIcon('#1d4ed8', '#eff6ff', 'M4 3h6l2 2v8H4V3zm2 4h4v1H6V7zm0 2h4v1H6V9zm0 2h3v1H6v-1z'),
+    folder: svgIcon('#d97706', '#fef3c7', 'M2 4h4l1.5 1.5H14v7.5H2V4z'),
+    sheet: svgIcon('#15803d', '#f0fdf4', 'M4 3h8v10H4V3zm2 3v1h4V6H6zm0 2v1h4V8H6zm0 2v1h4v-1H6z'),
+    app: svgIcon('#334155', '#f8fafc', 'M4 3h8v10H4V3zm2 2v2h4V5H6zm0 4h4v2H6V9z')
+  };
+
   const files = [
-    { name: 'invoice.pdf', size: '1.2 MB', path: 'D:\\Drop\\invoice.pdf' },
-    { name: 'brief-final-v2.docx', size: '240 KB', path: 'D:\\Drop\\brief-final-v2.docx' },
-    { name: 'screenshots', size: 'folder', kind: 'folder', path: 'D:\\Drop\\screenshots' },
+    { name: 'invoice.pdf', size: '1.2 MB', path: 'D:\\Drop\\invoice.pdf', icon: sampleIcons.pdf },
+    { name: 'brief-final-v2.docx', size: '240 KB', path: 'D:\\Drop\\brief-final-v2.docx', icon: sampleIcons.doc },
+    { name: 'screenshots', size: 'folder', kind: 'folder', path: 'D:\\Drop\\screenshots', icon: sampleIcons.folder },
     { name: 'old-notes.txt', size: 'missing', missing: true },
-    { name: 'contract.pdf', size: '88 KB', path: 'D:\\Drop\\contract.pdf' }
+    { name: 'contract.pdf', size: '88 KB', path: 'D:\\Drop\\contract.pdf', icon: sampleIcons.pdf }
   ];
 
   const extraFiles = [
@@ -542,7 +562,8 @@
     playing: { state: 'playing', hover: true, title: track.title, art: track.art },
     pausedRest: { state: 'paused', title: track.title, art: track.art },
     paused: { state: 'paused', hover: true, title: track.title, art: track.art },
-    timer: { state: 'timer', title: '', digits: '10:00', pip: 'playing' },
+    timer: { state: 'timer', title: '', digits: '10:00', pip: 'playing', progress: 60 },
+    timerPaused: { state: 'timer', title: '', digits: '07:42', paused: true, progress: 23 },
     done: { state: 'done', title: 'Done' },
     filesFull: { state: 'files', title: `${files.length} files` },
     filesCap: { state: 'files', title: 'Max 50' },
@@ -562,14 +583,16 @@
     music: {
       title: track.title,
       subtitle: track.artist,
+      app: 'Spotify',
       art: track.art,
       playing: true,
       positionMs: track.position,
-      durationMs: track.duration
+      durationMs: track.duration,
+      sessionCount: 2
     },
     files,
     timer: { mode: 'idle', digits: '25:00', note: 'Press start', preset: '25' },
-    calendar: { view: calView, today: new Date() },
+    calendar: { view: calView, today: new Date(), picking: calPicking, copied: calCopied },
     settings: {
       startup: true,
       shortcut: 'Alt + Space',
@@ -581,7 +604,16 @@
   });
 
   let calView = new Date();
+  let calPicking = false;
+  let calCopied = false;
+  let calCopyTimer;
   let timerDemo = { mode: 'idle', digits: '25:00', note: 'Press start', preset: '25' };
+
+  function shiftDigits(digits, addMinutes) {
+    const [m = '0', s = '0'] = String(digits).split(':');
+    const total = Math.max(0, Number(m) * 60 + Number(s) + addMinutes * 60);
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
 
   function panelFor(key) {
     const base = panelBase();
@@ -592,10 +624,12 @@
       case 'filesEmpty': return { tab: 'files', data: { ...base, files: [] } };
       case 'filesMany': return { tab: 'files', data: { ...base, files: extraFiles } };
       case 'filesUndo': return { tab: 'files', data: base };
-      case 'timer': return { tab: 'timer', data: { ...base, timer: timerDemo } };
-      case 'timerCustom': return { tab: 'timer', data: { ...base, timer: { mode: 'custom', digits: '25:00', note: 'Set a length', preset: 'custom', customMinutes: '25' } } };
-      case 'timerRunning': return { tab: 'timer', data: { ...base, timer: { mode: 'running', digits: '07:42', note: 'Focus', preset: '10' } } };
-      case 'timerDone': return { tab: 'timer', data: { ...base, timer: { mode: 'done', digits: '00:00', note: 'Timer finished' } } };
+      case 'timer':
+      case 'timerCustom':
+      case 'timerRunning':
+      case 'timerPaused':
+      case 'timerDone':
+        return { tab: 'timer', data: { ...base, timer: timerDemo } };
       case 'calendar': return { tab: 'calendar', data: base };
       case 'search': return {
         tab: 'music',
@@ -607,10 +641,10 @@
             selected: 0,
             indexing: false,
             results: [
-              { kind: 'app', name: 'Notepad', detail: 'App', launch: 'preview' },
-              { kind: 'file', name: 'invoice.pdf', detail: 'C:\\Users\\you\\Documents', launch: 'preview' },
-              { kind: 'file', name: 'invoice-2026.xlsx', detail: 'C:\\Users\\you\\Downloads', launch: 'preview' },
-              { kind: 'folder', name: 'invoices', detail: 'C:\\Users\\you\\Documents', launch: 'preview' }
+              { kind: 'app', name: 'Notepad', detail: 'App', launch: 'preview', icon: sampleIcons.app },
+              { kind: 'file', name: 'invoice.pdf', detail: 'C:\\Users\\you\\Documents', launch: 'preview', icon: sampleIcons.pdf },
+              { kind: 'file', name: 'invoice-2026.xlsx', detail: 'C:\\Users\\you\\Downloads', launch: 'preview', icon: sampleIcons.sheet },
+              { kind: 'folder', name: 'invoices', detail: 'C:\\Users\\you\\Documents', launch: 'preview', icon: sampleIcons.folder }
             ]
           }
         }
@@ -645,7 +679,10 @@
         timerDemo = { mode: 'custom', digits: '25:00', note: 'Set a length', preset: 'custom', customMinutes: '25' };
       }
       if (btn.dataset.panelKey === 'timerRunning') {
-        timerDemo = { mode: 'running', digits: '07:42', note: 'Focus', preset: '25' };
+        timerDemo = { mode: 'running', digits: '07:42', note: 'Focus', preset: '10' };
+      }
+      if (btn.dataset.panelKey === 'timerPaused') {
+        timerDemo = { mode: 'paused', digits: '07:42', note: 'Paused', preset: '10' };
       }
       if (btn.dataset.panelKey === 'timerDone') {
         timerDemo = { mode: 'done', digits: '00:00', note: 'Timer finished' };
@@ -653,7 +690,10 @@
       if (btn.dataset.panelKey === 'timer') {
         timerDemo = { mode: 'idle', digits: '25:00', note: 'Press start', preset: '25' };
       }
-      if (btn.dataset.panelKey === 'calendar') calView = new Date();
+      if (btn.dataset.panelKey === 'calendar') {
+        calView = new Date();
+        calPicking = false;
+      }
       renderPanel(btn.dataset.panelKey);
     });
   }
@@ -664,17 +704,67 @@
     const button = target.closest('button');
     if (!button) return;
 
-    if (currentTab === 'calendar' && button.classList.contains('cal-nav-btn')) {
-      const step = button.getAttribute('aria-label') === 'Previous month' ? -1 : 1;
-      calView = new Date(calView.getFullYear(), calView.getMonth() + step, 1);
-      renderPanel(currentKey);
+    const tabBtn = button.closest('[role="tab"]');
+    if (tabBtn && tabBtn.id.startsWith('tab-')) {
+      currentTab = tabBtn.id.replace('tab-', '');
+      calPicking = false;
       return;
     }
 
-    if (currentTab === 'calendar' && button.classList.contains('cal-today-btn')) {
-      calView = new Date();
-      renderPanel(currentKey);
-      return;
+    if (currentTab === 'calendar') {
+      if (button.matches('[data-cal-jump]')) {
+        calPicking = !calPicking;
+        renderPanel(currentKey);
+        return;
+      }
+      if (button.matches('[data-cal-year-prev]')) {
+        calView = new Date(calView.getFullYear() - 1, calView.getMonth(), 1);
+        renderPanel(currentKey);
+        return;
+      }
+      if (button.matches('[data-cal-year-next]')) {
+        calView = new Date(calView.getFullYear() + 1, calView.getMonth(), 1);
+        renderPanel(currentKey);
+        return;
+      }
+      if (button.matches('[data-cal-month]')) {
+        const month = Number(button.dataset.calMonth);
+        if (Number.isFinite(month) && month >= 0 && month <= 11) {
+          calView = new Date(calView.getFullYear(), month, 1);
+          calPicking = false;
+          renderPanel(currentKey);
+        }
+        return;
+      }
+      if (button.matches('[data-cal-prev]')) {
+        calView = new Date(calView.getFullYear(), calView.getMonth() - 1, 1);
+        renderPanel(currentKey);
+        return;
+      }
+      if (button.matches('[data-cal-next]')) {
+        calView = new Date(calView.getFullYear(), calView.getMonth() + 1, 1);
+        renderPanel(currentKey);
+        return;
+      }
+      if (button.matches('[data-cal-today]')) {
+        calView = new Date();
+        calPicking = false;
+        renderPanel(currentKey);
+        return;
+      }
+      if (button.matches('[data-cal-date]')) {
+        const iso = button.dataset.calDate;
+        if (iso) navigator.clipboard?.writeText?.(iso).catch((err) => console.error('[preview] copy failed', err));
+        calCopied = true;
+        if (calCopyTimer !== undefined) window.clearTimeout(calCopyTimer);
+        calCopyTimer = window.setTimeout(() => {
+          calCopyTimer = undefined;
+          calCopied = false;
+          if (currentTab === 'calendar') renderPanel(currentKey);
+        }, 1500);
+        renderPanel(currentKey);
+        return;
+      }
     }
 
     if (currentTab !== 'timer') return;
@@ -700,11 +790,37 @@
       return;
     }
 
-    if (button.classList.contains('primary')) {
+    if (button.matches('[data-timer-pause]')) {
+      timerDemo = { ...timerDemo, mode: 'paused', note: 'Paused' };
+      renderPanel(currentKey);
+      return;
+    }
+
+    if (button.matches('[data-timer-resume]')) {
+      timerDemo = { ...timerDemo, mode: 'running', note: 'Focus' };
+      renderPanel(currentKey);
+      return;
+    }
+
+    const extendMinutes = Number(button.dataset.timerExtend || '0');
+    if (extendMinutes > 0) {
+      if (timerDemo.mode === 'done') {
+        timerDemo = { mode: 'running', digits: `${String(extendMinutes).padStart(2, '0')}:00`, note: 'Focus', preset: timerDemo.preset ?? '5' };
+      } else {
+        timerDemo = { ...timerDemo, digits: shiftDigits(timerDemo.digits, extendMinutes) };
+      }
+      renderPanel(currentKey);
+      return;
+    }
+
+    if (button.matches('[data-timer-start]')) {
       if (timerDemo.mode === 'custom') {
         const input = stage.querySelector('.timer-input');
         const minutes = String(Math.min(999, Math.max(1, Number(input && input.value) || 25)));
         timerDemo = { mode: 'running', digits: `${minutes}:00`, note: 'Focus', preset: 'custom', customMinutes: minutes };
+      } else if (timerDemo.mode === 'done') {
+        const minutes = timerDemo.preset === 'custom' ? (timerDemo.customMinutes || '25') : (timerDemo.preset || '25');
+        timerDemo = { ...timerDemo, mode: 'running', digits: `${minutes}:00`, note: 'Focus' };
       } else {
         timerDemo = { ...timerDemo, mode: 'running', note: 'Focus' };
       }
@@ -712,13 +828,7 @@
       return;
     }
 
-    if (button.classList.contains('danger')) {
-      timerDemo = { mode: 'idle', digits: '25:00', note: 'Press start', preset: '25' };
-      renderPanel(currentKey);
-      return;
-    }
-
-    if (button.classList.contains('ghost')) {
+    if (button.matches('[data-timer-cancel], [data-timer-dismiss]')) {
       timerDemo = { mode: 'idle', digits: '25:00', note: 'Press start', preset: '25' };
       renderPanel(currentKey);
     }

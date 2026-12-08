@@ -38,10 +38,43 @@
 }
 
 .cal-title {
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--foreground);
+  font: inherit;
   font-size: 13px;
   font-weight: 600;
-  padding: 0 var(--space-1);
   letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 120ms var(--ease);
+}
+
+.cal-title:hover {
+  background: var(--surface-hover);
+}
+
+.cal-title:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.cal-head-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cal-copied {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--primary-text);
+}
+
+.cal-copied[hidden] {
+  display: none;
 }
 
 .cal-today-btn {
@@ -98,6 +131,29 @@
   color: var(--foreground);
 }
 
+.cal-day {
+  width: 100%;
+  height: 100%;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 120ms var(--ease);
+}
+
+.cal-day:hover {
+  background: var(--surface-hover);
+}
+
+.cal-day:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
 .cal-cell.other {
   color: var(--muted-foreground);
 }
@@ -106,6 +162,53 @@
   background: var(--primary);
   color: var(--primary-foreground);
   font-weight: 600;
+}
+
+.cal-cell.today .cal-day:hover {
+  background: none;
+}
+
+.cal-months {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  align-content: center;
+}
+
+.cal-month-btn {
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--control);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.cal-month-btn:hover {
+  background: var(--control-hover);
+}
+
+.cal-month-btn.is-selected {
+  border-color: var(--primary-text);
+}
+
+.cal-month-btn.is-now {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+.cal-month-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 .cal-nav-btn:focus-visible {

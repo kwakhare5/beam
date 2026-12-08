@@ -1,5 +1,5 @@
 import chimeUrl from './assets/beam-chime.wav';
-import { clampMinutes, clock, timerData as buildTimerData, type TimerPreset } from './core/timer';
+import { clampMinutes, clock, timerData as buildTimerData, timerProgressPercent, type TimerPreset } from './core/timer';
 import type { PanelData } from './ui';
 import type { BeamApi } from './api';
 import type { TimerSnapshot } from '../shared/ipc';
@@ -15,7 +15,7 @@ export type TimerDeps = {
 };
 
 export class TimerView {
-  private current: TimerSnapshot = { phase: 'idle', minutes: 0, remainingMs: 0, id: 0, alert: false };
+  private current: TimerSnapshot = { phase: 'idle', minutes: 0, totalMs: 0, remainingMs: 0, id: 0, alert: false };
   private presetValue: TimerPreset = '25';
   private customValue = '25';
   private chime: HTMLAudioElement | null = null;
@@ -48,6 +48,12 @@ export class TimerView {
     this.gain = volume;
   }
 
+  syncCustomMinutes(minutes: number): void {
+    const clean = String(clampMinutes(minutes));
+    if (this.customValue === clean) return;
+    this.customValue = clean;
+  }
+
   data(): PanelData['timer'] {
     return buildTimerData(this.current.phase, this.current.remainingMs, this.presetValue, this.customValue);
   }
@@ -56,14 +62,20 @@ export class TimerView {
     const previous = this.current;
     const phaseChanged = next.phase !== previous.phase;
     this.current = next;
-    if (next.phase === 'running') {
-      if (!phaseChanged) {
+    if (next.phase === 'running' || next.phase === 'paused') {
+      if (!phaseChanged && next.totalMs === previous.totalMs) {
         this.patchDigits();
         return;
       }
       this.deps.wake();
       this.deps.render();
-      this.deps.announce(`Timer started for ${next.minutes} ${next.minutes === 1 ? 'minute' : 'minutes'}`);
+      if (phaseChanged) {
+        this.deps.announce(
+          next.phase === 'paused'
+            ? 'Timer paused'
+            : `Timer started for ${next.minutes} ${next.minutes === 1 ? 'minute' : 'minutes'}`
+        );
+      }
       return;
     }
     if (next.phase === 'done') {
@@ -89,9 +101,35 @@ export class TimerView {
 
   start(): void {
     const minutes = this.presetValue === 'custom' ? clampMinutes(this.customValue) : Number(this.presetValue);
+    if (this.presetValue === 'custom') this.persistCustom(minutes);
+    this.startMinutes(minutes);
+  }
+
+  startMinutes(minutes: number): void {
     if (!this.deps.api()) return;
     this.deps.stamp();
-    this.sendCommand('start', (api) => api.startTimer(minutes));
+    this.sendCommand('start', (api) => api.startTimer(clampMinutes(minutes)));
+  }
+
+  saveCustom(raw: unknown): number {
+    const minutes = clampMinutes(raw);
+    this.customValue = String(minutes);
+    this.presetValue = 'custom';
+    this.persistCustom(minutes);
+    return minutes;
+  }
+
+  pause(): void {
+    this.sendCommand('pause', (api) => api.pauseTimer());
+  }
+
+  resume(): void {
+    this.sendCommand('resume', (api) => api.resumeTimer());
+  }
+
+  extend(minutes: number): void {
+    this.deps.stamp();
+    this.sendCommand('extend', (api) => api.extendTimer(minutes));
   }
 
   cancel(): void {
@@ -109,14 +147,24 @@ export class TimerView {
     void this.chime.play().catch((error: unknown) => console.error('[settings] test chime failed', error));
   }
 
+  private persistCustom(minutes: number): void {
+    const api = this.deps.api();
+    if (!api) return;
+    void api.setSettings({ customMinutes: minutes }).catch((error: unknown) => console.error('[timer] save custom failed', error));
+  }
+
   private patchDigits(): void {
     const digits = clock(this.current.remainingMs);
     const pill = this.deps.pill();
     const pillDigits = pill?.querySelector<HTMLElement>('[data-pill-digits]');
     if (pillDigits) pillDigits.textContent = digits;
+    const progress = pill?.querySelector<HTMLElement>('[data-pill-progress]');
+    if (progress && this.current.totalMs > 0) {
+      progress.style.width = `${timerProgressPercent(this.current.totalMs, this.current.remainingMs)}%`;
+    }
     const panelDigits = this.deps.wrap()?.querySelector<HTMLElement>('.panel-timer [data-timer-digits]');
     if (panelDigits) panelDigits.textContent = digits;
-    pill?.setAttribute('aria-label', `Timer ${digits} — open panel`);
+    pill?.setAttribute('aria-label', `${this.current.phase === 'paused' ? 'Timer paused' : 'Timer'} ${digits} — open panel`);
   }
 
   private playChime(id: number): void {

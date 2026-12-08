@@ -1,6 +1,6 @@
 import type { BrowserWindow, Rectangle } from 'electron';
 import { panelBounds } from './geometry';
-import { IPC, type ShelfFile } from '../shared/ipc';
+import { IPC, type PanelTab, type ShelfFile } from '../shared/ipc';
 
 export class PanelController {
   private opened = false;
@@ -17,12 +17,12 @@ export class PanelController {
     return this.opened;
   }
 
-  show(tab?: 'settings', search = false): void {
+  show(tab?: PanelTab, search = false): void {
     const window = this.window();
     if (!window || window.isDestroyed()) return;
     if (this.opened) {
-      if (tab) {
-        window.webContents.send(IPC.panelOpen, this.rows(), tab, false);
+      if (tab || search) {
+        window.webContents.send(IPC.panelOpen, this.rows(), tab, search);
         window.focus();
       }
       return;

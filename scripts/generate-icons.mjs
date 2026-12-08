@@ -17,7 +17,9 @@ const map = {
   plus: 'plus',
   chevronLeft: 'chevron-left',
   chevronRight: 'chevron-right',
-  chevronUp: 'chevron-up'
+  chevronUp: 'chevron-up',
+  grip: 'grip-vertical',
+  switchPlayer: 'arrow-left-right'
 };
 
 const iconDir = resolve('node_modules/lucide-static/icons');

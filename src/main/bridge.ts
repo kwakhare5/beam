@@ -1,5 +1,11 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import type { SearchResult } from '../shared/ipc';
+import type { SearchResult, SearchResultKind } from '../shared/ipc';
+
+export type IconRequestItem = {
+  key: string;
+  kind: SearchResultKind;
+  launch: string;
+};
 
 const REQUEST_TIMEOUT_MS = 8000;
 const MAX_BUFFER_CHARS = 16 * 1024 * 1024;
@@ -16,6 +22,8 @@ type HelperReply = {
   results?: unknown[];
   indexing?: boolean;
   count?: number;
+  paths?: unknown[];
+  icons?: Record<string, unknown>;
 };
 
 export type HelperEvent = { evt: string; payload?: unknown };
@@ -97,9 +105,36 @@ export class Bridge {
     if (reply.ok !== true) throw new Error(reply.error ?? 'helper refused the copy');
   }
 
+  async paste(): Promise<string[]> {
+    const reply = await this.send('files.paste');
+    if (reply.ok !== true) throw new Error(reply.error ?? 'helper refused the paste');
+    if (!Array.isArray(reply.paths)) return [];
+    return reply.paths.filter((item): item is string => typeof item === 'string' && item.length > 0);
+  }
+
+  async getIcons(items: IconRequestItem[]): Promise<Record<string, string>> {
+    if (items.length === 0) return {};
+    const reply = await this.send('icons.get', { items });
+    if (reply.ok !== true || !reply.icons || typeof reply.icons !== 'object') {
+      return {};
+    }
+    const out: Record<string, string> = {};
+    for (const [key, value] of Object.entries(reply.icons)) {
+      if (typeof value === 'string' && value.length > 0) {
+        out[key] = value;
+      }
+    }
+    return out;
+  }
+
   async music(cmd: 'toggle' | 'next' | 'prev'): Promise<void> {
     const reply = await this.send(`music.${cmd}`);
     if (reply.ok !== true) throw new Error(reply.error ?? 'helper refused the command');
+  }
+
+  async musicCycle(): Promise<void> {
+    const reply = await this.send('music.cycle');
+    if (reply.ok !== true) throw new Error(reply.error ?? 'helper refused to switch player');
   }
 
   async musicSeek(positionMs: number): Promise<void> {
@@ -107,8 +142,8 @@ export class Bridge {
     if (reply.ok !== true) throw new Error(reply.error ?? 'helper refused the seek');
   }
 
-  async search(query: string): Promise<{ results: SearchResult[]; indexing: boolean; count: number }> {
-    const reply = await this.send('search.query', { query });
+  async search(query: string, mru: string[] = []): Promise<{ results: SearchResult[]; indexing: boolean; count: number }> {
+    const reply = await this.send('search.query', { query, mru });
     const results: SearchResult[] = [];
     if (Array.isArray(reply.results)) {
       for (const row of reply.results) {

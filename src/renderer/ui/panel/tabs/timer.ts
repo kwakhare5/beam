@@ -1,7 +1,7 @@
 import { icon } from '../../shared/icons';
 import { esc, panelBody } from '../../shared/html';
 
-export type TimerMode = 'idle' | 'custom' | 'running' | 'done';
+export type TimerMode = 'idle' | 'custom' | 'running' | 'paused' | 'done';
 
 export interface TimerData {
   mode?: TimerMode;
@@ -36,13 +36,14 @@ export function timerPanel(data: TimerData, active = true): string {
   const custom = `<div class="timer-custom"><input class="timer-input" type="number" min="1" max="999" inputmode="numeric" data-timer-minutes value="${esc(data.customMinutes ?? '25')}" aria-label="Custom minutes"><span class="timer-unit">min</span><button type="button" class="chip" data-timer-set>Set</button></div>`;
 
   const start = `<div class="actions center"><button type="button" class="btn primary" data-timer-start>${icon('play')}Start</button></div>`;
-  const cancel = `<div class="actions center"><button type="button" class="btn danger" data-timer-cancel>Cancel</button></div>`;
-  const done = `<div class="actions center"><button type="button" class="btn primary" data-timer-start>${icon('play')}Start again</button><button type="button" class="btn ghost" data-timer-dismiss>Dismiss</button></div>`;
+  const running = `<div class="actions center"><button type="button" class="btn" data-timer-pause>${icon('pause')}Pause</button><button type="button" class="btn" data-timer-extend="1">+1 min</button><button type="button" class="btn danger" data-timer-cancel>Cancel</button></div>`;
+  const paused = `<div class="actions center"><button type="button" class="btn primary" data-timer-resume>${icon('play')}Resume</button><button type="button" class="btn" data-timer-extend="1">+1 min</button><button type="button" class="btn danger" data-timer-cancel>Cancel</button></div>`;
+  const done = `<div class="actions center"><button type="button" class="btn primary" data-timer-start>${icon('play')}Start again</button><button type="button" class="btn" data-timer-extend="5">+5 min</button><button type="button" class="btn ghost" data-timer-dismiss>Dismiss</button></div>`;
 
   const showPicker = mode === 'idle' || mode === 'custom';
   const head = showPicker ? `${chips}${mode === 'custom' ? custom : ''}` : '';
   const body = mode === 'done' ? doneFace() : face(data.digits, data.note);
-  const actions = mode === 'running' ? cancel : mode === 'done' ? done : start;
+  const actions = mode === 'running' ? running : mode === 'paused' ? paused : mode === 'done' ? done : start;
 
   return panelBody('timer', `${head}${body}${actions}`, `panel-timer mode-${mode}`, active);
 }

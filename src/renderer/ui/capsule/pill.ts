@@ -1,6 +1,7 @@
 import { icon } from '../shared/icons';
 import { esc } from '../shared/html';
 import { MASCOTS } from '../shared/mascots';
+import { timerProgressPercent } from '../../core/timer';
 
 type PillState = 'quiet' | 'idle' | 'playing' | 'paused' | 'timer' | 'done' | 'files' | 'drag' | 'error';
 
@@ -9,6 +10,8 @@ interface PillData {
   title: string;
   hover?: boolean;
   digits?: string;
+  paused?: boolean;
+  progress?: number;
   pip?: 'playing' | 'paused' | 'danger';
   art?: string;
 }
@@ -61,5 +64,11 @@ export function pill(data: PillData): string {
               ? 'Connection lost — open panel'
               : 'Beam — open panel';
 
-  return `<div class="pill" role="${role}" tabindex="0" aria-label="${esc(label)}" data-state="${data.state}"${data.hover ? ' data-hover="true"' : ''}><div class="mascot-wrap">${thumb}${pip}</div><div class="slot"><div class="meta">${rest}</div></div>${action}${controls}</div>`;
+  const progress =
+    data.state === 'timer'
+      ? `<span class="pill-progress" data-pill-progress style="width:${timerProgressPercent(100, 100 - (data.progress ?? 0))}%"></span>`
+      : '';
+  const pausedAttr = data.state === 'timer' && data.paused ? ' data-paused="true"' : '';
+
+  return `<div class="pill" role="${role}" tabindex="0" aria-label="${esc(label)}" data-state="${data.state}"${pausedAttr}${data.hover ? ' data-hover="true"' : ''}><div class="mascot-wrap">${thumb}${pip}</div><div class="slot"><div class="meta">${rest}</div></div>${action}${controls}${progress}</div>`;
 }

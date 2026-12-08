@@ -19,7 +19,7 @@ import { SearchView } from './search';
 import { SettingsController } from './settings';
 import type { BeamApi } from './api';
 import type { TimerView } from './timer-view';
-import type { ShelfFile } from '../shared/ipc';
+import type { PanelTab, ShelfFile } from '../shared/ipc';
 
 export type PanelDeps = {
   api: () => BeamApi | undefined;
@@ -55,6 +55,9 @@ export class PanelView {
   private panelEl: HTMLElement | null = null;
   private wrapEl: HTMLElement | null = null;
   private calendarView = new Date();
+  private calendarPicking = false;
+  private calendarCopied = false;
+  private calendarCopyTimer: number | undefined;
   private todayKey = dayKey(new Date());
   private closingTimer: number | undefined;
   private collapseTimer: number | undefined;
@@ -69,6 +72,7 @@ export class PanelView {
     );
     this.settings = new SettingsController(() => deps.api(), {
       setVolume: (volume) => deps.timer.setVolume(volume),
+      setCustomMinutes: (minutes) => deps.timer.syncCustomMinutes(minutes),
       apply: (data) => {
         this.data.settings = data;
       },
@@ -85,7 +89,8 @@ export class PanelView {
           name: file.name,
           size: formatSize(file.sizeBytes),
           kind: file.kind,
-          missing: file.missing
+          missing: file.missing,
+          icon: file.icon
         }));
         deps.filesChanged(files);
         deps.showShelf();
@@ -98,7 +103,10 @@ export class PanelView {
       api: () => deps.api(),
       panel: () => this.panelEl,
       dismiss: () => this.dismiss(),
-      refresh: () => this.render()
+      refresh: () => this.render(),
+      openTab: (tab) => this.switchTab(tab),
+      startTimer: (minutes) => deps.timer.startMinutes(minutes),
+      applyShelf: (files) => this.shelf.apply(files)
     });
     window.setInterval(() => this.music.tick(), 1000);
     window.setInterval(() => this.checkDay(), 30_000);
@@ -118,9 +126,14 @@ export class PanelView {
     return this.settings.rebinding;
   }
 
-  open(files: ShelfFile[], tab?: 'settings', search = false): void {
+  get currentTab(): Tab {
+    return this.active;
+  }
+
+  open(files: ShelfFile[], tab?: PanelTab, search = false): void {
     this.cancelClose();
     this.search.exit(false);
+    this.calendarPicking = false;
     this.deps.wake();
     this.active = tab ?? this.deps.openedTab(files.length);
     this.shelf.apply(files);
@@ -135,11 +148,33 @@ export class PanelView {
     });
   }
 
+  switchTab(tab: Tab): void {
+    this.search.exit(false);
+    this.calendarPicking = false;
+    this.active = tab;
+    if (tab !== 'settings') this.deps.stamp(tab);
+    this.render();
+    this.panelEl?.querySelector<HTMLElement>(`#tab-${tab}`)?.focus({ preventScroll: true });
+  }
+
+  stepTab(delta: number): void {
+    const enabled = this.data.enabledTabs ?? ENABLED_TABS;
+    if (enabled.length === 0) return;
+    const idx = enabled.indexOf(this.active);
+    const next = enabled[(idx + delta + enabled.length) % enabled.length];
+    if (next) this.switchTab(next);
+  }
+
   render(): void {
     if (!this.app || this.search.isActive) return;
     this.data.music = this.music.data;
     this.data.timer = this.deps.timer.data();
-    this.data.calendar = { view: this.calendarView, today: new Date() };
+    this.data.calendar = {
+      view: this.calendarView,
+      today: new Date(),
+      picking: this.calendarPicking,
+      copied: this.calendarCopied
+    };
     this.data.settings.rebinding = this.settings.rebinding;
     if (!this.wrapEl) {
       const wrap = document.createElement('div');
@@ -148,9 +183,13 @@ export class PanelView {
       this.wrapEl = wrap;
       this.bind(wrap);
     }
+    const hadFocus = this.wrapEl.contains(document.activeElement);
     this.wrapEl.innerHTML = panel(this.active, this.data);
     this.panelEl = this.wrapEl.querySelector<HTMLElement>('.panel');
     this.shelf.renderUndo();
+    if (hadFocus && !this.wrapEl.contains(document.activeElement)) {
+      this.panelEl?.focus({ preventScroll: true });
+    }
   }
 
   dismiss(): void {
@@ -239,6 +278,10 @@ export class PanelView {
   }
 
   private handleLocalClick(target: Element, root: HTMLElement): boolean {
+    if (target.closest('[data-open-search]')) {
+      this.search.activate();
+      return true;
+    }
     const preset = target.closest<HTMLElement>('[data-timer-preset]')?.dataset.timerPreset;
     if (preset) {
       this.deps.timer.preset = preset as '5' | '10' | '25' | 'custom';
@@ -248,14 +291,28 @@ export class PanelView {
     }
     if (target.closest('[data-timer-set]')) {
       const input = root.querySelector<HTMLInputElement>('[data-timer-minutes]');
-      this.deps.timer.custom = String(clampMinutes(input?.value));
-      this.deps.timer.preset = 'custom';
+      this.deps.timer.saveCustom(input?.value);
       this.deps.stamp('timer');
       this.render();
       return true;
     }
     if (target.closest('[data-timer-start]')) {
+      const input = root.querySelector<HTMLInputElement>('[data-timer-minutes]');
+      if (input) this.deps.timer.saveCustom(input.value);
       this.deps.timer.start();
+      return true;
+    }
+    if (target.closest('[data-timer-pause]')) {
+      this.deps.timer.pause();
+      return true;
+    }
+    if (target.closest('[data-timer-resume]')) {
+      this.deps.timer.resume();
+      return true;
+    }
+    const extendMinutes = Number(target.closest<HTMLElement>('[data-timer-extend]')?.dataset.timerExtend ?? '0');
+    if (extendMinutes > 0) {
+      this.deps.timer.extend(extendMinutes);
       return true;
     }
     if (target.closest('[data-timer-cancel]')) {
@@ -264,6 +321,41 @@ export class PanelView {
     }
     if (target.closest('[data-timer-dismiss]')) {
       this.deps.timer.dismiss();
+      return true;
+    }
+    if (target.closest('[data-cal-jump]')) {
+      this.calendarPicking = !this.calendarPicking;
+      this.deps.stamp('calendar');
+      this.render();
+      return true;
+    }
+    if (target.closest('[data-cal-year-prev]')) {
+      this.calendarView = new Date(this.calendarView.getFullYear() - 1, this.calendarView.getMonth(), 1);
+      this.deps.stamp('calendar');
+      this.render();
+      return true;
+    }
+    if (target.closest('[data-cal-year-next]')) {
+      this.calendarView = new Date(this.calendarView.getFullYear() + 1, this.calendarView.getMonth(), 1);
+      this.deps.stamp('calendar');
+      this.render();
+      return true;
+    }
+    const monthAttr = target.closest<HTMLElement>('[data-cal-month]')?.dataset.calMonth;
+    if (monthAttr !== undefined) {
+      const month = Number(monthAttr);
+      if (Number.isFinite(month) && month >= 0 && month <= 11) {
+        this.calendarView = new Date(this.calendarView.getFullYear(), month, 1);
+        this.calendarPicking = false;
+        this.deps.stamp('calendar');
+        this.render();
+      }
+      return true;
+    }
+    const dateIso = target.closest<HTMLElement>('[data-cal-date]')?.dataset.calDate;
+    if (dateIso) {
+      this.deps.stamp('calendar');
+      void this.copyDate(dateIso);
       return true;
     }
     if (target.closest('[data-cal-prev]')) {
@@ -280,11 +372,28 @@ export class PanelView {
     }
     if (target.closest('[data-cal-today]')) {
       this.calendarView = new Date();
+      this.calendarPicking = false;
       this.deps.stamp('calendar');
       this.render();
       return true;
     }
     return false;
+  }
+
+  private async copyDate(iso: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(iso);
+      this.calendarCopied = true;
+      if (this.calendarCopyTimer !== undefined) window.clearTimeout(this.calendarCopyTimer);
+      this.calendarCopyTimer = window.setTimeout(() => {
+        this.calendarCopyTimer = undefined;
+        this.calendarCopied = false;
+        if (this.isOpen() && this.active === 'calendar') this.render();
+      }, 1500);
+      this.render();
+    } catch (error) {
+      console.error('[calendar] copy failed', error);
+    }
   }
 
   private handleApiClick(target: Element, event: MouseEvent, api: BeamApi): void {
@@ -296,7 +405,13 @@ export class PanelView {
       this.shelf.pick();
       return;
     }
-    const action = target.closest<HTMLElement>('.music-controls [data-action]')?.dataset.action;
+    const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
+    if (action === 'cycle') {
+      event.stopPropagation();
+      this.deps.stamp('music');
+      void api.musicCycle().catch((error: unknown) => console.error('[music] cycle failed', error));
+      return;
+    }
     if (action === 'prev' || action === 'toggle' || action === 'next') {
       event.stopPropagation();
       this.deps.stamp('music');
@@ -353,7 +468,52 @@ export class PanelView {
       if (this.handleLocalClick(target, wrap) || !api) return;
       this.handleApiClick(target, event, api);
     });
+    wrap.addEventListener('dblclick', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element) || target.closest('.row-actions')) return;
+      const row = target.closest<HTMLElement>('.row:not(.missing)[data-drag-path]');
+      const path = row?.dataset.dragPath;
+      if (!path) return;
+      this.deps.stamp('files');
+      this.shelf.open(path);
+    });
     wrap.addEventListener('keydown', (event) => {
+      const target = event.target;
+      if (event.key === 'Escape' && this.active === 'calendar' && this.calendarPicking && !this.search.isActive) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.calendarPicking = false;
+        this.render();
+        return;
+      }
+      if (
+        event.key === 'Enter' &&
+        target instanceof HTMLInputElement &&
+        target.matches('[data-timer-minutes]')
+      ) {
+        event.preventDefault();
+        const minutes = this.deps.timer.saveCustom(target.value);
+        this.deps.timer.startMinutes(minutes);
+        return;
+      }
+      if (this.active === 'music' && !this.search.isActive && api) {
+        const el = target instanceof Element ? target : null;
+        if (event.key === ' ' && !el?.closest('button, input, [role="tab"]')) {
+          event.preventDefault();
+          this.deps.stamp('music');
+          void api.musicCommand('toggle').catch((error: unknown) => console.error('[music] toggle failed', error));
+          return;
+        }
+        if (
+          (event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
+          !el?.closest('[role="slider"], [role="tab"], input')
+        ) {
+          event.preventDefault();
+          this.deps.stamp('music');
+          void this.music.seek(api, this.music.livePositionMs + (event.key === 'ArrowLeft' ? -5000 : 5000));
+          return;
+        }
+      }
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') return;
       const selected = wrap.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
       if (selected) this.selectTab(selected);

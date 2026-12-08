@@ -36,6 +36,9 @@ export function bindDemo(ctx: DemoContext): void {
   panelWrap.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    if (target.closest('[role="tab"]')) {
+      state.resetCalendarPicker();
+    }
     if (target.closest('[data-add-files]')) {
       picker.click();
       return;
@@ -62,12 +65,49 @@ export function bindDemo(ctx: DemoContext): void {
       return;
     }
     if (target.closest('[data-timer-start]')) {
+      const input = panelWrap.querySelector<HTMLInputElement>('[data-timer-minutes]');
+      if (input) state.setTimerCustom(input.value);
       const minutes = state.timerPresetValue === 'custom' ? Number(state.timerCustomValue) : Number(state.timerPresetValue);
       state.startTimer(minutes);
       return;
     }
+    if (target.closest('[data-timer-pause]')) {
+      state.pauseTimer();
+      return;
+    }
+    if (target.closest('[data-timer-resume]')) {
+      state.resumeTimer();
+      return;
+    }
+    const extendMinutes = Number(target.closest<HTMLElement>('[data-timer-extend]')?.dataset.timerExtend ?? '0');
+    if (extendMinutes > 0) {
+      state.extendTimer(extendMinutes);
+      return;
+    }
     if (target.closest('[data-timer-cancel], [data-timer-dismiss]')) {
       state.cancelTimer();
+      return;
+    }
+    if (target.closest('[data-cal-jump]')) {
+      state.toggleCalendarPicker();
+      return;
+    }
+    if (target.closest('[data-cal-year-prev]')) {
+      state.shiftCalendarYear(-1);
+      return;
+    }
+    if (target.closest('[data-cal-year-next]')) {
+      state.shiftCalendarYear(1);
+      return;
+    }
+    const monthAttr = target.closest<HTMLElement>('[data-cal-month]')?.dataset.calMonth;
+    if (monthAttr !== undefined) {
+      state.pickCalendarMonth(Number(monthAttr));
+      return;
+    }
+    const dateIso = target.closest<HTMLElement>('[data-cal-date]')?.dataset.calDate;
+    if (dateIso) {
+      void state.copyCalendarDate(dateIso);
       return;
     }
     if (target.closest('[data-cal-prev]')) {
@@ -112,6 +152,28 @@ export function bindDemo(ctx: DemoContext): void {
     if (action === 'prev') state.step(-1);
     if (action === 'next') state.step(1);
     if (action === 'toggle') state.toggle();
+  });
+
+  panelWrap.addEventListener('keydown', (event) => {
+    const target = event.target;
+    if (
+      event.key === 'Escape' &&
+      panelWrap.querySelector('#tab-calendar')?.getAttribute('aria-selected') === 'true' &&
+      state.closeCalendarPicker()
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (
+      event.key === 'Enter' &&
+      target instanceof HTMLInputElement &&
+      target.matches('[data-timer-minutes]')
+    ) {
+      event.preventDefault();
+      state.setTimerCustom(target.value);
+      state.startTimer(Number(state.timerCustomValue));
+    }
   });
 
   panelWrap.addEventListener('dragstart', (event) => {
@@ -172,6 +234,48 @@ export function bindDemo(ctx: DemoContext): void {
       state.submitChord(chord);
       return;
     }
+    if (state.panelOpen && (event.ctrlKey || event.metaKey)) {
+      const tabs = ['music', 'files', 'timer', 'calendar', 'settings'] as const;
+      if (event.key === 'Tab') {
+        const all = [...panelWrap.querySelectorAll<HTMLElement>('[role="tab"]')];
+        const idx = all.findIndex((item) => item.getAttribute('aria-selected') === 'true');
+        const nextTab = all[(Math.max(0, idx) + (event.shiftKey ? -1 : 1) + all.length) % all.length];
+        if (nextTab) {
+          event.preventDefault();
+          state.resetCalendarPicker();
+          nextTab.click();
+          nextTab.focus({ preventScroll: true });
+          return;
+        }
+      }
+      const digit = Number(event.key);
+      if (digit >= 1 && digit <= tabs.length) {
+        const targetTab = panelWrap.querySelector<HTMLElement>(`#tab-${tabs[digit - 1]}`);
+        if (targetTab) {
+          event.preventDefault();
+          state.resetCalendarPicker();
+          targetTab.click();
+          targetTab.focus({ preventScroll: true });
+          return;
+        }
+      }
+    }
+    if (state.panelOpen && panelWrap.querySelector('#tab-music')?.getAttribute('aria-selected') === 'true') {
+      const el = event.target instanceof Element ? event.target : null;
+      if (event.key === ' ' && !el?.closest('button, input, [role="tab"]')) {
+        event.preventDefault();
+        state.toggle();
+        return;
+      }
+      if (
+        (event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
+        !el?.closest('[role="slider"], [role="tab"], input')
+      ) {
+        event.preventDefault();
+        state.seek(state.positionMs() + (event.key === 'ArrowLeft' ? -5000 : 5000));
+        return;
+      }
+    }
     if (event.key === 'Escape') {
       ctx.close();
       return;
@@ -223,6 +327,8 @@ export function bindDemo(ctx: DemoContext): void {
     const pill = app.querySelector('.pill');
     const digits = pill?.querySelector<HTMLElement>('.digits');
     if (digits) digits.textContent = clock(state.remainingMs());
+    const progress = pill?.querySelector<HTMLElement>('[data-pill-progress]');
+    if (progress) progress.style.width = `${state.timerProgress()}%`;
     const panelDigits = panelWrap.querySelector<HTMLElement>('.panel-timer [data-timer-digits]');
     if (panelDigits) panelDigits.textContent = clock(state.remainingMs());
   }, 250);

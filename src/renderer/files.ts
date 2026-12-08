@@ -6,6 +6,8 @@ export interface FilesApi {
   getPathForFile(file: File): string;
   addFiles(paths: string[]): Promise<AddResult>;
   pickFiles(): Promise<AddResult | null>;
+  pasteFiles(): Promise<AddResult>;
+  openFile(path: string): Promise<{ ok: boolean; error?: string }>;
   removeFile(path: string): Promise<FileChange>;
   clearFiles(): Promise<FileChange>;
 }
@@ -94,6 +96,39 @@ export class FileShelf {
       .catch((error: unknown) => {
         console.error('[files] pick failed', error);
         this.status('Add failed');
+      });
+  }
+
+  paste(): void {
+    const api = this.api();
+    if (!api) return;
+    void api
+      .pasteFiles()
+      .then((result) => {
+        if (result.accepted > 0) {
+          this.applyAdd(result);
+          this.status(result.accepted === 1 ? '1 file pasted' : `${result.accepted} files pasted`);
+        } else {
+          this.status('No files on clipboard');
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('[files] paste failed', error);
+        this.status('Paste failed');
+      });
+  }
+
+  open(path: string): void {
+    const api = this.api();
+    if (!api) return;
+    void api
+      .openFile(path)
+      .then((result) => {
+        if (!result.ok) this.status('Could not open');
+      })
+      .catch((error: unknown) => {
+        console.error('[files] open failed', error);
+        this.status('Could not open');
       });
   }
 

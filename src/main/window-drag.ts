@@ -1,7 +1,7 @@
 import { screen, type BrowserWindow, type Rectangle } from 'electron';
-import { clampToWorkArea } from './geometry';
+import { clampToWorkArea, snapToWorkArea } from './geometry';
 
-/** Manages pointer-captured pill dragging, work-area clamping, and position persistence. */
+/** Manages pointer-captured pill dragging, magnetic snapping, work-area clamping, and position persistence. */
 export class WindowDragController {
   private drag: { pointerX: number; pointerY: number; bounds: Rectangle } | null = null;
 
@@ -25,28 +25,28 @@ export class WindowDragController {
     this.drag = { pointerX: x, pointerY: y, bounds: win.getBounds() };
   }
 
-  move(x: number, y: number): void {
+  move(x: number, y: number, bypassSnap = false): void {
     const win = this.window();
     if (!this.drag || !win || win.isDestroyed()) return;
-    win.setBounds({
+    const raw: Rectangle = {
       x: Math.round(this.drag.bounds.x + x - this.drag.pointerX),
       y: Math.round(this.drag.bounds.y + y - this.drag.pointerY),
       width: this.drag.bounds.width,
       height: this.drag.bounds.height
-    });
+    };
+    const next = bypassSnap ? raw : snapToWorkArea(raw, screen.getDisplayMatching(raw).workArea);
+    win.setBounds(next);
   }
 
-  end(x: number, y: number): void {
+  end(x: number, y: number, bypassSnap = false): void {
     const win = this.window();
     if (!this.drag || !win || win.isDestroyed()) return;
-    this.move(x, y);
+    this.move(x, y, bypassSnap);
     const size = this.drag.bounds;
     const current = win.getBounds();
     const display = screen.getDisplayMatching(current);
-    const settled = clampToWorkArea(
-      { x: current.x, y: current.y, width: size.width, height: size.height },
-      display.workArea
-    );
+    const candidate = { x: current.x, y: current.y, width: size.width, height: size.height };
+    const settled = bypassSnap ? clampToWorkArea(candidate, display.workArea) : snapToWorkArea(candidate, display.workArea);
     win.setBounds(settled);
     console.log(`[move] end=${settled.x},${settled.y},${settled.width},${settled.height} display=${display.id}`);
     this.drag = null;

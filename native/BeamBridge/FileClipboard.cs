@@ -74,6 +74,54 @@ internal static class FileClipboard
         return true;
     }
 
+    public static bool Paste(out List<string> paths, out string error)
+    {
+        paths = new List<string>();
+        if (!OpenClipboardWithRetry(out error))
+        {
+            return false;
+        }
+
+        try
+        {
+            if (!IsClipboardFormatAvailable(CF_HDROP))
+            {
+                error = string.Empty;
+                return true;
+            }
+
+            var hDrop = GetClipboardData(CF_HDROP);
+            if (hDrop == IntPtr.Zero)
+            {
+                error = string.Empty;
+                return true;
+            }
+
+            var count = DragQueryFileW(hDrop, 0xFFFFFFFF, null, 0);
+            for (uint i = 0; i < count; i++)
+            {
+                var length = DragQueryFileW(hDrop, i, null, 0);
+                if (length == 0) continue;
+                var buffer = new StringBuilder((int)length + 1);
+                if (DragQueryFileW(hDrop, i, buffer, (uint)buffer.Capacity) > 0)
+                {
+                    var path = buffer.ToString();
+                    if (!string.IsNullOrWhiteSpace(path))
+                    {
+                        paths.Add(path);
+                    }
+                }
+            }
+
+            error = string.Empty;
+            return true;
+        }
+        finally
+        {
+            CloseClipboard();
+        }
+    }
+
     private static byte[] BuildDropFiles(IReadOnlyList<string> paths)
     {
         var text = string.Join('\0', paths) + "\0\0";
@@ -116,6 +164,15 @@ internal static class FileClipboard
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool CloseClipboard();
+
+    [DllImport("user32.dll")]
+    private static extern bool IsClipboardFormatAvailable(uint format);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr GetClipboardData(uint format);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint DragQueryFileW(IntPtr hDrop, uint iFile, StringBuilder? lpszFile, uint cch);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr GlobalAlloc(uint flags, UIntPtr bytes);

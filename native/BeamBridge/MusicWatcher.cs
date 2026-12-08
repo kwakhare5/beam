@@ -1,7 +1,5 @@
 using System.Text.Json.Nodes;
-using Windows.Graphics.Imaging;
 using Windows.Media.Control;
-using Windows.Storage.Streams;
 
 namespace BeamBridge;
 
@@ -11,6 +9,8 @@ internal sealed class MusicWatcher : IDisposable
     private readonly SemaphoreSlim publishGate = new(1, 1);
     private GlobalSystemMediaTransportControlsSessionManager? manager;
     private GlobalSystemMediaTransportControlsSession? session;
+    private string? selectedAppId;
+    private int selectedSessionIndex = -1;
     private string lastLine = string.Empty;
     private bool disposed;
 
@@ -71,6 +71,70 @@ internal sealed class MusicWatcher : IDisposable
         }
     }
 
+    public async Task<(bool Ok, string? Error)> CycleSessionAsync()
+    {
+        try
+        {
+            var mgr = manager;
+            if (mgr is null)
+            {
+                return (false, "no media manager");
+            }
+
+            var sessions = mgr.GetSessions();
+            if (sessions.Count < 2)
+            {
+                return (false, "only one session active");
+            }
+
+            var current = Resolve();
+            var currentIndex = -1;
+            if (current is not null)
+            {
+                var currentApp = current.SourceAppUserModelId ?? string.Empty;
+                var currentTitle = await ReadTitleSafeAsync(current);
+                for (var i = 0; i < sessions.Count; i++)
+                {
+                    var candidateApp = sessions[i].SourceAppUserModelId ?? string.Empty;
+                    if (!string.Equals(candidateApp, currentApp, StringComparison.OrdinalIgnoreCase)) continue;
+                    var candidateTitle = await ReadTitleSafeAsync(sessions[i]);
+                    if (string.Equals(candidateTitle, currentTitle, StringComparison.Ordinal))
+                    {
+                        currentIndex = i;
+                        break;
+                    }
+                    if (currentIndex < 0) currentIndex = i;
+                }
+            }
+
+            var nextIndex = (currentIndex + 1) % sessions.Count;
+            var next = sessions[nextIndex];
+            selectedAppId = next.SourceAppUserModelId ?? string.Empty;
+            selectedSessionIndex = nextIndex;
+            Attach(next);
+            await PublishAsync();
+            return (true, null);
+        }
+        catch (Exception ex)
+        {
+            return (false, ex.Message);
+        }
+    }
+
+    private static async Task<string> ReadTitleSafeAsync(GlobalSystemMediaTransportControlsSession s)
+    {
+        try
+        {
+            var props = await s.TryGetMediaPropertiesAsync();
+            return props?.Title ?? string.Empty;
+        }
+        catch (Exception ex)
+        {
+            Protocol.Log($"media title read failed: {ex.Message}");
+            return string.Empty;
+        }
+    }
+
     public void Dispose()
     {
         disposed = true;
@@ -122,6 +186,34 @@ internal sealed class MusicWatcher : IDisposable
     {
         var mgr = manager;
         if (mgr is null) return session;
+
+        if (selectedAppId is not null)
+        {
+            try
+            {
+                var sessions = mgr.GetSessions();
+                if (selectedSessionIndex >= 0 &&
+                    selectedSessionIndex < sessions.Count &&
+                    string.Equals(sessions[selectedSessionIndex].SourceAppUserModelId ?? string.Empty, selectedAppId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return sessions[selectedSessionIndex];
+                }
+                for (var i = 0; i < sessions.Count; i++)
+                {
+                    if (string.Equals(sessions[i].SourceAppUserModelId ?? string.Empty, selectedAppId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        selectedSessionIndex = i;
+                        return sessions[i];
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Protocol.Log($"session resolve failed: {ex.Message}");
+            }
+            selectedAppId = null;
+            selectedSessionIndex = -1;
+        }
 
         var current = mgr.GetCurrentSession();
         if (current is not null) return current;
@@ -214,8 +306,10 @@ internal sealed class MusicWatcher : IDisposable
                 string? art = null;
                 if (props?.Thumbnail is not null)
                 {
-                    art = await ReadArtAsync(props.Thumbnail);
+                    art = await ImageCodec.ToPngBase64Async(props.Thumbnail);
                 }
+
+                var sessionCount = manager?.GetSessions().Count ?? 1;
 
                 line = new JsonObject
                 {
@@ -228,7 +322,8 @@ internal sealed class MusicWatcher : IDisposable
                         ["art"] = art,
                         ["playing"] = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing,
                         ["positionMs"] = timeline is null ? 0 : (long)timeline.Position.TotalMilliseconds,
-                        ["durationMs"] = timeline is null ? 0 : (long)timeline.EndTime.TotalMilliseconds
+                        ["durationMs"] = timeline is null ? 0 : (long)timeline.EndTime.TotalMilliseconds,
+                        ["sessionCount"] = sessionCount
                     }
                 };
             }
@@ -248,40 +343,6 @@ internal sealed class MusicWatcher : IDisposable
         finally
         {
             publishGate.Release();
-        }
-    }
-
-    private static async Task<string?> ReadArtAsync(IRandomAccessStreamReference thumbnail)
-    {
-        try
-        {
-            using var source = await thumbnail.OpenReadAsync();
-            using var raw = new InMemoryRandomAccessStream();
-            await RandomAccessStream.CopyAsync(source, raw);
-            raw.Seek(0);
-
-            var decoder = await BitmapDecoder.CreateAsync(raw);
-            using var bitmap = await decoder.GetSoftwareBitmapAsync();
-
-            using var png = new InMemoryRandomAccessStream();
-            var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, png);
-            encoder.SetSoftwareBitmap(bitmap);
-            await encoder.FlushAsync();
-
-            png.Seek(0);
-            var bytes = new byte[(int)png.Size];
-            using (var reader = new DataReader(png.GetInputStreamAt(0)))
-            {
-                await reader.LoadAsync((uint)png.Size);
-                reader.ReadBytes(bytes);
-            }
-
-            return Convert.ToBase64String(bytes);
-        }
-        catch (Exception ex)
-        {
-            Protocol.Log($"artwork failed: {ex.Message}");
-            return null;
         }
     }
 }

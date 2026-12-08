@@ -24,6 +24,7 @@ export function registerSettingsIpc(gate: SettingsGate): void {
     shortcut: currentHotkey() || settings.shortcut || DEFAULT_HOTKEY,
     volume: settings.volume,
     theme: settings.theme,
+    customMinutes: settings.customMinutes,
     ...(error ? { error } : {})
   });
   const send = (): void => {
@@ -60,6 +61,14 @@ export function registerSettingsIpc(gate: SettingsGate): void {
       else {
         ok = false;
         error = 'Unknown theme';
+      }
+    }
+    if (change.customMinutes !== undefined) {
+      if (typeof change.customMinutes === 'number' && Number.isFinite(change.customMinutes)) {
+        settings.customMinutes = Math.max(1, Math.min(999, Math.round(change.customMinutes)));
+      } else {
+        ok = false;
+        error = 'Custom minutes must be 1 to 999';
       }
     }
     if (change.volume !== undefined) {

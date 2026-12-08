@@ -72,6 +72,28 @@
   border-color: var(--primary-text);
 }
 
+.pill[data-state='timer'] {
+  overflow: hidden;
+}
+
+.pill-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--primary);
+  pointer-events: none;
+  transition: width 200ms linear;
+}
+
+.pill[data-state='timer'][data-paused='true'] .digits {
+  color: var(--muted-foreground);
+}
+
+.pill[data-state='timer'][data-paused='true'] .pill-progress {
+  background: var(--muted-foreground);
+}
+
 .pill[data-state='error'] {
   border-color: var(--destructive);
 }

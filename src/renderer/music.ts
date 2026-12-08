@@ -4,10 +4,12 @@ import { paintBar } from './ui';
 export interface MusicPanelData {
   title: string;
   subtitle: string;
+  app?: string;
   art?: string;
   playing: boolean;
   positionMs: number;
   durationMs: number;
+  sessionCount?: number;
 }
 
 export interface SeekApi {
@@ -47,10 +49,12 @@ export class MusicSession {
     return {
       title: view.title,
       subtitle: view.artist,
+      ...(view.app ? { app: view.app } : {}),
       art: view.art ?? undefined,
       playing: view.playing,
       positionMs: this.livePositionMs,
-      durationMs: view.durationMs
+      durationMs: view.durationMs,
+      ...(typeof view.sessionCount === 'number' ? { sessionCount: view.sessionCount } : {})
     };
   }
 

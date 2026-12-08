@@ -9,6 +9,7 @@ export interface FileRow {
   kind?: 'file' | 'folder';
   missing?: boolean;
   path?: string;
+  icon?: string;
 }
 
 type CopyOutcome = { ok: boolean; error?: string };
@@ -72,6 +73,7 @@ export function filesPanel(rows: FileRow[], active = true): string {
   const list = rows
     .map((row) => {
       const rowIcon = row.missing ? 'alert' : row.kind === 'folder' ? 'folder' : 'file';
+      const visual = row.icon && !row.missing ? `<img class="row-file-icon" src="${esc(row.icon)}" alt="" />` : icon(rowIcon);
       const truncatedName = middleTruncate(row.name, 34);
       const meta = row.missing
         ? '<span class="row-missing" title="File moved or deleted">Missing</span>'
@@ -81,7 +83,7 @@ export function filesPanel(rows: FileRow[], active = true): string {
         : `<button type="button" class="row-action"${row.path ? ` data-copy-path="${esc(row.path)}"` : ''} aria-label="Copy ${esc(row.name)}">${icon('copy')}</button>`;
       const drag = row.path && !row.missing ? ` draggable="true" data-drag-path="${esc(row.path)}"` : '';
       const remove = row.path ? ` data-remove-path="${esc(row.path)}"` : '';
-      return `<div class="row${row.missing ? ' missing' : ''}" role="listitem"${drag}><div class="row-icon-box">${icon(rowIcon)}</div><span class="name" title="${esc(row.name)}">${esc(truncatedName)}</span>${meta}<div class="row-actions">${copy}<button type="button" class="row-action"${remove} aria-label="Remove ${esc(row.name)}">${icon('x')}</button></div></div>`;
+      return `<div class="row${row.missing ? ' missing' : ''}" role="listitem"${drag}><div class="row-icon-box">${visual}</div><span class="name" title="${esc(row.name)}">${esc(truncatedName)}</span>${meta}<div class="row-actions">${copy}<button type="button" class="row-action"${remove} aria-label="Remove ${esc(row.name)}">${icon('x')}</button></div></div>`;
     })
     .join('');
 
@@ -89,7 +91,7 @@ export function filesPanel(rows: FileRow[], active = true): string {
   const defaultNote = shelfDefaultNote(rows.length);
 
   const head = `<div class="shelf-head"><div class="shelf-status"><span class="shelf-note" data-files-status data-default-note="${esc(defaultNote)}" role="status" aria-live="polite">${esc(defaultNote)}</span><button type="button" class="shelf-undo" data-files-undo hidden>Undo</button></div><button type="button" class="shelf-clear clear-all" data-armed="false"><span class="clear-all-label">Clear</span></button></div>`;
-  const actions = `<div class="actions"><button type="button" class="btn" data-add-files>${icon('plus')}Add files</button><button type="button" class="btn primary" data-copy-all${allMissing ? ' disabled' : ''}>${icon('copy')}Copy all</button></div>`;
+  const actions = `<div class="actions"><button type="button" class="btn" data-add-files>${icon('plus')}Add files</button><div class="actions-right"><button type="button" class="btn" data-drag-all${allMissing ? ' disabled' : ' draggable="true"'}>${icon('grip')}Drag all</button><button type="button" class="btn primary" data-copy-all${allMissing ? ' disabled' : ''}>${icon('copy')}Copy all</button></div></div>`;
 
   return panelBody('files', `${head}<div class="file-list" role="list">${list}</div>${actions}`, 'panel-files-list', active);
 }
@@ -133,6 +135,15 @@ export function bindFileDrag(root: Document | Element, startDrag: (paths: string
   root.addEventListener('dragstart', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    if (target.closest('[data-drag-all]')) {
+      const paths = [...root.querySelectorAll<HTMLElement>('#panel-files [data-drag-path]')]
+        .map((item) => item.dataset.dragPath)
+        .filter((path): path is string => typeof path === 'string' && path.length > 0);
+      if (!paths.length) return;
+      event.preventDefault();
+      startDrag(paths);
+      return;
+    }
     const row = target.closest<HTMLElement>('[data-drag-path]');
     if (!row) return;
     const path = row.dataset.dragPath;

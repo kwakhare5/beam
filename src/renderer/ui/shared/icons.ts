@@ -22,7 +22,9 @@ export type IconName =
   | 'chevronRight'
   | 'chevronUp'
   | 'search'
-  | 'app';
+  | 'app'
+  | 'grip'
+  | 'switchPlayer';
 
 type MediaName = 'play' | 'pause' | 'prev' | 'next';
 

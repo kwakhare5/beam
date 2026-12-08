@@ -10,6 +10,7 @@ export interface SettingsApi {
 
 export interface SettingsHost {
   setVolume: (volume: number) => void;
+  setCustomMinutes?: (minutes: number) => void;
   apply: (data: SettingsData) => void;
   render: () => void;
 }
@@ -32,6 +33,9 @@ export class SettingsController {
     this.current = next;
     document.documentElement.dataset.theme = next.theme;
     this.host.setVolume(next.volume / 100);
+    if (typeof next.customMinutes === 'number') {
+      this.host.setCustomMinutes?.(next.customMinutes);
+    }
     this.paint();
   }
 

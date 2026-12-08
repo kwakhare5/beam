@@ -6,6 +6,9 @@ import {
   type FileChange,
   type HelperState,
   type MusicState,
+  type PanelTab,
+  type SearchOpenAction,
+  type SearchOpenResult,
   type SearchReply,
   type SettingsPatch,
   type SettingsResult,
@@ -19,20 +22,26 @@ contextBridge.exposeInMainWorld('beam', {
   getPathForFile: (file: File): string => webUtils.getPathForFile(file),
   addFiles: (paths: string[]): Promise<AddResult> => ipcRenderer.invoke(IPC.filesAdd, paths),
   pickFiles: (): Promise<AddResult | null> => ipcRenderer.invoke(IPC.filesPick),
+  pasteFiles: (): Promise<AddResult> => ipcRenderer.invoke(IPC.filesPaste),
+  openFile: (path: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke(IPC.filesOpen, path),
+  onFilesState: (callback: (files: ShelfFile[]) => void): void => {
+    ipcRenderer.on(IPC.filesState, (_event, files: ShelfFile[]) => callback(files));
+  },
   copyFiles: (paths: string[], source: 'row' | 'all'): Promise<CopyResult> =>
     ipcRenderer.invoke(IPC.filesCopy, { paths, source }),
   startFileDrag: (paths: string[]): void => ipcRenderer.send(IPC.filesDrag, paths),
   removeFile: (path: string): Promise<FileChange> => ipcRenderer.invoke(IPC.filesRemove, path),
   clearFiles: (): Promise<FileChange> => ipcRenderer.invoke(IPC.filesClear),
   openPanel: (): void => ipcRenderer.send(IPC.panelRequestOpen),
+  showPillMenu: (): void => ipcRenderer.send(IPC.pillMenu),
   panelCollapsed: (): void => ipcRenderer.send(IPC.panelCollapsed),
   setPillSize: (width: number, height: number): void => ipcRenderer.send(IPC.pillSize, width, height),
   setPillQuiet: (quiet: boolean): void => ipcRenderer.send(IPC.pillQuiet, quiet),
   beginWindowDrag: (x: number, y: number): void => ipcRenderer.send(IPC.windowDragStart, x, y),
-  moveWindowDrag: (x: number, y: number): void => ipcRenderer.send(IPC.windowDragMove, x, y),
-  endWindowDrag: (x: number, y: number): void => ipcRenderer.send(IPC.windowDragEnd, x, y),
-  onPanelOpen: (callback: (files: ShelfFile[], tab?: 'settings', search?: boolean) => void): void => {
-    ipcRenderer.on(IPC.panelOpen, (_event, files: ShelfFile[], tab?: 'settings', search?: boolean) =>
+  moveWindowDrag: (x: number, y: number, bypassSnap = false): void => ipcRenderer.send(IPC.windowDragMove, x, y, bypassSnap),
+  endWindowDrag: (x: number, y: number, bypassSnap = false): void => ipcRenderer.send(IPC.windowDragEnd, x, y, bypassSnap),
+  onPanelOpen: (callback: (files: ShelfFile[], tab?: PanelTab, search?: boolean) => void): void => {
+    ipcRenderer.on(IPC.panelOpen, (_event, files: ShelfFile[], tab?: PanelTab, search?: boolean) =>
       callback(files, tab, search === true)
     );
   },
@@ -49,6 +58,9 @@ contextBridge.exposeInMainWorld('beam', {
     ipcRenderer.on(IPC.pillNear, (_event, near: boolean) => callback(near));
   },
   startTimer: (minutes: number): Promise<TimerSnapshot | null> => ipcRenderer.invoke(IPC.timerStart, minutes),
+  pauseTimer: (): Promise<TimerSnapshot | null> => ipcRenderer.invoke(IPC.timerPause),
+  resumeTimer: (): Promise<TimerSnapshot | null> => ipcRenderer.invoke(IPC.timerResume),
+  extendTimer: (minutes: number): Promise<TimerSnapshot | null> => ipcRenderer.invoke(IPC.timerExtend, minutes),
   cancelTimer: (): Promise<TimerSnapshot | null> => ipcRenderer.invoke(IPC.timerCancel),
   dismissTimer: (): Promise<TimerSnapshot | null> => ipcRenderer.invoke(IPC.timerDismiss),
   timerChimed: (id: number, ok: boolean): void => ipcRenderer.send(IPC.timerChimed, id, ok),
@@ -72,7 +84,8 @@ contextBridge.exposeInMainWorld('beam', {
     ipcRenderer.invoke(IPC.musicCommand, cmd),
   musicSeek: (positionMs: number): Promise<{ ok: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC.musicSeek, positionMs),
+  musicCycle: (): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke(IPC.musicCycle),
   search: (query: string): Promise<SearchReply> => ipcRenderer.invoke(IPC.searchQuery, query),
-  openSearchResult: (launch: string, reveal: boolean): Promise<{ ok: boolean; error?: string }> =>
-    ipcRenderer.invoke(IPC.searchOpen, { launch, reveal })
+  openSearchResult: (launch: string, action?: SearchOpenAction): Promise<SearchOpenResult> =>
+    ipcRenderer.invoke(IPC.searchOpen, { launch, action })
 });

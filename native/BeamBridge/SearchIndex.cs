@@ -1,5 +1,7 @@
+using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using Windows.ApplicationModel;
+using Windows.ApplicationModel.Core;
 using Windows.Management.Deployment;
 
 namespace BeamBridge;
@@ -8,9 +10,12 @@ internal sealed class SearchIndex
 {
     private readonly object gate = new();
     private List<Entry> entries = new();
+    private Dictionary<string, AppListEntry> appEntries = new(StringComparer.OrdinalIgnoreCase);
     private bool indexing;
 
     private sealed record Entry(string Name, string Detail, string Launch, bool IsApp);
+
+    private static readonly Guid FolderIdDownloads = new("374DE290-123F-4565-9164-39C4925E467B");
 
     private static readonly (string Label, Environment.SpecialFolder Folder)[] UserFolders =
     {
@@ -21,9 +26,22 @@ internal sealed class SearchIndex
         ("Music", Environment.SpecialFolder.MyMusic)
     };
 
-    private static readonly EnumerationOptions WalkOptions = new()
+    private static readonly HashSet<string> SkippedDirectories = new(StringComparer.OrdinalIgnoreCase)
     {
-        RecurseSubdirectories = true,
+        "node_modules",
+        ".git",
+        "bin",
+        "obj",
+        ".venv",
+        "__pycache__",
+        ".vs",
+        ".next",
+        "dist"
+    };
+
+    private static readonly EnumerationOptions FlatOptions = new()
+    {
+        RecurseSubdirectories = false,
         IgnoreInaccessible = true,
         AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint,
         ReturnSpecialDirectories = false
@@ -40,18 +58,28 @@ internal sealed class SearchIndex
         return Task.Run(() =>
         {
             var next = new List<Entry>();
-            CollectApps(next);
+            var apps = new Dictionary<string, AppListEntry>(StringComparer.OrdinalIgnoreCase);
+            CollectApps(next, apps);
             CollectFiles(next);
             next.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
             lock (gate)
             {
                 entries = next;
+                appEntries = apps;
                 indexing = false;
             }
         });
     }
 
-    public JsonObject Query(JsonNode? id, string? raw)
+    public AppListEntry? FindAppEntry(string aumid)
+    {
+        lock (gate)
+        {
+            return appEntries.TryGetValue(aumid, out var entry) ? entry : null;
+        }
+    }
+
+    public JsonObject Query(JsonNode? id, string? raw, IReadOnlyList<string>? mru = null)
     {
         var query = (raw ?? string.Empty).Trim();
         List<Entry> snapshot;
@@ -62,18 +90,34 @@ internal sealed class SearchIndex
             building = indexing;
         }
 
+        var mruOrder = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        if (mru is not null)
+        {
+            for (var i = 0; i < mru.Count; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(mru[i]) && !mruOrder.ContainsKey(mru[i]))
+                {
+                    mruOrder[mru[i]] = i;
+                }
+            }
+        }
+
         var results = new JsonArray();
         if (query.Length > 0)
         {
-            var scored = new List<(int Rank, Entry Entry)>();
+            var scored = new List<(int Score, int MruIndex, Entry Entry)>();
             foreach (var entry in snapshot)
             {
                 var rank = Rank(entry, query);
-                if (rank >= 0) scored.Add((rank, entry));
+                if (rank < 0) continue;
+                var mruIndex = mruOrder.TryGetValue(entry.Launch, out var idx) ? idx : int.MaxValue;
+                var score = rank * 2 - (mruIndex < int.MaxValue ? 1 : 0);
+                scored.Add((score, mruIndex, entry));
             }
             scored.Sort((a, b) =>
             {
-                if (a.Rank != b.Rank) return a.Rank.CompareTo(b.Rank);
+                if (a.Score != b.Score) return a.Score.CompareTo(b.Score);
+                if (a.MruIndex != b.MruIndex) return a.MruIndex.CompareTo(b.MruIndex);
                 if (a.Entry.IsApp != b.Entry.IsApp) return a.Entry.IsApp ? -1 : 1;
                 var byLength = a.Entry.Name.Length.CompareTo(b.Entry.Name.Length);
                 if (byLength != 0) return byLength;
@@ -122,13 +166,14 @@ internal sealed class SearchIndex
         {
             return Directory.Exists(launch) ? "folder" : "file";
         }
-        catch
+        catch (Exception ex)
         {
+            Protocol.Log($"kind check failed for {launch}: {ex.Message}");
             return "file";
         }
     }
 
-    private static void CollectApps(List<Entry> into)
+    private static void CollectApps(List<Entry> into, Dictionary<string, AppListEntry> appsByAumid)
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -146,6 +191,7 @@ internal sealed class SearchIndex
                         var name = app.DisplayInfo.DisplayName;
                         var aumid = app.AppUserModelId;
                         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(aumid)) continue;
+                        appsByAumid.TryAdd(aumid, app);
                         if (!seen.Add(name)) continue;
                         into.Add(new Entry(name, "App", aumid, true));
                     }
@@ -170,13 +216,13 @@ internal sealed class SearchIndex
             try
             {
                 if (!Directory.Exists(root)) continue;
-                foreach (var file in Directory.EnumerateFiles(root, "*.lnk", WalkOptions))
+                WalkDirectory(root, "*.lnk", null, file =>
                 {
                     var name = Path.GetFileNameWithoutExtension(file);
-                    if (string.IsNullOrWhiteSpace(name)) continue;
-                    if (!seen.Add(name)) continue;
+                    if (string.IsNullOrWhiteSpace(name)) return;
+                    if (!seen.Add(name)) return;
                     into.Add(new Entry(name, "App", file, true));
-                }
+                });
             }
             catch (Exception ex)
             {
@@ -193,20 +239,22 @@ internal sealed class SearchIndex
             var path = Environment.GetFolderPath(folder);
             if (!string.IsNullOrEmpty(path)) roots.Add(path);
         }
-        roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
+        var downloads = ResolveDownloadsFolder();
+        if (!string.IsNullOrEmpty(downloads)) roots.Add(downloads);
 
         foreach (var root in roots.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             try
             {
                 if (!Directory.Exists(root)) continue;
-                foreach (var path in Directory.EnumerateFileSystemEntries(root, "*", WalkOptions))
+                Action<string> addEntry = entryPath =>
                 {
-                    var name = Path.GetFileName(path);
-                    if (string.IsNullOrWhiteSpace(name)) continue;
-                    var detail = Path.GetDirectoryName(path) ?? string.Empty;
-                    into.Add(new Entry(name, detail, path, false));
-                }
+                    var name = Path.GetFileName(entryPath);
+                    if (string.IsNullOrWhiteSpace(name)) return;
+                    var detail = Path.GetDirectoryName(entryPath) ?? string.Empty;
+                    into.Add(new Entry(name, detail, entryPath, false));
+                };
+                WalkDirectory(root, "*", addEntry, addEntry);
             }
             catch (Exception ex)
             {
@@ -214,4 +262,63 @@ internal sealed class SearchIndex
             }
         }
     }
+
+    private static void WalkDirectory(string root, string filePattern, Action<string>? onDir, Action<string> onFile)
+    {
+        var stack = new Stack<string>();
+        stack.Push(root);
+        while (stack.Count > 0)
+        {
+            var dir = stack.Pop();
+            try
+            {
+                foreach (var file in Directory.EnumerateFiles(dir, filePattern, FlatOptions))
+                {
+                    onFile(file);
+                }
+            }
+            catch (Exception ex)
+            {
+                Protocol.Log($"file enumeration failed in {dir}: {ex.Message}");
+            }
+
+            IEnumerable<string> subdirs;
+            try
+            {
+                subdirs = Directory.EnumerateDirectories(dir, "*", FlatOptions);
+            }
+            catch (Exception ex)
+            {
+                Protocol.Log($"directory enumeration failed in {dir}: {ex.Message}");
+                continue;
+            }
+            foreach (var sub in subdirs)
+            {
+                var name = Path.GetFileName(sub);
+                if (SkippedDirectories.Contains(name)) continue;
+                onDir?.Invoke(sub);
+                stack.Push(sub);
+            }
+        }
+    }
+
+    private static string ResolveDownloadsFolder()
+    {
+        if (SHGetKnownFolderPath(FolderIdDownloads, 0, IntPtr.Zero, out var ptr) == 0 && ptr != IntPtr.Zero)
+        {
+            try
+            {
+                var path = Marshal.PtrToStringUni(ptr);
+                if (!string.IsNullOrWhiteSpace(path)) return path;
+            }
+            finally
+            {
+                Marshal.FreeCoTaskMem(ptr);
+            }
+        }
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+    }
+
+    [DllImport("shell32.dll")]
+    private static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid rfid, uint dwFlags, IntPtr hToken, out IntPtr ppszPath);
 }

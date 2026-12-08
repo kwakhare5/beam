@@ -5,7 +5,7 @@ The shared language for the Beam desktop surface. Use these terms in code, docs,
 ## Surfaces
 
 **Capsule**:
-The visible surface that hugs its content at rest: idle 78×30 (translucent at rest, solid on hover), files 80–88, music and paused 69–108, timer 122, done 108, drag 88, error 127. Every rest label centers the master mark and its text as one unit. Music alone expands on hover or focus, to 126×30 with four 24px controls. Quiet fades idle, music (after a 5s peek on track/play change), and files in place to 0 opacity and click-through after 5s unused, waking on hover over the resting pill box (+8px margin) and hiding again 2s after leaving. Music shows the album thumbnail (or the star) and the title; paused adds an amber dot; timer shows digits and an always-visible 28px ×; done shows `Done` and the same 28px ×; files shows a count.
+The visible surface that hugs its content at rest: idle 78×30 (translucent at rest, solid on hover), files 80–88, music and paused 69–108, timer 122, done 108, drag 88, error 127. Every rest label centers the master mark and its text as one unit. Music alone expands on hover or focus, to 126×30 with four 24px controls. Quiet fades idle, music (after a 5s peek on track/play change), and files in place to 0 opacity and click-through after 5s unused, waking on hover over the resting pill box (+8px margin) and hiding again 2s after leaving. Music shows the album thumbnail (or the star) and the title; paused adds an amber dot; timer shows digits, a 2px bottom progress hairline, and an always-visible 28px × (with a paused state that mutes digits and bar); done shows `Done` and the same 28px ×; files shows a count. Right-clicking opens a native context menu.
 _Avoid_: pill, bar, bubble
 
 **Rest window**:
@@ -39,19 +39,19 @@ _Avoid_: hover button, hidden control
 ## Structure
 
 **Search**:
-The panel mode where a typed query replaces the tab body with one ranked list of apps, files, and folders.
+The panel mode—opened via `Alt+Space`, the header Search button, or the capsule right-click menu—where a typed query replaces the tab body with one ranked list of apps, files, folders, and quick timer/tab commands.
 _Avoid_: spotlight, launcher, quick search
 
 **Search query**:
-The text typed into the search field; it matches names and folder paths only, never file contents.
+The text typed into the search field; it matches names and folder paths only, never file contents, and boosts items from the 20-item MRU (`searchMru` in `settings.json`).
 _Avoid_: keyword, filter
 
 **Search index**:
-The in-memory list of Start-menu apps and the files and folders inside the six user folders, rebuilt at launch and refreshed whenever the panel opens.
+The in-memory list of Start-menu/Store apps and the files and folders inside the six user folders (with Downloads resolved via `FOLDERID_Downloads` and dev/build folders skipped), rebuilt at launch and refreshed whenever the panel opens.
 _Avoid_: cache, database
 
 **Search result**:
-One app, file, or folder row in the search list, selected with the arrow keys and opened with Enter.
+One app, file, folder, timer, or tab row in the search list with a real 16×16 Windows icon (Lucide fallback) and match highlight, selected with arrow keys and opened with `Enter` (`Shift+Enter` reveals files, `Ctrl+Enter` or `+` sends files/folders to the Files shelf).
 _Avoid_: hit, match, item
 
 **Tab**:
@@ -89,6 +89,10 @@ _Avoid_: popup anchor, dock direction
 **Edge clamping**:
 Shifting the open window coordinates to preserve at least 8px margin from display boundaries when the capsule is docked near a screen edge.
 _Avoid_: screen padding, window snapping
+
+**Magnetic snap**:
+The `8px` edge, center, and `12px` taskbar-anchor snapping applied when dragging the capsule inside a display work area (`Shift` bypasses snapping).
+_Avoid_: sticky edges, window lock
 
 **Title / transport swap**:
 The playing capsule shows the track title at rest in a hug-sized slot (108px max) and swaps the thumbnail and title for Previous / Play-Pause / Next / Panel on hover or focus while expanding once to 126px.

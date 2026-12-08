@@ -1,6 +1,11 @@
 import { esc, panelBody } from '../../shared/html';
 import { icon } from '../../shared/icons';
 
+export interface CalendarOptions {
+  picking?: boolean;
+  copied?: boolean;
+}
+
 type WeekInfoLocale = {
   getWeekInfo?: () => { firstDay: number };
   weekInfo?: { firstDay: number };
@@ -26,9 +31,43 @@ function weekdayLabels(firstDay: number): string {
   }).join('');
 }
 
-export function calendarPanel(now: Date, active = true, view: Date = now, firstDay = firstDayOfWeek()): string {
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+function monthGrid(year: number, viewMonth: number, now: Date): string {
+  const fmt = new Intl.DateTimeFormat(undefined, { month: 'short' });
+  const buttons = Array.from({ length: 12 }, (_, month) => {
+    const label = fmt.format(new Date(year, month, 1));
+    const current = now.getFullYear() === year && now.getMonth() === month;
+    const selected = month === viewMonth;
+    return `<button type="button" class="cal-month-btn${current ? ' is-now' : ''}${selected ? ' is-selected' : ''}" data-cal-month="${month}">${esc(label)}</button>`;
+  }).join('');
+  return `<div class="cal-months" role="group" aria-label="Pick month">${buttons}</div>`;
+}
+
+export function calendarPanel(
+  now: Date,
+  active = true,
+  view: Date = now,
+  firstDay = firstDayOfWeek(),
+  options: CalendarOptions = {}
+): string {
   const year = view.getFullYear();
   const month = view.getMonth();
+  const picking = options.picking === true;
+  const copied = options.copied === true;
+  const title = picking ? String(year) : view.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+  const prevAttr = picking ? 'data-cal-year-prev aria-label="Previous year"' : 'data-cal-prev aria-label="Previous month"';
+  const nextAttr = picking ? 'data-cal-year-next aria-label="Next year"' : 'data-cal-next aria-label="Next month"';
+  const copiedBadge = `<span class="cal-copied" data-cal-copied${copied ? '' : ' hidden'} role="status">Copied</span>`;
+
+  const head = `<div class="cal-head"><div class="cal-nav-group"><button type="button" class="cal-nav-btn" ${prevAttr}>${icon('chevronLeft')}</button><button type="button" class="cal-title" data-cal-jump aria-expanded="${picking}">${esc(title)}</button><button type="button" class="cal-nav-btn" ${nextAttr}>${icon('chevronRight')}</button></div><div class="cal-head-right">${copiedBadge}<button type="button" class="cal-today-btn" data-cal-today>Today</button></div></div>`;
+
+  if (picking) {
+    return panelBody('calendar', `${head}${monthGrid(year, month, now)}`, '', active);
+  }
+
   const offset = (new Date(year, month, 1).getDay() - firstDay + 7) % 7;
   const days = new Date(year, month + 1, 0).getDate();
   const prevDays = new Date(year, month, 0).getDate();
@@ -40,9 +79,10 @@ export function calendarPanel(now: Date, active = true, view: Date = now, firstD
   }
   for (let day = 1; day <= days; day++) {
     const today = isCurrentMonth && day === now.getDate();
+    const iso = `${year}-${pad2(month + 1)}-${pad2(day)}`;
     const label = new Date(year, month, day).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     cells.push(
-      `<td class="cal-cell${today ? ' today' : ''}" aria-label="${esc(label)}"${today ? ' aria-current="date"' : ''}>${day}</td>`
+      `<td class="cal-cell${today ? ' today' : ''}"${today ? ' aria-current="date"' : ''}><button type="button" class="cal-day" data-cal-date="${iso}" aria-label="${esc(label)} — copy ${iso}" title="Copy ${iso}">${day}</button></td>`
     );
   }
   const weekCount = Math.max(5, Math.ceil((offset + days) / 7));
@@ -52,8 +92,10 @@ export function calendarPanel(now: Date, active = true, view: Date = now, firstD
   }
 
   const weeks = Array.from({ length: weekCount }, (_, row) => `<tr>${cells.slice(row * 7, row * 7 + 7).join('')}</tr>`).join('');
-  const title = view.toLocaleString(undefined, { month: 'long', year: 'numeric' });
-  const content = `<div class="cal-head"><div class="cal-nav-group"><button type="button" class="cal-nav-btn" data-cal-prev aria-label="Previous month">${icon('chevronLeft')}</button><span class="cal-title">${esc(title)}</span><button type="button" class="cal-nav-btn" data-cal-next aria-label="Next month">${icon('chevronRight')}</button></div><button type="button" class="cal-today-btn" data-cal-today>Today</button></div><table class="cal-grid"><caption class="sr-only">${esc(title)}</caption><thead><tr>${weekdayLabels(firstDay)}</tr></thead><tbody>${weeks}</tbody></table>`;
-
-  return panelBody('calendar', content, '', active);
+  return panelBody(
+    'calendar',
+    `${head}<table class="cal-grid"><caption class="sr-only">${esc(title)}</caption><thead><tr>${weekdayLabels(firstDay)}</tr></thead><tbody>${weeks}</tbody></table>`,
+    '',
+    active
+  );
 }

@@ -38,6 +38,7 @@ internal static class Program
 
         var search = new SearchIndex();
         search.Start();
+        using var icons = new IconExtractor();
 
         try
         {
@@ -84,16 +85,25 @@ internal static class Program
                     case "files.copy":
                         CopyFiles(request);
                         break;
+                    case "files.paste":
+                        PasteFiles(request);
+                        break;
                     case "music.toggle":
                     case "music.next":
                     case "music.prev":
                         CommandMusic(request, cmd, watcher);
+                        break;
+                    case "music.cycle":
+                        CycleMusic(request, watcher);
                         break;
                     case "music.seek":
                         SeekMusic(request, watcher);
                         break;
                     case "search.query":
                         ReplySearch(request, search);
+                        break;
+                    case "icons.get":
+                        ReplyIcons(request, icons, search);
                         break;
                     case "search.refresh":
                         _ = search.RebuildAsync();
@@ -142,6 +152,21 @@ internal static class Program
         }
     }
 
+    private static void PasteFiles(JsonObject request)
+    {
+        var id = request["id"]?.DeepClone();
+        if (FileClipboard.Paste(out var paths, out var error))
+        {
+            var array = new JsonArray();
+            foreach (var path in paths) array.Add(path);
+            Protocol.Emit(new JsonObject { ["id"] = id, ["ok"] = true, ["paths"] = array });
+        }
+        else
+        {
+            Protocol.Emit(new JsonObject { ["id"] = id, ["ok"] = false, ["error"] = error });
+        }
+    }
+
     private static void CommandMusic(JsonObject request, string cmd, MusicWatcher watcher)
     {
         var id = request["id"]?.DeepClone();
@@ -149,6 +174,22 @@ internal static class Program
         if (!ok)
         {
             Protocol.Log($"{cmd} failed: {error}");
+        }
+        var reply = new JsonObject { ["id"] = id, ["ok"] = ok };
+        if (!ok && error is not null)
+        {
+            reply["error"] = error;
+        }
+        Protocol.Emit(reply);
+    }
+
+    private static void CycleMusic(JsonObject request, MusicWatcher watcher)
+    {
+        var id = request["id"]?.DeepClone();
+        var (ok, error) = watcher.CycleSessionAsync().GetAwaiter().GetResult();
+        if (!ok)
+        {
+            Protocol.Log($"music.cycle failed: {error}");
         }
         var reply = new JsonObject { ["id"] = id, ["ok"] = ok };
         if (!ok && error is not null)
@@ -213,7 +254,43 @@ internal static class Program
         {
             query = text ?? string.Empty;
         }
-        Protocol.Emit(index.Query(request["id"]?.DeepClone(), query));
+        List<string>? mru = null;
+        if (request["mru"] is JsonArray mruArray)
+        {
+            mru = new List<string>(mruArray.Count);
+            foreach (var item in mruArray)
+            {
+                if (item is JsonValue mv && mv.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s))
+                {
+                    mru.Add(s);
+                }
+            }
+        }
+        Protocol.Emit(index.Query(request["id"]?.DeepClone(), query, mru));
+    }
+
+    private static void ReplyIcons(JsonObject request, IconExtractor icons, SearchIndex search)
+    {
+        var id = request["id"]?.DeepClone();
+        var items = request["items"]?.DeepClone() as JsonArray;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var reply = await icons.GetIconsAsync(id?.DeepClone(), items, search);
+                Protocol.Emit(reply);
+            }
+            catch (Exception ex)
+            {
+                Protocol.Log($"icons.get failed: {ex.Message}");
+                Protocol.Emit(new JsonObject
+                {
+                    ["id"] = id?.DeepClone(),
+                    ["ok"] = false,
+                    ["error"] = ex.Message
+                });
+            }
+        });
     }
 
     private static List<string>? ReadPaths(JsonObject request)

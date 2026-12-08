@@ -1,6 +1,6 @@
 import { bindMarquee, pill, transportControls } from './ui';
 import { MASCOTS } from './ui/shared/mascots';
-import { clock } from './core/timer';
+import { clock, timerProgressPercent } from './core/timer';
 import { fileLabel } from './files';
 import { QuietTimer, QUIET_AFTER, QUIET_RETURN } from './quiet';
 import type { BeamApi } from './api';
@@ -102,7 +102,7 @@ export class PillView {
     if (!this.pillEl) return;
     const track = this.deps.music();
     const snap = this.deps.timer();
-    const timerState = snap.phase === 'running' ? 'timer' : snap.phase === 'done' ? 'done' : null;
+    const timerState = snap.phase === 'running' || snap.phase === 'paused' ? 'timer' : snap.phase === 'done' ? 'done' : null;
     const canQuiet = this.helperOk && !this.override && !timerState;
     const quietState = canQuiet && this.quiet.active && !this.pillHovered;
     const baseState = this.helperOk
@@ -115,7 +115,7 @@ export class PillView {
       ? this.override?.label ??
         (snap.phase === 'done'
           ? 'Done'
-          : snap.phase === 'running'
+          : snap.phase === 'running' || snap.phase === 'paused'
             ? ''
             : track
               ? track.title || track.artist || 'Music'
@@ -126,6 +126,11 @@ export class PillView {
     const musicVisual = this.helperOk && Boolean(track) && (baseState === 'playing' || baseState === 'paused');
 
     this.pillEl.dataset.state = state;
+    if (baseState === 'timer' && snap.phase === 'paused') {
+      this.pillEl.dataset.paused = 'true';
+    } else {
+      delete this.pillEl.dataset.paused;
+    }
     if (quietState !== this.lastReportedQuiet) {
       this.lastReportedQuiet = quietState;
       this.deps.api()?.setPillQuiet(quietState);
@@ -148,6 +153,7 @@ export class PillView {
               : null
     );
     this.renderSlot(baseState, label, snap.remainingMs);
+    this.renderProgress(baseState, snap);
     this.renderControls(baseState, track);
     this.renderX(baseState);
 
@@ -162,7 +168,7 @@ export class PillView {
         : baseState === 'playing' || baseState === 'paused'
           ? `${track!.playing ? 'Playing' : 'Paused'} ${track!.title} — open panel`
           : baseState === 'timer'
-            ? `Timer ${clock(snap.remainingMs)} — open panel`
+            ? `${snap.phase === 'paused' ? 'Timer paused' : 'Timer'} ${clock(snap.remainingMs)} — open panel`
             : baseState === 'done'
               ? 'Timer finished — open panel'
               : baseState === 'files'
@@ -246,6 +252,12 @@ export class PillView {
     this.reportSizeFn();
 
     let press: { id: number; x: number; y: number; dragging: boolean } | null = null;
+    el.addEventListener('contextmenu', (event) => {
+      if (this.deps.isOpen() || document.body.classList.contains('is-closing')) return;
+      event.preventDefault();
+      this.wake();
+      beam.showPillMenu();
+    });
     el.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
       if (this.deps.isOpen() || document.body.classList.contains('is-closing')) return;
@@ -263,12 +275,12 @@ export class PillView {
         beam.beginWindowDrag(event.screenX, event.screenY);
         return;
       }
-      beam.moveWindowDrag(event.screenX, event.screenY);
+      beam.moveWindowDrag(event.screenX, event.screenY, event.shiftKey);
     });
     const endPress = (event: PointerEvent): void => {
       if (!press || event.pointerId !== press.id) return;
       if (press.dragging) {
-        beam.endWindowDrag(event.screenX, event.screenY);
+        beam.endWindowDrag(event.screenX, event.screenY, event.shiftKey);
         this.suppressClick = true;
       }
       press = null;
@@ -358,6 +370,21 @@ export class PillView {
       if (title && title.title !== label) title.title = label;
     }
     bindMarquee(this.pillEl);
+  }
+
+  private renderProgress(state: string, snap: TimerSnapshot): void {
+    if (!this.pillEl) return;
+    let bar = this.pillEl.querySelector<HTMLElement>('[data-pill-progress]');
+    if (state !== 'timer' || snap.totalMs <= 0) {
+      bar?.remove();
+      return;
+    }
+    const pct = timerProgressPercent(snap.totalMs, snap.remainingMs);
+    if (!bar) {
+      this.pillEl.insertAdjacentHTML('beforeend', `<span class="pill-progress" data-pill-progress style="width:${pct}%"></span>`);
+      return;
+    }
+    bar.style.width = `${pct}%`;
   }
 
   private renderX(state: string): void {
