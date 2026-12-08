@@ -1,5 +1,7 @@
 import type { TimerSnapshot } from '../shared/ipc';
 
+const MINUTE_MS = 60_000;
+
 type TimerAlert = { id: number; minutes: number };
 
 export class BeamTimer {
@@ -11,7 +13,6 @@ export class BeamTimer {
   private ticker: NodeJS.Timeout | null = null;
 
   constructor(
-    private readonly scaleMs: number,
     private readonly onChange: (snapshot: TimerSnapshot) => void,
     private readonly onDone: (alert: TimerAlert) => void
   ) {}
@@ -31,7 +32,7 @@ export class BeamTimer {
     this.id += 1;
     this.minutes = minutes;
     this.phase = 'running';
-    this.deadline = Date.now() + minutes * this.scaleMs;
+    this.deadline = Date.now() + minutes * MINUTE_MS;
     this.displayed = this.secondsLeft();
     this.ticker = setInterval(this.tick, 200);
     this.ticker.unref();

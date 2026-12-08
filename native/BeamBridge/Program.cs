@@ -15,7 +15,6 @@ internal static class Program
         Console.SetError(new StreamWriter(Console.OpenStandardError(), new UTF8Encoding(false)) { AutoFlush = true });
 
         FullscreenWatcher.EnableDpiAwareness();
-        var sessionsTest = Environment.GetEnvironmentVariable("BEAM_MUSIC_SESSIONS_TEST") == "1";
 
         var watcher = new MusicWatcher();
         try
@@ -92,12 +91,6 @@ internal static class Program
                         break;
                     case "music.seek":
                         SeekMusic(request, watcher);
-                        break;
-                    case "music.sessions" when sessionsTest:
-                        ReplySessions(request, watcher);
-                        break;
-                    case "music.pick" when sessionsTest:
-                        PickMusic(request, watcher);
                         break;
                     case "search.query":
                         ReplySearch(request, search);
@@ -213,16 +206,6 @@ internal static class Program
         });
     }
 
-    private static void ReplySessions(JsonObject request, MusicWatcher watcher)
-    {
-        var sessions = watcher.SessionsAsync().GetAwaiter().GetResult();
-        Protocol.Emit(new JsonObject
-        {
-            ["id"] = request["id"]?.DeepClone(),
-            ["sessions"] = sessions
-        });
-    }
-
     private static void ReplySearch(JsonObject request, SearchIndex index)
     {
         var query = string.Empty;
@@ -231,48 +214,6 @@ internal static class Program
             query = text ?? string.Empty;
         }
         Protocol.Emit(index.Query(request["id"]?.DeepClone(), query));
-    }
-
-    private static void PickMusic(JsonObject request, MusicWatcher watcher)
-    {
-        var id = request["id"]?.DeepClone();
-        int? index = null;
-        if (request["index"] is JsonValue indexValue && indexValue.TryGetValue<int>(out var parsedIndex))
-        {
-            index = parsedIndex;
-        }
-        var app = string.Empty;
-        if (request["app"] is JsonValue value && value.TryGetValue<string>(out var appValue))
-        {
-            app = appValue ?? string.Empty;
-        }
-        var title = string.Empty;
-        if (request["title"] is JsonValue titleValue && titleValue.TryGetValue<string>(out var titleText))
-        {
-            title = titleText ?? string.Empty;
-        }
-        if (string.IsNullOrWhiteSpace(app) && string.IsNullOrWhiteSpace(title) && index is null)
-        {
-            Protocol.Emit(new JsonObject
-            {
-                ["id"] = id,
-                ["ok"] = false,
-                ["error"] = "app, title, or index must be provided"
-            });
-            return;
-        }
-
-        var (ok, error) = watcher.PickAsync(app, title, index).GetAwaiter().GetResult();
-        if (!ok)
-        {
-            Protocol.Log($"music.pick failed: {error}");
-        }
-        var reply = new JsonObject { ["id"] = id, ["ok"] = ok };
-        if (!ok && error is not null)
-        {
-            reply["error"] = error;
-        }
-        Protocol.Emit(reply);
     }
 
     private static List<string>? ReadPaths(JsonObject request)

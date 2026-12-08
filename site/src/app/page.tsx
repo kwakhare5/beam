@@ -133,8 +133,8 @@ export default function HomePage() {
             <div className="max-w-md">
               <h3 className="text-[16px] font-semibold">Quiet mode</h3>
               <p className="mt-1 text-[15px] leading-relaxed text-muted">
-                Shrinks to a 26×26 star after 10 seconds of inactivity, wakes when your cursor comes near, and hides
-                automatically in fullscreen.
+                Fades out to invisible and click-through after 5 seconds when idle (or after a short music peek), wakes
+                when you hover over its spot, and hides automatically in fullscreen.
               </p>
             </div>
             <QuietExtraPreview />

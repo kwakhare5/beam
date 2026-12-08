@@ -15,6 +15,8 @@
   cursor: pointer;
   transition:
     height 120ms var(--ease),
+    opacity 160ms var(--ease),
+    background-color 120ms var(--ease),
     border-color 120ms var(--ease),
     box-shadow 120ms var(--ease);
 }
@@ -38,40 +40,22 @@
 
 .pill[data-state='idle'] {
   color: var(--muted-foreground);
+  background: var(--idle-bg);
+  opacity: 0.78;
 }
 
 .pill[data-state='idle']:hover,
 .pill[data-state='idle']:focus-visible,
 .pill[data-state='idle'][data-hover='true'] {
   color: var(--card-foreground);
+  background: var(--card);
+  opacity: 1;
 }
 
 .pill[data-state='quiet'] {
-  width: 26px;
-  height: 26px;
-  justify-content: center;
-  padding: 0;
-}
-
-.pill[data-state='quiet'] .mascot-wrap {
-  width: 18px;
-  height: 18px;
-  margin-right: 0;
-}
-
-.pill[data-state='quiet'] .slot,
-.pill[data-state='quiet'] .pill-controls {
-  display: none;
-}
-
-.pill[data-state='quiet'] .mascot {
-  width: 18px;
-  height: 18px;
-  opacity: 0.6;
-}
-
-.pill[data-state='quiet']:hover .mascot {
-  opacity: 1;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: none;
 }
 
 .pill[data-state='idle'] .mascot {
@@ -196,7 +180,7 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.015em;
-  line-height: 1.2;
+  line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

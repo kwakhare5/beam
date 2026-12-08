@@ -66,7 +66,7 @@ const APP = {
     'A file shelf for dropped files with copy and drag-out',
     'A countdown timer that keeps running while the bar is hidden',
     'A month calendar with navigation and Today',
-    'Quiet mode after 10 seconds, woken by the cursor coming near',
+    'Auto-hide after 5 seconds of inactivity, woken by hovering its spot',
     'Offline operation with no account and no network requests'
   ],
   sameAs: [REPO],

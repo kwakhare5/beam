@@ -29,7 +29,6 @@ export type PanelDeps = {
   setPill: (state: string, label: string) => void;
   showShelf: () => void;
   scheduleQuiet: () => void;
-  resetQuiet: () => void;
   reportPillSize: () => void;
   focusPill: () => void;
   filesChanged: (files: ShelfFile[]) => void;
@@ -37,6 +36,7 @@ export type PanelDeps = {
   timer: TimerView;
 };
 
+/** Owns the 5-tab panel DOM, open/close animation timings, and tab action wiring. */
 export class PanelView {
   readonly music: MusicSession;
   readonly shelf: FileShelf;
@@ -124,36 +124,13 @@ export class PanelView {
     this.deps.wake();
     this.active = tab ?? this.deps.openedTab(files.length);
     this.shelf.apply(files);
-    if (!this.panelEl) return;
     const el = this.panelEl;
+    if (!el) return;
     void el.offsetWidth;
     requestAnimationFrame(() => {
-      const api = this.deps.api();
-      let started = 0;
-      let reported = false;
-      const report = (): void => {
-        if (reported) return;
-        reported = true;
-        el.removeEventListener('transitionrun', begin);
-        el.removeEventListener('transitionend', done);
-        api?.reportPanelTiming(
-          started ? Math.round(performance.now() - started) : 260,
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        );
-      };
-      const begin = (event: TransitionEvent): void => {
-        if (event.target !== el || event.propertyName !== 'transform' || started) return;
-        started = performance.now();
-      };
-      const done = (event: TransitionEvent): void => {
-        if (event.target !== el || event.propertyName !== 'transform') return;
-        report();
-      };
-      el.addEventListener('transitionrun', begin);
+      this.reportOpenTiming(el);
       document.body.classList.add('is-open');
       el.focus({ preventScroll: true });
-      el.addEventListener('transitionend', done);
-      setTimeout(report, 260);
       if (search) this.search.activate();
     });
   }
@@ -226,9 +203,133 @@ export class PanelView {
 
   private onMusicChange(): void {
     this.data.music = this.music.data;
-    this.deps.resetQuiet();
     this.deps.renderPill();
     if (this.wrapEl && this.isOpen()) this.render();
+  }
+
+  private reportOpenTiming(el: HTMLElement): void {
+    const api = this.deps.api();
+    let started = 0;
+    let reported = false;
+    const finish = (): void => {
+      if (reported) return;
+      reported = true;
+      el.removeEventListener('transitionrun', begin);
+      el.removeEventListener('transitionend', done);
+      api?.reportPanelTiming(
+        started ? Math.round(performance.now() - started) : 260,
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      );
+    };
+    const begin = (event: TransitionEvent): void => {
+      if (event.target !== el || event.propertyName !== 'transform' || started) return;
+      started = performance.now();
+    };
+    const done = (event: TransitionEvent): void => {
+      if (event.target === el && event.propertyName === 'transform') finish();
+    };
+    el.addEventListener('transitionrun', begin);
+    el.addEventListener('transitionend', done);
+    setTimeout(finish, 260);
+  }
+
+  private selectTab(tabEl: HTMLElement): void {
+    this.active = tabEl.id.replace('tab-', '') as Tab;
+    if (this.active !== 'settings') this.deps.stamp(this.active);
+  }
+
+  private handleLocalClick(target: Element, root: HTMLElement): boolean {
+    const preset = target.closest<HTMLElement>('[data-timer-preset]')?.dataset.timerPreset;
+    if (preset) {
+      this.deps.timer.preset = preset as '5' | '10' | '25' | 'custom';
+      this.deps.stamp('timer');
+      this.render();
+      return true;
+    }
+    if (target.closest('[data-timer-set]')) {
+      const input = root.querySelector<HTMLInputElement>('[data-timer-minutes]');
+      this.deps.timer.custom = String(clampMinutes(input?.value));
+      this.deps.timer.preset = 'custom';
+      this.deps.stamp('timer');
+      this.render();
+      return true;
+    }
+    if (target.closest('[data-timer-start]')) {
+      this.deps.timer.start();
+      return true;
+    }
+    if (target.closest('[data-timer-cancel]')) {
+      this.deps.timer.cancel();
+      return true;
+    }
+    if (target.closest('[data-timer-dismiss]')) {
+      this.deps.timer.dismiss();
+      return true;
+    }
+    if (target.closest('[data-cal-prev]')) {
+      this.calendarView = shiftMonth(this.calendarView, -1);
+      this.deps.stamp('calendar');
+      this.render();
+      return true;
+    }
+    if (target.closest('[data-cal-next]')) {
+      this.calendarView = shiftMonth(this.calendarView, 1);
+      this.deps.stamp('calendar');
+      this.render();
+      return true;
+    }
+    if (target.closest('[data-cal-today]')) {
+      this.calendarView = new Date();
+      this.deps.stamp('calendar');
+      this.render();
+      return true;
+    }
+    return false;
+  }
+
+  private handleApiClick(target: Element, event: MouseEvent, api: BeamApi): void {
+    if (target.closest('[data-files-undo]')) {
+      this.shelf.restore();
+      return;
+    }
+    if (target.closest('[data-add-files]')) {
+      this.shelf.pick();
+      return;
+    }
+    const action = target.closest<HTMLElement>('.music-controls [data-action]')?.dataset.action;
+    if (action === 'prev' || action === 'toggle' || action === 'next') {
+      event.stopPropagation();
+      this.deps.stamp('music');
+      void api.musicCommand(action).catch((error: unknown) => console.error('[music] command failed', error));
+      return;
+    }
+    const setting = target.closest<HTMLElement>('[data-setting]')?.dataset.setting;
+    if (setting === 'startup') {
+      this.settings.patch({ startup: !this.data.settings.startup });
+      return;
+    }
+    if (setting === 'theme') {
+      this.settings.patch({ theme: this.data.settings.theme === 'dark' ? 'light' : 'dark' });
+      return;
+    }
+    if (setting === 'volume-test') {
+      this.deps.timer.testChime();
+      return;
+    }
+    if (setting === 'reset') {
+      this.settings.reset();
+      return;
+    }
+    if (setting === 'shortcut') {
+      this.settings.beginRebind();
+      return;
+    }
+    const step = target.closest<HTMLElement>('[data-volume-step]')?.dataset.volumeStep;
+    if (step) {
+      const delta = Number(step);
+      const next = Math.max(0, Math.min(100, this.data.settings.volume + (Number.isFinite(delta) ? delta : 0)));
+      this.settings.patch({ volume: next });
+    }
   }
 
   private bind(wrap: HTMLElement): void {
@@ -239,109 +340,15 @@ export class PanelView {
     wrap.addEventListener('click', (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const root = event.currentTarget as HTMLElement;
       const tab = target.closest<HTMLElement>('[role="tab"]');
-      if (tab) {
-        this.active = tab.id.replace('tab-', '') as Tab;
-        if (this.active !== 'settings') this.deps.stamp(this.active);
-      }
-      const preset = target.closest<HTMLElement>('[data-timer-preset]')?.dataset.timerPreset;
-      if (preset) {
-        this.deps.timer.preset = preset as '5' | '10' | '25' | 'custom';
-        this.deps.stamp('timer');
-        this.render();
-        return;
-      }
-      if (target.closest('[data-timer-set]')) {
-        const input = root.querySelector<HTMLInputElement>('[data-timer-minutes]');
-        this.deps.timer.custom = String(clampMinutes(input?.value));
-        this.deps.timer.preset = 'custom';
-        this.deps.stamp('timer');
-        this.render();
-        return;
-      }
-      if (target.closest('[data-timer-start]')) {
-        this.deps.timer.start();
-        return;
-      }
-      if (target.closest('[data-timer-cancel]')) {
-        this.deps.timer.cancel();
-        return;
-      }
-      if (target.closest('[data-timer-dismiss]')) {
-        this.deps.timer.dismiss();
-        return;
-      }
-      if (target.closest('[data-cal-prev]')) {
-        this.calendarView = shiftMonth(this.calendarView, -1);
-        this.deps.stamp('calendar');
-        this.render();
-        return;
-      }
-      if (target.closest('[data-cal-next]')) {
-        this.calendarView = shiftMonth(this.calendarView, 1);
-        this.deps.stamp('calendar');
-        this.render();
-        return;
-      }
-      if (target.closest('[data-cal-today]')) {
-        this.calendarView = new Date();
-        this.deps.stamp('calendar');
-        this.render();
-      }
-      if (!api) return;
-      if (target.closest('[data-files-undo]')) {
-        this.shelf.restore();
-        return;
-      }
-      if (target.closest('[data-add-files]')) {
-        this.shelf.pick();
-        return;
-      }
-      const action = target.closest<HTMLElement>('.music-controls [data-action]')?.dataset.action;
-      if (action === 'prev' || action === 'toggle' || action === 'next') {
-        event.stopPropagation();
-        this.deps.stamp('music');
-        void api.musicCommand(action).catch((error: unknown) => console.error('[music] command failed', error));
-        return;
-      }
-      const setting = target.closest<HTMLElement>('[data-setting]')?.dataset.setting;
-      if (setting === 'startup') {
-        this.settings.patch({ startup: !this.data.settings.startup });
-        return;
-      }
-      if (setting === 'theme') {
-        this.settings.patch({ theme: this.data.settings.theme === 'dark' ? 'light' : 'dark' });
-        return;
-      }
-      if (setting === 'volume-test') {
-        this.deps.timer.testChime();
-        return;
-      }
-      if (setting === 'reset') {
-        this.settings.reset();
-        return;
-      }
-      if (setting === 'shortcut') {
-        this.settings.beginRebind();
-        return;
-      }
-      const step = target.closest<HTMLElement>('[data-volume-step]')?.dataset.volumeStep;
-      if (step) {
-        const delta = Number(step);
-        const next = Math.max(0, Math.min(100, this.data.settings.volume + (Number.isFinite(delta) ? delta : 0)));
-        this.settings.patch({ volume: next });
-      }
+      if (tab) this.selectTab(tab);
+      if (this.handleLocalClick(target, wrap) || !api) return;
+      this.handleApiClick(target, event, api);
     });
     wrap.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') return;
-      const root = event.currentTarget;
-      if (!(root instanceof HTMLElement)) return;
-      const selected = root.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-      if (selected) {
-        this.active = selected.id.replace('tab-', '') as Tab;
-        if (this.active !== 'settings') this.deps.stamp(this.active);
-      }
+      const selected = wrap.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+      if (selected) this.selectTab(selected);
     });
     bindClearAll(wrap);
     wrap.addEventListener('beam:files:clear', () => {
@@ -358,7 +365,8 @@ export class PanelView {
       (path) => {
         this.deps.stamp('files');
         void this.shelf.remove(path);
-      }
+      },
+      (text) => this.shelf.status(text)
     );
     bindFileDrag(wrap, (paths) => api.startFileDrag(paths));
   }

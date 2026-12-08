@@ -100,6 +100,7 @@ export const IPC = {
   panelCollapsed: 'beam:panel:collapsed',
   panelTiming: 'beam:panel:timing',
   pillSize: 'beam:pill:size',
+  pillQuiet: 'beam:pill:quiet',
   pillNear: 'beam:pill:near',
   windowDragStart: 'beam:window:drag-start',
   windowDragMove: 'beam:window:drag-move',

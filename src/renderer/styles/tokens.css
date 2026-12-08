@@ -3,6 +3,7 @@
   color-scheme: dark;
   --foreground: #ededed;
   --card: #151517;
+  --idle-bg: rgba(21, 21, 23, 0.66);
   --card-foreground: #ededed;
   --primary: #ffaa00;
   --primary-foreground: #1a1203;
@@ -39,6 +40,7 @@
   color-scheme: light;
   --foreground: #1b1b19;
   --card: #eceae6;
+  --idle-bg: rgba(236, 234, 230, 0.72);
   --card-foreground: #1b1b19;
   --primary: #ffaa00;
   --primary-foreground: #1a1203;

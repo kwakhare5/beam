@@ -7,12 +7,23 @@ const PILL_HEIGHT = 30;
 export const PANEL_WIDTH = 452;
 export const PANEL_HEIGHT = 316;
 const PILL_GAP = 12;
-const NEAR_RADIUS = 37;
+const NEAR_MARGIN = 8;
 
-export function isCursorNear(cursor: Point, pill: Rectangle): boolean {
-  const dx = cursor.x - (pill.x + pill.width / 2);
-  const dy = cursor.y - (pill.y + pill.height / 2);
-  return Math.hypot(dx, dy) <= NEAR_RADIUS;
+export function isCursorNear(
+  cursor: Point,
+  pill: Rectangle,
+  pillSize: { width: number; height: number } = { width: 78, height: PILL_HEIGHT }
+): boolean {
+  const width = Math.min(pill.width, Math.max(40, pillSize.width));
+  const height = Math.min(pill.height, Math.max(24, pillSize.height));
+  const left = pill.x + (pill.width - width) / 2 - NEAR_MARGIN;
+  const top = pill.y + (pill.height - height) / 2 - NEAR_MARGIN;
+  return (
+    cursor.x >= left &&
+    cursor.x <= left + width + NEAR_MARGIN * 2 &&
+    cursor.y >= top &&
+    cursor.y <= top + height + NEAR_MARGIN * 2
+  );
 }
 
 export function placeWindow(window: BrowserWindow, resize: boolean): void {

@@ -11,6 +11,7 @@ export type BeamApi = {
   openPanel(): void;
   panelCollapsed(): void;
   setPillSize(width: number, height: number): void;
+  setPillQuiet(quiet: boolean): void;
   beginWindowDrag(x: number, y: number): void;
   moveWindowDrag(x: number, y: number): void;
   endWindowDrag(x: number, y: number): void;

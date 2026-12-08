@@ -13,13 +13,10 @@ type HelperReply = {
   version?: string;
   ok?: boolean;
   error?: string;
-  sessions?: MusicSessionRow[];
   results?: unknown[];
   indexing?: boolean;
   count?: number;
 };
-
-export type MusicSessionRow = { index: number; app: string; title: string; playing: boolean; current: boolean };
 
 export type HelperEvent = { evt: string; payload?: unknown };
 
@@ -108,17 +105,6 @@ export class Bridge {
   async musicSeek(positionMs: number): Promise<void> {
     const reply = await this.send('music.seek', { positionMs });
     if (reply.ok !== true) throw new Error(reply.error ?? 'helper refused the seek');
-  }
-
-  async musicSessions(): Promise<MusicSessionRow[]> {
-    const reply = await this.send('music.sessions');
-    return Array.isArray(reply.sessions) ? reply.sessions : [];
-  }
-
-  async musicPick(app: string, index?: number, title?: string): Promise<void> {
-    const request = { app, ...(index === undefined ? {} : { index }), ...(title === undefined ? {} : { title }) };
-    const reply = await this.send('music.pick', request);
-    if (reply.ok !== true) throw new Error(reply.error ?? 'helper refused to pick that session');
   }
 
   async search(query: string): Promise<{ results: SearchResult[]; indexing: boolean; count: number }> {

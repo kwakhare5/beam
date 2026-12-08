@@ -1,4 +1,5 @@
 import { bindArtFallback, bindClearAll, bindMusicSeek, bindPanelTabs, paintBar } from '../../src/renderer/ui';
+import { chordFromEvent } from '../../src/renderer/core/shortcut';
 import { clock } from '../../src/renderer/core/timer';
 import type { DemoState } from './state';
 
@@ -12,22 +13,6 @@ export interface DemoContext {
   renderPill: () => void;
   status: (text: string) => void;
   chime: () => void;
-}
-
-const MODIFIERS = ['Ctrl', 'Alt', 'Shift', 'Meta'] as const;
-
-function chordFromEvent(event: KeyboardEvent): string | null {
-  const key = event.key === ' ' ? 'Space' : event.key.length === 1 ? event.key.toUpperCase() : event.key;
-  if (!event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) return null;
-  if (MODIFIERS.includes(key as (typeof MODIFIERS)[number])) return null;
-  const parts = [
-    event.ctrlKey ? 'Ctrl' : '',
-    event.altKey ? 'Alt' : '',
-    event.shiftKey ? 'Shift' : '',
-    event.metaKey ? 'Win' : '',
-    key
-  ].filter(Boolean);
-  return parts.join(' + ');
 }
 
 export function bindDemo(ctx: DemoContext): void {
@@ -81,11 +66,7 @@ export function bindDemo(ctx: DemoContext): void {
       state.startTimer(minutes);
       return;
     }
-    if (target.closest('[data-timer-cancel]')) {
-      state.cancelTimer();
-      return;
-    }
-    if (target.closest('[data-timer-dismiss]')) {
+    if (target.closest('[data-timer-cancel], [data-timer-dismiss]')) {
       state.cancelTimer();
       return;
     }

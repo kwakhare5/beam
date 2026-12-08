@@ -35,13 +35,11 @@ export function pill(data: PillData): string {
         : '';
 
   const rest =
-    data.state === 'quiet'
-      ? ''
-      : data.state === 'timer'
-        ? `<div class="digits">${esc(data.digits ?? '')}</div>`
-        : data.state === 'done'
-          ? '<span class="done-label">Done</span>'
-          : `<div class="title" title="${esc(data.title)}"><span class="title-track"><span class="title-text">${esc(data.title)}</span></span></div>`;
+    data.state === 'timer'
+      ? `<div class="digits">${esc(data.digits ?? '')}</div>`
+      : data.state === 'done'
+        ? '<span class="done-label">Done</span>'
+        : `<div class="title" title="${esc(data.title || 'Beam')}"><span class="title-track"><span class="title-text">${esc(data.title || 'Beam')}</span></span></div>`;
 
   const pipState = music ? (data.state === 'playing' ? 'playing' : 'paused') : data.pip;
   const pip = pipState ? `<span class="media-pip ${pipState}" aria-hidden="true"></span>` : '';

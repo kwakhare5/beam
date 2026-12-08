@@ -4,7 +4,7 @@ Global rules: read C:\Users\kwakh\.agents\AGENTS.md first. This file adds projec
 
 ## 1. What this is
 - One-line promise: Beam is an offline Windows 11 floating pill that opens 1-click to media controls, a file drop shelf, a countdown timer, and a month calendar. No cloud, no accounts, no network.
-- Capsule (2026-11-11 final): Every state hugs its content with equal 8px padding and the star + label centered as one unit; idle 78×30, files 80–88, music/paused 69–108, timer 122 with always-visible 28px cancel, done 108 with Done + ×, drag 88, error 127, quiet 26×26. Music snaps to 126×30 on hover/focus with four 24px controls (prev, play/pause, next, panel); art/title fade. Quiet shrinks after 10s idle; cursor within 37px wakes it, quiets 2s after leaving. Fullscreen hides pill; tray restores it.
+- Capsule (2026-12-08 auto-hide): Every state hugs its content with equal 8px padding and the star + label centered as one unit; idle 78×30 (translucent at rest), files 80–88, music/paused 69–108, timer 122 with always-visible 28px cancel, done 108 with Done + ×, drag 88, error 127. Music snaps to 126×30 on hover/focus with four 24px controls (prev, play/pause, next, panel); art/title fade. Quiet fades idle, music (after a 5s peek on track/play change), and files to 0 opacity + click-through after 5s unused; hovering the resting pill area (+8px margin) wakes it, returning 2s after leaving. Timer, done, drag, and error stay visible. Fullscreen hides pill; tray restores it.
 - Panel: 452×316 (420×284 body) opens with ~150ms grow, closes on Esc, outside click, tray click, or 16px margin. Five tabs: Music (148px art, player with seek slider), Files (drop/picker, stat rows, copy, drag-out, remove/Undo, Clear All), Timer (presets/custom, main-owned deadline, chime + notification), Calendar (month nav, Today), and Settings (theme, chime volume, startup, hotkey rebind, reset). Search mode replaces the tabs with a focused field and one ranked list.
 - Helper: `native/BeamBridge/` is a windowless C# .NET 10 self-contained single-file helper behind stdio JSON lines; owns SMTC, clipboard CF_HDROP, fullscreen detection, and the in-memory app/file search index.
 - Site: `site/` is the public Next static export at beamm.vercel.app with the `v0.1.1` installer download live on GitHub; the release carries `SHA256SUMS.txt` (sha256 `b35d680fdc85a389202f31322668ad7e8ded62b947771e1765e356d6f9d4b27f`) and the FAQ, README, and release notes explain how to verify it. Deploys are automatic: a push to `main` deploys through the reconnected Vercel Git link (proven 2026-11-18, commit status pending → success); if a push does not deploy, run `vercel --prod --yes` from the repo root.
@@ -19,10 +19,10 @@ Global rules: read C:\Users\kwakh\.agents\AGENTS.md first. This file adds projec
 - Helper build: `dotnet publish native/BeamBridge/BeamBridge.csproj -c Release -o native/BeamBridge/dist`
 - Lint / typecheck: `npm run typecheck` (two tsconfigs)
 - Database / seed: None. Settings in `%APPDATA%\Beam\settings.json`. Shelf is paths-only in memory.
-- Environment variable names: None (offline). `BEAM_*` test harness flags owned in `src/main/dev/harness.ts`.
+- Environment variable names: None (offline). `BEAM_SETTINGS_PATH` overrides settings path for isolated test runs in `src/main/settings.ts`.
 
 ## 3. Project rules
-- Data contract: Main ⇄ helper is stdio JSON lines only. `src/shared/ipc.ts` owns the 31 IPC channels and payload types.
+- Data contract: Main ⇄ helper is stdio JSON lines only. `src/shared/ipc.ts` owns the 32 IPC channels and payload types.
 - Invariants and gotchas:
   - Keep renderer untrusted: Context isolation on, nodeIntegration off. Everything touching Win32 goes through the helper.
   - Alt+Space default hotkey steals system window menu while Beam runs; fallback to Ctrl+Shift+Space on error.
@@ -58,9 +58,9 @@ Global rules: read C:\Users\kwakh\.agents\AGENTS.md first. This file adds projec
 - Never make network requests. Never ship anything from `showcase/`. Never start a task whose dependencies in `TASKS.md` are not done.
 
 ## 7. Folder map
-- `src/main/`: Lifecycle/wiring (`index.ts`), window geometry (`geometry.ts`), tray (`tray.ts`), helper bridge (`bridge.ts`), settings (`settings.ts`), IPC handlers, startup registry (`startup.ts`), service modules (`shelf.ts`, `panel.ts`, `music.ts`, `hotkey.ts`, `timer.ts`), `dev/harness.ts`.
+- `src/main/`: Lifecycle/wiring (`index.ts`), window geometry (`geometry.ts`), window drag (`window-drag.ts`), tray (`tray.ts`), helper bridge (`bridge.ts`), settings (`settings.ts`), IPC handlers (`app-ipc.ts`, `settings-ipc.ts`), startup registry (`startup.ts`), service modules (`shelf.ts`, `panel.ts`, `music.ts`, `hotkey.ts`, `timer.ts`).
 - `src/preload/`: Secure bridge exposed to renderer.
-- `src/renderer/`: UI renderer (`renderer.ts`, `panel-view.ts`, `timer-view.ts`, `files.ts`, `music.ts`, `search.ts`, `quiet.ts`, `settings.ts`, `core/`, `ui/`, `styles/`).
+- `src/renderer/`: UI renderer (`renderer.ts`, `pill-view.ts`, `panel-view.ts`, `timer-view.ts`, `files.ts`, `music.ts`, `search.ts`, `quiet.ts`, `settings.ts`, `core/`, `ui/`, `styles/`).
 - `src/shared/`: Shared types and IPC definitions (`ipc.ts`).
 - `native/BeamBridge/`: C# .NET 10 helper.
 - `assets/mascot/`: Locked brand mascot file (`beam-mascot.svg`).

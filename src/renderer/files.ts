@@ -1,5 +1,6 @@
 import type { AddResult, FileChange, ShelfFile } from '../shared/ipc';
 import { UndoSlot } from './core/undo';
+import { FilesStatus } from './ui';
 
 export interface FilesApi {
   getPathForFile(file: File): string;
@@ -24,12 +25,14 @@ export function fileLabel(count: number): string {
 export class FileShelf {
   private notice: number | undefined;
   private readonly undo: UndoSlot;
+  private readonly filesStatus: FilesStatus;
 
   constructor(
     private readonly api: () => FilesApi | undefined,
     private readonly host: FilesHost
   ) {
     this.undo = new UndoSlot(() => this.renderUndo());
+    this.filesStatus = new FilesStatus(() => this.host.root(), () => this.undo.value !== null);
   }
 
   apply(files: ShelfFile[]): void {
@@ -104,7 +107,6 @@ export class FileShelf {
       .then((result) => {
         this.applyAdd(result);
         this.status('Restored');
-        window.setTimeout(() => this.renderUndo(), 2500);
       })
       .catch(() => this.status('Undo failed'));
   }
@@ -136,6 +138,7 @@ export class FileShelf {
         return;
       }
       this.undo.clear();
+      this.filesStatus.clear();
       this.apply(result.files);
     } catch (error) {
       console.error('[files] clear failed', error);
@@ -144,19 +147,11 @@ export class FileShelf {
   }
 
   status(text: string): void {
-    const node = this.host.root()?.querySelector<HTMLElement>('[data-files-status]');
-    if (node) node.textContent = text;
+    this.filesStatus.show(text);
   }
 
   renderUndo(): void {
-    const root = this.host.root();
-    if (!root) return;
-    const note = root.querySelector<HTMLElement>('[data-files-status]');
-    const button = root.querySelector<HTMLElement>('[data-files-undo]');
-    if (!note || !button) return;
-    const empty = Boolean(root.querySelector('.drop-well'));
-    note.textContent = this.undo.value ? 'Removed' : empty ? '' : 'Files clear on quit';
-    button.hidden = this.undo.value === null;
+    this.filesStatus.sync();
   }
 }
 

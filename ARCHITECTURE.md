@@ -31,7 +31,7 @@ No network. No database. No server. Four parts, three seams.
 
 Implemented: the Electron shell and single-instance lock; the 136×42 window anchored above the taskbar; the content-hugged capsule (idle 78×30, files 80–88, music/paused 69–108, timer 122, done 108, drag 88, error 127, quiet 26×26; music expands once to 126×30 with prev / play-pause / next / panel at 24px); tray; the 452×316 panel with a ~150ms transform; pointer-captured window drag with a saved position; the 4Hz near poll; hide-on-fullscreen with tray restore; the paths-only file shelf (drop, picker, copy, drag-out, missing badge, Undo, Clear All, 50 cap); the Music tab with 148px art and a real seek slider; the main-owned timer with one chime and a Windows notification; the live Calendar and Settings tabs; startup, hotkey rebinding, volume, and theme; the canonical preview; and the local verification skill (`.agents/skills/verify-beam/`) with a CDP helper and a six-feature map. The last full suite run (2026-11-15) was green at 30/30 with no skips; its evidence is in JOURNAL 151. The old single-file runner and `measure.ps1` are retired.
 
-Built in the helper: stdio client, SMTC read with PNG artwork, CF_HDROP clipboard, fullscreen detection, ping, and test-only session listing plus title/index picks (`music.sessions` / `music.pick`, behind the sessions test flag).
+Built in the helper: stdio client, SMTC read with PNG artwork, CF_HDROP clipboard, fullscreen detection, ping, and in-memory app/file search index.
 
 Landed 2026-11-07 by R4: main is split into `geometry.ts`, `shelf.ts`, `panel.ts`, `music.ts`, `hotkey.ts`, `timer.ts`, and `dev/harness.ts` (excluded from packaged files); the renderer's shared core lives in `src/renderer/core/` and the site demo imports the same modules. R6 added `startup.ts` and filled the Settings screen. Landed 2026-11-08 by C1: settings IPC lives in `settings-ipc.ts`; `dev/harness.ts` also owns every `BEAM_*` flag and its scheduling (`readHooks`, `scheduleReady`, `afterShow`, `onMusicPayload`, `onFullscreen`), so `index.ts` has no env reads; the renderer split into `files.ts`, `music.ts`, `quiet.ts`, and `settings.ts`, leaving `renderer.ts` with rendering, panel wiring, and gestures. `v0.1.1` ships as a per-user installer, and a push to `main` auto-deploys the site (2026-11-18).
 
@@ -81,7 +81,6 @@ D:\Beam
 │   │   ├── app-ipc.ts        drag, files, music, timer, pill-size and panel IPC handlers
 │   │   ├── startup.ts        HKCU Run value read/write for Start with Windows
 │   │   ├── timer.ts          deadline, 200ms ticker, one-shot completion
-│   │   ├── dev/harness.ts    every BEAM_* flag, schedule, and probe (excluded from packaged files)
 │   │   └── bridge.ts         spawn helper + JSON-lines client (8s request timeout, 3/60s restart policy, 16M buffer cap)
 │   ├── preload/index.ts      contextBridge surface (the only door)
 │   ├── renderer/
@@ -108,7 +107,8 @@ D:\Beam
 │   │   │   ├── panel/        shell, body, search
 │   │   │   ├── controls/     buttons, fields, indicators
 │   │   │   └── tabs/         music, files, timer, calendar, settings
-│   │   ├── renderer.ts       pill rendering, pointer gestures, beam wiring
+│   │   ├── renderer.ts       renderer entrypoint, global keys, IPC wiring
+│   │   ├── pill-view.ts      capsule DOM patching, quiet state, pointer drag
 │   │   ├── panel-view.ts     panel state, tab actions, open/dismiss timing
 │   │   ├── timer-view.ts     timer state, chime, start/cancel/dismiss
 │   │   ├── api.ts            BeamApi type + window.beam declaration
@@ -116,7 +116,7 @@ D:\Beam
 │   │   ├── music.ts          music view, null hold, local tick, seek
 │   │   ├── search.ts         search mode: query, arrows, open, exit
 │   │   ├── quiet.ts          quiet timer
-│   │   ├── settings.ts       settings state, chord capture, rebind
+│   │   ├── settings.ts       settings state and rebind controller
 │   │   └── assets.d.ts       .svg/.woff2 module declarations
 │   └── shared/
 │       └── ipc.ts            channel names + payload types
@@ -142,8 +142,6 @@ Requests (main → helper), each with an `id`:
 |---|---|---|
 | `music.toggle` | — | ok / error |
 | `music.next` / `music.prev` | — | ok / error |
-| `music.sessions` | — | `{ sessions: [{ app, title, playing, current }] }`; only when `BEAM_MUSIC_SESSIONS_TEST=1` |
-| `music.pick` | `app: string` | ok / error; sends a real play/pause to that player so Windows marks it current; only when `BEAM_MUSIC_SESSIONS_TEST=1` |
 | `files.copy` | `paths: string[]` | ok / error |
 | `fullscreen.get` | — | `{ active, rect }` |
 | `search.query` | `query: string` | `{ results: [{ kind, name, detail, launch }], indexing, count }`; cap 8 |
@@ -173,7 +171,7 @@ Rules: helper never prints anything else to stdout (stderr is for logs). Any mal
 
 ## 5. Seam B — Main ⇄ Renderer (IPC)
 
-All channels prefixed `beam:`. Renderer can call, main can push. The 31 channel names and payload types (`ShelfFile`, `AddResult`, `CopyResult`, `FileChange`, `MusicState`, `HelperState`, `TimerSnapshot`, `SettingsSnapshot`, `SettingsPatch`, `SettingsResult`, `SearchResult`, `SearchReply`) live in `src/shared/ipc.ts`; `main/index.ts`, `preload/index.ts`, and the renderer import them, so a channel rename fails the typecheck instead of drifting.
+All channels prefixed `beam:`. Renderer can call, main can push. The 32 channel names and payload types (`ShelfFile`, `AddResult`, `CopyResult`, `FileChange`, `MusicState`, `HelperState`, `TimerSnapshot`, `SettingsSnapshot`, `SettingsPatch`, `SettingsResult`, `SearchResult`, `SearchReply`) live in `src/shared/ipc.ts`; `main/index.ts`, `preload/index.ts`, and the renderer import them, so a channel rename fails the typecheck instead of drifting.
 
 | Direction | Channel | Purpose | State |
 |---|---|---|---|
@@ -191,9 +189,10 @@ All channels prefixed `beam:`. Renderer can call, main can push. The 31 channel 
 | renderer → main | `beam:files:clear` | wipe the shelf; replies `{ ok, files: [] }` | built |
 | renderer → main | `beam:files:pick` | native Add files dialog; picked paths join the same shelf with the same dedupe and cap | built |
 | renderer → main | `beam:music:seek` | seek target in ms; main clamps it to the live duration and the helper changes the SMTC position | built |
-| renderer → main | `beam:pill:size` | the pill's measured width and height; main clips the window to it plus the 6px halo | built |
+| renderer → main | `beam:pill:size` | the pill's measured width and height; main clips the window to it plus the 6px halo and sizes the quiet wake box | built |
+| renderer → main | `beam:pill:quiet` | tells main whether the capsule faded to quiet, toggling `setIgnoreMouseEvents` click-through | built |
 | main → renderer | `beam:helper:state` | helper health changes after a restart or loss, so the pill can show `Connection lost` | built |
-| main → renderer | `beam:pill:near` | the cursor entered or left the 37px wake radius; main polls the cursor at 4Hz | built |
+| main → renderer | `beam:pill:near` | the cursor entered or left the resting pill box + 8px margin; main polls the cursor and clears click-through on entry | built |
 | renderer → main | `beam:timer:start` / `cancel` / `dismiss` | start a timer (minutes 1–999), cancel a running one, clear the done face; main owns the deadline and replies `TimerSnapshot` | built |
 | renderer → main | `beam:settings:get/set` | read the snapshot (`startup` read from the registry, current shortcut, volume, theme, optional `error`) and apply a validated patch; startup writes/removes the HKCU Run value, a shortcut change rebinds with rollback | built |
 | renderer → main | `beam:settings:reset-position` | clear the saved position, re-anchor above the taskbar, close the panel first if open | built |
@@ -346,6 +345,7 @@ helper's WinEventHook sees a foreground change or the foreground window resize/m
 | 2026-11-18 | A browser counts as a music source only when its session reports both artist and album; social/video apps are always ignored (reverted the same day — see the next row) | Windows labels a live YouTube stream `type:"Music"` and Instagram publishes no session at all, so the media type cannot separate music from video. Real rows: Spotify Web and YouTube Music carried albums and owned the pill; a regular YouTube song and the stream had an empty album and left it quiet |
 | 2026-11-18 | No music source filtering: any SMTC session can own the pill, including regular YouTube songs and videos | The artist+album rule hid real music on regular YouTube, and Karan preferred the original behavior. Windows' `type` flag says `Music` for live streams and Instagram publishes nothing, so browser sessions cannot be split into music and video without hiding songs; the probe evidence stays in JOURNAL 165 |
 | 2026-11-18 | Search joins v1: `Alt+Space` focuses a search field in the panel, a query replaces the tabs with one ranked list of installed apps and files/folders from six user folders, matched by name against an in-memory index rebuilt at launch and refreshed on open; Windows Search is not used | Windows search is slow and returns wrong results; the user wants Spotlight-style speed. The six user folders hold 534 files on the reference machine, so an in-memory index is trivial and needs no disk file or watcher. Names and paths only keep the scan cheap and avoid reading contents. Spec: `docs/search-spec.md` |
+| 2026-12-08 | Quiet replaces the 26×26 star nub with full fade-out (`opacity: 0` + `setIgnoreMouseEvents(true)` click-through) after 5s across idle, music (after a 5s track/play peek), and files; resting `idle` becomes translucent (`--idle-bg` at 78% opacity); hovering the resting pill box (+8px margin) wakes it and returns 2s after leaving | An opaque 26×26 circle still hid content and blocked clicks underneath it, and opaque idle felt heavy. Fading in place with click-through clears the screen completely while still letting mouse hover or file drag over the resting area wake the pill; timer, done, drag, and error stay visible |
 
 UI decisions: ADR-0001 (component boundaries), ADR-0002 (original mascot), ADR-0003 (window, capsule, and panel sizes), ADR-0004 (vanilla shadcn-style), ADR-0005 (capsule interaction), ADR-0006 (landscape panel), ADR-0007 (capsule-to-panel interaction), ADR-0008 (content dynamics), ADR-0009 (state identity, panel completeness, and scale), ADR-0010 (capsule artwork, dot language, and panel clarity), ADR-0011 (trust pass: quiet idle, chevron, shaped hit area, live tabs only), ADR-0012 (last-used tab, timer, calendar, and artwork).
 

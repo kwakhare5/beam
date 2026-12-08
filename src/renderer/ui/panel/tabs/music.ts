@@ -156,7 +156,7 @@ export function musicPanel(data: MusicData, active = true): string {
 
   return panelBody(
     'music',
-    `${art}<div class="panel-music-content"><div class="panel-meta"><div class="panel-title">${esc(data.title)}</div><div class="panel-sub music-artist"><span class="music-artist-name">${esc(data.subtitle)}</span>${pip}</div></div>${progress(data)}${controls}</div>`,
+    `${art}<div class="panel-music-content"><div class="panel-meta"><div class="panel-title" title="${esc(data.title)}">${esc(data.title)}</div><div class="panel-sub music-artist"><span class="music-artist-name" title="${esc(data.subtitle)}">${esc(data.subtitle)}</span>${pip}</div></div>${progress(data)}${controls}</div>`,
     'panel-music',
     active
   );

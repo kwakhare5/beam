@@ -5,7 +5,7 @@ The shared language for the Beam desktop surface. Use these terms in code, docs,
 ## Surfaces
 
 **Capsule**:
-The visible surface that hugs its content at rest: idle 78×30, files 80–88, music and paused 69–108, timer 122, done 108, drag 88, error 127, quiet 26×26. Every rest label centers the master mark and its text as one unit. Music alone expands on hover or focus, to 126×30 with four 24px controls. Idle dims the star to 70%; music shows the album thumbnail (or the star) and the title; paused adds an amber dot; timer shows digits and an always-visible 28px ×; done shows `Done` and the same 28px ×; files shows a count.
+The visible surface that hugs its content at rest: idle 78×30 (translucent at rest, solid on hover), files 80–88, music and paused 69–108, timer 122, done 108, drag 88, error 127. Every rest label centers the master mark and its text as one unit. Music alone expands on hover or focus, to 126×30 with four 24px controls. Quiet fades idle, music (after a 5s peek on track/play change), and files in place to 0 opacity and click-through after 5s unused, waking on hover over the resting pill box (+8px margin) and hiding again 2s after leaving. Music shows the album thumbnail (or the star) and the title; paused adds an amber dot; timer shows digits and an always-visible 28px ×; done shows `Done` and the same 28px ×; files shows a count.
 _Avoid_: pill, bar, bubble
 
 **Rest window**:

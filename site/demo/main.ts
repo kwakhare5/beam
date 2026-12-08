@@ -1,6 +1,6 @@
 import '../../src/renderer/styles.css';
 import chimeUrl from '../../src/renderer/assets/beam-chime.wav';
-import { bindMarquee, bindPanelTabs, iconSprite, panel, pill, type PanelData, type Tab } from '../../src/renderer/ui';
+import { bindMarquee, bindPanelTabs, FilesStatus, iconSprite, panel, pill, type PanelData, type Tab } from '../../src/renderer/ui';
 import { clampMinutes, clock, timerData as buildTimerData, type TimerPreset } from '../../src/renderer/core/timer';
 import { shiftMonth } from '../../src/renderer/core/calendar';
 import { beginClose, endClose, openSurface, SURFACE_CLOSING_MS } from '../../src/renderer/core/surface';
@@ -30,7 +30,7 @@ function renderShowcase(mode: string): void {
     app!.innerHTML = [
       pill({ state: 'idle', title: 'Beam' }),
       '<span style="font-size:12px;color:#5f5c56">→</span>',
-      pill({ state: 'quiet', title: '' })
+      `<div style="width:78px;height:30px;border-radius:999px;border:1px dashed rgba(21,21,23,0.28);display:flex;align-items:center;justify-content:center">${pill({ state: 'quiet', title: 'Beam' })}</div>`
     ].join('');
     return;
   }
@@ -205,7 +205,6 @@ if (showcase) {
   let panelEl: HTMLElement | null = null;
   let lastPillHtml = '';
   let closingTimer: number | undefined;
-  let statusTimer: number | undefined;
 
   const state = new DemoState(TRACKS, instance, {
     renderPill: () => renderPill(),
@@ -215,23 +214,12 @@ if (showcase) {
   });
   const host = new DemoHost(instance);
   const chime = new Audio(chimeUrl);
-
-  function defaultNote(): string {
-    return state.filesList.length ? 'Files clear on quit' : '';
-  }
-
-  function renderUndo(): void {
-    const note = panelWrap.querySelector<HTMLElement>('[data-files-status]');
-    const button = panelWrap.querySelector<HTMLElement>('[data-files-undo]');
-    if (!note || !button) return;
-    note.textContent = state.undoPath ? 'Removed' : defaultNote();
-    button.hidden = state.undoPath === null;
-  }
+  const filesStatus = new FilesStatus(() => panelWrap, () => state.undoPath !== null);
 
   function renderPanel(): void {
     panelWrap.innerHTML = panel(activeTab, state.panelData());
     panelEl = panelWrap.querySelector<HTMLElement>('.panel');
-    renderUndo();
+    filesStatus.sync();
   }
 
   function renderPill(): void {
@@ -245,15 +233,7 @@ if (showcase) {
   }
 
   function status(text: string): void {
-    const node = panelWrap.querySelector<HTMLElement>('[data-files-status]');
-    if (!node) return;
-    node.textContent = text;
-    if (statusTimer !== undefined) window.clearTimeout(statusTimer);
-    statusTimer = window.setTimeout(() => {
-      statusTimer = undefined;
-      const current = panelWrap.querySelector<HTMLElement>('[data-files-status]');
-      if (current) current.textContent = defaultNote();
-    }, 2500);
+    filesStatus.show(text);
   }
 
   function open(forcedTab?: Tab): void {

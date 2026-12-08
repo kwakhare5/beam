@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('beam', {
   openPanel: (): void => ipcRenderer.send(IPC.panelRequestOpen),
   panelCollapsed: (): void => ipcRenderer.send(IPC.panelCollapsed),
   setPillSize: (width: number, height: number): void => ipcRenderer.send(IPC.pillSize, width, height),
+  setPillQuiet: (quiet: boolean): void => ipcRenderer.send(IPC.pillQuiet, quiet),
   beginWindowDrag: (x: number, y: number): void => ipcRenderer.send(IPC.windowDragStart, x, y),
   moveWindowDrag: (x: number, y: number): void => ipcRenderer.send(IPC.windowDragMove, x, y),
   endWindowDrag: (x: number, y: number): void => ipcRenderer.send(IPC.windowDragEnd, x, y),

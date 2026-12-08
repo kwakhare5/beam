@@ -21,10 +21,10 @@ export type AppIpcDeps = {
     end: (x: number, y: number) => void;
   };
   setPillSize: (width: number, height: number) => void;
+  setPillQuiet: (quiet: boolean) => void;
   setPicking: (picking: boolean) => void;
   openPanel: () => void;
   panelCollapsed: () => void;
-  timerScale: number;
 };
 
 function readPoint(x: unknown, y: unknown): { x: number; y: number } | null {
@@ -253,7 +253,7 @@ export function registerAppIpc(deps: AppIpcDeps): void {
       return null;
     }
     const snapshot = timer.start(value);
-    console.log(`[timer] start id=${snapshot.id} minutes=${value} scale=${deps.timerScale}`);
+    console.log(`[timer] start id=${snapshot.id} minutes=${value}`);
     return snapshot;
   });
 
@@ -284,6 +284,11 @@ export function registerAppIpc(deps: AppIpcDeps): void {
       Math.max(1, Math.min(WINDOW_WIDTH, Math.round(width))),
       Math.max(1, Math.min(WINDOW_HEIGHT, Math.round(height)))
     );
+  });
+
+  ipcMain.on(IPC.pillQuiet, (event, quiet: unknown) => {
+    if (event.sender !== window.webContents) return;
+    deps.setPillQuiet(quiet === true);
   });
 
   ipcMain.on(IPC.panelRequestOpen, (event) => {

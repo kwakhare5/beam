@@ -13,11 +13,57 @@ export interface FileRow {
 
 type CopyOutcome = { ok: boolean; error?: string };
 
+export function shelfDefaultNote(count: number): string {
+  return count > 0 ? `${count} ${count === 1 ? 'file' : 'files'} · Clears on quit` : '';
+}
+
+/** Owns timed status messages and Undo visibility for [data-files-status] / [data-files-undo]. */
+export class FilesStatus {
+  private timer: number | undefined;
+  private message: string | null = null;
+
+  constructor(
+    private readonly root: () => ParentNode | null,
+    private readonly hasUndo: () => boolean = () => false
+  ) {}
+
+  show(text: string, durationMs = 2500): void {
+    this.message = text;
+    if (this.timer !== undefined) window.clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => {
+      this.timer = undefined;
+      this.message = null;
+      this.sync();
+    }, durationMs);
+    this.sync();
+  }
+
+  clear(): void {
+    if (this.timer !== undefined) {
+      window.clearTimeout(this.timer);
+      this.timer = undefined;
+    }
+    this.message = null;
+    this.sync();
+  }
+
+  sync(): void {
+    const root = this.root();
+    if (!root) return;
+    const note = root.querySelector<HTMLElement>('[data-files-status]');
+    if (note) {
+      note.textContent = this.message ?? (this.hasUndo() ? 'Removed' : (note.dataset.defaultNote ?? ''));
+    }
+    const undo = root.querySelector<HTMLElement>('[data-files-undo]');
+    if (undo) undo.hidden = !this.hasUndo();
+  }
+}
+
 export function filesPanel(rows: FileRow[], active = true): string {
   if (!rows.length) {
     return panelBody(
       'files',
-      `<div class="drop-well"><img class="mascot-large" src="${MASCOTS.master}" alt="" /><div class="panel-title">Drop files here</div><div class="panel-sub">They stay until Beam closes</div><button type="button" class="btn" data-add-files>${icon('plus')}Add files</button></div><div class="shelf-status shelf-status-empty"><span class="shelf-note" data-files-status role="status" aria-live="polite"></span><button type="button" class="shelf-undo" data-files-undo hidden>Undo</button></div>`,
+      `<div class="drop-well"><img class="mascot-large" src="${MASCOTS.master}" alt="" /><div class="panel-title">Drop files here</div><div class="panel-sub">They stay until Beam closes</div><button type="button" class="btn" data-add-files>${icon('plus')}Add files</button></div><div class="shelf-status shelf-status-empty"><span class="shelf-note" data-files-status data-default-note="" role="status" aria-live="polite"></span><button type="button" class="shelf-undo" data-files-undo hidden>Undo</button></div>`,
       'panel-empty',
       active
     );
@@ -26,9 +72,9 @@ export function filesPanel(rows: FileRow[], active = true): string {
   const list = rows
     .map((row) => {
       const rowIcon = row.missing ? 'alert' : row.kind === 'folder' ? 'folder' : 'file';
-      const truncatedName = middleTruncate(row.name, 26);
+      const truncatedName = middleTruncate(row.name, 34);
       const meta = row.missing
-        ? '<span class="row-meta danger" title="File moved or deleted">Missing</span>'
+        ? '<span class="row-missing" title="File moved or deleted">Missing</span>'
         : `<span class="row-meta">${esc(row.kind === 'folder' ? 'Folder' : row.size)}</span>`;
       const copy = row.missing
         ? ''
@@ -40,10 +86,12 @@ export function filesPanel(rows: FileRow[], active = true): string {
     .join('');
 
   const allMissing = rows.every((row) => row.missing);
+  const defaultNote = shelfDefaultNote(rows.length);
 
-  const actions = `<div class="actions"><div class="shelf-status"><span class="shelf-note" data-files-status role="status" aria-live="polite">Files clear on quit</span><button type="button" class="shelf-undo" data-files-undo hidden>Undo</button></div><button type="button" class="btn primary" data-copy-all${allMissing ? ' disabled' : ''}>${icon('copy')}Copy all</button><button type="button" class="btn ghost" data-add-files>${icon('plus')}Add files</button><button type="button" class="btn danger clear-all" data-armed="false">${icon('trash')}<span class="clear-all-label">Clear all</span></button></div>`;
+  const head = `<div class="shelf-head"><div class="shelf-status"><span class="shelf-note" data-files-status data-default-note="${esc(defaultNote)}" role="status" aria-live="polite">${esc(defaultNote)}</span><button type="button" class="shelf-undo" data-files-undo hidden>Undo</button></div><button type="button" class="shelf-clear clear-all" data-armed="false"><span class="clear-all-label">Clear</span></button></div>`;
+  const actions = `<div class="actions"><button type="button" class="btn" data-add-files>${icon('plus')}Add files</button><button type="button" class="btn primary" data-copy-all${allMissing ? ' disabled' : ''}>${icon('copy')}Copy all</button></div>`;
 
-  return panelBody('files', `<div class="file-list" role="list">${list}</div>${actions}`, 'panel-files-list', active);
+  return panelBody('files', `${head}<div class="file-list" role="list">${list}</div>${actions}`, 'panel-files-list', active);
 }
 
 export function bindClearAll(root: Document | Element): void {
@@ -52,7 +100,7 @@ export function bindClearAll(root: Document | Element): void {
   const reset = (button: HTMLElement): void => {
     button.dataset.armed = 'false';
     const label = button.querySelector('.clear-all-label');
-    if (label) label.textContent = 'Clear all';
+    if (label) label.textContent = 'Clear';
   };
 
   root.addEventListener('click', (event) => {
@@ -97,19 +145,13 @@ export function bindFileDrag(root: Document | Element, startDrag: (paths: string
 export function bindFilesActions(
   root: Document | Element,
   copy: (paths: string[], source: 'row' | 'all') => Promise<CopyOutcome>,
-  remove: (path: string) => void = () => {}
+  remove: (path: string) => void = () => {},
+  onStatus?: (text: string) => void
 ): void {
-  let statusTimer: number | undefined;
+  const fallback = onStatus ? null : new FilesStatus(() => root);
   const status = (text: string): void => {
-    const node = root.querySelector<HTMLElement>('[data-files-status]');
-    if (!node) return;
-    node.textContent = text;
-    if (statusTimer !== undefined) window.clearTimeout(statusTimer);
-    statusTimer = window.setTimeout(() => {
-      statusTimer = undefined;
-      const current = root.querySelector<HTMLElement>('[data-files-status]');
-      if (current) current.textContent = root.querySelector('.file-list') ? 'Files clear on quit' : '';
-    }, 2500);
+    if (onStatus) onStatus(text);
+    else fallback?.show(text);
   };
 
   const restore = (button: HTMLElement, inner: string, delay: number): void => {

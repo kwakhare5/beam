@@ -59,7 +59,7 @@
   .g-label code { font-size: 11px; color: #6f6f6f; }
 
   .f-pill { display: flex; width: fit-content; height: 30px; }
-  .f-pill.is-quiet { width: 26px; height: 26px; }
+  .f-pill.is-quiet { border: 1px dashed rgba(255, 255, 255, .22); border-radius: 999px; }
   .f-open { width: 452px; height: 316px; padding: 16px; box-sizing: border-box; }
 
   .g-options { display: flex; flex-direction: column; gap: 12px; padding: 8px 0 24px; }
@@ -172,15 +172,15 @@
       </div>
       <div class="g-board-capsules">
         <div class="g-board-card">
-          <div class="g-card-meta"><span>idle · rest (dimmed)</span><code>78×30</code></div>
+          <div class="g-card-meta"><span>idle · rest (translucent)</span><code>78×30</code></div>
           <div class="compare-window"><div data-pill="idle"></div></div>
         </div>
         <div class="g-board-card">
-          <div class="g-card-meta"><span>idle · hover (brightens)</span><code>78×30</code></div>
+          <div class="g-card-meta"><span>idle · hover (solid + clear)</span><code>78×30</code></div>
           <div class="compare-window"><div data-pill="idleHover"></div></div>
         </div>
         <div class="g-board-card">
-          <div class="g-card-meta"><span>quiet · after 10s unused</span><code>26×26</code></div>
+          <div class="g-card-meta"><span>quiet · after 5s unused (hidden + click-through)</span><code>opacity 0</code></div>
           <div class="compare-window"><div data-pill="quiet"></div></div>
         </div>
         <div class="g-board-card">
@@ -329,17 +329,17 @@
       <div class="g-head">
         <h2>2 · Capsule</h2>
         <p class="g-help">
-          One <code>136×42</code> window. Every rest state hugs its content with equal 8px padding, and the star + label center as one unit. Clicking anywhere on the rest pill opens the panel. Idle hugs its label at <code>78×30</code> and quiets to a <code>26×26</code> star after 10s; a cursor within <code>37px of the centre</code> or a hover brings the label back, and it quiets again 2s after the cursor leaves. Music and paused hug the title up to <code>108×30</code>; on hover only, the pill expands once to <code>126×30</code> and shows prev / play / next / panel in a single 24px row. The expansion snaps so no target moves. Timer and done always show their 28px ×. Music swaps the star for the album thumbnail; paused adds an amber dot. A long title scrolls to its end and pauses on hover.
+          One <code>136×42</code> window. Every rest state hugs its content with equal 8px padding, and the star + label center as one unit. Clicking anywhere on the rest pill opens the panel. Idle rests translucent at <code>78×30</code> and fades to invisible + click-through after <code>5s</code> (along with paused/playing music after a 5s peek and idle files); hovering over the resting spot (+8px margin) wakes it back in, and it hides again <code>2s</code> after the cursor leaves. Music and paused hug the title up to <code>108×30</code>; on hover only, the pill expands once to <code>126×30</code> and shows prev / play / next / panel in a single 24px row. The expansion snaps so no target moves. Timer, done, drag, and error stay visible. Music swaps the star for the album thumbnail; paused adds an amber dot. A long title scrolls to its end and pauses on hover.
         </p>
       </div>
 
       <div class="g-grid">
         <div class="g-row">
-          <div class="g-label"><b>Quiet · after 10s</b><span>star only; wakes when the cursor comes near or hovers the nub</span><code>26×26 · star 18px at 60%</code></div>
+          <div class="g-label"><b>Quiet · after 5s</b><span>fades to 0 opacity + click-through; wakes on hover over the resting area</span><code>opacity 0 · click-through</code></div>
           <div class="f-pill is-quiet"><div data-pill="quiet"></div></div>
         </div>
         <div class="g-row">
-          <div class="g-label"><b>Idle · rest (or near)</b><span>no music, no timer; star at 70%</span><code>78 · star + label as one unit</code></div>
+          <div class="g-label"><b>Idle · rest (translucent)</b><span>no music, no timer; translucent shell at 78% opacity</span><code>78 · see-through</code></div>
           <div class="f-pill"><div data-pill="idle"></div></div>
         </div>
         <div class="g-row">
@@ -418,11 +418,9 @@
         <button type="button" data-panel-key="musicPaused" aria-pressed="false">Music paused</button>
         <button type="button" data-panel-key="musicNoArt" aria-pressed="false">Music no art</button>
         <button type="button" data-panel-key="musicEmpty" aria-pressed="false">Music empty</button>
-        <button type="button" data-panel-key="musicLoading" aria-pressed="false">Music loading</button>
         <button type="button" data-panel-key="files" aria-pressed="false">Files</button>
         <button type="button" data-panel-key="filesMany" aria-pressed="false">Files many</button>
         <button type="button" data-panel-key="filesEmpty" aria-pressed="false">Files empty</button>
-        <button type="button" data-panel-key="filesCopied" aria-pressed="false">Files copied</button>
         <button type="button" data-panel-key="filesUndo" aria-pressed="false">Files undo</button>
         <button type="button" data-panel-key="timer" aria-pressed="false">Timer</button>
         <button type="button" data-panel-key="timerCustom" aria-pressed="false">Timer custom</button>
@@ -449,9 +447,9 @@
         <div class="g-card">
           <h3>Sizes</h3>
           <ul>
-            <li>Capsule <code>26×26 quiet</code> · rest states hug their content · music hover <code>126</code> · 4 × 24px controls with 4px gaps · timer and done always show a 28px ×</li>
+            <li>Capsule <code>quiet = 0 opacity (click-through)</code> · rest states hug their content · music hover <code>126</code> · 4 × 24px controls with 4px gaps · timer and done always show a 28px ×</li>
             <li>Window <code>136×42</code> for every state</li>
-            <li>Near wake <code>37px from the centre</code> (~24px off the nub); quiet after <code>10s</code>; returns <code>2s</code> after the cursor leaves</li>
+            <li>Hover wake <code>resting pill box + 8px margin</code>; quiet after <code>5s</code> (idle, music, files); returns <code>2s</code> after the cursor leaves</li>
             <li>Panel <code>420×284</code></li>
             <li>Open window <code>452×316</code> · 16px shadow margin</li>
             <li>Radii <code>6 / 8 / 12 / 16</code>; hit <code>24 / 28 / 32</code></li>
@@ -535,7 +533,7 @@
   ];
 
   const states = {
-    quiet: { state: 'quiet', title: '' },
+    quiet: { state: 'quiet', title: 'Beam' },
     idle: { state: 'idle', title: 'Beam' },
     idleHover: { state: 'idle', hover: true, title: 'Beam' },
     playingRest: { state: 'playing', title: track.title, art: track.art },
@@ -585,10 +583,8 @@
       case 'musicPaused': return { tab: 'music', data: { ...base, music: { ...base.music, playing: false } } };
       case 'musicNoArt': return { tab: 'music', data: { ...base, music: { ...base.music, art: undefined } } };
       case 'musicEmpty': return { tab: 'music', data: { ...base, music: { title: '', subtitle: '' } } };
-      case 'musicLoading': return { tab: 'music', data: { ...base, music: { title: '', subtitle: '', loading: true } } };
       case 'filesEmpty': return { tab: 'files', data: { ...base, files: [] } };
       case 'filesMany': return { tab: 'files', data: { ...base, files: extraFiles } };
-      case 'filesCopied': return { tab: 'files', data: { ...base, filesCopied: true } };
       case 'filesUndo': return { tab: 'files', data: base };
       case 'timer': return { tab: 'timer', data: { ...base, timer: timerDemo } };
       case 'timerCustom': return { tab: 'timer', data: { ...base, timer: { mode: 'custom', digits: '25:00', note: 'Set a length', preset: 'custom', customMinutes: '25' } } };
@@ -751,7 +747,7 @@
     livePill.addEventListener('click', (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
+      const action = target.closest('[data-action]')?.dataset.action;
       if (action === 'panel') {
         showPage('panels');
         return;
