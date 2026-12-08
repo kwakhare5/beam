@@ -4,20 +4,20 @@ import { Check } from 'lucide-react';
 const STEPS = [
   {
     step: '01',
-    title: 'Rests above your taskbar',
-    detail: 'Small pill stays out of the way and hides during fullscreen apps.',
+    title: 'Sits above your taskbar',
+    detail: 'A small pill that hides during fullscreen apps.',
     kind: 'pill' as const,
   },
   {
     step: '02',
-    title: 'Open from anywhere',
-    detail: 'Click the pill or press Alt+Space to check meetings, clips, files, or music.',
+    title: 'Open with Alt+Space',
+    detail: 'Click the pill or press Alt+Space over any window.',
     kind: 'shortcut' as const,
   },
   {
     step: '03',
-    title: 'Right back to work',
-    detail: 'Paste a clip, join a call, or start a timer — then press Esc to tuck it away.',
+    title: 'Act, then close',
+    detail: 'Join a call, paste a clip, or pause a track. Press Esc to close.',
     kind: 'done' as const,
   },
 ];

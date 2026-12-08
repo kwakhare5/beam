@@ -11,7 +11,7 @@ export const FEATURE_COLORS: Record<string, string> = {
 export const SITE_URL = 'https://beamm.vercel.app';
 export const SITE_TITLE = 'Beam for Windows 11';
 export const SITE_DESCRIPTION =
-  'Check meetings, pause music, find files, grab copied stuff, and set a quick timer with Alt+Space.';
+  'Meetings, music, files, clipboard, and timers on Windows 11. Press Alt+Space from any app.';
 export const APP_VERSION = '0.1.0';
 
 export const RELEASE_URL = 'https://github.com/kwakhare5/beam/releases/latest';
@@ -32,35 +32,35 @@ export const FEATURE_WALKTHROUGHS: FeatureWalkthrough[] = [
     id: 'today',
     tabLabel: 'Today',
     title: 'Today & timer',
-    summary: "See what's next and start a quick countdown.",
+    summary: 'Your next event and a countdown timer in one view.',
     shortcut: 'Ctrl+1',
   },
   {
     id: 'calendar',
     tabLabel: 'Calendar',
     title: 'Calendar',
-    summary: 'Check your schedule and jump into calls in one click.',
+    summary: 'See upcoming events and join Google Meet, Zoom, or Teams in one click.',
     shortcut: 'Ctrl+2',
   },
   {
     id: 'files',
     tabLabel: 'Files',
     title: 'Shelf & downloads',
-    summary: "Pin files you're using and spot new downloads fast.",
+    summary: 'Keep active files handy and browse recent Downloads. References only—originals stay put.',
     shortcut: 'Ctrl+3',
   },
   {
     id: 'clipboard',
     tabLabel: 'Clipboard',
     title: 'Clipboard',
-    summary: 'Find things you copied earlier and paste them back.',
+    summary: 'Search text, links, and images you copied, pin the ones you reuse, and paste back.',
     shortcut: 'Ctrl+4',
   },
   {
     id: 'music',
     tabLabel: 'Music',
     title: 'Music & Spotify',
-    summary: 'Play, pause, or skip from any app — or connect Spotify.',
+    summary: 'Control active Windows playback from anywhere, or connect Spotify.',
     shortcut: 'Ctrl+5',
   },
 ];
@@ -72,16 +72,16 @@ interface PrivacyProof {
 
 export const PRIVACY_PROOFS: PrivacyProof[] = [
   {
-    title: 'Encrypted sign-ins',
-    body: 'Google and Spotify logins stay locked with your Windows account.',
+    title: 'Encrypted tokens',
+    body: 'Google and Spotify tokens are encrypted with your Windows account.',
   },
   {
-    title: 'Saved on your PC',
-    body: 'Your clipboard, file shelf, and saved events never leave your computer.',
+    title: 'Local storage',
+    body: 'History and Shelf references stay in a local database on your machine.',
   },
   {
-    title: 'Password apps skipped',
-    body: 'Beam skips known password managers, and you can block any extra app.',
+    title: 'App exclusions',
+    body: 'Skips known password managers, plus any app you add.',
   },
 ];
 
@@ -111,6 +111,6 @@ export const FAQ_ITEMS = [
 export const DOWNLOAD_SPECS = [
   { label: 'OS', value: 'Windows 11' },
   { label: 'Shortcut', value: 'Alt+Space' },
-  { label: 'Storage', value: 'Stays on your PC' },
-  { label: 'Account', value: 'No Beam account needed' },
+  { label: 'Storage', value: 'Local storage' },
+  { label: 'Account', value: 'No account required' },
 ];

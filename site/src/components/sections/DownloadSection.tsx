@@ -9,11 +9,11 @@ export function DownloadSection() {
         <StarLogo size={40} />
 
         <h2 className="mt-5 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-site-ink sm:text-[36px]">
-          Give your desktop a calmer shortcut.
+          Try Beam on Windows 11.
         </h2>
 
-        <p className="mt-2.5 max-w-md text-[15px] leading-relaxed text-site-body">
-          Free, lightweight, and keeps your history on your PC.
+        <p className="mt-2.5 max-w-md rounded-full border border-white/70 bg-white/80 px-4 py-1 text-[14.5px] font-medium leading-relaxed text-site-ink backdrop-blur-sm">
+          Free. No Beam account. Everything stays local.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -35,7 +35,7 @@ export function DownloadSection() {
           </a>
         </div>
 
-        <dl className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl bg-white/85 px-5 py-2 text-[13px] font-medium text-site-ink shadow-sm ring-1 ring-black/[0.06] backdrop-blur-sm sm:rounded-full">
+        <dl className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl border border-white/70 bg-white/85 px-5 py-2 text-[13px] font-medium text-site-ink shadow-sm backdrop-blur-sm sm:rounded-full">
           {DOWNLOAD_SPECS.map((spec) => (
             <div key={spec.label}>
               <dt className="sr-only">{spec.label}</dt>

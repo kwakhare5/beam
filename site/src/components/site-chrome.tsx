@@ -18,14 +18,14 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           <BrandLockup size={24} />
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-7 text-[14px] font-medium text-primary md:flex">
-          <Link href={`${prefix}#features`} className="transition-colors hover:text-ink">
+        <nav aria-label="Main navigation" className="hidden items-center gap-7 text-[14px] font-medium text-site-body md:flex">
+          <Link href={`${prefix}#features`} className="transition-colors hover:text-site-ink">
             Features
           </Link>
-          <Link href="/app" className="transition-colors hover:text-ink">
+          <Link href="/app" className="transition-colors hover:text-site-ink">
             Live Demo
           </Link>
-          <Link href="/privacy" className="transition-colors hover:text-ink">
+          <Link href="/privacy" className="transition-colors hover:text-site-ink">
             Privacy
           </Link>
         </nav>
@@ -52,8 +52,8 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-hairline bg-surface px-5 py-3 md:hidden">
-          <nav className="flex flex-col gap-2 text-[14px] font-medium text-ink">
+        <div className="border-t border-site-line bg-surface px-5 py-3 md:hidden">
+          <nav className="flex flex-col gap-2 text-[14px] font-medium text-site-ink">
             <Link href={`${prefix}#features`} onClick={() => setMobileOpen(false)} className="py-1">
               Features
             </Link>
@@ -82,27 +82,40 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-site-line bg-surface">
       <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <div className="flex items-center gap-2.5">
-          <StarLogo size={22} />
-          <span className="font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-tight text-ink">
-            beam
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="flex items-center gap-2.5">
+            <StarLogo size={22} />
+            <span className="font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-tight text-site-ink">
+              beam
+            </span>
+          </div>
+          <span className="text-[12.5px] text-site-muted">
+            Built by{' '}
+            <a
+              href="https://github.com/kwakhare5"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-site-ink underline decoration-site-line underline-offset-4 transition-colors hover:decoration-site-ink"
+            >
+              Karan Wakhare
+            </a>
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 text-[13px] font-medium text-muted">
-          <Link href="/app" className="transition-colors hover:text-ink">
+        <div className="flex flex-wrap items-center gap-5 text-[13px] font-medium text-site-muted">
+          <Link href="/app" className="transition-colors hover:text-site-ink">
             Demo
           </Link>
-          <Link href="/privacy" className="transition-colors hover:text-ink">
+          <Link href="/privacy" className="transition-colors hover:text-site-ink">
             Privacy
           </Link>
-          <a href={RELEASE_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
+          <a href={RELEASE_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-site-ink">
             Releases
           </a>
-          <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
+          <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-site-ink">
             Support
           </a>
-          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-site-ink">
             GitHub
           </a>
         </div>

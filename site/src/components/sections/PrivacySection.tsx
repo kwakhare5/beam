@@ -14,13 +14,13 @@ export function PrivacySection() {
       <div className="mx-auto grid max-w-[1160px] gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
         <div className="lg:col-span-5">
           <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#15803D]">
-            Local-first privacy
+            Privacy
           </p>
           <h2 className="mt-2 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-site-ink sm:text-[36px]">
-            Private by default. Not by promise.
+            Your data stays on your PC.
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-site-body">
-            Beam keeps clipboard history, file shortcuts, and saved events locally. Connected accounts talk straight to Google or Spotify.
+            Clipboard history, file references, and cached events are stored locally. Google and Spotify connect directly.
           </p>
           <Link
             href="/privacy"

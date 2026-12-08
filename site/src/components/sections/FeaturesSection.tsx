@@ -154,10 +154,10 @@ export function FeaturesSection() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-feature-calendar">
-              Five tools, one bar
+              Features
             </p>
             <h2 className="mt-2 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-site-ink sm:text-[38px]">
-              Everything you reach for. Zero clutter.
+              Five tools in one panel.
             </h2>
           </div>
           <Link
