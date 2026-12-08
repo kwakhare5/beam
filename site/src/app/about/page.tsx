@@ -11,10 +11,10 @@ const FACTS = [
   ['Platform', 'Windows 11'],
   ['Price', 'Free'],
   ['Account', 'Not required'],
-  ['Network', 'None'],
+  ['Network', 'Offline features · GitHub Releases auto-update'],
   ['License', 'MIT'],
   ['Shortcut', 'Alt + Space (fallback: Ctrl + Shift + Space)'],
-  ['Status', 'v0.1.1'],
+  ['Status', 'v0.1.2'],
   ['Source', 'GitHub']
 ];
 
@@ -47,7 +47,7 @@ export default function AboutPage() {
       <h2 className="mt-10 text-2xl font-semibold">privacy guarantees.</h2>
       <ul className="mt-4 flex max-w-2xl flex-col gap-2 text-[15px] leading-relaxed text-muted">
         <li>No accounts, cloud sync, or telemetry.</li>
-        <li>No network requests from the desktop application.</li>
+        <li>Desktop features run offline; installed builds check GitHub Releases only for automatic updates.</li>
         <li>Preferences stay locally in %APPDATA%\Beam\settings.json.</li>
       </ul>
     </Subpage>

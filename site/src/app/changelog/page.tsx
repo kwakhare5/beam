@@ -5,6 +5,16 @@ export const metadata = pageMetadata('changelog', 'Release history for Beam on W
 
 const ENTRIES = [
   {
+    date: '2026-12-08',
+    title: 'v0.1.2 — search, quiet mode & auto-updates',
+    items: [
+      'Instant Alt + Space local search across installed apps and desktop user folders (names and paths only).',
+      'In-place auto-hide quiet mode fades the untouched capsule out after 5s and wakes on cursor proximity (+8px).',
+      'Redesigned 3-zone Files shelf with keyboard-accessible row actions and shared status timer.',
+      'Automatic GitHub Releases updates with delta downloads, SHA-512 verification, and a Settings update footer.'
+    ]
+  },
+  {
     date: '2026-11-16',
     title: 'v0.1.1 — installer',
     items: [

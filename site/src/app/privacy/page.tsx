@@ -13,13 +13,14 @@ export default function PrivacyPage() {
     <Subpage>
       <h1 className="text-[clamp(2.2rem,5.6vw,3.9rem)] font-semibold leading-[1]">privacy.</h1>
       <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted">
-        Beam collects no personal data, requires no account, and makes zero network requests from the desktop app.
+        Beam collects no personal data, requires no account, and runs all desktop features 100% offline.
       </p>
-      <p className="mt-3 text-[13px] text-muted">Last updated: 2026-11-11</p>
+      <p className="mt-3 text-[13px] text-muted">Last updated: 2026-12-08</p>
 
       <h2 className="mt-12 text-2xl font-semibold">desktop app.</h2>
       <ul className="mt-4 flex max-w-2xl flex-col gap-2 text-[15px] leading-relaxed text-muted">
-        <li>Zero network requests, accounts, cloud sync, or telemetry.</li>
+        <li>All desktop features work offline with no accounts, cloud sync, or telemetry.</li>
+        <li>Installed builds check GitHub Releases only for automatic updates (with SHA-512 verification).</li>
         <li>Preferences (theme, volume, shortcut, startup, position) are saved in %APPDATA%\Beam\settings.json.</li>
         <li>Dropped files are stored as paths in memory only and cleared when Beam exits.</li>
       </ul>

@@ -1,5 +1,17 @@
 # Beam release notes
 
+## Beam 0.1.2 — search, quiet mode & auto-updates (2026-12-08)
+
+- **Instant local search (`Alt + Space`):** Search installed apps and local user folders (Desktop, Documents, Downloads, Pictures, Videos, Music) by name and path only—no file content scans, no Windows Search.
+- **Auto-hide quiet mode:** After 5s unused, idle, music (after a 5s track/state peek), and files fade smoothly to `0` opacity and click-through, waking cleanly when your cursor approaches (`+8px` margin).
+- **Files shelf redesign & keyboard accessibility:** Cleaner 3-zone layout, grapheme-safe middle truncation, and keyboard-accessible row copy/remove controls (`Tab` / `:focus-within`).
+- **Automatic GitHub Releases updates:** Installed builds now use `electron-updater` with `.blockmap` delta downloads and SHA-512 verification against `latest.yml`, plus a Settings update footer (`Check` / `Restart to update`) while all desktop features remain 100% offline.
+- **SignPath readiness:** Added `CODE_SIGNING.md` and `.github/workflows/release.yml` for free open-source code signing once connected to SignPath Foundation.
+
+Verify the download: `SHA256SUMS.txt` is attached to the release. Run `Get-FileHash .\Beam-Setup-0.1.2.exe -Algorithm SHA256`; the expected hash is `087c2890e7049d4b702b7d7c71daa16e8a3a3e086c1b02ca967c99b5a2a44837`.
+
+---
+
 ## Beam 0.1.1 — the installed app (2026-11-16)
 
 Same app as 0.1.0, now delivered like a normal Windows app.

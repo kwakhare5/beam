@@ -33,7 +33,7 @@ Implemented: the Electron shell and single-instance lock; the shaped pill window
 
 Built in the helper: stdio client, SMTC read with PNG artwork, `CF_HDROP` clipboard, fullscreen detection, ping, and in-memory app/file search index.
 
-Retired test hooks: `src/main/dev/harness.ts`, `BEAM_*` test flags (except `BEAM_SETTINGS_PATH` for isolated settings during verification runs), `scaleMs`, and `music.sessions` / `music.pick` were removed on 2026-12-08. `WindowDragController` (`window-drag.ts`), `PillView` (`pill-view.ts`), and `core/shortcut.ts` hold the extracted drag, capsule, and shortcut logic. `v0.1.1` ships as a per-user installer on GitHub, and a push to `main` auto-deploys `site/`.
+Retired test hooks: `src/main/dev/harness.ts`, `BEAM_*` test flags (except `BEAM_SETTINGS_PATH` for isolated settings during verification runs), `scaleMs`, and `music.sessions` / `music.pick` were removed on 2026-12-08. `WindowDragController` (`window-drag.ts`), `PillView` (`pill-view.ts`), and `core/shortcut.ts` hold the extracted drag, capsule, and shortcut logic. `v0.1.2` ships as a per-user installer on GitHub with `electron-updater` support, and a push to `main` auto-deploys `site/`.
 
 ---
 
@@ -360,7 +360,7 @@ Last status audit: 2026-12-08.
 
 **Verification:** `.agents/skills/verify-beam/` is the active verification skill (`SKILL.md`, 10-feature map in `features/`, `beam.mjs`, and `measure.ps1`).
 
-**Packaging:** `extraResources` lists `BeamBridge.exe` and `tray.ico`, and `src/main/paths.ts` resolves them when packaged. `npm run dist` only calls electron-builder, so the helper publish and `npm run build` must run first. `v0.1.1` (140,818,841 B ≈ 141 MB) is published at https://github.com/kwakhare5/beam/releases/tag/v0.1.1 with `SHA256SUMS.txt` and linked from the site.
+**Packaging:** `extraResources` lists `BeamBridge.exe` and `tray.ico`, and `src/main/paths.ts` resolves them when packaged. `npm run dist` only calls electron-builder, so the helper publish and `npm run build` must run first. `v0.1.2` (`141,151,100` B ≈ 141 MB) is published at https://github.com/kwakhare5/beam/releases/tag/v0.1.2 with `SHA256SUMS.txt`, `latest.yml`, and `.blockmap`, and is linked from the site. `.github/workflows/release.yml` prepares SignPath Foundation CI signing ([CODE_SIGNING.md](CODE_SIGNING.md)).
 
 ## 9. Known Risks
 

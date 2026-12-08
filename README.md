@@ -18,18 +18,18 @@
 - **Media controls** — Reads the active Windows SMTC player (Spotify, browsers, YouTube, etc.). Hover or focus the music capsule for `Prev / Play-Pause / Next / Panel`, or open the Music tab for album art and a live seek bar.
 - **File shelf** — Drag files from Explorer onto the pill or pick them with **Add files**. Copy individual items or **Copy all** (`Ctrl + V` ready via `CF_HDROP`), drag rows back out to other apps, spot deleted files with a **Missing** badge, remove with a 5s **Undo**, or clear the shelf (`50`-entry in-memory cap; paths only, cleared on quit).
 - **Timer & Calendar** — Run 5 / 10 / 25-minute presets or a custom 1–999 minute countdown owned by the main process (stays accurate even when hidden behind fullscreen) with a gentle chime and Windows notification. Switch tabs for a locale-aware month calendar with **Today** jump.
-- **Settings** — Dark and warm-light themes, chime volume stepper & preview, startup toggle (`HKCU\...\Run`), global hotkey rebinding with fallback (`Ctrl + Shift + Space`), and position reset.
+- **Settings & Auto-updates** — Dark and warm-light themes, chime volume stepper & preview, startup toggle (`HKCU\...\Run`), global hotkey rebinding with fallback (`Ctrl + Shift + Space`), position reset, and automatic GitHub Releases updates (`electron-updater` with `.blockmap` deltas and SHA-512 verification).
 
 ## Download & Install (Windows 11)
 
-Download `Beam-Setup-0.1.1.exe` from the [v0.1.1 release](https://github.com/kwakhare5/beam/releases/tag/v0.1.1) or [beamm.vercel.app](https://beamm.vercel.app).
+Download `Beam-Setup-0.1.2.exe` from the [v0.1.2 release](https://github.com/kwakhare5/beam/releases/tag/v0.1.2) or [beamm.vercel.app](https://beamm.vercel.app).
 
-- One-click per-user NSIS installer (no admin prompt), creating Start Menu and Desktop shortcuts.
-- **SmartScreen note:** The installer is currently unsigned, so Windows SmartScreen prompts once on first run (**More info → Run anyway**).
-- **Verify your download:** Compare the PowerShell SHA-256 hash against `SHA256SUMS.txt` on the [v0.1.1 release](https://github.com/kwakhare5/beam/releases/tag/v0.1.1):
+- One-click per-user NSIS installer (no admin prompt), creating Start Menu and Desktop shortcuts. Installed builds check GitHub Releases automatically for future updates.
+- **SmartScreen note:** Unsigned until SignPath Foundation CI signing is connected ([CODE_SIGNING.md](CODE_SIGNING.md)), so Windows SmartScreen may prompt once on first run (**More info → Run anyway**).
+- **Verify your download:** Compare the PowerShell SHA-256 hash against `SHA256SUMS.txt` on the [v0.1.2 release](https://github.com/kwakhare5/beam/releases/tag/v0.1.2):
   ```powershell
-  Get-FileHash .\Beam-Setup-0.1.1.exe -Algorithm SHA256
-  # v0.1.1 expected: b35d680fdc85a389202f31322668ad7e8ded62b947771e1765e356d6f9d4b27f
+  Get-FileHash .\Beam-Setup-0.1.2.exe -Algorithm SHA256
+  # v0.1.2 expected: 087c2890e7049d4b702b7d7c71daa16e8a3a3e086c1b02ca967c99b5a2a44837
   ```
 - **Platform status:** Built and tested on Windows 11 at 125% display scaling (single display). Multi-monitor restore, 100%/150% scaling, and Windows 10 remain hardware-blocked ([TASKS.md](TASKS.md)).
 
@@ -84,4 +84,5 @@ node .agents\skills\verify-beam\helpers\beam.mjs launch
 | [TASKS.md](TASKS.md) | Implementation checklist and open status (`R7`) |
 | [JOURNAL.md](JOURNAL.md) | Engineering work cards and verification logs |
 | [docs/release-notes.md](docs/release-notes.md) | Published release notes |
+| [CODE_SIGNING.md](CODE_SIGNING.md) | Free Open Source code signing policy (SignPath Foundation) |
 | [docs/adr/](docs/adr/) | Historical architecture decision records |

@@ -3,10 +3,10 @@ import { CalendarDays, FolderOpen, Music2, Timer } from 'lucide-react';
 export const AUTHOR_GITHUB = 'https://github.com/kwakhare5';
 export const REPO = `${AUTHOR_GITHUB}/beam`;
 
-export const VERSION = 'v0.1.1';
+export const VERSION = 'v0.1.2';
 export const RELEASE_URL = `${REPO}/releases/tag/${VERSION}`;
-export const DOWNLOAD_URL = `${REPO}/releases/download/${VERSION}/Beam-Setup-0.1.1.exe`;
-export const CHECKSUM_SHA256 = 'b35d680fdc85a389202f31322668ad7e8ded62b947771e1765e356d6f9d4b27f';
+export const DOWNLOAD_URL = `${REPO}/releases/download/${VERSION}/Beam-Setup-0.1.2.exe`;
+export const CHECKSUM_SHA256 = '087c2890e7049d4b702b7d7c71daa16e8a3a3e086c1b02ca967c99b5a2a44837';
 export const SITE_URL = 'https://beamm.vercel.app';
 export const DEMO_PATH = process.env.NODE_ENV === 'development' ? '/demo/index.html' : '/demo';
 
@@ -84,7 +84,7 @@ export const FAQ: Array<{
   {
     group: 'Privacy & offline',
     question: 'Does Beam need an account?',
-    answer: 'No. Beam has no accounts, cloud sync, or network requests.'
+    answer: 'No. Beam has no accounts, cloud sync, or telemetry.'
   },
   {
     group: 'Privacy & offline',
@@ -94,7 +94,8 @@ export const FAQ: Array<{
   {
     group: 'Privacy & offline',
     question: 'Does Beam work offline?',
-    answer: 'Yes. The desktop app runs completely offline with zero network calls.'
+    answer:
+      'Yes. All features (search, file shelf, music controls, timer, calendar) work 100% offline. Installed builds only check GitHub Releases for automatic updates.'
   },
   {
     group: 'Privacy & offline',
@@ -132,7 +133,7 @@ export const FAQ: Array<{
     group: 'Install & trust',
     question: 'How do I verify the installer?',
     answer:
-      'Run Get-FileHash .\\Beam-Setup-0.1.1.exe -Algorithm SHA256 in PowerShell and match it against SHA256SUMS.txt on the release page.'
+      'Run Get-FileHash .\\Beam-Setup-0.1.2.exe -Algorithm SHA256 in PowerShell and match it against SHA256SUMS.txt on the release page.'
   }
 ];
 

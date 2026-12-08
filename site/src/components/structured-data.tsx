@@ -43,7 +43,7 @@ const APP = {
   softwareRequirements: 'Windows 11',
   fileSize: '141 MB',
   datePublished: '2026-11-17',
-  dateModified: '2026-11-17',
+  dateModified: '2026-12-08',
   inLanguage: 'en',
   isAccessibleForFree: true,
   downloadUrl: DOWNLOAD_URL,

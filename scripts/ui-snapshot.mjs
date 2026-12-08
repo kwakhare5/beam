@@ -58,7 +58,7 @@ const data = {
     shortcut: 'Alt + Space',
     volume: 60,
     theme: 'dark',
-    update: { version: '0.1.1', phase: 'idle', packaged: true }
+    update: { version: '0.1.2', phase: 'idle', packaged: true }
   }
 };
 

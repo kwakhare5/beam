@@ -10,7 +10,7 @@
 
 ## Current state (2026-12-08)
 
-The app is built and `v0.1.1` ships as a per-user one-click installer on GitHub (`SHA256SUMS.txt` attached); the site auto-deploys from `main`. Current verification lives in `.agents/skills/verify-beam/` (10-feature map: capsule, panel, files, music, search, timer, settings, quit, displays, resources). Open: `R7` (hardware-blocked: multi-monitor, 100/150% scaling, Windows 10). Historical “Proved” lines below record what passed under earlier gates.
+The app is built and `v0.1.2` ships as a per-user one-click installer on GitHub (`SHA256SUMS.txt`, `latest.yml`, and `.blockmap` attached for `electron-updater`); the site auto-deploys from `main`. Current verification lives in `.agents/skills/verify-beam/` (10-feature map: capsule, panel, files, music, search, timer, settings, quit, displays, resources). Open: `R7` (hardware-blocked: multi-monitor, 100/150% scaling, Windows 10). Historical “Proved” lines below record what passed under earlier gates.
 
 ## R. Codebase repair (approved 2026-11-07)
 
