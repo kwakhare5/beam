@@ -3,8 +3,21 @@
 import { useState } from 'react';
 import { Check, Copy, Monitor } from 'lucide-react';
 import { REPO, SITE_URL } from '../content/site';
-import { LiveDemo } from './live-demo';
+import { LiveDemo, openLiveDemoTab } from './live-demo';
 import { ShowcaseFrame } from './showcase-frame';
+
+export function SeeItLiveButton() {
+  return (
+    <button
+      type="button"
+      data-demo-trigger="true"
+      onClick={() => openLiveDemoTab('music')}
+      className="hidden min-h-[44px] items-center gap-2 rounded-lg border border-hairline bg-surface px-4 py-2.5 text-sm font-medium transition-colors hover:bg-hover sm:inline-flex"
+    >
+      See it live
+    </button>
+  );
+}
 
 export function HeroStage() {
   const [copied, setCopied] = useState(false);
@@ -28,15 +41,10 @@ export function HeroStage() {
       </div>
 
       {/* Mobile (< 640px): real UI preview + Windows desktop notice */}
-      <div className="overflow-hidden rounded-2xl border border-hairline bg-surface sm:hidden">
-        <ShowcaseFrame
-          mode="music"
-          title="Beam panel preview"
-          initialScale={0.68}
-          className="relative flex w-full justify-center overflow-hidden border-b border-hairline bg-hover/65 py-3"
-        />
+      <div className="flex flex-col items-center sm:hidden">
+        <ShowcaseFrame mode="music" title="Beam panel preview" maxScale={1} initialScale={0.78} />
 
-        <div className="p-5">
+        <div className="mt-5 w-full rounded-2xl border border-hairline bg-surface p-5">
           <div className="flex items-center gap-2 text-[14px] font-semibold text-ink">
             <Monitor className="h-4 w-4 text-muted" strokeWidth={1.8} />
             <span>Switch to Windows desktop for the live bar</span>

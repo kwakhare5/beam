@@ -1,7 +1,8 @@
 import '../../src/renderer/styles.css';
 import chimeUrl from '../../src/renderer/assets/beam-chime.wav';
-import { bindMarquee, iconSprite, panel, pill, type PanelData, type Tab } from '../../src/renderer/ui';
-import { timerData as buildTimerData } from '../../src/renderer/core/timer';
+import { bindMarquee, bindPanelTabs, iconSprite, panel, pill, type PanelData, type Tab } from '../../src/renderer/ui';
+import { clampMinutes, clock, timerData as buildTimerData, type TimerPreset } from '../../src/renderer/core/timer';
+import { shiftMonth } from '../../src/renderer/core/calendar';
 import { beginClose, endClose, openSurface, SURFACE_CLOSING_MS } from '../../src/renderer/core/surface';
 import { DemoHost } from './host';
 import { DemoState, type Track } from './state';
@@ -16,6 +17,7 @@ const base = import.meta.env.BASE_URL;
 const params = new URLSearchParams(window.location.search);
 const instance = params.get('instance') ?? 'demo';
 const showcase = params.get('showcase');
+const interactiveShowcase = params.get('interactive') === '1';
 
 const TRACKS: readonly Track[] = [
   { title: 'Ovo', artist: 'Arulo', src: `${base}ovo.mp3`, art: `${base}cover-ovo.webp` },
@@ -23,26 +25,6 @@ const TRACKS: readonly Track[] = [
 ];
 
 function renderShowcase(mode: string): void {
-  const viewDate = new Date();
-  const baseData: PanelData = {
-    music: {
-      title: TRACKS[0]!.title,
-      subtitle: TRACKS[0]!.artist,
-      art: TRACKS[0]!.art,
-      playing: true,
-      positionMs: 44_000,
-      durationMs: 99_000
-    },
-    files: [
-      { path: 'demo:1', name: 'brief-v2.pdf', size: '1.4 MB', kind: 'file' },
-      { path: 'demo:2', name: 'exports', size: '', kind: 'folder' },
-      { path: 'demo:3', name: 'release-notes.txt', size: '4.2 KB', kind: 'file' }
-    ],
-    timer: buildTimerData('idle', 25 * 60_000, '25', '25'),
-    calendar: { view: viewDate, today: viewDate },
-    settings: { startup: false, shortcut: 'Alt + Space', volume: 70, theme: 'dark' }
-  };
-
   if (mode === 'quiet') {
     document.body.style.gap = '12px';
     app!.innerHTML = [
@@ -56,33 +38,159 @@ function renderShowcase(mode: string): void {
   document.body.classList.add('is-open');
   const wrap = document.createElement('div');
   wrap.className = 'panel-wrap';
-
-  if (mode === 'search') {
-    baseData.search = {
-      active: true,
-      query: 'spot',
-      selected: 0,
-      indexing: false,
-      results: [
-        { kind: 'app', name: 'Spotify', detail: 'App', launch: 'spotify' },
-        { kind: 'file', name: 'spot-notes.md', detail: 'Documents', launch: 'spot-notes.md' },
-        { kind: 'folder', name: 'spotlight-assets', detail: 'Desktop', launch: 'spotlight-assets' }
-      ]
-    };
-    wrap.innerHTML = panel('music', baseData);
-  } else {
-    const tab: Tab =
-      mode === 'files' || mode === 'timer' || mode === 'calendar' ? mode : 'music';
-    wrap.innerHTML = panel(tab, baseData);
-  }
-
-  const panelNode = wrap.querySelector<HTMLElement>('.panel');
-  if (panelNode) {
-    panelNode.style.transition = 'none';
-    panelNode.style.transform = 'none';
-    panelNode.style.opacity = '1';
-  }
   app!.appendChild(wrap);
+
+  let activeTab: Tab =
+    mode === 'files' || mode === 'timer' || mode === 'calendar' ? mode : 'music';
+  let timerPreset: TimerPreset = '25';
+  let timerCustom = '25';
+  let timerMode: 'idle' | 'custom' | 'running' | 'done' = 'idle';
+  let timerDeadline = 0;
+  let calView = new Date();
+  let files = [
+    { path: 'demo:1', name: 'brief-v2.pdf', size: '1.4 MB', kind: 'file' as const },
+    { path: 'demo:2', name: 'exports', size: '', kind: 'folder' as const },
+    { path: 'demo:3', name: 'release-notes.txt', size: '4.2 KB', kind: 'file' as const }
+  ];
+  let removed: { row: (typeof files)[number]; index: number } | null = null;
+  let playing = true;
+  let trackIdx = 0;
+
+  const paint = (first = false): void => {
+    const track = TRACKS[trackIdx]!;
+    const remaining = timerMode === 'running' ? Math.max(0, timerDeadline - Date.now()) : 25 * 60_000;
+    const data: PanelData = {
+      music: {
+        title: track.title,
+        subtitle: track.artist,
+        art: track.art,
+        playing,
+        positionMs: 44_000,
+        durationMs: 99_000
+      },
+      files,
+      timer: buildTimerData(timerMode, remaining, timerPreset, timerCustom),
+      calendar: { view: calView, today: new Date() },
+      settings: { startup: false, shortcut: 'Alt + Space', volume: 70, theme: 'dark' }
+    };
+    if (mode === 'search') {
+      data.search = {
+        active: true,
+        query: 'spot',
+        selected: 0,
+        indexing: false,
+        results: [
+          { kind: 'app', name: 'Spotify', detail: 'App', launch: 'spotify' },
+          { kind: 'file', name: 'spot-notes.md', detail: 'Documents', launch: 'spot-notes.md' },
+          { kind: 'folder', name: 'spotlight-assets', detail: 'Desktop', launch: 'spotlight-assets' }
+        ]
+      };
+    }
+    wrap.innerHTML = panel(activeTab, data);
+    const panelNode = wrap.querySelector<HTMLElement>('.panel');
+    if (first && panelNode) {
+      panelNode.style.transition = 'none';
+      panelNode.style.transform = 'none';
+      panelNode.style.opacity = '1';
+    } else if (panelNode) {
+      panelNode.style.transform = 'none';
+      panelNode.style.opacity = '1';
+    }
+  };
+
+  paint(true);
+
+  if (!interactiveShowcase) return;
+
+  bindPanelTabs(wrap);
+  wrap.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const tab = target.closest<HTMLElement>('[role="tab"]');
+    if (tab?.id.startsWith('tab-')) {
+      activeTab = tab.id.replace('tab-', '') as Tab;
+      return;
+    }
+    const action = target.closest<HTMLElement>('.music-controls [data-action]')?.dataset.action;
+    if (action === 'toggle') {
+      playing = !playing;
+      paint();
+      return;
+    }
+    if (action === 'prev' || action === 'next') {
+      trackIdx = (trackIdx + (action === 'next' ? 1 : -1) + TRACKS.length) % TRACKS.length;
+      playing = true;
+      paint();
+      return;
+    }
+    const preset = target.closest<HTMLElement>('[data-timer-preset]')?.dataset.timerPreset as TimerPreset | undefined;
+    if (preset) {
+      timerPreset = preset;
+      timerMode = preset === 'custom' ? 'custom' : 'idle';
+      paint();
+      return;
+    }
+    if (target.closest('[data-timer-set]')) {
+      const input = wrap.querySelector<HTMLInputElement>('[data-timer-minutes]');
+      timerCustom = String(clampMinutes(input?.value));
+      timerPreset = 'custom';
+      timerMode = 'idle';
+      paint();
+      return;
+    }
+    if (target.closest('[data-timer-start]')) {
+      const mins = timerPreset === 'custom' ? Number(timerCustom) : Number(timerPreset);
+      timerDeadline = Date.now() + clampMinutes(mins) * 60_000;
+      timerMode = 'running';
+      paint();
+      return;
+    }
+    if (target.closest('[data-timer-cancel], [data-timer-dismiss]')) {
+      timerMode = 'idle';
+      paint();
+      return;
+    }
+    if (target.closest('[data-cal-prev]')) {
+      calView = shiftMonth(calView, -1);
+      paint();
+      return;
+    }
+    if (target.closest('[data-cal-next]')) {
+      calView = shiftMonth(calView, 1);
+      paint();
+      return;
+    }
+    if (target.closest('[data-cal-today]')) {
+      calView = new Date();
+      paint();
+      return;
+    }
+    const removePath = target.closest<HTMLElement>('[data-remove-path]')?.dataset.removePath;
+    if (removePath) {
+      const idx = files.findIndex((f) => f.path === removePath);
+      if (idx >= 0) {
+        const [row] = files.splice(idx, 1);
+        if (row) removed = { row, index: idx };
+        paint();
+        const btn = wrap.querySelector<HTMLElement>('[data-files-undo]');
+        const note = wrap.querySelector<HTMLElement>('[data-files-status]');
+        if (btn) btn.hidden = false;
+        if (note) note.textContent = 'Removed';
+      }
+      return;
+    }
+    if (target.closest('[data-files-undo]') && removed) {
+      files.splice(removed.index, 0, removed.row);
+      removed = null;
+      paint();
+    }
+  });
+
+  window.setInterval(() => {
+    if (timerMode !== 'running') return;
+    const digits = wrap.querySelector<HTMLElement>('.panel-timer [data-timer-digits]');
+    if (digits) digits.textContent = clock(Math.max(0, timerDeadline - Date.now()));
+  }, 500);
 }
 
 if (showcase) {
@@ -148,15 +256,19 @@ if (showcase) {
     }, 2500);
   }
 
-  function open(): void {
-    if (document.body.classList.contains('is-open')) return;
+  function open(forcedTab?: Tab): void {
     if (closingTimer !== undefined) {
       window.clearTimeout(closingTimer);
       closingTimer = undefined;
       endClose(document.body);
     }
-    activeTab = state.openedTab();
+    activeTab = forcedTab ?? state.openedTab();
     renderPanel();
+    host.notifyTab(activeTab);
+    if (document.body.classList.contains('is-open')) {
+      panelEl?.focus({ preventScroll: true });
+      return;
+    }
     host.requestOpen(() => openSurface(document.body, panelEl));
   }
 
@@ -173,19 +285,27 @@ if (showcase) {
   }
 
   host.onCloseRequest(close);
+  host.onOpenTabRequest((tab) => {
+    if (tab === 'music' || tab === 'files' || tab === 'timer' || tab === 'calendar' || tab === 'settings') {
+      open(tab);
+    }
+  });
 
   panelWrap.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const tab = target.closest<HTMLElement>('[role="tab"]');
-    if (tab?.id.startsWith('tab-')) activeTab = tab.id.replace('tab-', '') as Tab;
+    if (tab?.id.startsWith('tab-')) {
+      activeTab = tab.id.replace('tab-', '') as Tab;
+      host.notifyTab(activeTab);
+    }
   });
 
   bindDemo({
     state,
     app,
     panelWrap,
-    open,
+    open: () => open(),
     close,
     renderPanel,
     renderPill,
@@ -199,6 +319,7 @@ if (showcase) {
 
   renderPill();
   renderPanel();
+  host.notifyReady();
   state.audio.src = TRACKS[0]!.src;
   state.audio.load();
   void state.audio.play().catch(() => {});

@@ -20,7 +20,7 @@ const WEBSITE = {
   name: 'beam.',
   url: SITE,
   description:
-    'A free, offline Windows 11 bar above the taskbar with live music controls, a file shelf, a countdown timer, and a month calendar.',
+    'A free, offline Windows 11 bar triggered with Alt + Space for local app and file search, live music controls, a file shelf, a countdown timer, and a month calendar.',
   inLanguage: 'en',
   publisher: { '@id': `${SITE}/#organization` }
 };
@@ -35,7 +35,7 @@ const APP = {
   image: `${SITE}/og.png`,
   screenshot: `${SITE}/og.png`,
   description:
-    'Beam is a free, offline Windows 11 desktop app that sits above the taskbar. It shows the live media session, holds dropped files on a shelf, runs a countdown timer, and shows the month.',
+    'Beam is a free, offline Windows 11 desktop app triggered with Alt + Space or a click above the taskbar. It includes local app and file search, live media controls, a file shelf, a countdown timer, and a month calendar.',
   applicationCategory: 'UtilitiesApplication',
   applicationSubCategory: 'Desktop customization',
   operatingSystem: 'Windows 11',
@@ -60,6 +60,7 @@ const APP = {
     url: DOWNLOAD_URL
   },
   featureList: [
+    'Alt + Space local search for installed apps and files by name or path',
     'Live media controls for the current Windows media session',
     'Album art and play, pause, previous, and next on the bar',
     'A file shelf for dropped files with copy and drag-out',

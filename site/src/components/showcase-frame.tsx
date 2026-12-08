@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { DEMO_PATH } from '../content/site';
 
-export const PANEL_W = 452;
-export const PANEL_H = 316;
+const IFRAME_W = 452;
+const IFRAME_H = 316;
+const PANEL_W = 420;
+const PANEL_H = 284;
+const PAD = 16;
 
 type ShowcaseFrameProps = {
   mode: string;
   title: string;
-  minWidth?: number;
-  padPx?: number;
+  interactive?: boolean;
   maxScale?: number;
   initialScale?: number;
   className?: string;
@@ -19,11 +21,10 @@ type ShowcaseFrameProps = {
 export function ShowcaseFrame({
   mode,
   title,
-  minWidth = 240,
-  padPx = 16,
+  interactive = false,
   maxScale = 1,
-  initialScale = 0.92,
-  className = 'relative flex w-full items-center justify-center overflow-hidden border-b border-hairline bg-hover/65 py-3'
+  initialScale = 1,
+  className = 'w-full'
 }: ShowcaseFrameProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(initialScale);
@@ -32,33 +33,46 @@ export function ShowcaseFrame({
     const el = hostRef.current;
     if (!el) return;
     const sync = () => {
-      const avail = Math.max(minWidth, el.clientWidth - padPx);
+      const avail = Math.max(240, el.clientWidth);
       setScale(Math.min(maxScale, avail / PANEL_W));
     };
     sync();
     const ro = new ResizeObserver(sync);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [minWidth, padPx, maxScale]);
+  }, [maxScale]);
 
-  const scaledH = Math.round(PANEL_H * scale);
+  const boxW = Math.round(PANEL_W * scale);
+  const boxH = Math.round(PANEL_H * scale);
+  const offset = -Math.round(PAD * scale);
+  const radius = Math.round(16 * scale);
+  const src = `${DEMO_PATH}?showcase=${mode}${interactive ? '&interactive=1' : ''}`;
 
   return (
-    <div ref={hostRef} aria-hidden="true" className={className}>
-      <div className="relative w-full" style={{ height: scaledH }}>
+    <div ref={hostRef} aria-hidden={!interactive} className={className}>
+      <div
+        className="relative overflow-hidden shadow-md"
+        style={{
+          width: boxW,
+          height: boxH,
+          borderRadius: radius
+        }}
+      >
         <iframe
-          src={`${DEMO_PATH}?showcase=${mode}`}
+          src={src}
           title={title}
-          width={PANEL_W}
-          height={PANEL_H}
-          tabIndex={-1}
-          className="pointer-events-none absolute left-1/2 top-0 border-0 bg-transparent"
+          width={IFRAME_W}
+          height={IFRAME_H}
+          tabIndex={interactive ? 0 : -1}
+          className={`${interactive ? '' : 'pointer-events-none '}absolute border-0 bg-transparent`}
           style={{
-            width: PANEL_W,
-            height: PANEL_H,
+            width: IFRAME_W,
+            height: IFRAME_H,
+            left: offset,
+            top: offset,
             colorScheme: 'dark',
-            transform: `translateX(-50%) scale(${scale})`,
-            transformOrigin: 'top center'
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left'
           }}
         />
       </div>

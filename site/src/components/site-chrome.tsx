@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { DOWNLOAD_URL, REPO } from '../content/site';
+import { AUTHOR_GITHUB, DOWNLOAD_URL, REPO } from '../content/site';
 import { StarLogo } from './brand';
 
 type SiteHeaderProps = {
@@ -67,7 +67,17 @@ export function SiteFooter() {
         <div className="flex items-center gap-2">
           <StarLogo size={14} />
           <span className="font-semibold text-ink">beam.</span>
-          <span>© 2026 Karan Wakhare</span>
+          <span>
+            © 2026 · Built by{' '}
+            <a
+              href={AUTHOR_GITHUB}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-hairline underline-offset-2 transition-colors hover:text-ink"
+            >
+              Karan Wakhare
+            </a>
+          </span>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/about" prefetch={false} className="py-1 transition-colors hover:text-ink">

@@ -7,13 +7,13 @@ import {
   FAQ,
   FAQ_GROUPS,
   FEATURES,
-  QUIET_EXTRAS,
+  PROOF_STATS,
   RELEASE_URL,
   VERSION
 } from '../content/site';
 import { StarLogo } from '../components/brand';
-import { FeaturePreview, QuietExtraPreview, SearchExtraPreview } from '../components/feature-previews';
-import { HeroStage } from '../components/hero-stage';
+import { FeaturePreview, QuietExtraPreview, SearchShowcase } from '../components/feature-previews';
+import { HeroStage, SeeItLiveButton } from '../components/hero-stage';
 import { SiteFooter, SiteHeader } from '../components/site-chrome';
 import { faqGraph } from '../components/structured-data';
 
@@ -27,16 +27,31 @@ export default function HomePage() {
       <SiteHeader home />
 
       <main id="content" className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-        <section className="pb-14 pt-12 sm:pb-16 sm:pt-16">
+        <section className="pb-14 pt-10 sm:pb-16 sm:pt-14">
           <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <h1 className="relative inline-block text-[clamp(2.35rem,5.6vw,3.9rem)] font-semibold leading-[1]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3.5 py-1 text-[12px] font-medium text-muted">
+              <span className="h-2 w-2 rounded-full bg-[#ffaa00]" aria-hidden="true" />
+              <span>5 tools · ~100 MB RAM · 0 network calls</span>
+            </div>
+
+            <h1 className="relative mt-6 inline-block text-[clamp(2.35rem,5.6vw,3.9rem)] font-semibold leading-[1]">
               meet
               <StarLogo size={44} className="mx-1 inline-block h-[0.72em] w-[0.72em] align-[-0.06em]" />
               beam.
             </h1>
 
-            <p className="mt-4 text-[18px] font-medium text-ink sm:text-[21px]">
-              Music, files, timer, and calendar in one Windows 11 bar.
+            <p className="mt-4 text-[18px] font-medium leading-relaxed text-ink sm:text-[21px]">
+              Search, music, files, timer, and calendar — one{' '}
+              <span className="inline-flex items-center gap-1 align-baseline">
+                <kbd className="rounded-md border border-hairline bg-surface px-1.5 py-0.5 font-sans text-[14px] font-medium text-ink">
+                  Alt
+                </kbd>
+                <span className="text-[15px] text-muted">+</span>
+                <kbd className="rounded-md border border-hairline bg-surface px-1.5 py-0.5 font-sans text-[14px] font-medium text-ink">
+                  Space
+                </kbd>
+              </span>{' '}
+              away.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -47,13 +62,8 @@ export default function HomePage() {
                 Download
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
               </a>
-              <a
-                href="#demo"
-                className="hidden min-h-[44px] items-center gap-2 rounded-lg border border-hairline bg-surface px-4 py-2.5 text-sm font-medium transition-colors hover:bg-hover sm:inline-flex"
-              >
-                See it live
-              </a>
-              <span className="w-full text-[13px] text-muted sm:w-auto">{VERSION} · Windows 11</span>
+              <SeeItLiveButton />
+              <span className="w-full text-[13px] text-muted sm:w-auto">{VERSION} · Windows 11 · free &amp; MIT</span>
             </div>
           </div>
 
@@ -66,27 +76,48 @@ export default function HomePage() {
           <div className="max-w-xl">
             <h2 className="text-2xl font-semibold sm:text-[28px]">what&apos;s inside.</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-muted">
-              Four core tools and instant Alt + Space search.
+              Press Alt + Space to search from anywhere, or click the bar for your tools.
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {/* Primary Alt + Space search showcase */}
+          <div className="mt-10 grid grid-cols-1 items-center gap-8 border-b border-hairline pb-12 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
+              <div className="inline-flex items-center gap-1 text-[12px] text-muted">
+                <kbd className="rounded-md border border-hairline bg-surface px-2 py-0.5 font-sans font-medium text-ink">
+                  Alt
+                </kbd>
+                <span>+</span>
+                <kbd className="rounded-md border border-hairline bg-surface px-2 py-0.5 font-sans font-medium text-ink">
+                  Space
+                </kbd>
+              </div>
+              <h3 className="mt-3 text-xl font-semibold text-ink sm:text-[22px]">Alt + Space search</h3>
+              <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">
+                Open a focused search bar from any window. Launch installed apps and find local files by name or folder
+                path, without reading file contents.
+              </p>
+            </div>
+            <div className="lg:col-span-7">
+              <SearchShowcase />
+            </div>
+          </div>
+
+          {/* 4 core modules: text constrained strictly to the 420px UI frame */}
+          <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2">
             {FEATURES.map((feature) => {
               const Icon = feature.icon;
               return (
-                <article
-                  key={feature.id}
-                  className="overflow-hidden rounded-2xl border border-hairline bg-surface"
-                >
+                <article key={feature.id} className="flex flex-col">
                   <FeaturePreview id={feature.id} />
-                  <div className="flex items-start gap-3.5 p-5 sm:p-6">
+                  <div className="mt-4 flex max-w-[420px] items-start gap-3.5">
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${feature.chip}`}
                       aria-hidden="true"
                     >
                       <Icon className={`h-4 w-4 ${feature.ink}`} strokeWidth={1.9} />
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="text-[16px] font-semibold">{feature.title}</h3>
                       <p className="mt-1 text-[15px] leading-relaxed text-muted">{feature.body}</p>
                     </div>
@@ -96,20 +127,28 @@ export default function HomePage() {
             })}
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {QUIET_EXTRAS.map((extra) => (
-              <article
-                key={extra.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:flex-row lg:items-center"
-              >
-                <div className="lg:max-w-[230px]">
-                  <h3 className="text-[16px] font-semibold">{extra.title}</h3>
-                  <p className="mt-1 text-[14px] leading-relaxed text-muted">{extra.body}</p>
+          {/* Quiet mode row (borderless on paper) */}
+          <div className="mt-12 flex flex-col gap-5 border-t border-hairline pt-10 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-md">
+              <h3 className="text-[16px] font-semibold">Quiet mode</h3>
+              <p className="mt-1 text-[15px] leading-relaxed text-muted">
+                Shrinks to a 26×26 star after 10 seconds of inactivity, wakes when your cursor comes near, and hides
+                automatically in fullscreen.
+              </p>
+            </div>
+            <QuietExtraPreview />
+          </div>
+
+          {/* Borderless proof stats */}
+          <div className="mt-10 grid grid-cols-1 gap-8 border-t border-hairline pt-10 md:grid-cols-3">
+            {PROOF_STATS.map((stat) => (
+              <div key={stat.label}>
+                <div className="text-2xl font-semibold tracking-tight text-ink tabular-nums sm:text-[26px]">
+                  {stat.value}
                 </div>
-                <div className="w-full lg:w-[230px] lg:shrink-0">
-                  {extra.id === 'search' ? <SearchExtraPreview /> : <QuietExtraPreview />}
-                </div>
-              </article>
+                <div className="mt-1 text-[14px] font-medium text-ink">{stat.label}</div>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted">{stat.note}</p>
+              </div>
             ))}
           </div>
         </section>

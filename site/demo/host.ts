@@ -1,8 +1,9 @@
-type HostMessage = { source?: string; instance?: string; type?: string };
+type HostMessage = { source?: string; instance?: string; type?: string; tab?: string };
 
 export class DemoHost {
   private onResized: (() => void) | null = null;
   private onClose: (() => void) | null = null;
+  private onOpenTab: ((tab: string) => void) | null = null;
   private readonly parent = window.parent !== window ? window.parent : null;
 
   constructor(private readonly instance: string) {
@@ -14,11 +15,23 @@ export class DemoHost {
         this.onClose?.();
         return;
       }
+      if (data.type === 'open-tab' && data.tab) {
+        this.onOpenTab?.(data.tab);
+        return;
+      }
       if (data.type !== 'resized') return;
       const run = this.onResized;
       this.onResized = null;
       run?.();
     });
+  }
+
+  notifyReady(): void {
+    this.parent?.postMessage({ source: 'beam-demo', instance: this.instance, type: 'ready' }, '*');
+  }
+
+  notifyTab(tab: string): void {
+    this.parent?.postMessage({ source: 'beam-demo', instance: this.instance, type: 'tab', tab }, '*');
   }
 
   requestOpen(open: () => void): void {
@@ -42,5 +55,9 @@ export class DemoHost {
 
   onCloseRequest(handler: () => void): void {
     this.onClose = handler;
+  }
+
+  onOpenTabRequest(handler: (tab: string) => void): void {
+    this.onOpenTab = handler;
   }
 }

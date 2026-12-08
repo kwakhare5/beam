@@ -21,11 +21,11 @@ const FACTS = [
 export default function AboutPage() {
   return (
     <Subpage>
-      <h1 className="text-[clamp(2.2rem,5.6vw,3.9rem)] font-semibold leading-[1]">about beam.</h1>
+      <h1 className="text-[clamp(2.2rem,5.6vw,3.9rem)] font-semibold leading-[1]">about.</h1>
 
       <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted">
-        Beam is an offline Windows 11 utility that floats above the taskbar and keeps media controls, a file shelf, a
-        countdown timer, a month calendar, and local search one click or shortcut away.
+        Beam is an offline Windows 11 utility that sits above the taskbar. Press Alt + Space anywhere to search apps and
+        local files, or click the bar for media controls, a file shelf, a countdown timer, and a month calendar.
       </p>
 
       <dl className="mt-10 grid grid-cols-1 gap-x-8 gap-y-4 border-y border-hairline py-6 text-[14px] sm:grid-cols-2">

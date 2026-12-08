@@ -1,6 +1,6 @@
 # Beam
 
-> Beam (written beam.) is a free, open-source, offline Windows 11 app that sits above the taskbar as a small floating bar. It shows the current media session with real controls, holds dropped files on a shelf, runs a countdown timer, and shows the month. There is no account, no cloud, and no network request from the app.
+> Beam (written beam.) is a free, open-source, offline Windows 11 bar above the taskbar. Press Alt + Space from anywhere for instant local app and file search, or click the bar for live media controls, a file shelf, a countdown timer, and a month calendar — with no account, no cloud, and zero network requests.
 
 ## Fast facts
 
@@ -22,6 +22,7 @@
 
 ## Features
 
+- Alt + Space search: press Alt + Space anywhere on Windows 11 to search installed apps and local file names or folder paths without reading file contents.
 - Live media controls: previous, play/pause, and next for the current Windows media session, with album art, title, and a playing dot.
 - File shelf: drop files on the bar, keep them as paths, copy them all or one row, drag a row into Explorer, and see missing files.
 - Countdown timer: presets or a custom length, keeps running while the bar is hidden, and chimes once with a Windows notification at zero.

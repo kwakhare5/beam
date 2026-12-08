@@ -5,9 +5,9 @@ import { SITE_URL } from '../content/site';
 import { OG_ALT } from '../lib/page-meta';
 import './globals.css';
 
-const title = 'beam. a free Windows 11 bar for music, files, and time.';
+const title = 'beam. Alt + Space for music, files, timer, and search on Windows 11.';
 const description =
-  'A tiny Windows 11 bar above your taskbar: live music controls, a file shelf, a countdown, and the month. Offline, one click away, never in the way.';
+  'Press Alt + Space anywhere on Windows 11 for instant app and file search, live music controls, a file shelf, a timer, and a calendar. Offline, one click away.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

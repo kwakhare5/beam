@@ -1,6 +1,6 @@
 # Beam
 
-Beam is an offline Windows 11 floating capsule for media controls, a file shelf, a timer, a calendar, and instant search. No cloud, no accounts, no network.
+Beam is an offline Windows 11 floating capsule triggered with `Alt + Space` for instant local search, media controls, a file shelf, a timer, and a calendar. No cloud, no accounts, no network.
 
 ## Get the app
 
