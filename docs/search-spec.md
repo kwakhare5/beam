@@ -1,6 +1,6 @@
 # Search spec — v1
 
-Status: draft for Karan's approval. No code starts before this is approved and broken into tickets.
+Status: shipped (v1).
 
 ## 1. Goal
 

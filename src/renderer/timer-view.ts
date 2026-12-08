@@ -77,39 +77,29 @@ export class TimerView {
     if (phaseChanged) this.deps.render();
   }
 
-  start(): void {
-    const minutes = this.presetValue === 'custom' ? clampMinutes(this.customValue) : Number(this.presetValue);
+  private sendCommand(label: string, run: (api: BeamApi) => Promise<TimerSnapshot | null>): void {
     const api = this.deps.api();
     if (!api) return;
-    this.deps.stamp();
-    void api
-      .startTimer(minutes)
+    void run(api)
       .then((snapshot) => {
         if (snapshot) this.apply(snapshot);
       })
-      .catch((error: unknown) => console.error('[timer] start failed', error));
+      .catch((error: unknown) => console.error(`[timer] ${label} failed`, error));
+  }
+
+  start(): void {
+    const minutes = this.presetValue === 'custom' ? clampMinutes(this.customValue) : Number(this.presetValue);
+    if (!this.deps.api()) return;
+    this.deps.stamp();
+    this.sendCommand('start', (api) => api.startTimer(minutes));
   }
 
   cancel(): void {
-    const api = this.deps.api();
-    if (!api) return;
-    void api
-      .cancelTimer()
-      .then((snapshot) => {
-        if (snapshot) this.apply(snapshot);
-      })
-      .catch((error: unknown) => console.error('[timer] cancel failed', error));
+    this.sendCommand('cancel', (api) => api.cancelTimer());
   }
 
   dismiss(): void {
-    const api = this.deps.api();
-    if (!api) return;
-    void api
-      .dismissTimer()
-      .then((snapshot) => {
-        if (snapshot) this.apply(snapshot);
-      })
-      .catch((error: unknown) => console.error('[timer] dismiss failed', error));
+    this.sendCommand('dismiss', (api) => api.dismissTimer());
   }
 
   testChime(): void {
@@ -126,7 +116,7 @@ export class TimerView {
     if (pillDigits) pillDigits.textContent = digits;
     const panelDigits = this.deps.wrap()?.querySelector<HTMLElement>('.panel-timer [data-timer-digits]');
     if (panelDigits) panelDigits.textContent = digits;
-    pill?.setAttribute('aria-label', `Timer ${digits}, open panel`);
+    pill?.setAttribute('aria-label', `Timer ${digits} — open panel`);
   }
 
   private playChime(id: number): void {

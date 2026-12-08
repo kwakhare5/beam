@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import { SITE_URL } from '../content/site';
 
-export const SITE = 'https://beamm.vercel.app';
+export const SITE = SITE_URL;
 export const OG_ALT = 'beam. music, files, time, all using Alt + Space.';
 
 export function pageMetadata(title: string, description: string, path: string): Metadata {

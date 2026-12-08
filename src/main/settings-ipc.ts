@@ -30,7 +30,12 @@ export function registerSettingsIpc(gate: SettingsGate): void {
 
   window.webContents.on('did-finish-load', send);
 
-  ipcMain.handle(IPC.settingsGet, (): SettingsSnapshot => snapshot());
+  ipcMain.handle(IPC.settingsGet, (event): SettingsSnapshot => {
+    if (event.sender !== window.webContents) {
+      throw new Error('untrusted sender');
+    }
+    return snapshot();
+  });
 
   ipcMain.handle(IPC.settingsSet, (event, patch: unknown): SettingsResult => {
     if (event.sender !== window.webContents) {

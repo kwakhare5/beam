@@ -12,6 +12,7 @@ import {
 import { ENABLED_TABS, type LastUsed } from './core/tabs';
 import { beginClose, endClose, SURFACE_CLOSING_MS, SURFACE_COLLAPSE_MS, SURFACE_PILL_SETTLE_MS } from './core/surface';
 import { dayKey, shiftMonth } from './core/calendar';
+import { clampMinutes } from './core/timer';
 import { FileShelf } from './files';
 import { MusicSession } from './music';
 import { SearchView } from './search';
@@ -253,7 +254,7 @@ export class PanelView {
       }
       if (target.closest('[data-timer-set]')) {
         const input = root.querySelector<HTMLInputElement>('[data-timer-minutes]');
-        this.deps.timer.custom = String(Math.max(1, Math.min(999, Math.round(Number(input?.value) || 25))));
+        this.deps.timer.custom = String(clampMinutes(input?.value));
         this.deps.timer.preset = 'custom';
         this.deps.stamp('timer');
         this.render();
@@ -289,6 +290,21 @@ export class PanelView {
         this.render();
       }
       if (!api) return;
+      if (target.closest('[data-files-undo]')) {
+        this.shelf.restore();
+        return;
+      }
+      if (target.closest('[data-add-files]')) {
+        this.shelf.pick();
+        return;
+      }
+      const action = target.closest<HTMLElement>('.music-controls [data-action]')?.dataset.action;
+      if (action === 'prev' || action === 'toggle' || action === 'next') {
+        event.stopPropagation();
+        this.deps.stamp('music');
+        void api.musicCommand(action).catch((error: unknown) => console.error('[music] command failed', error));
+        return;
+      }
       const setting = target.closest<HTMLElement>('[data-setting]')?.dataset.setting;
       if (setting === 'startup') {
         this.settings.patch({ startup: !this.data.settings.startup });
@@ -345,25 +361,5 @@ export class PanelView {
       }
     );
     bindFileDrag(wrap, (paths) => api.startFileDrag(paths));
-    wrap.addEventListener('click', (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (target.closest('[data-files-undo]')) {
-        this.shelf.restore();
-        return;
-      }
-      if (!target.closest('[data-add-files]')) return;
-      this.shelf.pick();
-    });
-    wrap.addEventListener('click', (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const action = target.closest<HTMLElement>('.music-controls [data-action]')?.dataset.action;
-      if (action === 'prev' || action === 'toggle' || action === 'next') {
-        event.stopPropagation();
-        this.deps.stamp('music');
-        void api.musicCommand(action).catch((error: unknown) => console.error('[music] command failed', error));
-      }
-    });
   }
 }

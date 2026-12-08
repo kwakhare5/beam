@@ -26,7 +26,7 @@ IndexNow is already working (submitted 2026-11-15, returns 202).
 
 ## Still open
 
-- Custom domain: needs a purchase decision; then wire it into `SITE` in `site/src/lib/page-meta.ts` plus Vercel.
+- Custom domain: needs a purchase decision; then wire it into `SITE_URL` in `site/src/content/site.ts` plus Vercel.
 - Search Console/Bing: the meta tag and import still need Karan's Google/Microsoft login (steps above).
 - Directory/backlink posts (Product Hunt, Show HN, Reddit, AlternativeTo, Betalist): deferred; no account creation or manual posting. Winget is held until the cause of the deleted v0.1.1 release is known.
 - Post-bank evidence: recordings for hover, quiet, and install journeys; directory readiness also needs a 20-30s demo clip and real screenshots.

@@ -3,7 +3,7 @@ import { Subpage } from '../../components/subpage';
 
 export const metadata = pageMetadata(
   'about',
-  'Beam is a free, offline Windows 11 app that puts music controls, a file shelf, a timer, and the month in one small bar above the taskbar.',
+  'Beam is a free, offline Windows 11 bar for media controls, a file shelf, a countdown timer, and a calendar.',
   '/about'
 );
 
@@ -11,22 +11,21 @@ const FACTS = [
   ['Platform', 'Windows 11'],
   ['Price', 'Free'],
   ['Account', 'Not required'],
-  ['Network', 'None in the app'],
+  ['Network', 'None'],
   ['License', 'MIT'],
   ['Shortcut', 'Alt + Space (fallback: Ctrl + Shift + Space)'],
-  ['Status', 'v0.1.1 published'],
+  ['Status', 'v0.1.1'],
   ['Source', 'GitHub']
 ];
 
 export default function AboutPage() {
   return (
     <Subpage>
-      <p className="text-[15px] text-muted">About</p>
-      <h1 className="mt-4 text-[clamp(2.2rem,5.6vw,3.9rem)] font-semibold leading-[1]">a small bar, explained.</h1>
+      <h1 className="text-[clamp(2.2rem,5.6vw,3.9rem)] font-semibold leading-[1]">about beam.</h1>
 
       <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted">
-        Beam is a free, offline Windows 11 app. It sits above the taskbar as a small bar that hugs its content and keeps
-        four things one click away: the current track, a file shelf, a countdown, and the month.
+        Beam is an offline Windows 11 utility that floats above the taskbar and keeps media controls, a file shelf, a
+        countdown timer, a month calendar, and local search one click or shortcut away.
       </p>
 
       <dl className="mt-10 grid grid-cols-1 gap-x-8 gap-y-4 border-y border-hairline py-6 text-[14px] sm:grid-cols-2">
@@ -38,20 +37,19 @@ export default function AboutPage() {
         ))}
       </dl>
 
-      <h2 className="mt-12 text-2xl font-semibold">what it does.</h2>
+      <h2 className="mt-12 text-2xl font-semibold">architecture.</h2>
       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
-        The bar reads the live Windows media session, so play, pause, previous, and next work with any player Windows
-        knows about. Dropped files stay as paths on a shelf and can be copied or dragged into Explorer. The timer keeps
-        running while the bar is hidden and chimes once at zero. The calendar moves between months and returns to today.
+        Beam connects to Windows media sessions for playback control, keeps dropped files as memory-only paths until
+        quit, tracks timer deadlines against system time, and indexes app and file names locally for Alt + Space
+        search.
       </p>
 
-      <h2 className="mt-10 text-2xl font-semibold">what it never does.</h2>
+      <h2 className="mt-10 text-2xl font-semibold">privacy guarantees.</h2>
       <ul className="mt-4 flex max-w-2xl flex-col gap-2 text-[15px] leading-relaxed text-muted">
-        <li>No account, sign-in, cloud, or sync.</li>
-        <li>No network requests from the app.</li>
-        <li>No copies of your files; the shelf stores paths in memory and clears when you quit.</li>
+        <li>No accounts, cloud sync, or telemetry.</li>
+        <li>No network requests from the desktop application.</li>
+        <li>Preferences stay locally in %APPDATA%\Beam\settings.json.</li>
       </ul>
-
     </Subpage>
   );
 }

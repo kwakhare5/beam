@@ -1,4 +1,3 @@
-export const SURFACE_OPEN_MS = 150;
 export const SURFACE_CLOSING_MS = 200;
 export const SURFACE_COLLAPSE_MS = 160;
 export const SURFACE_PILL_SETTLE_MS = 220;

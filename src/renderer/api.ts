@@ -1,4 +1,4 @@
-import type { AddResult, CopyResult, FileChange, HelperState, MusicState, SearchReply, SettingsPatch, SettingsSnapshot, ShelfFile, TimerSnapshot } from '../shared/ipc';
+import type { AddResult, CopyResult, FileChange, HelperState, MusicState, SearchReply, SettingsPatch, SettingsResult, SettingsSnapshot, ShelfFile, TimerSnapshot } from '../shared/ipc';
 
 export type BeamApi = {
   getPathForFile(file: File): string;
@@ -25,8 +25,8 @@ export type BeamApi = {
   timerChimed(id: number, ok: boolean): void;
   onTimerState(callback: (state: TimerSnapshot) => void): void;
   getSettings(): Promise<SettingsSnapshot>;
-  setSettings(patch: SettingsPatch): Promise<{ ok: boolean; settings: SettingsSnapshot; error?: string }>;
-  resetPosition(): Promise<{ ok: boolean; settings: SettingsSnapshot; error?: string }>;
+  setSettings(patch: SettingsPatch): Promise<SettingsResult>;
+  resetPosition(): Promise<SettingsResult>;
   onSettingsState(callback: (state: SettingsSnapshot) => void): void;
   musicCommand(cmd: 'toggle' | 'next' | 'prev'): Promise<{ ok: boolean; error?: string }>;
   musicSeek(positionMs: number): Promise<{ ok: boolean; error?: string }>;

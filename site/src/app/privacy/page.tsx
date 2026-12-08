@@ -4,45 +4,44 @@ import { REPO } from '../../content/site';
 
 export const metadata = pageMetadata(
   'privacy',
-  'What Beam stores, what this website collects, and what never leaves your PC.',
+  'What Beam stores locally and what this website collects.',
   '/privacy'
 );
 
 export default function PrivacyPage() {
   return (
     <Subpage>
-      <p className="text-[15px] text-muted">Privacy</p>
-      <h1 className="mt-4 text-[clamp(2.2rem,5.6vw,3.9rem)] font-semibold leading-[1]">privacy.</h1>
+      <h1 className="text-[clamp(2.2rem,5.6vw,3.9rem)] font-semibold leading-[1]">privacy.</h1>
       <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted">
-        Beam has no accounts, no cloud, and no advertising.
+        Beam collects no personal data, requires no account, and makes zero network requests from the desktop app.
       </p>
-      <p className="mt-4 text-[13px] text-muted">Last updated: 2026-11-11</p>
+      <p className="mt-3 text-[13px] text-muted">Last updated: 2026-11-11</p>
 
-      <h2 className="mt-12 text-2xl font-semibold">the app.</h2>
+      <h2 className="mt-12 text-2xl font-semibold">desktop app.</h2>
       <ul className="mt-4 flex max-w-2xl flex-col gap-2 text-[15px] leading-relaxed text-muted">
-        <li>The app makes no network requests. There is no account, sign-in, sync, or telemetry.</li>
-        <li>Theme, volume, shortcut, startup choice, and the bar position are saved locally in %APPDATA%\Beam\settings.json.</li>
-        <li>Files on the shelf stay as paths in memory. Beam never copies them, and the shelf clears when you quit.</li>
-        <li>The clipboard changes only when you press copy, and the timer stores its deadline in memory while the app runs.</li>
+        <li>Zero network requests, accounts, cloud sync, or telemetry.</li>
+        <li>Preferences (theme, volume, shortcut, startup, position) are saved in %APPDATA%\Beam\settings.json.</li>
+        <li>Dropped files are stored as paths in memory only and cleared when Beam exits.</li>
       </ul>
 
-      <h2 className="mt-10 text-2xl font-semibold">this website.</h2>
+      <h2 className="mt-10 text-2xl font-semibold">website.</h2>
       <ul className="mt-4 flex max-w-2xl flex-col gap-2 text-[15px] leading-relaxed text-muted">
-        <li>Vercel hosts the site as a static build and processes standard request logs to serve and protect it.</li>
-        <li>
-          The site uses Vercel Web Analytics, which counts page views in aggregate without cookies or a persistent
-          identifier. There are no ads and no advertising profiles.
-        </li>
-        <li>The demo plays two local audio files. Files you drop in the demo stay in your browser and are never uploaded.</li>
-        <li>Links to GitHub and other sites open those sites, which have their own privacy policies.</li>
+        <li>Hosted statically on Vercel with cookie-free aggregate page view analytics (Vercel Web Analytics).</li>
+        <li>Interactive demo files and audio remain local to your browser session and are never uploaded.</li>
       </ul>
 
-      <h2 className="mt-10 text-2xl font-semibold">questions.</h2>
+      <h2 className="mt-10 text-2xl font-semibold">contact.</h2>
       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
-        Open an issue on{' '}
-        <a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer" className="underline decoration-hairline underline-offset-2 hover:text-ink">
+        Questions can be filed on{' '}
+        <a
+          href={`${REPO}/issues`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline decoration-hairline underline-offset-2 hover:text-ink"
+        >
           GitHub
-        </a>.
+        </a>
+        .
       </p>
     </Subpage>
   );

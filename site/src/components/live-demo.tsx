@@ -2,16 +2,23 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const demoPath = process.env.NODE_ENV === 'development' ? '/demo/index.html' : '/demo';
+import { DEMO_PATH } from '../content/site';
+
 const INSTANCE = 'hero';
-const STAGE_WIDTH = 452;
 
 export function LiveDemo() {
   const [open, setOpen] = useState(false);
+  const [mountedDesktop, setMountedDesktop] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const fitRef = useRef<HTMLDivElement>(null);
-  const shellRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)');
+    const sync = () => setMountedDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const requestClose = () => {
     frameRef.current?.contentWindow?.postMessage(
@@ -19,20 +26,6 @@ export function LiveDemo() {
       window.location.origin
     );
   };
-
-  useEffect(() => {
-    const shell = shellRef.current;
-    if (!shell) return;
-    const update = () => {
-      const available = shell.clientWidth + (window.innerWidth <= 520 ? 40 : 0);
-      const scale = Math.min(1, available / STAGE_WIDTH);
-      fitRef.current?.style.setProperty('--demo-scale', String(scale));
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(shell);
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -83,28 +76,27 @@ export function LiveDemo() {
   }, [open]);
 
   return (
-    <div className="demo-shell flex w-full flex-col" ref={shellRef}>
-      <div className="demo-fit" data-open={open} ref={fitRef}>
-        <div className="demo-stage" data-open={open} ref={stageRef}>
+    <div className="demo-shell flex w-full flex-col items-center">
+      <p
+        className={`mb-2 font-hand text-2xl text-purple transition-opacity duration-150 ${
+          open ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+        aria-hidden={open}
+      >
+        go on, click the star.
+      </p>
+
+      <div className="demo-stage" data-open={open} ref={stageRef}>
+        {mountedDesktop ? (
           <iframe
-            src={`${demoPath}?instance=${INSTANCE}`}
+            src={`${DEMO_PATH}?instance=${INSTANCE}`}
             title="beam live app demo"
             className="demo-frame"
             data-open={open}
-            loading="lazy"
             ref={frameRef}
           />
-        </div>
+        ) : null}
       </div>
-      {open && (
-        <button
-          type="button"
-          className="demo-close mt-3 flex min-h-[44px] items-center self-center rounded-lg border border-hairline bg-surface px-4 text-[13px] text-muted transition-colors hover:bg-hover hover:text-ink sm:hidden"
-          onClick={requestClose}
-        >
-          close demo
-        </button>
-      )}
     </div>
   );
 }

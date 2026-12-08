@@ -89,10 +89,6 @@
   justify-content: flex-end;
 }
 
-.stepper .setting-value {
-  min-width: 44px;
-}
-
 .kbd.capturing {
   padding: var(--space-1) var(--space-2);
   border: 1px dashed var(--primary);

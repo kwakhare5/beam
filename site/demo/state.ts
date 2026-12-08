@@ -170,12 +170,10 @@ export class DemoState {
 
   tick(): boolean {
     if (this.timerMode !== 'running') return false;
-    const left = this.timerDeadline - Date.now();
-    if (left <= 0) {
+    if (this.timerDeadline - Date.now() <= 0) {
       this.timerMode = 'done';
       this.hooks.renderPill();
       if (this.panelOpen) this.hooks.renderPanel();
-      return true;
     }
     return true;
   }

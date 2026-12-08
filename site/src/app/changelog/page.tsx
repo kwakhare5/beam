@@ -1,56 +1,42 @@
 import { pageMetadata } from '../../lib/page-meta';
 import { Subpage } from '../../components/subpage';
 
-const REPO = 'https://github.com/kwakhare5/beam';
-
-export const metadata = pageMetadata('changelog', 'What changed in the beam preview, newest first.', '/changelog');
+export const metadata = pageMetadata('changelog', 'Release history for Beam on Windows 11.', '/changelog');
 
 const ENTRIES = [
   {
     date: '2026-11-16',
-    title: 'the installed app',
+    title: 'v0.1.1 — installer',
     items: [
-      'v0.1.1 ships as a one-click installer: Start Menu and desktop shortcuts, an entry in Windows Apps, and no admin prompt.',
-      'First launch opens the panel once, so a new install shows the whole app instead of just the bar.',
-      'English-only build cuts about 50 MB of installed size.'
+      'Per-user Windows 11 installer with Start Menu and desktop shortcuts and no admin prompt.',
+      'First launch opens the panel once.',
+      'Reduced installed footprint by ~50 MB.'
     ]
   },
   {
     date: '2026-11-15',
-    title: 'the windows build',
+    title: 'v0.1.0 — windows build',
     items: [
-      'v0.1.0 shipped as a portable Windows 11 exe.',
-      'The bar, panel, music, files, timer, calendar, and settings shipped together.'
+      'Initial portable Windows 11 release.',
+      'Shipped bar, panel, music controls, file shelf, countdown timer, calendar, and settings.'
     ]
   },
   {
     date: '2026-11-11',
-    title: 'the bar, simplified',
+    title: 'capsule & panel refinement',
     items: [
-      'Click the bar to open the panel, and it opens to whatever the bar is showing: music, a running timer, or your files.',
-      'When music plays, hovering expands the bar into previous, play, next, and panel at proper 24px targets.',
-      'The bar now hugs its content, and the star and label center as one unit; the timer cancel is always visible.'
+      'Contextual panel opening based on active bar state.',
+      'Hover music bar reveals 24px transport and panel controls.',
+      'Content-hugging capsule sizing with always-visible timer cancel.'
     ]
   },
   {
     date: '2026-11-04',
-    title: 'trust pass',
+    title: 'keyboard & quiet behavior',
     items: [
-      'Keyboard control: the bar takes focus, Enter or Space opens the panel, and a focus ring shows where you are.',
-      'Alt + Space toggles the panel, with Ctrl + Shift + Space as the fallback.',
-      'Add files opens the Windows picker, and you can undo a cleared shelf for five seconds.',
-      'The bar dims to a quiet star after 10 seconds, and the window only clips to its visible shape.',
-      'The bar hides while a fullscreen window owns the screen, and the tray brings it back.'
-    ]
-  },
-  {
-    date: '2026-11-02',
-    title: 'music, files, time',
-    items: [
-      'The live track, cover art, and previous / play / next sit on the bar and in the Music tab.',
-      'Dropped files stay on a shelf: copy them, drag them into Explorer, see missing files, clear them all.',
-      'A countdown that keeps real time through sleep, and a month calendar with Today.',
-      'The bar remembers its position.'
+      'Full keyboard navigation and Alt + Space toggle with Ctrl + Shift + Space fallback.',
+      'Windows file picker support and 5-second Undo for cleared shelf rows.',
+      '10-second quiet star mode, shaped window hit area, and automatic fullscreen hide.'
     ]
   }
 ];
@@ -80,19 +66,6 @@ export default function ChangelogPage() {
           </article>
         ))}
       </div>
-
-      <p className="mt-10 text-[13px] text-muted">
-        Every change, with its proof, lives in the{' '}
-        <a
-          href={`${REPO}/blob/main/JOURNAL.md`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline decoration-hairline underline-offset-2 hover:text-ink"
-        >
-          work journal
-        </a>
-        .
-      </p>
     </Subpage>
   );
 }

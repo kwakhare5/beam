@@ -1,7 +1,5 @@
-import { FAQ, DOWNLOAD_URL, VERSION } from '../content/site';
+import { DOWNLOAD_URL, FAQ, REPO, SITE_URL as SITE, VERSION } from '../content/site';
 
-const SITE = 'https://beamm.vercel.app';
-const REPO = 'https://github.com/kwakhare5/beam';
 const APP_VERSION = VERSION.replace(/^v/, '');
 
 const ORGANIZATION = {

@@ -201,6 +201,8 @@ All channels prefixed `beam:`. Renderer can call, main can push. The 31 channel 
 | main → renderer | `beam:music:state` | pushed on `music.changed` and again on `did-finish-load`; `{ title, artist, playing, positionMs, durationMs, art }` with `art` a PNG data URL or null | built |
 | main → renderer | `beam:timer:state` | pushed on start/cancel/dismiss, on `did-finish-load`, and when the displayed second changes; `{ phase, minutes, remainingMs, id, alert }`; `alert` is true only in the one completion push | built |
 | renderer → main | `beam:timer:chimed` | audio ack after the chime `play()` settles; `{ id, ok }`, logged by main | built |
+| renderer → main | `beam:search:query` | search query for local apps and files; main validates sender and forwards `search.query` to the helper | built |
+| renderer → main | `beam:search:open` | launch an app or open/reveal a file from search results; main validates sender against the last query results | built |
 
 Fullscreen hide is main-only: main calls `win.hide()` / `win.showInactive()` itself and never messages the renderer for it.
 
