@@ -24,7 +24,7 @@ export function ShowcaseFrame({
   interactive = false,
   maxScale = 1,
   initialScale = 1,
-  className = 'w-full'
+  className = 'flex w-full justify-center'
 }: ShowcaseFrameProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(initialScale);

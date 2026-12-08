@@ -20,7 +20,7 @@ export function SearchShowcase() {
 
 export function QuietExtraPreview() {
   return (
-    <div aria-hidden="true" className="flex items-center justify-start sm:justify-end">
+    <div aria-hidden="true" className="flex items-center justify-center sm:justify-end">
       <iframe
         src={`${DEMO_PATH}?showcase=quiet`}
         title="Beam quiet mode"

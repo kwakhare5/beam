@@ -26,7 +26,7 @@ export default function HomePage() {
     <div className="min-h-screen">
       <SiteHeader home />
 
-      <main id="content" className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <main id="content" className="mx-auto w-full max-w-5xl px-5 sm:px-8">
         <section className="pb-14 pt-10 sm:pb-16 sm:pt-14">
           <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3.5 py-1 text-[12px] font-medium text-muted">
@@ -73,7 +73,7 @@ export default function HomePage() {
         </section>
 
         <section id="features" className="border-t border-hairline py-16 sm:py-20">
-          <div className="max-w-xl">
+          <div className="mx-auto max-w-xl text-center">
             <h2 className="text-2xl font-semibold sm:text-[28px]">what&apos;s inside.</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-muted">
               Press Alt + Space to search from anywhere, or click the bar for your tools.
@@ -81,8 +81,8 @@ export default function HomePage() {
           </div>
 
           {/* Primary Alt + Space search showcase */}
-          <div className="mt-10 grid grid-cols-1 items-center gap-8 border-b border-hairline pb-12 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
+          <div className="mt-12 grid grid-cols-1 items-center gap-8 border-b border-hairline pb-12 lg:grid-cols-12 lg:gap-10">
+            <div className="mx-auto max-w-md text-center lg:col-span-5 lg:mx-0 lg:text-left">
               <div className="inline-flex items-center gap-1 text-[12px] text-muted">
                 <kbd className="rounded-md border border-hairline bg-surface px-2 py-0.5 font-sans font-medium text-ink">
                   Alt
@@ -93,7 +93,7 @@ export default function HomePage() {
                 </kbd>
               </div>
               <h3 className="mt-3 text-xl font-semibold text-ink sm:text-[22px]">Alt + Space search</h3>
-              <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">
                 Open a focused search bar from any window. Launch installed apps and find local files by name or folder
                 path, without reading file contents.
               </p>
@@ -103,14 +103,14 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 4 core modules: text constrained strictly to the 420px UI frame */}
+          {/* 4 core modules: symmetrically centered 420px panels + aligned text */}
           <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2">
             {FEATURES.map((feature) => {
               const Icon = feature.icon;
               return (
-                <article key={feature.id} className="flex flex-col">
+                <article key={feature.id} className="mx-auto flex w-full max-w-[420px] flex-col">
                   <FeaturePreview id={feature.id} />
-                  <div className="mt-4 flex max-w-[420px] items-start gap-3.5">
+                  <div className="mt-4 flex items-start gap-3.5">
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${feature.chip}`}
                       aria-hidden="true"
@@ -128,7 +128,7 @@ export default function HomePage() {
           </div>
 
           {/* Quiet mode row (borderless on paper) */}
-          <div className="mt-12 flex flex-col gap-5 border-t border-hairline pt-10 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-12 flex flex-col items-center gap-5 border-t border-hairline pt-10 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
             <div className="max-w-md">
               <h3 className="text-[16px] font-semibold">Quiet mode</h3>
               <p className="mt-1 text-[15px] leading-relaxed text-muted">
@@ -140,14 +140,14 @@ export default function HomePage() {
           </div>
 
           {/* Borderless proof stats */}
-          <div className="mt-10 grid grid-cols-1 gap-8 border-t border-hairline pt-10 md:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-8 border-t border-hairline pt-10 text-center md:grid-cols-3">
             {PROOF_STATS.map((stat) => (
               <div key={stat.label}>
                 <div className="text-2xl font-semibold tracking-tight text-ink tabular-nums sm:text-[26px]">
                   {stat.value}
                 </div>
                 <div className="mt-1 text-[14px] font-medium text-ink">{stat.label}</div>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted">{stat.note}</p>
+                <p className="mx-auto mt-1 max-w-xs text-[13px] leading-relaxed text-muted">{stat.note}</p>
               </div>
             ))}
           </div>

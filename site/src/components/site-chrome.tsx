@@ -11,7 +11,7 @@ export function SiteHeader({ home = false }: SiteHeaderProps) {
     <header className="sticky top-0 z-50 border-b border-hairline bg-paper">
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-5 sm:px-8"
+        className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-5 sm:px-8"
       >
         {home ? (
           <a href="#" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
@@ -63,7 +63,7 @@ export function SiteHeader({ home = false }: SiteHeaderProps) {
 export function SiteFooter() {
   return (
     <footer className="border-t border-hairline">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-8 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-5 py-8 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex items-center gap-2">
           <StarLogo size={14} />
           <span className="font-semibold text-ink">beam.</span>
