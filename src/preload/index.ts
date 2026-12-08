@@ -11,7 +11,8 @@ import {
   type SettingsResult,
   type SettingsSnapshot,
   type ShelfFile,
-  type TimerSnapshot
+  type TimerSnapshot,
+  type UpdateSnapshot
 } from '../shared/ipc';
 
 contextBridge.exposeInMainWorld('beam', {
@@ -59,6 +60,12 @@ contextBridge.exposeInMainWorld('beam', {
   resetPosition: (): Promise<SettingsResult> => ipcRenderer.invoke(IPC.settingsResetPosition),
   onSettingsState: (callback: (state: SettingsSnapshot) => void): void => {
     ipcRenderer.on(IPC.settingsState, (_event, state: SettingsSnapshot) => callback(state));
+  },
+  getUpdateState: (): Promise<UpdateSnapshot> => ipcRenderer.invoke(IPC.updateGet),
+  checkForUpdates: (): Promise<UpdateSnapshot> => ipcRenderer.invoke(IPC.updateCheck),
+  installUpdate: (): Promise<boolean> => ipcRenderer.invoke(IPC.updateInstall),
+  onUpdateState: (callback: (state: UpdateSnapshot) => void): void => {
+    ipcRenderer.on(IPC.updateState, (_event, state: UpdateSnapshot) => callback(state));
   },
   reportPanelTiming: (ms: number, reduced: boolean): void => ipcRenderer.send(IPC.panelTiming, ms, reduced),
   musicCommand: (cmd: 'toggle' | 'next' | 'prev'): Promise<{ ok: boolean; error?: string }> =>

@@ -3,7 +3,7 @@
 Global rules: read C:\Users\kwakh\.agents\AGENTS.md first. This file adds project-specific rules. It can make global limits stricter, never looser. Do not repeat global rules here.
 
 ## 1. What this is
-- One-line promise: Beam is an offline Windows 11 floating pill that opens 1-click to media controls, a file drop shelf, a countdown timer, and a month calendar. No cloud, no accounts, no network.
+- One-line promise: Beam is an offline-first Windows 11 floating pill that opens 1-click to media controls, a file drop shelf, a countdown timer, and a month calendar. All features work without cloud accounts or internet; packaged builds check GitHub Releases for automatic updates.
 - Capsule (2026-12-08 auto-hide): Every state hugs its content with equal 8px padding and the star + label centered as one unit; idle 78×30 (translucent at rest), files 80–88, music/paused 69–108, timer 122 with always-visible 28px cancel, done 108 with Done + ×, drag 88, error 127. Music snaps to 126×30 on hover/focus with four 24px controls (prev, play/pause, next, panel); art/title fade. Quiet fades idle, music (after a 5s peek on track/play change), and files to 0 opacity + click-through after 5s unused; hovering the resting pill area (+8px margin) wakes it, returning 2s after leaving. Timer, done, drag, and error stay visible. Fullscreen hides pill; tray restores it.
 - Panel: 452×316 (420×284 body) opens with ~150ms grow, closes on Esc, outside click, tray click, or 16px margin. Five tabs: Music (148px art, player with seek slider), Files (drop/picker, stat rows, copy, drag-out, remove/Undo, Clear All), Timer (presets/custom, main-owned deadline, chime + notification), Calendar (month nav, Today), and Settings (theme, chime volume, startup, hotkey rebind, reset). Search mode replaces the tabs with a focused field and one ranked list.
 - Helper: `native/BeamBridge/` is a windowless C# .NET 10 self-contained single-file helper behind stdio JSON lines; owns SMTC, clipboard CF_HDROP, fullscreen detection, and the in-memory app/file search index.
@@ -22,7 +22,7 @@ Global rules: read C:\Users\kwakh\.agents\AGENTS.md first. This file adds projec
 - Environment variable names: None (offline). `BEAM_SETTINGS_PATH` overrides settings path for isolated test runs in `src/main/settings.ts`.
 
 ## 3. Project rules
-- Data contract: Main ⇄ helper is stdio JSON lines only. `src/shared/ipc.ts` owns the 32 IPC channels and payload types.
+- Data contract: Main ⇄ helper is stdio JSON lines only. `src/shared/ipc.ts` owns the 36 IPC channels and payload types.
 - Invariants and gotchas:
   - Keep renderer untrusted: Context isolation on, nodeIntegration off. Everything touching Win32 goes through the helper.
   - Alt+Space default hotkey steals system window menu while Beam runs; fallback to Ctrl+Shift+Space on error.
@@ -37,7 +37,7 @@ Global rules: read C:\Users\kwakh\.agents\AGENTS.md first. This file adds projec
   - RAM budget: helper ≤60 MB, app ≤130 MB, CPU <5%, zero TCP sockets.
 - Strict types: Strict TypeScript, two tsconfigs, no `any` or loose casts.
 - Never commit secrets, passwords or API keys (Beam is 100% offline).
-- Never open a TCP port or make a network request from the app.
+- Never open a TCP port or make network requests from app features (search, files, music, timer, calendar); packaged builds check GitHub Releases only for `electron-updater` updates.
 - Never let helper print anything except protocol lines to stdout (logs to stderr).
 - Never duplicate files on disk for the shelf (paths only in memory).
 

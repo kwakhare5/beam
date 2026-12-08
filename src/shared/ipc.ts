@@ -64,6 +64,17 @@ export type SettingsPatch = {
 
 export type SettingsResult = { ok: boolean; settings: SettingsSnapshot };
 
+export type UpdatePhase = 'idle' | 'checking' | 'downloading' | 'ready' | 'error';
+
+export type UpdateSnapshot = {
+  version: string;
+  phase: UpdatePhase;
+  availableVersion?: string;
+  percent?: number;
+  error?: string;
+  packaged: boolean;
+};
+
 export type TimerSnapshot = {
   phase: 'idle' | 'running' | 'done';
   minutes: number;
@@ -94,6 +105,10 @@ export const IPC = {
   settingsSet: 'beam:settings:set',
   settingsState: 'beam:settings:state',
   settingsResetPosition: 'beam:settings:reset-position',
+  updateGet: 'beam:update:get',
+  updateCheck: 'beam:update:check',
+  updateInstall: 'beam:update:install',
+  updateState: 'beam:update:state',
   panelOpen: 'beam:panel:open',
   panelDismiss: 'beam:panel:dismiss',
   panelRequestOpen: 'beam:panel:request-open',

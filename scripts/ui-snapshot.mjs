@@ -53,7 +53,13 @@ const data = {
   ],
   timer: { mode: 'running', digits: '4:59', note: 'Focus', preset: '5' },
   calendar: { view: today, today },
-  settings: { startup: false, shortcut: 'Alt + Space', volume: 60, theme: 'dark' }
+  settings: {
+    startup: false,
+    shortcut: 'Alt + Space',
+    volume: 60,
+    theme: 'dark',
+    update: { version: '0.1.2', phase: 'idle', packaged: true }
+  }
 };
 
 const panels = {

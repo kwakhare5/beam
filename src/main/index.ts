@@ -2,10 +2,11 @@ import { app, BrowserWindow, dialog, globalShortcut, nativeImage, Notification, 
 import { join } from 'node:path';
 import { Bridge, type HelperEvent } from './bridge';
 import { BeamTimer } from './timer';
-import { IPC, type TimerSnapshot } from '../shared/ipc';
+import { IPC, type TimerSnapshot, type UpdateSnapshot } from '../shared/ipc';
 import { getSettingsPath, isFirstRun, loadSettings, saveSettings, SETTINGS_DEFAULTS, type BeamSettings } from './settings';
 import { helperPath, trayIconPath } from './paths';
 import { createTray } from './tray';
+import { BeamUpdater } from './updater';
 import {
   anchorBounds,
   isCursorNear,
@@ -231,9 +232,53 @@ function boot(): void {
     }
   };
 
+  const sendUpdateState = (snapshot: UpdateSnapshot): void => {
+    if (!win || win.isDestroyed()) return;
+    win.webContents.send(IPC.updateState, snapshot);
+  };
+
+  const stopRuntime = (): Promise<void> => {
+    quitting = true;
+    globalShortcut.unregisterAll();
+    timer.dispose();
+    updater.dispose();
+    return new Promise((resolve) => {
+      const forceStop = setTimeout(() => {
+        console.error('[app] forced helper stop timeout');
+        resolve();
+      }, 2000);
+      void bridge.stop().finally(() => {
+        clearTimeout(forceStop);
+        resolve();
+      });
+    });
+  };
+
+  const updater = new BeamUpdater({
+    version: app.getVersion(),
+    packaged: app.isPackaged,
+    onChange: sendUpdateState,
+    onReady: (nextVersion) => {
+      if (!Notification.isSupported()) return;
+      const notice = new Notification({
+        title: 'Beam update ready',
+        body: `v${nextVersion} will install on quit, or open Settings to restart.`,
+        silent: true
+      });
+      notice.on('click', () => {
+        if (!win || win.isDestroyed()) return;
+        if (!win.isVisible()) showPill('update');
+        openPanel('settings');
+      });
+      notice.show();
+    },
+    onBeforeInstall: stopRuntime
+  });
+
   const quitWithConfirm = (): void => {
     if (!win || win.isDestroyed() || shelf.count === 0) {
-      app.quit();
+      if (updater.isReady) void updater.install();
+      else app.quit();
       return;
     }
     const count = shelf.count;
@@ -248,7 +293,10 @@ function boot(): void {
       noLink: true
     };
     const choice = win.isVisible() ? dialog.showMessageBoxSync(win, options) : dialog.showMessageBoxSync(options);
-    if (choice === 1) app.quit();
+    if (choice === 1) {
+      if (updater.isReady) void updater.install();
+      else app.quit();
+    }
   };
 
   const onHelperEvent = (event: HelperEvent): void => {
@@ -472,26 +520,18 @@ function boot(): void {
     registerSettingsIpc({
       window,
       settings,
+      updater,
       save: () => saveSettings(settings),
       resetPosition,
       trayToggle
     });
+    updater.start();
   });
 
   app.on('will-quit', (event) => {
     if (quitting) return;
-    quitting = true;
-    globalShortcut.unregisterAll();
-    timer.dispose();
     event.preventDefault();
-    const forceExit = setTimeout(() => {
-      console.error('[app] forced exit after stalled helper stop');
-      app.exit(0);
-    }, 2000);
-    void bridge.stop().finally(() => {
-      clearTimeout(forceExit);
-      app.exit(0);
-    });
+    void stopRuntime().finally(() => app.exit(0));
   });
 
   app.on('window-all-closed', () => {

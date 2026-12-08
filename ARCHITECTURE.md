@@ -25,7 +25,7 @@
                                         └────────────────────┘
 ```
 
-No network. No database. No server. Four parts, three seams.
+All features run offline with no database and no local server; packaged builds check GitHub Releases via `electron-updater`. Four parts, three seams.
 
 ### Current vs target (2026-12-08)
 
@@ -82,6 +82,7 @@ D:\Beam
 │   │   ├── app-ipc.ts        drag, files, music, timer, search, pill-size and panel IPC handlers
 │   │   ├── startup.ts        HKCU Run value read/write for Start with Windows
 │   │   ├── timer.ts          deadline, 200ms ticker, one-shot completion
+│   │   ├── updater.ts        packaged-only GitHub Releases auto-updater + restart install
 │   │   └── bridge.ts         spawn helper + JSON-lines client (8s request timeout, 3/60s restart policy, 16M buffer cap)
 │   ├── preload/index.ts      contextBridge surface (the only door)
 │   ├── renderer/
@@ -172,7 +173,7 @@ Rules: helper never prints anything else to stdout (stderr is for logs). Any mal
 
 ## 5. Seam B — Main ⇄ Renderer (IPC)
 
-All channels prefixed `beam:`. Renderer can call, main can push. The 32 channel names and payload types (`ShelfFile`, `AddResult`, `CopyResult`, `FileChange`, `MusicState`, `HelperState`, `TimerSnapshot`, `SettingsSnapshot`, `SettingsPatch`, `SettingsResult`, `SearchResult`, `SearchReply`) live in `src/shared/ipc.ts`; `main/index.ts`, `preload/index.ts`, and the renderer import them, so a channel rename fails the typecheck instead of drifting.
+All channels prefixed `beam:`. Renderer can call, main can push. The 36 channel names and payload types (`ShelfFile`, `AddResult`, `CopyResult`, `FileChange`, `MusicState`, `HelperState`, `TimerSnapshot`, `SettingsSnapshot`, `SettingsPatch`, `SettingsResult`, `UpdateSnapshot`, `SearchResult`, `SearchReply`) live in `src/shared/ipc.ts`; `main/index.ts`, `preload/index.ts`, and the renderer import them, so a channel rename fails the typecheck instead of drifting.
 
 | Direction | Channel | Purpose | State |
 |---|---|---|---|

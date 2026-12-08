@@ -1,13 +1,15 @@
 import type { BrowserWindow } from 'electron';
 import { ipcMain } from 'electron';
-import { IPC, type SettingsPatch, type SettingsResult, type SettingsSnapshot } from '../shared/ipc';
+import { IPC, type SettingsPatch, type SettingsResult, type SettingsSnapshot, type UpdateSnapshot } from '../shared/ipc';
 import { currentHotkey, DEFAULT_HOTKEY, rebindHotkey } from './hotkey';
 import type { BeamSettings } from './settings';
 import { isStartupEnabled, setStartupEnabled } from './startup';
+import type { BeamUpdater } from './updater';
 
 export interface SettingsGate {
   window: BrowserWindow;
   settings: BeamSettings;
+  updater: BeamUpdater;
   save: () => void;
   resetPosition: () => void;
   trayToggle: () => void;
@@ -27,8 +29,14 @@ export function registerSettingsIpc(gate: SettingsGate): void {
   const send = (): void => {
     if (!window.isDestroyed()) window.webContents.send(IPC.settingsState, snapshot());
   };
+  const sendUpdate = (): void => {
+    if (!window.isDestroyed()) window.webContents.send(IPC.updateState, gate.updater.snapshot());
+  };
 
-  window.webContents.on('did-finish-load', send);
+  window.webContents.on('did-finish-load', () => {
+    send();
+    sendUpdate();
+  });
 
   ipcMain.handle(IPC.settingsGet, (event): SettingsSnapshot => {
     if (event.sender !== window.webContents) {
@@ -104,5 +112,26 @@ export function registerSettingsIpc(gate: SettingsGate): void {
     }
     gate.resetPosition();
     return { ok: true, settings: snapshot() };
+  });
+
+  ipcMain.handle(IPC.updateGet, (event): UpdateSnapshot => {
+    if (event.sender !== window.webContents) {
+      throw new Error('untrusted sender');
+    }
+    return gate.updater.snapshot();
+  });
+
+  ipcMain.handle(IPC.updateCheck, (event): Promise<UpdateSnapshot> => {
+    if (event.sender !== window.webContents) {
+      return Promise.resolve(gate.updater.snapshot());
+    }
+    return gate.updater.check(true);
+  });
+
+  ipcMain.handle(IPC.updateInstall, (event): Promise<boolean> => {
+    if (event.sender !== window.webContents) {
+      return Promise.resolve(false);
+    }
+    return gate.updater.install();
   });
 }

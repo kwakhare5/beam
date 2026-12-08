@@ -107,10 +107,15 @@ if (app && beam) {
   beam.onPillNear((near) => pillView.setCursorNear(near));
   beam.onTimerState((state) => timer.apply(state));
   beam.onSettingsState((state) => view.settings.apply(state));
+  beam.onUpdateState((state) => view.settings.applyUpdate(state));
   void beam
     .getSettings()
     .then((state) => view.settings.apply(state))
     .catch((error: unknown) => console.error('[settings] load failed', error));
+  void beam
+    .getUpdateState()
+    .then((state) => view.settings.applyUpdate(state))
+    .catch((error: unknown) => console.error('[updater] load failed', error));
   beam.onMusicState((state) => pillView.applyMusic(state, (next) => view.music.apply(next)));
 
   window.addEventListener(

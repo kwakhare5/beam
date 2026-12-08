@@ -324,6 +324,14 @@ export class PanelView {
       this.settings.beginRebind();
       return;
     }
+    if (setting === 'update-check') {
+      this.settings.checkUpdates();
+      return;
+    }
+    if (setting === 'update-install') {
+      this.settings.installUpdate();
+      return;
+    }
     const step = target.closest<HTMLElement>('[data-volume-step]')?.dataset.volumeStep;
     if (step) {
       const delta = Number(step);

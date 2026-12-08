@@ -1,9 +1,11 @@
-import type { SettingsPatch, SettingsSnapshot } from '../shared/ipc';
+import type { SettingsPatch, SettingsSnapshot, UpdateSnapshot } from '../shared/ipc';
 import type { SettingsData } from './ui/panel/tabs/settings';
 
 export interface SettingsApi {
   setSettings(patch: SettingsPatch): Promise<{ ok: boolean; settings: SettingsSnapshot }>;
   resetPosition(): Promise<{ ok: boolean; settings: SettingsSnapshot }>;
+  checkForUpdates?(): Promise<UpdateSnapshot>;
+  installUpdate?(): Promise<boolean>;
 }
 
 export interface SettingsHost {
@@ -14,6 +16,7 @@ export interface SettingsHost {
 
 export class SettingsController {
   private current: SettingsSnapshot | null = null;
+  private updateState: UpdateSnapshot | null = null;
   private active = false;
 
   constructor(
@@ -30,6 +33,26 @@ export class SettingsController {
     document.documentElement.dataset.theme = next.theme;
     this.host.setVolume(next.volume / 100);
     this.paint();
+  }
+
+  applyUpdate(next: UpdateSnapshot): void {
+    this.updateState = next;
+    this.paint();
+  }
+
+  checkUpdates(): void {
+    const api = this.api();
+    if (!api?.checkForUpdates) return;
+    void api
+      .checkForUpdates()
+      .then((next) => this.applyUpdate(next))
+      .catch((error: unknown) => console.error('[updater] check failed', error));
+  }
+
+  installUpdate(): void {
+    const api = this.api();
+    if (!api?.installUpdate) return;
+    void api.installUpdate().catch((error: unknown) => console.error('[updater] install failed', error));
   }
 
   patch(patch: SettingsPatch): void {
@@ -90,7 +113,8 @@ export class SettingsController {
       volume: next.volume,
       theme: next.theme,
       rebinding: this.active,
-      ...(next.error ? { error: next.error } : {})
+      ...(next.error ? { error: next.error } : {}),
+      ...(this.updateState ? { update: this.updateState } : {})
     };
   }
 }
