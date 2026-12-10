@@ -10,9 +10,9 @@ import { createWebDemoHostAdapter } from '../lib/web-host';
 const MOBILE_SAMPLES: Record<string, { label: string; value: string; detail: string }> = {
   today: { label: 'Up next', value: 'Project catch-up', detail: '2:30 PM · Calendar' },
   calendar: { label: 'Next meeting', value: 'Design review', detail: '4:00 PM · Work' },
-  files: { label: 'On your shelf', value: 'Project brief.pdf', detail: 'File shortcut · Sample' },
-  clipboard: { label: 'Recent copy', value: 'Project notes', detail: 'Text · Sample' },
-  music: { label: 'Current session', value: 'Morning light', detail: 'Sample track' },
+  files: { label: 'On your shelf', value: 'Project brief.pdf', detail: 'File reference' },
+  clipboard: { label: 'Recent copy', value: 'Project notes', detail: 'Text' },
+  music: { label: 'Current session', value: 'Morning light', detail: 'Spotify' },
 };
 
 export function SandboxStage() {
@@ -68,7 +68,7 @@ export function SandboxStage() {
         <p className="text-xs font-semibold uppercase tracking-wide text-feature-calendar">Mobile preview</p>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink">Explore Beam for Windows</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Beam runs on Windows 11. This preview uses sample data; open it on a larger screen to try the demo.
+          Beam runs on Windows 11. Open this page on a larger screen to try the interactive preview.
         </p>
         <div className="mt-6 flex flex-wrap gap-2" aria-label="Choose a feature">
           {FEATURE_WALKTHROUGHS.map((item, index) => (
@@ -95,7 +95,7 @@ export function SandboxStage() {
           <p className="mt-1 text-sm leading-relaxed text-ink">{feature.summary}</p>
           {sample && (
             <div className="mt-5 rounded-xl border border-hairline bg-white p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{sample.label} · Sample data</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{sample.label}</p>
               <p className="mt-1 text-sm font-semibold text-ink">{sample.value}</p>
               <p className="mt-0.5 text-xs text-muted">{sample.detail}</p>
             </div>
@@ -129,7 +129,7 @@ export function SandboxStage() {
             className="btn-hairline inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium text-muted hover:text-ink"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Reset sample
+            Reset
           </button>
         </div>
         <div className="mx-auto w-fit">

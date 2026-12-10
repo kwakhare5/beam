@@ -39,9 +39,6 @@ export default function AppPage() {
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-site-body">Choose a view in the bar to explore your day, files, clipboard, and music.</p>
         </div>
-        <p className="mb-6 w-full rounded-2xl border border-site-line bg-site-canvas px-5 py-3.5 text-sm text-site-body">
-          <strong className="text-site-ink">Demo:</strong> This experience uses sample data and simulated actions.
-        </p>
         <SandboxStage />
       </main>
     </div>

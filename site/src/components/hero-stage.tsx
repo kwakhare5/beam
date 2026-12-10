@@ -124,20 +124,20 @@ export function HeroStage() {
             >
               Alt+Space
             </button>{' '}
-            to toggle preview · Sample data
+            to toggle preview
           </span>
-          <span className="rounded-full border border-hairline bg-white/80 px-3 py-1 text-center text-[12px] font-medium text-ink backdrop-blur-sm lg:hidden">Sample preview. Pick a state above to see how Beam looks.</span>
+          <span className="rounded-full border border-hairline bg-white/80 px-3 py-1 text-center text-[12px] font-medium text-ink backdrop-blur-sm lg:hidden">Pick a state above to preview Beam.</span>
         </div>
 
         <div className="mx-auto max-w-md rounded-2xl border border-hairline bg-surface p-5 text-left shadow-[0_8px_24px_rgb(6_10_18_/_8%)] lg:hidden">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Guided sample preview</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Preview</p>
           <p className="mt-1.5 text-lg font-semibold text-ink">{PILL_PRESETS.find((preset) => preset.id === activePreset)?.label} on the pill</p>
           <div className="mt-4 rounded-xl border border-hairline bg-paper p-4" aria-live="polite">
             <p className="text-sm font-semibold text-ink">{({ idle: 'Your day at a glance', alert_meeting: 'Project catch-up - 2:30 PM', timer: '25:00 - Focus timer', now_playing: 'Morning playlist', quiet: 'Notifications are quiet' } as const)[activePreset]}</p>
-            <p className="mt-1 text-xs text-muted">{sampleAction ? ({ idle: 'Sample opened.', alert_meeting: 'Sample meeting joined.', timer: 'Sample timer is running.', now_playing: 'Sample music paused.', quiet: 'Sample notifications changed.' } as const)[activePreset] + ' Simulated only; nothing changed on your device.' : 'Sample data - Choose an action to try it.'}</p>
-            <button type="button" onClick={() => setSampleAction(!sampleAction)} className="btn-graphite mt-3 min-h-10 rounded-[10px] px-4 text-[13px] font-semibold">{sampleAction ? 'Reset sample' : ({ idle: 'Open sample', alert_meeting: 'Try joining', timer: 'Try starting', now_playing: 'Try pausing', quiet: 'Try changing' } as const)[activePreset]}</button>
+            <p className="mt-1 text-xs text-muted">{sampleAction ? ({ idle: 'Panel opened.', alert_meeting: 'Meeting joined.', timer: 'Timer is running.', now_playing: 'Music paused.', quiet: 'Notifications muted.' } as const)[activePreset] : 'Tap below to try this state.'}</p>
+            <button type="button" onClick={() => setSampleAction(!sampleAction)} className="btn-graphite mt-3 min-h-10 rounded-[10px] px-4 text-[13px] font-semibold">{sampleAction ? 'Reset' : ({ idle: 'Open panel', alert_meeting: 'Try joining', timer: 'Try starting', now_playing: 'Try pausing', quiet: 'Try changing' } as const)[activePreset]}</button>
           </div>
-          <Link href="/app" className="mt-4 inline-flex min-h-10 items-center text-[13px] font-semibold text-ink underline decoration-hairline underline-offset-4 hover:decoration-ink">Explore the full sample</Link>
+          <Link href="/app" className="mt-4 inline-flex min-h-10 items-center text-[13px] font-semibold text-ink underline decoration-hairline underline-offset-4 hover:decoration-ink">Open full preview</Link>
           <p className="mt-1 text-xs text-muted">Beam runs on Windows 11.</p>
         </div>
         {isDesktop && (
