@@ -8,7 +8,6 @@ import {
   LayoutGrid,
   Music2,
   Settings,
-  Search,
 } from 'lucide-react';
 import { StarLogo } from '@ui/components/brand';
 import type { BeamView } from './types';
@@ -39,7 +38,6 @@ export function BeamRail({
   searchOpen = false,
   onNavigate,
   onCollapse,
-  onSearch,
   onDropDownloadOnFiles,
   panelId,
 }: {
@@ -47,7 +45,6 @@ export function BeamRail({
   searchOpen?: boolean;
   onNavigate: (view: BeamView) => void;
   onCollapse: () => void;
-  onSearch: () => void;
   onDropDownloadOnFiles?: (dlId: string) => void;
   panelId: string;
 }) {
@@ -93,20 +90,6 @@ export function BeamRail({
 
 
 
-        <button
-          type="button"
-          data-search-trigger
-          aria-pressed={searchOpen}
-          onClick={onSearch}
-          className={`flex h-8 items-center gap-2 rounded-lg px-2 text-[11.5px] transition-colors ${
-            searchOpen
-              ? 'bg-hover font-semibold text-ink'
-              : 'font-medium text-muted hover:bg-hover/70 hover:text-ink'
-          }`}
-        >
-          <Search className={`h-3.5 w-3.5 ${searchOpen ? 'text-ink' : 'text-muted'}`} strokeWidth={1.75} />
-          Search
-        </button>
         <nav
           role="tablist"
           aria-orientation="vertical"

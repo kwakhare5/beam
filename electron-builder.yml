@@ -1,5 +1,6 @@
 appId: com.beam.app
 productName: Beam
+compression: maximum
 electronLanguages:
   - en-US
 directories:

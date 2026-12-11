@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { Bell, EyeOff, Settings, Terminal, Timer, Trash2 } from 'lucide-react';
 import type { QuickCommandAction, QuickCommandSuggestion } from '@core/index.ts';
 import { Button, EmptyState, RowItem, SurfaceList } from '@ui/components/ui';
@@ -31,6 +32,15 @@ export function CommandSuggestionsList({
   hasQuery: boolean;
   onExecuteCommand: (action: QuickCommandAction) => void;
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (selectedRowIndex < 0) return;
+    containerRef.current
+      ?.querySelectorAll<HTMLElement>('[role="button"]')[selectedRowIndex]
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [selectedRowIndex]);
+
   if (commands.length === 0) {
     return (
       <div className="flex min-h-0 flex-auto flex-col justify-center">
@@ -44,8 +54,8 @@ export function CommandSuggestionsList({
   }
 
   return (
-    <div className="beam-scroll flex min-h-0 flex-auto flex-col gap-1.5 overflow-y-auto pb-4 pr-0.5 [mask-image:linear-gradient(to_bottom,black_88%,transparent)]">
-      <div className="flex items-center justify-between px-0.5">
+    <div ref={containerRef} className="beam-scroll flex min-h-0 flex-auto flex-col gap-1.5 overflow-y-auto pb-4 pr-0.5 [mask-image:linear-gradient(to_bottom,black_88%,transparent)]">
+      <div className="flex shrink-0 items-center justify-between px-0.5">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
           Actions
         </span>
@@ -54,7 +64,7 @@ export function CommandSuggestionsList({
         </span>
       </div>
 
-      <SurfaceList>
+      <SurfaceList className="shrink-0">
         {commands.map((cmd, idx) => {
           const isSelected = idx === selectedRowIndex;
           return (

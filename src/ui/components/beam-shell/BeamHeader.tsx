@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, Search, X } from 'lucide-react';
 import { Button, SearchInput } from '@ui/components/ui';
 import type { BeamView } from './types';
 
@@ -13,6 +13,8 @@ export interface BeamHeaderProps {
   onSearchChange: (next: string) => void;
   searchInputRef: React.RefObject<HTMLInputElement | null>;
   focusSearchTrigger: number;
+  searchOpen: boolean;
+  onSearch: () => void;
   onCollapse: () => void;
 }
 
@@ -34,6 +36,8 @@ export function BeamHeader({
   onSearchChange,
   searchInputRef,
   focusSearchTrigger,
+  searchOpen,
+  onSearch,
   onCollapse,
 }: BeamHeaderProps) {
   useEffect(() => {
@@ -81,15 +85,30 @@ export function BeamHeader({
         </>
       )}
 
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onCollapse}
-        aria-label="Collapse Beam"
-        title="Collapse (Esc)"
-      >
-        <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} />
-      </Button>
+      <div className="flex shrink-0 items-center gap-1">
+        {!commandOpen && (
+          <Button
+            variant="ghost"
+            size="icon"
+            data-search-trigger
+            aria-label="Search"
+            aria-pressed={searchOpen}
+            title="Search (/)"
+            onClick={onSearch}
+          >
+            <Search className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onCollapse}
+          aria-label="Collapse Beam"
+          title="Collapse (Esc)"
+        >
+          <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+        </Button>
+      </div>
     </header>
   );
 }

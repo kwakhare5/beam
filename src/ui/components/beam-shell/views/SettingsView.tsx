@@ -142,6 +142,7 @@ export function SettingsView({
         />
       </div>
 
+      <div className="flex shrink-0 flex-col gap-3.5">
       <GeneralSection
         settings={settings}
         launchAtStartup={launchAtStartup}
@@ -184,6 +185,7 @@ export function SettingsView({
           onInstallUpdate={onInstallUpdate}
         />
       )}
+      </div>
     </div>
   );
 }

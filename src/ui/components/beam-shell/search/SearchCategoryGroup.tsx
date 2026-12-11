@@ -62,7 +62,7 @@ export function SearchCategoryGroup({
   const meta = CATEGORY_META[category];
 
   return (
-    <section className="space-y-1">
+    <section className="shrink-0 space-y-1">
       <div className="flex items-center justify-between px-0.5">
         <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted">
           {meta.groupLabel}
@@ -70,7 +70,7 @@ export function SearchCategoryGroup({
         <span className="text-[11px] tabular-nums text-muted">{items.length}</span>
       </div>
 
-      <SurfaceList>
+      <SurfaceList className="shrink-0">
         {items.map(({ hit, flatIndex }) => {
           const isSelected = flatIndex === selectedRowIndex;
 

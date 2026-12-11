@@ -282,7 +282,6 @@ export function BeamShell({
           searchOpen={showCommandOverlay}
           onNavigate={ctrl.navigateView}
           onCollapse={() => ctrl.setPanelOpen(false)}
-          onSearch={ctrl.openCommandBar}
           onDropDownloadOnFiles={(id) => void ctrl.addDownloadToShelfById(id)}
           panelId={panelId}
         />
@@ -296,6 +295,8 @@ export function BeamShell({
             onSearchChange={ctrl.setSearchQuery}
             searchInputRef={ctrl.searchInputRef}
             focusSearchTrigger={ctrl.focusSearchTrigger}
+            searchOpen={showCommandOverlay}
+            onSearch={ctrl.openCommandBar}
             onCollapse={() => ctrl.setPanelOpen(false)}
           />
 

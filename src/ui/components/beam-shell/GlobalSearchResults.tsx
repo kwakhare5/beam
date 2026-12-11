@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Search } from 'lucide-react';
 import {
   extractJoinLink,
@@ -76,6 +76,7 @@ export function GlobalSearchResults({
   onCollapse,
   onRegisterKeyboard,
 }: GlobalSearchResultsProps) {
+  const resultsRef = useRef<HTMLDivElement>(null);
   const trimmed = searchQuery.trim();
   const isCommandMode = trimmed.length === 0 || trimmed.startsWith('>');
 
@@ -251,6 +252,13 @@ export function GlobalSearchResults({
     onRegisterKeyboard,
   ]);
 
+  useEffect(() => {
+    if (isCommandMode || selectedRowIndex < 0) return;
+    resultsRef.current
+      ?.querySelectorAll<HTMLElement>('[role="button"]')[selectedRowIndex]
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [isCommandMode, selectedRowIndex, orderedHits.length]);
+
   if (isCommandMode) {
     return (
       <CommandSuggestionsList
@@ -275,7 +283,7 @@ export function GlobalSearchResults({
   }
 
   return (
-    <div className="beam-scroll flex min-h-0 flex-auto flex-col gap-2 overflow-y-auto pr-0.5">
+    <div ref={resultsRef} className="beam-scroll flex min-h-0 flex-auto flex-col gap-2 overflow-y-auto pb-2 pr-0.5">
       {sections.map(({ category, items }) => (
         <SearchCategoryGroup
           key={category}
