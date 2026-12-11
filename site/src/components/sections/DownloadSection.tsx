@@ -12,7 +12,7 @@ export function DownloadSection() {
           Try Beam on Windows 11.
         </h2>
 
-        <p className="mt-2.5 max-w-md rounded-full border border-white/70 bg-white/80 px-4 py-1 text-[14.5px] font-medium leading-relaxed text-site-ink backdrop-blur-sm">
+        <p className="mt-2.5 max-w-md text-[15px] font-medium leading-relaxed text-site-ink/85">
           Free. No Beam account. Everything stays local.
         </p>
 
@@ -35,7 +35,7 @@ export function DownloadSection() {
           </a>
         </div>
 
-        <dl className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl border border-white/70 bg-white/85 px-5 py-2 text-[13px] font-medium text-site-ink shadow-sm backdrop-blur-sm sm:rounded-full">
+        <dl className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium text-site-ink/80">
           {DOWNLOAD_SPECS.map((spec) => (
             <div key={spec.label}>
               <dt className="sr-only">{spec.label}</dt>

@@ -13,6 +13,7 @@ import {
   type QueuedAlert,
   type ShelfItem,
 } from '@core/index.ts';
+import { Files, Music2 } from 'lucide-react';
 import { Button, PlayPauseButton } from '@ui/components/ui';
 import type { ActiveTimerState, BeamView, ViewKeyboardAdapter } from '../types';
 import { TodayAlertBanner } from './today/TodayAlertBanner';
@@ -236,7 +237,7 @@ export function TodayView({
           )}
         </section>
 
-        {/* Last copied — 5 cols */}
+        {/* Last copied — 6 cols */}
         <div
           role="button"
           tabIndex={0}
@@ -247,7 +248,7 @@ export function TodayView({
               quickActions[0]?.();
             }
           }}
-          className={`card-elevated col-span-5 flex min-w-0 cursor-pointer flex-col justify-between p-3 transition-colors hover:bg-hover/60 ${
+          className={`card-elevated col-span-6 flex min-w-0 cursor-pointer flex-col justify-between p-3.5 transition-colors hover:bg-hover/60 ${
             selectedRowIndex === 0 ? 'border-ink/25 bg-hover' : ''
           }`}
         >
@@ -281,71 +282,84 @@ export function TodayView({
           </div>
         </div>
 
-        {/* Music — 4 cols */}
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={(e) => { if (!e.shiftKey) quickActions[1]?.(); }}
-          onKeyDown={(e) => {
-            if ((e.key === 'Enter' || e.key === ' ') && !(e.target as HTMLElement)?.closest('button')) {
-              e.preventDefault();
-              quickActions[1]?.();
-            }
-          }}
-          className={`card-elevated col-span-4 flex min-w-0 cursor-pointer flex-col justify-between p-3 transition-colors hover:bg-hover/60 ${
-            selectedRowIndex === 1 ? 'border-ink/25 bg-hover' : ''
-          }`}
-        >
-          <div className="min-w-0">
-            <div className="text-[11.5px] font-semibold text-feature-music">Music</div>
-            <div className="mt-0.5 truncate text-[11px] text-muted">
-              {media.hasActiveMedia && currentTrack ? currentTrack.title : 'Not playing'}
+        {/* Music + Files stacked — 6 cols */}
+        <div className="col-span-6 flex min-h-0 min-w-0 flex-col gap-2">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={(e) => { if (!e.shiftKey) quickActions[1]?.(); }}
+            onKeyDown={(e) => {
+              if ((e.key === 'Enter' || e.key === ' ') && !(e.target as HTMLElement)?.closest('button')) {
+                e.preventDefault();
+                quickActions[1]?.();
+              }
+            }}
+            className={`card-elevated flex min-h-0 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2.5 px-3 transition-colors hover:bg-hover/60 ${
+              selectedRowIndex === 1 ? 'border-ink/25 bg-hover' : ''
+            }`}
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-feature-music-bg text-feature-music">
+                <Music2 className="h-3.5 w-3.5" strokeWidth={1.85} />
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-[12px] font-semibold text-ink">
+                  {media.hasActiveMedia && currentTrack ? currentTrack.title : 'Music'}
+                </div>
+                <div className="truncate text-[11px] text-muted">
+                  {media.hasActiveMedia && currentTrack ? currentTrack.artist || currentTrack.sourceApp : 'Not playing'}
+                </div>
+              </div>
+            </div>
+            <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+              {media.hasActiveMedia ? (
+                <PlayPauseButton playing={media.isPlaying} onClick={onTogglePlay} />
+              ) : (
+                <Button variant="secondary" size="xs" onClick={() => onNavigate('music')}>
+                  Open
+                </Button>
+              )}
             </div>
           </div>
-          <div className="pt-2" onClick={(e) => e.stopPropagation()}>
-            {media.hasActiveMedia ? (
-              <PlayPauseButton playing={media.isPlaying} onClick={onTogglePlay} />
-            ) : (
-              <Button variant="secondary" size="xs" onClick={() => onNavigate('music')}>
-                Open
-              </Button>
-            )}
-          </div>
-        </div>
 
-        {/* Files — 3 cols */}
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={(e) => { if (!e.shiftKey) quickActions[2]?.(); }}
-          onKeyDown={(e) => {
-            if ((e.key === 'Enter' || e.key === ' ') && !(e.target as HTMLElement)?.closest('button')) {
-              e.preventDefault();
-              quickActions[2]?.();
-            }
-          }}
-          className={`card-elevated col-span-3 flex min-w-0 cursor-pointer flex-col justify-between p-3 transition-colors hover:bg-hover/60 ${
-            selectedRowIndex === 2 ? 'border-ink/25 bg-hover' : ''
-          }`}
-        >
-          <div className="min-w-0">
-            <div className="text-[11.5px] font-semibold text-feature-files">Files</div>
-            <div className="mt-0.5 truncate text-[11px] tabular-nums text-muted">
-              {shelfPayload.count > 0
-                ? `${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
-                : 'Empty'}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={(e) => { if (!e.shiftKey) quickActions[2]?.(); }}
+            onKeyDown={(e) => {
+              if ((e.key === 'Enter' || e.key === ' ') && !(e.target as HTMLElement)?.closest('button')) {
+                e.preventDefault();
+                quickActions[2]?.();
+              }
+            }}
+            className={`card-elevated flex min-h-0 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2.5 px-3 transition-colors hover:bg-hover/60 ${
+              selectedRowIndex === 2 ? 'border-ink/25 bg-hover' : ''
+            }`}
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-feature-files-bg text-feature-files">
+                <Files className="h-3.5 w-3.5" strokeWidth={1.85} />
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-[12px] font-semibold text-ink">Files</div>
+                <div className="truncate text-[11px] tabular-nums text-muted">
+                  {shelfPayload.count > 0
+                    ? `${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
+                    : 'Empty'}
+                </div>
+              </div>
             </div>
-          </div>
-          <div className="pt-2" onClick={(e) => e.stopPropagation()}>
-            {shelfPayload.count > 0 ? (
-              <Button variant="primary" tone="rose" size="xs" onClick={onCopyAllShelf}>
-                Copy
-              </Button>
-            ) : (
-              <Button variant="secondary" size="xs" onClick={() => onNavigate('files')}>
-                Open
-              </Button>
-            )}
+            <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+              {shelfPayload.count > 0 ? (
+                <Button variant="primary" tone="rose" size="xs" onClick={onCopyAllShelf}>
+                  Copy
+                </Button>
+              ) : (
+                <Button variant="secondary" size="xs" onClick={() => onNavigate('files')}>
+                  Open
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>

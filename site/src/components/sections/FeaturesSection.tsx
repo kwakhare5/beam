@@ -9,7 +9,7 @@ import { FEATURE_WALKTHROUGHS } from '../../content/site';
 function FeaturePreview({ id }: { id: string }) {
   if (id === 'today') {
     return (
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-site-line bg-white p-4">
+      <div className="flex items-center justify-between gap-4 rounded-xl bg-white p-4 shadow-[0_2px_10px_rgb(11_18_32_/_5%)]">
         <div>
           <span className="inline-flex rounded-full bg-feature-today-bg px-2.5 py-0.5 text-[11px] font-semibold text-feature-today">
             Focus timer
@@ -32,7 +32,7 @@ function FeaturePreview({ id }: { id: string }) {
 
   if (id === 'calendar') {
     return (
-      <SurfaceList className="rounded-xl border-site-line bg-white">
+      <SurfaceList className="rounded-xl border-0 bg-white shadow-[0_2px_10px_rgb(11_18_32_/_5%)]">
         <RowItem
           leading={<GoogleCalendarMark size={16} />}
           primary="Project catch-up"
@@ -60,7 +60,7 @@ function FeaturePreview({ id }: { id: string }) {
 
   if (id === 'files') {
     return (
-      <SurfaceList className="rounded-xl border-site-line bg-white">
+      <SurfaceList className="rounded-xl border-0 bg-white shadow-[0_2px_10px_rgb(11_18_32_/_5%)]">
         <RowItem
           leading={<FileTypeMark fileName="Project brief.pdf" size={16} />}
           primary="Project brief.pdf"
@@ -82,7 +82,7 @@ function FeaturePreview({ id }: { id: string }) {
 
   if (id === 'clipboard') {
     return (
-      <SurfaceList className="rounded-xl border-site-line bg-white">
+      <SurfaceList className="rounded-xl border-0 bg-white shadow-[0_2px_10px_rgb(11_18_32_/_5%)]">
         <RowItem
           leading={<SourceAppMark app="Notes" size={15} />}
           primary="Meeting notes"
@@ -111,7 +111,7 @@ function FeaturePreview({ id }: { id: string }) {
   }
 
   return (
-    <div className="rounded-xl border border-site-line bg-white p-3.5">
+    <div className="rounded-xl bg-white p-3.5 shadow-[0_2px_10px_rgb(11_18_32_/_5%)]">
       <div className="flex items-center gap-2.5">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-feature-music-bg text-feature-music">
           <SourceAppMark app="Spotify" size={17} />
@@ -214,7 +214,7 @@ export function FeaturesSection() {
 
                 <div className="mt-5 flex flex-col gap-3.5">
                   <div
-                    className={`pointer-events-none rounded-2xl border border-site-line ${
+                    className={`pointer-events-none rounded-2xl ${
                       isTopRow ? 'p-4 sm:p-5' : 'p-3'
                     } ${meta.well}`}
                     aria-hidden="true"

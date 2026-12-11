@@ -115,7 +115,7 @@ export function HeroStage() {
               );
             })}
           </div>
-          <span className="hidden items-center gap-1.5 rounded-full border border-hairline bg-white/80 px-3 py-1 text-[12px] font-medium text-ink backdrop-blur-sm lg:inline-flex">
+          <span className="hidden items-center gap-1.5 text-[12px] font-medium text-site-ink/80 lg:inline-flex">
             Press{' '}
             <button
               type="button"
@@ -126,7 +126,7 @@ export function HeroStage() {
             </button>{' '}
             to toggle preview
           </span>
-          <span className="rounded-full border border-hairline bg-white/80 px-3 py-1 text-center text-[12px] font-medium text-ink backdrop-blur-sm lg:hidden">Pick a state above to preview Beam.</span>
+          <span className="text-center text-[12px] font-medium text-site-ink/80 lg:hidden">Pick a state above to preview Beam.</span>
         </div>
 
         <div className="mx-auto max-w-md rounded-2xl border border-hairline bg-surface p-5 text-left shadow-[0_8px_24px_rgb(6_10_18_/_8%)] lg:hidden">
