@@ -40,11 +40,9 @@ export function HeroLogo() {
 
     const handleLeave = () => setOffset({ x: 0, y: 0 });
 
-    window.addEventListener('mousemove', handleMove, { passive: true });
     window.addEventListener('pointermove', handleMove, { passive: true });
     document.addEventListener('mouseleave', handleLeave);
     return () => {
-      window.removeEventListener('mousemove', handleMove);
       window.removeEventListener('pointermove', handleMove);
       document.removeEventListener('mouseleave', handleLeave);
     };
@@ -59,7 +57,7 @@ export function HeroLogo() {
     <span
       ref={ref}
       aria-hidden="true"
-      className="inline-flex h-[1.18em] w-[1.18em] items-center justify-center align-middle -translate-y-[0.06em]"
+      className="inline-flex h-[1.16em] w-[1.16em] items-center justify-center align-middle -translate-y-[0.06em]"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

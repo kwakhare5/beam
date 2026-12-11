@@ -37,17 +37,6 @@
     border-color: #15803D;
   }
 
-  .btn-red {
-    background: linear-gradient(180deg, #EF4444 0%, #DC2626 100%);
-    border: 1px solid #B91C1C;
-    color: #FFFFFF;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%), 0 2px 6px rgb(220 38 38 / 24%), 0 1px 2px rgb(220 38 38 / 16%);
-  }
-  .btn-red:hover:not(:disabled) {
-    background: linear-gradient(180deg, #F87171 0%, #DC2626 100%);
-    border-color: #B91C1C;
-  }
-
   .btn-amber {
     background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
     border: 1px solid #B45309;

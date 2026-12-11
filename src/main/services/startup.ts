@@ -1,10 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { app } from 'electron';
 
-const RUN_KEY = 'HKCU\\Software\\Microsoft\\Microsoft\\Windows\\CurrentVersion\\Run'.replace(
-  'Microsoft\\Microsoft\\',
-  'Microsoft\\',
-);
+const RUN_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
 const VALUE = 'Beam';
 
 function startupCommand(): string {

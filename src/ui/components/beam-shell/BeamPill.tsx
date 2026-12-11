@@ -51,9 +51,6 @@ interface BeamPillProps {
   onOpenBeam?: () => void;
   onStart25mTimer?: () => void;
   onToggleQuietMode?: () => void;
-  onDragSnap?: (anchor: PillAnchor) => void;
-  onDragPreviewAnchor?: (anchor: PillAnchor | null) => void;
-  dragBoundsRef?: React.RefObject<HTMLDivElement | null>;
   onNativeDragStart?: (screenX: number, screenY: number) => void;
   onNativeDragMove?: (screenX: number, screenY: number, bypassSnap: boolean) => void;
   onNativeDragEnd?: (screenX: number, screenY: number, bypassSnap: boolean) => void;
@@ -85,9 +82,6 @@ export function BeamPill({
   onOpenBeam,
   onStart25mTimer,
   onToggleQuietMode,
-  onDragSnap,
-  onDragPreviewAnchor,
-  dragBoundsRef,
   onNativeDragStart,
   onNativeDragMove,
   onNativeDragEnd,
@@ -99,11 +93,7 @@ export function BeamPill({
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const { dragOffset, handlePointerDown, consumeSuppressedClick } = usePillDrag({
-    anchor,
     panelOpen,
-    onDragSnap,
-    onDragPreviewAnchor,
-    dragBoundsRef,
     onNativeDragStart,
     onNativeDragMove,
     onNativeDragEnd,
@@ -220,9 +210,7 @@ export function BeamPill({
             ? 'z-40 cursor-grabbing transition-none'
             : onNativeDragStart
               ? 'cursor-grab'
-              : onDragSnap
-                ? 'cursor-grab transition-all duration-150'
-                : 'cursor-pointer transition-all duration-150'
+              : 'cursor-pointer transition-all duration-150'
         } ${dragOver ? 'border-dashed border-gold bg-paper px-4 ring-2 ring-gold/25' : ''} ${
           isQuiet ? 'opacity-60 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
         }`}

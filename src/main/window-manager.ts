@@ -1,4 +1,3 @@
-import { pathToFileURL } from 'node:url';
 import { BrowserWindow, screen } from 'electron';
 import type { RestAnchor, ShellBoundsPayload, ShellStatePayload, ShellView } from '../shared/ipc.ts';
 import { SHELL_FILES_PANEL_WIDTH, SHELL_PANEL_WIDTH } from '../shared/ipc.ts';
@@ -14,7 +13,7 @@ import {
   resizeAnchoredPillBounds,
   type Rect,
 } from './geometry.ts';
-import { preloadScriptPath, rendererHtmlPath } from './paths.ts';
+import { createShellWindow } from './window-factory.ts';
 
 const SHELL_GAP = 8;
 
@@ -63,65 +62,22 @@ export class WindowManager {
     );
     this.pillBounds = initial;
 
-    const win = new BrowserWindow({
-      width: initial.width,
-      height: initial.height,
-      x: initial.x,
-      y: initial.y,
-      frame: false,
-      transparent: true,
-      resizable: false,
-      minimizable: false,
-      maximizable: false,
-      skipTaskbar: true,
-      alwaysOnTop: true,
-      hasShadow: false,
-      show: false,
-      backgroundColor: '#00000000',
-      webPreferences: {
-        preload: preloadScriptPath(),
-        contextIsolation: true,
-        nodeIntegration: false,
-        sandbox: true,
+    const win = createShellWindow(initial, {
+      onBlur: () => {
+        if (this.open && !this.modalDialogOpen && Date.now() >= this.ignoreBlurUntil) {
+          this.onBlurCollapse();
+        }
+      },
+      onClosed: () => {
+        this.win = null;
+      },
+      onReadyToShow: (readyWin) => {
+        if (!this.hiddenByFullscreen && !this.hiddenByUser && !readyWin.isDestroyed()) {
+          this.placeWindow();
+          readyWin.showInactive();
+        }
       },
     });
-
-    win.setAlwaysOnTop(true, 'screen-saver');
-
-    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-
-    const allowedRendererHref = pathToFileURL(rendererHtmlPath()).href;
-    win.webContents.on('will-navigate', (event, targetUrl) => {
-      try {
-        const parsed = new URL(targetUrl);
-        parsed.hash = '';
-        parsed.search = '';
-        if (parsed.href !== allowedRendererHref) {
-          event.preventDefault();
-        }
-      } catch {
-        event.preventDefault();
-      }
-    });
-
-    win.on('blur', () => {
-      if (this.open && !this.modalDialogOpen && Date.now() >= this.ignoreBlurUntil) {
-        this.onBlurCollapse();
-      }
-    });
-
-    win.on('closed', () => {
-      this.win = null;
-    });
-
-    win.once('ready-to-show', () => {
-      if (!this.hiddenByFullscreen && !this.hiddenByUser && !win.isDestroyed()) {
-        this.placeWindow();
-        win.showInactive();
-      }
-    });
-
-    void win.loadFile(rendererHtmlPath());
     this.win = win;
     return win;
   }

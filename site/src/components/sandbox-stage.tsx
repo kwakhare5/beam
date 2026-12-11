@@ -64,10 +64,10 @@ export function SandboxStage() {
 
   return (
     <>
-      <div className="card-elevated w-full max-w-md rounded-[24px] p-5 sm:p-7 md:hidden">
-        <p className="text-xs font-semibold uppercase tracking-wide text-feature-calendar">Mobile preview</p>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink">Explore Beam for Windows</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
+      <div className="surface-card w-full max-w-md rounded-[24px] p-5 sm:p-7 md:hidden">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-feature-calendar">Mobile preview</p>
+        <h2 className="mt-2.5 text-[22px] font-semibold tracking-tight text-site-ink">Explore Beam for Windows</h2>
+        <p className="mt-2 text-[14px] leading-relaxed text-site-muted">
           Beam runs on Windows 11. Open this page on a larger screen to try the interactive preview.
         </p>
         <div className="mt-6 flex flex-wrap gap-2" aria-label="Choose a feature">
@@ -121,12 +121,12 @@ export function SandboxStage() {
           </button>
         </div>
       </div>
-      <div className="beam-scroll hidden w-full overflow-x-auto rounded-[28px] border border-hairline bg-paper px-6 py-10 md:block md:overflow-visible">
-        <div className="mb-3 hidden justify-end md:flex">
+      <div className="beam-scroll hidden w-full overflow-x-auto rounded-[28px] border border-site-line bg-site-tray px-6 py-10 md:block md:overflow-visible">
+        <div className="mb-3 flex justify-end">
           <button
             type="button"
             onClick={handleResetSample}
-            className="btn-hairline inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium text-muted hover:text-ink"
+            className="surface-card press-tactile inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium text-site-muted hover:text-site-ink"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
             Reset
@@ -143,7 +143,6 @@ export function SandboxStage() {
             onViewChange={syncViewUrl}
             bindGlobalHotkeys={desktopVisible}
             collapseOnOutsideClick={desktopVisible}
-            showCollapsedHint={false}
           />
         </div>
       </div>

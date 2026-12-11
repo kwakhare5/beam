@@ -109,7 +109,6 @@ export const IPC = {
   mediaTogglePlay: 'beam:media:toggle-play',
   mediaNext: 'beam:media:next',
   mediaPrev: 'beam:media:prev',
-  mediaStop: 'beam:media:stop',
   mediaSeek: 'beam:media:seek',
   mediaSelectTrack: 'beam:media:select-track',
   mediaSwitchSession: 'beam:media:switch-session',
@@ -176,10 +175,9 @@ export interface BeamPreloadApi {
   mediaTogglePlay: () => Promise<void>;
   mediaNext: () => Promise<void>;
   mediaPrev: () => Promise<void>;
-  mediaStop: () => Promise<void>;
   mediaSeek: (sec: number) => Promise<void>;
   mediaSelectTrack: (trackId: string) => Promise<void>;
-  mediaSwitchSession: (sessionId: string) => Promise<void>;
+  mediaSwitchSession: () => Promise<void>;
   connectSpotify: () => Promise<{ ok: boolean; error?: string }>;
   disconnectSpotify: () => Promise<void>;
   getCalendarState: () => Promise<CalendarStateSnapshot>;

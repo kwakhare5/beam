@@ -6,6 +6,7 @@ import { FeaturesSection } from '../components/sections/FeaturesSection';
 import { HeroSection } from '../components/sections/HeroSection';
 import { HowItWorksStrip } from '../components/sections/HowItWorksStrip';
 import { PrivacySection } from '../components/sections/PrivacySection';
+import { WorksWithStrip } from '../components/sections/WorksWithStrip';
 import { SiteFooter, SiteHeader } from '../components/site-chrome';
 import { FAQ_ITEMS, SITE_DESCRIPTION, SITE_TITLE } from '../content/site';
 
@@ -30,7 +31,7 @@ const FAQ_JSON_LD = {
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-ink">
+    <div className="flex min-h-screen flex-col bg-site-canvas text-site-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
@@ -39,6 +40,7 @@ export default function HomePage() {
 
       <main id="content" className="flex-1">
         <HeroSection />
+        <WorksWithStrip />
         <HowItWorksStrip />
         <FeaturesSection />
         <PrivacySection />

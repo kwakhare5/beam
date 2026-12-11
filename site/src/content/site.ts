@@ -4,7 +4,7 @@ export const FEATURE_COLORS: Record<string, string> = {
   today: 'bg-feature-today-bg text-feature-today',
   calendar: 'bg-feature-calendar-bg text-feature-calendar',
   files: 'bg-feature-files-bg text-feature-files',
-  clipboard: 'bg-feature-clipboard-bg text-feature-clipboard',
+  clipboard: 'bg-[#EEF2FF] text-[#4338CA]',
   music: 'bg-feature-music-bg text-feature-music',
 };
 
@@ -108,9 +108,20 @@ export const FAQ_ITEMS = [
   },
 ];
 
+export const WORKS_WITH_ITEMS = [
+  'Google Calendar',
+  'Google Meet',
+  'Zoom',
+  'Microsoft Teams',
+  'Spotify',
+  'Windows Media',
+] as const;
+
+export const BLOCKED_APPS_DEFAULT = ['1Password', 'Bitwarden', 'KeePassXC'] as const;
+
 export const DOWNLOAD_SPECS = [
+  { label: 'Version', value: `v${APP_VERSION}` },
   { label: 'OS', value: 'Windows 11' },
-  { label: 'Shortcut', value: 'Alt+Space' },
-  { label: 'Storage', value: 'Local storage' },
-  { label: 'Account', value: 'No account required' },
+  { label: 'Installer', value: 'Beam-Setup.exe' },
+  { label: 'Account', value: 'Free · No account' },
 ];

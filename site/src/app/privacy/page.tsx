@@ -22,7 +22,8 @@ export default function PrivacyPage() {
             Beam keeps clipboard history, file shortcuts, and encrypted account logins on your computer. Connected accounts talk straight to Google or Spotify.
           </p>
 
-          <div className="mt-12 divide-y divide-site-line rounded-2xl border border-site-line bg-surface px-6 text-[15px] leading-relaxed text-site-body sm:px-9">
+          <div className="surface-tray mt-12 rounded-[24px] p-1.5">
+            <div className="surface-card divide-y divide-site-line/80 rounded-[18px] px-6 text-[15px] leading-relaxed text-site-body sm:px-9">
             <div className="py-8 sm:grid sm:grid-cols-[13rem_1fr] sm:gap-8">
               <h2 className="text-[18px] font-bold tracking-[-0.02em] text-site-ink">App updates</h2>
               <p className="mt-3 sm:mt-0">The installed app checks for updates and downloads available updates automatically.</p>
@@ -63,6 +64,7 @@ export default function PrivacyPage() {
                 Shelf saves only file paths without duplicating files. Downloads groups files by
                 source website using the download info Windows saves on disk.
               </p>
+            </div>
             </div>
           </div>
 

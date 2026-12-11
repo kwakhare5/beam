@@ -9,8 +9,6 @@ export type {
   ClipboardItem,
   ClipboardKind,
   DownloadItem,
-  JoinLinkInfo,
-  JoinProvider,
   MediaSessionInfo,
   MediaStateSnapshot,
   MediaTrack,

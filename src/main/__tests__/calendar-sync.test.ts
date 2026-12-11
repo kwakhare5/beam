@@ -65,7 +65,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
       if (url.includes('/users/me/calendarList')) return new Response('Unavailable', { status: 503 });
       return new Response(JSON.stringify({ items: [] }));
     }) as typeof fetch;
-    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    const svc = new CalendarSyncService(db, async () => {}, () => ({ clientId: 'sample' }));
     await svc.syncAll();
     expect(svc.getState().error).toBeTruthy();
     expect(svc.getState().events.map((event) => event.title)).toContain('Cached meeting');
@@ -81,7 +81,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     globalThis.fetch = (async (input: string | URL | Request) => String(input).includes('/users/me/calendarList')
       ? new Response('Unavailable', { status: 503 })
       : new Response(JSON.stringify({ items: [{ id: 'event', summary: 'Cached meeting', start: { dateTime: start }, end: { dateTime: end } }] }))) as typeof fetch;
-    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    const svc = new CalendarSyncService(db, async () => {}, () => ({ clientId: 'sample' }));
     await svc.syncAll();
     expect(svc.getState().events.filter((event) => event.title === 'Cached meeting')).toHaveLength(1);
   });
@@ -102,7 +102,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
         : new Response(JSON.stringify({ items: [{ id: 'known', selected: true }], nextPageToken: 'next' }));
       return new Response(JSON.stringify({ items: [{ id: 'new', summary: 'Updated meeting', start: { dateTime: start }, end: { dateTime: end } }] }));
     }) as typeof fetch;
-    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    const svc = new CalendarSyncService(db, async () => {}, () => ({ clientId: 'sample' }));
     await svc.syncAll();
     expect(svc.getState().error).toBeTruthy();
     expect(svc.getState().events.map((event) => event.title)).toEqual(expect.arrayContaining(['Other cached meeting', 'Updated meeting']));
@@ -119,7 +119,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     globalThis.fetch = (async (input: string | URL | Request) => String(input).includes('/users/me/calendarList')
       ? new Response(JSON.stringify({ items: [{ id: 'primary', selected: true }] }))
       : new Response(JSON.stringify({ items: [], nextPageToken: 'more' }))) as typeof fetch;
-    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    const svc = new CalendarSyncService(db, async () => {}, () => ({ clientId: 'sample' }));
     await svc.syncAll();
     expect(svc.getState().error).toBeTruthy();
     expect(svc.getState().events.map((event) => event.title)).toContain('Cached meeting');
@@ -135,7 +135,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     globalThis.fetch = (async (input: string | URL | Request) => String(input).includes('/users/me/calendarList')
       ? new Response(JSON.stringify({ items: [{ id: 'listed', selected: true }], nextPageToken: 'more' }))
       : new Response(JSON.stringify({ items: [] }))) as typeof fetch;
-    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    const svc = new CalendarSyncService(db, async () => {}, () => ({ clientId: 'sample' }));
     await svc.syncAll();
     expect(svc.getState().error).toBeTruthy();
     expect(svc.getState().events.map((event) => event.title)).toContain('Cached meeting');
@@ -148,7 +148,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     const expired = encryptSecret(JSON.stringify({ accessToken: 'sample', expiresAtMs: 0 }));
     db.prepare('UPDATE calendar_accounts SET encrypted_tokens_b64 = ? WHERE id = ?').run(expired, 'first');
     globalThis.fetch = (async () => new Response('Unavailable', { status: 503 })) as typeof fetch;
-    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    const svc = new CalendarSyncService(db, async () => {}, () => ({ clientId: 'sample' }));
     await svc.syncAll();
     expect(svc.getState().error).toBe('Sign-in expired for first@example.com');
   });
@@ -163,7 +163,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     db.prepare('INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day) VALUES (?, ?, ?, ?, ?, ?, 0)')
       .run('sample-event', 'acc-1', 'primary', 'Sample meeting', start, end);
     globalThis.fetch = (async () => { throw new TypeError('network unavailable'); }) as typeof fetch;
-    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    const svc = new CalendarSyncService(db, async () => {}, () => ({ clientId: 'sample' }));
     await svc.syncAll();
     expect(svc.getState().error).toBe('Calendar connection failed; check your network or reconnect');
     expect(svc.getState().events.map((event) => event.title)).toContain('Sample meeting');
@@ -178,7 +178,7 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     const tokens = encryptSecret(JSON.stringify({ accessToken: 'sample', refreshToken: 'sample', expiresAtMs: 0 }));
     db.prepare('UPDATE calendar_accounts SET encrypted_tokens_b64 = ? WHERE id = ?').run(tokens, 'acc-1');
     globalThis.fetch = (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
-    const svc = new CalendarSyncService(db, async () => {}, () => DEFAULT_BEAM_SETTINGS, () => ({ clientId: 'sample' }));
+    const svc = new CalendarSyncService(db, async () => {}, () => ({ clientId: 'sample' }));
     await svc.syncAll();
     expect(svc.getState().error).toBe(expected);
   });
@@ -266,7 +266,6 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     const svc = new CalendarSyncService(
       db,
       async () => {},
-      () => ({ ...DEFAULT_BEAM_SETTINGS }),
       () => ({ clientId: 'cid' }),
     );
 
@@ -325,7 +324,6 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     const svc = new CalendarSyncService(
       db,
       async () => {},
-      () => ({ ...DEFAULT_BEAM_SETTINGS }),
       () => ({ clientId: 'cid' }),
     );
 
@@ -399,7 +397,6 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     const svc = new CalendarSyncService(
       db,
       async () => {},
-      () => ({ ...DEFAULT_BEAM_SETTINGS }),
       () => ({ clientId: 'cid' }),
     );
 
@@ -456,7 +453,6 @@ describe('CalendarSyncService multi-calendar & 48h routing', () => {
     const svc = new CalendarSyncService(
       db,
       async () => {},
-      () => ({ ...DEFAULT_BEAM_SETTINGS }),
       () => ({ clientId: 'cid' }),
     );
 

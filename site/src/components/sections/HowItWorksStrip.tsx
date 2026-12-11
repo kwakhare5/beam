@@ -5,7 +5,7 @@ const STEPS = [
   {
     step: '01',
     title: 'Sits above your taskbar',
-    detail: 'A small pill that hides during fullscreen apps.',
+    detail: 'A small pill that hides during fullscreen apps and games.',
     kind: 'pill' as const,
   },
   {
@@ -34,33 +34,36 @@ function StepCue({ kind }: { kind: 'pill' | 'shortcut' | 'done' }) {
   if (kind === 'shortcut') {
     return (
       <span className="inline-flex items-center gap-1">
-        <kbd className="keycap-press inline-flex h-7 cursor-default items-center rounded-lg border border-site-line bg-site-canvas px-2 font-sans text-[11.5px] font-semibold text-site-ink">
+        <kbd className="keycap-press inline-flex h-7 cursor-default items-center rounded-lg border border-site-line bg-white px-2 font-mono text-[11px] font-medium text-site-ink">
           Alt
         </kbd>
         <span className="text-[11px] font-medium text-site-muted">+</span>
-        <kbd className="keycap-press inline-flex h-7 cursor-default items-center rounded-lg border border-site-line bg-site-canvas px-2.5 font-sans text-[11.5px] font-semibold text-site-ink">
+        <kbd className="keycap-press inline-flex h-7 cursor-default items-center rounded-lg border border-site-line bg-white px-2.5 font-mono text-[11px] font-medium text-site-ink">
           Space
         </kbd>
       </span>
     );
   }
   return (
-    <span className="keycap-press inline-flex h-7 cursor-default items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-feature-music-bg px-2.5 text-[11.5px] font-semibold text-[#15803D]">
+    <span className="inline-flex h-7 cursor-default items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-feature-music-bg px-2.5 font-mono text-[11px] font-medium text-[#15803D]">
       <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-      <span>Esc to close</span>
+      <span>Esc</span>
     </span>
   );
 }
 
 export function HowItWorksStrip() {
   return (
-    <section aria-label="How Beam works" className="border-y border-site-line bg-surface">
-      <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
-        <div className="grid divide-y divide-site-line md:grid-cols-3 md:divide-x md:divide-y-0">
+    <section aria-label="How Beam works" className="border-y border-site-line bg-white">
+      <div className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 sm:py-12">
+        <div className="surface-tray grid gap-1.5 rounded-[24px] p-1.5 md:grid-cols-3">
           {STEPS.map((item) => (
-            <div key={item.step} className="flex flex-col justify-between gap-6 py-8 md:px-7 md:py-10 md:first:pl-0 md:last:pr-0">
+            <div
+              key={item.step}
+              className="surface-card flex flex-col justify-between gap-7 rounded-[18px] p-6"
+            >
               <div className="flex items-center justify-between gap-3">
-                <span className="font-[family-name:var(--font-display)] text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[#CBD5E1]">
+                <span className="font-mono text-[12px] font-semibold tabular-nums text-site-muted">
                   {item.step}
                 </span>
                 <StepCue kind={item.kind} />
@@ -69,7 +72,7 @@ export function HowItWorksStrip() {
                 <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-site-ink">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-[14.5px] leading-relaxed text-site-body">
+                <p className="mt-1.5 text-[14px] leading-relaxed text-site-body">
                   {item.detail}
                 </p>
               </div>

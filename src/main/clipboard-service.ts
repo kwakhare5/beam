@@ -1,14 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { clipboardSnapshotMatches, shouldExcludeSourceApp } from '../core/clipboard-store.ts';
 import type { ClipboardItem, ClipboardKind } from '../core/types.ts';
+import { ClipboardImageStore, defaultCreateThumbnail } from './clipboard-images.ts';
 import type { BeamDatabase } from './db/client.ts';
 
 const CLIPBOARD_UNPINNED_CAP = 200;
-const DEFAULT_THUMB_MAX_BYTES = 16 * 1024;
-const FALLBACK_PREVIEW_MAX_BYTES = 64 * 1024;
-const MAX_THUMB_READ_BYTES = 2 * 1024 * 1024;
 const CLEANUP_PREFIX = 'clipboard.cleanup.';
 
 export interface ClipboardBridgePort {
@@ -75,28 +72,6 @@ function parseFilePaths(json: string | null): string[] | undefined {
   }
 }
 
-function thumbnailPathFor(imagePath: string): string {
-  return /\.png$/i.test(imagePath)
-    ? imagePath.replace(/\.png$/i, '.thumb.png')
-    : `${imagePath}.thumb.png`;
-}
-
-function defaultCreateThumbnail(pngBuffer: Buffer): Buffer | null {
-  return pngBuffer.length <= DEFAULT_THUMB_MAX_BYTES ? pngBuffer : null;
-}
-
-function readPngDataUrl(filePath: string, maxBytes: number): string | undefined {
-  if (!existsSync(filePath)) return undefined;
-  try {
-    const stat = statSync(filePath);
-    if (stat.size <= 0 || stat.size > maxBytes) return undefined;
-    const b64 = readFileSync(filePath).toString('base64');
-    return `data:image/png;base64,${b64}`;
-  } catch {
-    return undefined;
-  }
-}
-
 function computeContentHash(kind: ClipboardKind, contentKey: string): string {
   return createHash('sha256').update(`${kind}\0${contentKey}`).digest('hex');
 }
@@ -116,7 +91,7 @@ export class ClipboardService {
   private readonly pendingStmt;
   private readonly addPendingStmt;
   private readonly deletePendingStmt;
-  private readonly previewCache = new Map<string, string>();
+  private readonly images: ClipboardImageStore;
 
   constructor(
     private readonly db: BeamDatabase,
@@ -124,8 +99,9 @@ export class ClipboardService {
     private readonly shellPort: ClipboardShellPort,
     private readonly imageDir: string,
     private readonly maxUnpinned: number = CLIPBOARD_UNPINNED_CAP,
-    private readonly createThumbnail: (pngBuffer: Buffer) => Buffer | null = defaultCreateThumbnail,
+    createThumbnail: (pngBuffer: Buffer) => Buffer | null = defaultCreateThumbnail,
   ) {
+    this.images = new ClipboardImageStore(imageDir, createThumbnail);
     this.listStmt = this.db.prepare(
       'SELECT id, kind, text_content, image_path, file_paths_json, source_app, source_icon_b64, pinned, content_hash, created_at FROM clipboard_items ORDER BY pinned DESC, created_at DESC',
     );
@@ -180,30 +156,16 @@ export class ClipboardService {
       try { imagePath = (JSON.parse(entry.value_json) as { imagePath?: unknown }).imagePath; } catch { complete = false; continue; }
       const expectedPath = resolve(this.imageDir, `${id}.png`);
       if (typeof imagePath !== 'string' || (process.platform === 'win32' ? imagePath.toLowerCase() !== expectedPath.toLowerCase() : imagePath !== expectedPath)) { complete = false; continue; }
-      if (!this.removeImageFiles(join(this.imageDir, `${id}.png`))) { complete = false; continue; }
+      if (!this.images.removeFiles(join(this.imageDir, `${id}.png`))) { complete = false; continue; }
       try {
         this.deletePendingStmt.run(entry.key);
       } catch {
         complete = false;
         continue;
       }
-      this.previewCache.delete(id);
+      this.images.deleteCached(id);
     }
     return complete;
-  }
-
-  private loadImagePreview(id: string, imagePath: string | null): string | undefined {
-    if (!imagePath) return undefined;
-    const cached = this.previewCache.get(id);
-    if (cached !== undefined) return cached;
-
-    const dataUrl =
-      readPngDataUrl(thumbnailPathFor(imagePath), MAX_THUMB_READ_BYTES) ??
-      readPngDataUrl(imagePath, FALLBACK_PREVIEW_MAX_BYTES);
-    if (dataUrl) {
-      this.previewCache.set(id, dataUrl);
-    }
-    return dataUrl;
   }
 
   private toClipboardItem(row: ClipboardRow, includePreview = true): ClipboardItem {
@@ -219,7 +181,7 @@ export class ClipboardService {
       imagePath: row.image_path ?? undefined,
       imageDataUrl:
         includePreview && row.kind === 'image'
-          ? this.loadImagePreview(row.id, row.image_path)
+          ? this.images.loadPreview(row.id, row.image_path)
           : undefined,
       filePaths,
       sourceApp: row.source_app || 'Windows',
@@ -280,19 +242,7 @@ export class ClipboardService {
     }
 
     if (kind === 'image' && capture.imageBase64) {
-      mkdirSync(this.imageDir, { recursive: true });
-      imagePath = join(this.imageDir, `${id}.png`);
-      const pngBuffer = Buffer.from(capture.imageBase64, 'base64');
-      writeFileSync(imagePath, pngBuffer);
-      try {
-        const thumbBuffer = this.createThumbnail(pngBuffer);
-        if (thumbBuffer && thumbBuffer.length > 0) {
-          writeFileSync(thumbnailPathFor(imagePath), thumbBuffer);
-          this.previewCache.set(id, `data:image/png;base64,${thumbBuffer.toString('base64')}`);
-        }
-      } catch {
-        // Ignore thumbnail generation errors
-      }
+      imagePath = this.images.saveImage(id, capture.imageBase64);
     }
 
     const removedIds: string[] = [];
@@ -320,21 +270,10 @@ export class ClipboardService {
     this.drainPending();
 
     for (const oldId of removedIds) {
-      this.previewCache.delete(oldId);
+      this.images.deleteCached(oldId);
     }
 
     return { recorded: true, items: this.list() };
-  }
-
-  private removeImageFiles(imagePath: string): boolean {
-    for (const target of [thumbnailPathFor(imagePath), imagePath]) {
-      try {
-        rmSync(target, { force: true });
-      } catch {
-        return false;
-      }
-    }
-    return true;
   }
 
   togglePin(id: string): ClipboardItem[] {
@@ -354,7 +293,7 @@ export class ClipboardService {
       for (const row of this.listStmt.all() as ClipboardRow[]) {
         if (!includePinned && row.pinned === 1) continue;
         if (!this.stageRow(row)) failed = true;
-        this.previewCache.delete(row.id);
+        this.images.deleteCached(row.id);
       }
     })();
     if (!this.drainPending() || failed) throw new Error('Some clipboard images could not be removed');

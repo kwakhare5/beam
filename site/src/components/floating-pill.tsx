@@ -53,7 +53,7 @@ export function ScrollFloatingPill() {
       <div className="pill-rest inline-flex h-11 items-center gap-1.5 rounded-full p-1.5 pl-2.5 text-white">
         <span className="inline-flex items-center gap-2 pl-1 pr-1">
           <StarLogo size={20} />
-          <span className="font-[family-name:var(--font-display)] text-[13.5px] font-semibold tracking-tight text-white">
+          <span className="font-display text-[13.5px] font-semibold tracking-tight text-white">
             beam
           </span>
         </span>

@@ -20,7 +20,8 @@ import {
   type ShelfItem,
 } from '@core/index.ts';
 import type { BeamHostAdapter } from '@ui/components/beam-shell/host-adapter';
-import type { BeamView, ShellStateSnapshot } from '@ui/components/beam-shell/types';
+import type { ShellStateSnapshot } from '@ui/components/beam-shell/types';
+import { createEmitter } from './demo-host/emitter';
 import {
   buildDemoAlerts,
   buildDemoCalendarEvents,
@@ -34,13 +35,11 @@ import {
   filesToDemoShelfItems,
 } from './demo-seed';
 
-type DemoPresetId =
+export type DemoPresetId =
   | 'idle'
   | 'now_playing'
   | 'timer'
   | 'alert_meeting'
-  | 'alert_leave'
-  | 'shelf_badge'
   | 'quiet';
 
 interface WebDemoControls {
@@ -49,7 +48,6 @@ interface WebDemoControls {
 
 export function createWebDemoHostAdapter(options: {
   initialOpen?: boolean;
-  initialView?: BeamView;
   bindGlobalHotkeys?: boolean;
   collapseOnOutsideClick?: boolean;
 } = {}): { host: BeamHostAdapter; demo: WebDemoControls } {
@@ -57,21 +55,19 @@ export function createWebDemoHostAdapter(options: {
   let settings: BeamSettings = { ...DEMO_DEFAULT_SETTINGS };
   let shellState: ShellStateSnapshot = {
     open: Boolean(options.initialOpen),
-    tab: options.initialView ?? 'today',
+    tab: 'today',
     focusSearch: false,
     restAnchor: settings.restAnchor,
   };
-
   let timer: ActiveTimerState = {
     label: 'Focus',
     remainingSec: 25 * 60,
     totalSec: 25 * 60,
     running: false,
   };
-
   let alerts: QueuedAlert[] = [];
   let calendarAccounts: CalendarAccountInfo[] = [...DEMO_CALENDAR_ACCOUNTS];
-  let calendarEvents = buildDemoCalendarEvents(new Date(now));
+  const calendarEvents = buildDemoCalendarEvents(new Date(now));
   let shelfItems: ShelfItem[] = [...DEMO_SHELF_ITEMS];
   let clipboardItems: ClipboardItem[] = buildDemoClipboardItems(now);
   const downloads = buildDemoDownloads(now);
@@ -82,46 +78,42 @@ export function createWebDemoHostAdapter(options: {
   let seekSec = 84;
   let spotifyConnected = true;
 
-  const shellListeners = new Set<(s: ShellStateSnapshot) => void>();
-  const settingsListeners = new Set<(s: BeamSettings) => void>();
-  const timerListeners = new Set<(t: ActiveTimerState) => void>();
-  const alertListeners = new Set<(a: QueuedAlert[]) => void>();
-  const calendarListeners = new Set<(c: CalendarStateSnapshot) => void>();
-  const mediaListeners = new Set<(m: MediaStateSnapshot) => void>();
-  const shelfListeners = new Set<(s: ShelfItem[]) => void>();
-  const clipListeners = new Set<(c: ClipboardItem[]) => void>();
+  const shellBus = createEmitter<ShellStateSnapshot>();
+  const settingsBus = createEmitter<BeamSettings>();
+  const timerBus = createEmitter<ActiveTimerState>();
+  const alertBus = createEmitter<QueuedAlert[]>();
+  const calendarBus = createEmitter<CalendarStateSnapshot>();
+  const mediaBus = createEmitter<MediaStateSnapshot>();
+  const shelfBus = createEmitter<ShelfItem[]>();
+  const clipBus = createEmitter<ClipboardItem[]>();
 
-  const emitShell = (dismissSearch = false) => shellListeners.forEach((fn) => fn({ ...shellState, dismissSearch }));
-  const emitSettings = () => settingsListeners.forEach((fn) => fn({ ...settings }));
-  const emitTimer = () => timerListeners.forEach((fn) => fn({ ...timer }));
-  const emitAlerts = () => alertListeners.forEach((fn) => fn([...alerts]));
-  const emitCalendar = () => calendarListeners.forEach((fn) => fn(buildCalendarSnapshot()));
-  const emitMedia = () => mediaListeners.forEach((fn) => fn(buildMediaSnapshot()));
-  const emitShelf = () => shelfListeners.forEach((fn) => fn([...shelfItems]));
-  const emitClip = () => clipListeners.forEach((fn) => fn([...clipboardItems]));
+  const buildCalendarSnapshot = (): CalendarStateSnapshot => ({
+    accounts: calendarAccounts,
+    events: calendarEvents,
+  });
 
-  function buildCalendarSnapshot(): CalendarStateSnapshot {
-    return {
-      accounts: calendarAccounts,
-      events: calendarEvents,
-    };
-  }
+  const buildMediaSnapshot = (): MediaStateSnapshot => ({
+    hasActiveMedia,
+    isPlaying,
+    seekSec,
+    currentTrack: DEMO_MUSIC_TRACKS[currentTrackIndex % DEMO_MUSIC_TRACKS.length] ?? null,
+    tracks: DEMO_MUSIC_TRACKS,
+    playlists: DEMO_SPOTIFY_PLAYLISTS,
+    sessions: [
+      { id: 'demo-spotify', appId: 'Spotify.exe', appName: 'Spotify', isCurrent: true },
+    ],
+    activeSessionId: 'demo-spotify',
+    spotifyConnected,
+  });
 
-  function buildMediaSnapshot(): MediaStateSnapshot {
-    return {
-      hasActiveMedia,
-      isPlaying,
-      seekSec,
-      currentTrack: DEMO_MUSIC_TRACKS[currentTrackIndex % DEMO_MUSIC_TRACKS.length] ?? null,
-      tracks: DEMO_MUSIC_TRACKS,
-      playlists: DEMO_SPOTIFY_PLAYLISTS,
-      sessions: [
-        { id: 'demo-spotify', appId: 'Spotify.exe', appName: 'Spotify', isCurrent: true },
-      ],
-      activeSessionId: 'demo-spotify',
-      spotifyConnected,
-    };
-  }
+  const emitShell = (dismissSearch = false) => shellBus.emit({ ...shellState, dismissSearch });
+  const emitSettings = () => settingsBus.emit({ ...settings });
+  const emitTimer = () => timerBus.emit({ ...timer });
+  const emitAlerts = () => alertBus.emit([...alerts]);
+  const emitCalendar = () => calendarBus.emit(buildCalendarSnapshot());
+  const emitMedia = () => mediaBus.emit(buildMediaSnapshot());
+  const emitShelf = () => shelfBus.emit([...shelfItems]);
+  const emitClip = () => clipBus.emit([...clipboardItems]);
 
   const host: BeamHostAdapter = {
     capabilities: {
@@ -138,7 +130,6 @@ export function createWebDemoHostAdapter(options: {
       supportsResetPosition: false,
       supportsOAuthClientConfig: false,
     },
-
     shell: {
       getState: async () => ({ ...shellState }),
       open: (tab, focusSearch = false) => {
@@ -150,12 +141,8 @@ export function createWebDemoHostAdapter(options: {
         emitShell();
       },
       syncBounds: () => {},
-      onStateChange: (fn) => {
-        shellListeners.add(fn);
-        return () => shellListeners.delete(fn);
-      },
+      onStateChange: shellBus.subscribe,
     },
-
     settings: {
       get: async () => ({ ...settings }),
       update: async (patch) => {
@@ -163,12 +150,8 @@ export function createWebDemoHostAdapter(options: {
         emitSettings();
         return { ...settings };
       },
-      onChange: (fn) => {
-        settingsListeners.add(fn);
-        return () => settingsListeners.delete(fn);
-      },
+      onChange: settingsBus.subscribe,
     },
-
     timer: {
       get: async () => ({ ...timer }),
       start: async (minutes, label = 'Focus') => {
@@ -185,9 +168,12 @@ export function createWebDemoHostAdapter(options: {
       },
       toggle: async () => {
         const nextRunning = !timer.running;
-        const base = timer.running && timer.deadlineMs
-          ? Math.max(0, Math.ceil((timer.deadlineMs - Date.now()) / 1000))
-          : timer.remainingSec <= 0 ? timer.totalSec : timer.remainingSec;
+        const base =
+          timer.running && timer.deadlineMs
+            ? Math.max(0, Math.ceil((timer.deadlineMs - Date.now()) / 1000))
+            : timer.remainingSec <= 0
+              ? timer.totalSec
+              : timer.remainingSec;
         timer = {
           ...timer,
           remainingSec: base,
@@ -198,28 +184,21 @@ export function createWebDemoHostAdapter(options: {
         return { ...timer };
       },
       reset: async () => {
-        timer = {
-          ...timer,
-          remainingSec: timer.totalSec,
-          running: false,
-          deadlineMs: undefined,
-        };
+        timer = { ...timer, remainingSec: timer.totalSec, running: false, deadlineMs: undefined };
         emitTimer();
         return { ...timer };
       },
-      onChange: (fn) => {
-        timerListeners.add(fn);
-        return () => timerListeners.delete(fn);
-      },
+      onChange: timerBus.subscribe,
     },
-
     alerts: {
       list: async () => [...alerts],
       join: async (alert) => {
         if (!alerts.some((item) => item.id === alert.id && item.status !== 'dismissed')) {
           return { joined: false, alerts: [...alerts] };
         }
-        alerts = alerts.map((item) => item.id === alert.id ? { ...item, status: 'dismissed' as const } : item);
+        alerts = alerts.map((item) =>
+          item.id === alert.id ? { ...item, status: 'dismissed' as const } : item,
+        );
         emitAlerts();
         return { joined: true, alerts: [...alerts] };
       },
@@ -248,20 +227,15 @@ export function createWebDemoHostAdapter(options: {
         emitAlerts();
         return [...alerts];
       },
-      onChange: (fn) => {
-        alertListeners.add(fn);
-        return () => alertListeners.delete(fn);
-      },
+      onChange: alertBus.subscribe,
     },
-
     calendar: {
       getState: async () => buildCalendarSnapshot(),
       connectAccount: async (tag) => {
-        const id = `demo-${tag}-${Date.now()}`;
         calendarAccounts = [
           ...calendarAccounts,
           {
-            id,
+            id: `demo-${tag}-${Date.now()}`,
             email: tag === 'work' ? 'alex@studio.co' : 'alex.personal@gmail.com',
             displayName: tag === 'work' ? 'Work' : 'Personal',
             tag,
@@ -276,17 +250,11 @@ export function createWebDemoHostAdapter(options: {
         emitCalendar();
       },
       setAccountTag: async (accountId, tag) => {
-        calendarAccounts = calendarAccounts.map((a) =>
-          a.id === accountId ? { ...a, tag } : a,
-        );
+        calendarAccounts = calendarAccounts.map((a) => (a.id === accountId ? { ...a, tag } : a));
         emitCalendar();
       },
-      onChange: (fn) => {
-        calendarListeners.add(fn);
-        return () => calendarListeners.delete(fn);
-      },
+      onChange: calendarBus.subscribe,
     },
-
     media: {
       getState: async () => buildMediaSnapshot(),
       togglePlay: async () => {
@@ -302,17 +270,10 @@ export function createWebDemoHostAdapter(options: {
         emitMedia();
       },
       prevTrack: async () => {
-        currentTrackIndex =
-          (currentTrackIndex - 1 + DEMO_MUSIC_TRACKS.length) % DEMO_MUSIC_TRACKS.length;
+        currentTrackIndex = (currentTrackIndex - 1 + DEMO_MUSIC_TRACKS.length) % DEMO_MUSIC_TRACKS.length;
         seekSec = 0;
         hasActiveMedia = true;
         isPlaying = true;
-        emitMedia();
-      },
-      stopMedia: async () => {
-        isPlaying = false;
-        hasActiveMedia = false;
-        seekSec = 0;
         emitMedia();
       },
       seek: async (sec) => {
@@ -338,18 +299,13 @@ export function createWebDemoHostAdapter(options: {
         spotifyConnected = false;
         emitMedia();
       },
-      onChange: (fn) => {
-        mediaListeners.add(fn);
-        return () => mediaListeners.delete(fn);
-      },
+      onChange: mediaBus.subscribe,
     },
-
     files: {
       listShelf: async () => [...shelfItems],
       addDroppedFiles: async (files) => {
-        const incoming = filesToDemoShelfItems(files);
         const prevLen = shelfItems.length;
-        shelfItems = addShelfItems(shelfItems, incoming);
+        shelfItems = addShelfItems(shelfItems, filesToDemoShelfItems(files));
         emitShelf();
         return { items: [...shelfItems], addedCount: Math.max(0, shelfItems.length - prevLen) };
       },
@@ -401,12 +357,8 @@ export function createWebDemoHostAdapter(options: {
       openPath: async () => true,
       revealPath: async () => true,
       copyPath: async () => true,
-      onShelfChange: (fn) => {
-        shelfListeners.add(fn);
-        return () => shelfListeners.delete(fn);
-      },
+      onShelfChange: shelfBus.subscribe,
     },
-
     clipboard: {
       list: async () => [...clipboardItems],
       togglePin: async (id) => {
@@ -420,19 +372,17 @@ export function createWebDemoHostAdapter(options: {
         return [...clipboardItems];
       },
       clearAll: async (expected) => {
-        if (!clipboardSnapshotMatches(clipboardItems, expected)) return { cleared: false, items: [...clipboardItems] };
+        if (!clipboardSnapshotMatches(clipboardItems, expected)) {
+          return { cleared: false, items: [...clipboardItems] };
+        }
         clipboardItems = [];
         emitClip();
         return { cleared: true, items: [] };
       },
       copyItem: async () => true,
       pasteItem: async () => true,
-      onChange: (fn) => {
-        clipListeners.add(fn);
-        return () => clipListeners.delete(fn);
-      },
+      onChange: clipBus.subscribe,
     },
-
     app: {
       openExternal: async () => true,
       copyText: async () => true,
@@ -443,7 +393,6 @@ export function createWebDemoHostAdapter(options: {
     previewPillPreset: (preset) => {
       shellState = { ...shellState, open: false };
       emitShell();
-
       alerts = [];
       emitAlerts();
       settings = { ...settings, quietMode: false };
@@ -467,13 +416,8 @@ export function createWebDemoHostAdapter(options: {
           deadlineMs: Date.now() + secs * 1000,
         };
         emitTimer();
-      } else if (preset === 'alert_meeting' || preset === 'alert_leave') {
-        const t = Date.now();
-        alerts = buildDemoAlerts(t).map((a) =>
-          preset === 'alert_leave' && a.id === 'alert-meet-sync'
-            ? { ...a, snoozedUntilMs: t + 10 * 60_000, status: 'queued' as const }
-            : a,
-        );
+      } else if (preset === 'alert_meeting') {
+        alerts = buildDemoAlerts(Date.now());
         emitAlerts();
       } else if (preset === 'quiet') {
         settings = { ...settings, quietMode: true };

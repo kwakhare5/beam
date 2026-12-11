@@ -198,7 +198,6 @@ export function usePanelKeyboard({
     if (!panelOpen || !collapseOnOutsideClick) return;
     const onDocPointerDown = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target?.closest('[data-demo-strip="true"]')) return;
       if (shellRef.current && !shellRef.current.contains(target)) {
         setPanelOpen(false);
         closeCommandBar();

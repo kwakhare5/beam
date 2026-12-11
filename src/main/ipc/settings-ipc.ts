@@ -1,4 +1,5 @@
-import { ipcMain, shell } from 'electron';
+import { ipcMain } from 'electron';
+import { openExternalSafe } from '../shell-actions.ts';
 import type { BeamSettings } from '../../core/types.ts';
 import { IPC } from '../../shared/ipc.ts';
 import type { Bridge } from '../bridge.ts';
@@ -79,15 +80,5 @@ export function registerSettingsIpc(deps: {
   ipcMain.handle(IPC.updateCheck, () => updater.check(true));
   ipcMain.handle(IPC.updateInstall, () => updater.install());
 
-  ipcMain.handle(IPC.appOpenExternal, async (_event, rawUrl: string) => {
-    try {
-      const parsed = new URL(rawUrl);
-      const allowed = new Set(['https:', 'http:', 'spotify:']);
-      if (!allowed.has(parsed.protocol)) return false;
-      await shell.openExternal(parsed.toString());
-      return true;
-    } catch {
-      return false;
-    }
-  });
+  ipcMain.handle(IPC.appOpenExternal, (_event, rawUrl: string) => openExternalSafe(rawUrl));
 }

@@ -48,7 +48,6 @@ export interface CalendarViewProps {
   error?: string;
   selectedRowIndex: number;
   nowMs: number;
-  settings: BeamSettings;
   calendarConnected: boolean;
   onConnectCalendar: (tag?: 'work' | 'personal') => void;
   onSyncCalendar?: () => void;
@@ -66,7 +65,6 @@ export function CalendarView({
   error,
   selectedRowIndex,
   nowMs,
-  settings,
   calendarConnected,
   onConnectCalendar,
   onSyncCalendar,
@@ -187,7 +185,7 @@ export function CalendarView({
 
   return (
     <div className="beam-scroll flex h-full min-h-0 flex-col gap-2 overflow-y-auto pt-0.5">
-      {error && <p role="status" className="shrink-0 rounded-xl bg-feature-today-bg px-3 py-1.5 text-xs text-ink ring-1 ring-feature-today/20">{error} · Events may be out of date.</p>}
+      {error && <p role="status" className="shrink-0 rounded-xl border border-feature-today/25 bg-feature-today-bg px-3 py-1.5 text-xs text-ink">{error} · Events may be out of date.</p>}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 pb-0.5">
         {accounts.length > 1 ? (
           <SegmentedTabs

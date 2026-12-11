@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type {
   BeamSettings,
   CalendarAccountInfo,
@@ -125,15 +125,17 @@ export function SettingsView({
     ...(supportsUpdates && updateState ? [{ id: 'updates' as const, label: 'Updates' }] : []),
   ];
 
+  const panelRef = useRef<HTMLDivElement>(null);
+
   return (
-    <div data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-0.5 pb-4 [mask-image:linear-gradient(to_bottom,black_90%,transparent)]">
+    <div ref={panelRef} data-settings-panel className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-0.5 pb-4 [mask-image:linear-gradient(to_bottom,black_90%,transparent)]">
       <div className="shrink-0">
         <SegmentedTabs
           items={tabItems}
           value={activeSection}
           onChange={(id) => {
             setActiveSection(id);
-            document.querySelector(`[data-settings-panel] [data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' });
+            panelRef.current?.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ block: 'start' });
           }}
           tone="ink"
           ariaLabel="Settings sections"

@@ -171,7 +171,7 @@ export function AccountsSection({
                 {simulatedActions ? 'Disconnect sample' : 'Disconnect'}
               </Button>
             ) : (
-              <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectSpotify}>
+              <Button variant="primary" tone="green" size="sm" onClick={onConnectSpotify}>
                 {simulatedActions ? 'Connect sample' : 'Connect'}
               </Button>
             )

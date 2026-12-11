@@ -3,15 +3,13 @@
 import React from 'react';
 import { Search, X } from 'lucide-react';
 
-/** Recessed #F5F5F7 search/filter input with consistent 28px or 32px sizing. */
+/** Recessed #F5F5F7 search/filter input. */
 export function SearchInput({
   inputRef,
   value,
   onChange,
   placeholder,
   ariaLabel,
-  size = 'sm',
-  rightSlot,
   onKeyDown,
   className = '',
 }: {
@@ -20,16 +18,12 @@ export function SearchInput({
   onChange: (next: string) => void;
   placeholder: string;
   ariaLabel: string;
-  size?: 'sm' | 'md';
-  rightSlot?: React.ReactNode;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   className?: string;
 }) {
   return (
     <div
-      className={`flex items-center gap-2 rounded-[10px] border border-hairline bg-paper px-2.5 transition-colors focus-within:border-bevel focus-within:bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cobalt ${
-        size === 'md' ? 'h-8.5' : 'h-7.5'
-      } ${className}`}
+      className={`flex h-8.5 items-center gap-2 rounded-[10px] border border-hairline bg-paper px-2.5 transition-colors focus-within:border-bevel focus-within:bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cobalt ${className}`}
     >
       <Search className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
       <input
@@ -52,7 +46,6 @@ export function SearchInput({
           <X className="h-3 w-3" strokeWidth={1.75} />
         </button>
       )}
-      {rightSlot}
     </div>
   );
 }

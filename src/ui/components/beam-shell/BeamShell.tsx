@@ -18,8 +18,6 @@ import {
   TodayView,
 } from './views';
 
-export type BeamShellController = ReturnType<typeof useBeamShellController>;
-
 export interface BeamShellProps {
   host: BeamHostAdapter;
   initialOpen?: boolean;
@@ -28,21 +26,9 @@ export interface BeamShellProps {
   externalTrigger?: number;
   bindGlobalHotkeys?: boolean;
   collapseOnOutsideClick?: boolean;
-  showCollapsedHint?: boolean;
   bare?: boolean;
   onViewChange?: (view: BeamView) => void;
-  onDragPreviewAnchor?: (anchor: PillAnchor | null) => void;
-  dragBoundsRef?: React.RefObject<HTMLDivElement | null>;
-  renderTopBar?: (ctrl: BeamShellController) => React.ReactNode;
-  stageClassName?: string;
-  stageOverlay?: (ctrl: BeamShellController) => React.ReactNode;
 }
-
-const ANCHOR_LABELS: Record<PillAnchor, string> = {
-  'top-center': 'Top',
-  'bottom-center': 'Bottom',
-  'bottom-right': 'Right',
-};
 
 /**
  * Single shared Hardware Paper UI shell powering both Electron (`frameless`)
@@ -56,14 +42,8 @@ export function BeamShell({
   externalTrigger = 0,
   bindGlobalHotkeys,
   collapseOnOutsideClick,
-  showCollapsedHint = false,
   bare = false,
   onViewChange,
-  onDragPreviewAnchor,
-  dragBoundsRef,
-  renderTopBar,
-  stageClassName,
-  stageOverlay,
 }: BeamShellProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -182,7 +162,6 @@ export function BeamShell({
             error={ctrl.calendar.error}
             selectedRowIndex={ctrl.selectedRowIndex}
             nowMs={ctrl.nowMs}
-            settings={ctrl.settings}
             calendarConnected={ctrl.calendarConnected}
             onConnectCalendar={(tag = 'work') => void ctrl.connectCalendarAccount(tag)}
             onSyncCalendar={() => void ctrl.syncCalendarNow()}
@@ -242,7 +221,6 @@ export function BeamShell({
             onTogglePlay={ctrl.togglePlay}
             onPrevTrack={ctrl.prevTrack}
             onNextTrack={ctrl.nextTrack}
-            onStopMedia={ctrl.stopMedia}
             onSeek={ctrl.seek}
             onSwitchSession={ctrl.switchSession}
             onRegisterKeyboard={ctrl.registerViewKeyboard}
@@ -313,7 +291,6 @@ export function BeamShell({
           <BeamHeader
             activeView={ctrl.activeView}
             commandOpen={ctrl.commandOpen}
-            onOpenCommand={ctrl.openCommandBar}
             onCloseCommand={ctrl.closeCommandBar}
             searchQuery={ctrl.searchQuery}
             onSearchChange={ctrl.setSearchQuery}
@@ -366,10 +343,6 @@ export function BeamShell({
         </div>
       </div>
     </div>
-  ) : showCollapsedHint && !frameless ? (
-    <p className="pb-0.5 text-center text-[12px] text-muted">
-      Click the pill, press <kbd className="kbd-cap text-[11px]">Alt+Space</kbd>, or drop a file
-    </p>
   ) : null;
 
   const pillElement = (
@@ -403,16 +376,6 @@ export function BeamShell({
         onOpenBeam={ctrl.openRememberedView}
         onStart25mTimer={() => void ctrl.startTimer(25)}
         onToggleQuietMode={ctrl.handleToggleQuietMode}
-        onDragSnap={
-          !frameless
-            ? (nextAnchor) => {
-                ctrl.setSettings((prev) => ({ ...prev, restAnchor: nextAnchor }));
-                ctrl.flashPill(`Docked ${ANCHOR_LABELS[nextAnchor]}`);
-              }
-            : undefined
-        }
-        onDragPreviewAnchor={!frameless ? onDragPreviewAnchor : undefined}
-        dragBoundsRef={!frameless ? dragBoundsRef : undefined}
         onNativeDragStart={host.shell.startDrag}
         onNativeDragMove={host.shell.moveDrag}
         onNativeDragEnd={host.shell.endDrag}
@@ -421,76 +384,33 @@ export function BeamShell({
     </div>
   );
 
-  if (frameless || bare) {
-    return (
-      <div
-        ref={shellRef}
-        onMouseMove={() => {
-          if (ctrl.autoFaded) ctrl.setAutoFaded(false);
-        }}
-        className={`flex w-full flex-col gap-2 ${
-          pillOffsetX !== null
-            ? 'items-start'
-            : !ctrl.panelOpen
-              ? 'items-center'
-              : isRightAnchor
-                ? 'items-end'
-                : 'items-center'
-        }`}
-      >
-        {expandDown ? (
-          <>
-            {pillElement}
-            {panelElement}
-          </>
-        ) : (
-          <>
-            {panelElement}
-            {pillElement}
-          </>
-        )}
-      </div>
-    );
-  }
-
-  const stageAlignmentClass = isTopAnchor
-    ? 'justify-start items-center'
-    : isRightAnchor
-      ? 'justify-end items-end'
-      : 'justify-end items-center';
-
   return (
-    <div className="w-full">
-      {renderTopBar?.(ctrl)}
-      <div
-        onMouseMove={() => {
-          if (ctrl.autoFaded) ctrl.setAutoFaded(false);
-        }}
-        className={`relative flex w-full flex-col transition-all duration-200 ${stageAlignmentClass} ${
-          stageClassName ??
-          (ctrl.panelOpen
-            ? 'mx-auto min-h-[460px] max-w-4xl px-4 pb-6 pt-6 sm:px-8'
-            : 'mx-auto min-h-[140px] max-w-2xl px-4 pb-6 pt-7 sm:px-8')
-        }`}
-      >
-        {stageOverlay?.(ctrl)}
-        <div
-          ref={shellRef}
-          className={`flex w-full flex-col gap-2 ${isRightAnchor ? 'items-end' : 'items-center'}`}
-        >
-          {isTopAnchor ? (
-            <>
-              {pillElement}
-              {panelElement}
-            </>
-          ) : (
-            <>
-              {panelElement}
-              {pillElement}
-            </>
-          )}
-        </div>
-      </div>
+    <div
+      ref={shellRef}
+      onMouseMove={() => {
+        if (ctrl.autoFaded) ctrl.setAutoFaded(false);
+      }}
+      className={`flex w-full flex-col gap-2 ${
+        pillOffsetX !== null
+          ? 'items-start'
+          : !ctrl.panelOpen
+            ? 'items-center'
+            : isRightAnchor
+              ? 'items-end'
+              : 'items-center'
+      }`}
+    >
+      {expandDown ? (
+        <>
+          {pillElement}
+          {panelElement}
+        </>
+      ) : (
+        <>
+          {panelElement}
+          {pillElement}
+        </>
+      )}
     </div>
   );
 }

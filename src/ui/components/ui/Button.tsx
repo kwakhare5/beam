@@ -3,8 +3,8 @@
 import React from 'react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-export type ButtonTone = 'ink' | 'cobalt' | 'blue' | 'green' | 'amber' | 'rose' | 'red';
-export type ButtonSize = 'xs' | 'xs-icon' | 'sm' | 'md' | 'lg' | 'icon';
+export type ButtonTone = 'ink' | 'cobalt' | 'blue' | 'green' | 'amber' | 'rose';
+export type ButtonSize = 'xs' | 'xs-icon' | 'sm' | 'md' | 'icon';
 
 const PRIMARY_TONE_CLASSES: Record<ButtonTone, string> = {
   ink: 'btn-graphite text-white',
@@ -13,7 +13,6 @@ const PRIMARY_TONE_CLASSES: Record<ButtonTone, string> = {
   green: 'btn-green text-white',
   amber: 'btn-amber text-white',
   rose: 'btn-rose text-white',
-  red: 'btn-red text-white',
 };
 
 const SECONDARY_TONE_CLASSES: Record<ButtonTone, string> = {
@@ -23,7 +22,6 @@ const SECONDARY_TONE_CLASSES: Record<ButtonTone, string> = {
   green: 'btn-hairline text-feature-music',
   amber: 'btn-hairline text-feature-today',
   rose: 'btn-hairline text-feature-files',
-  red: 'btn-hairline text-red',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -31,7 +29,6 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
   'xs-icon': 'h-6 w-6 rounded-lg p-0 justify-center',
   sm: 'h-7 rounded-lg px-2.5 text-[11.5px] font-medium gap-1.5',
   md: 'h-9 rounded-[10px] px-3.5 text-[13px] font-semibold gap-1.5',
-  lg: 'h-10 rounded-xl px-4.5 text-[13.5px] font-semibold gap-2',
   icon: 'h-7 w-7 rounded-lg p-0 justify-center',
 };
 

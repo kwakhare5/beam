@@ -61,10 +61,6 @@ export function useMediaState(
     void host.media.prevTrack();
   }, [host]);
 
-  const stopMedia = useCallback(() => {
-    void host.media.stopMedia();
-  }, [host]);
-
   const seek = useCallback(
     (sec: number) => {
       setMedia((prev) => ({ ...prev, seekSec: sec }));
@@ -82,12 +78,9 @@ export function useMediaState(
     [host, media.tracks, onFlash],
   );
 
-  const switchSession = useCallback(
-    (sessionId: string) => {
-      void host.media.switchSession?.(sessionId);
-    },
-    [host],
-  );
+  const switchSession = useCallback(() => {
+    void host.media.switchSession?.();
+  }, [host]);
 
   const connectSpotify = useCallback(async () => {
     const res = await host.media.connectSpotify();
@@ -105,7 +98,6 @@ export function useMediaState(
     togglePlay,
     nextTrack,
     prevTrack,
-    stopMedia,
     seek,
     selectTrack,
     switchSession,

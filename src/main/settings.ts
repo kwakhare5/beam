@@ -11,7 +11,7 @@ const VALID_ANCHORS = new Set<BeamSettings['restAnchor']>([
   'bottom-right',
 ]);
 
-const OPTIONAL_STRING_KEYS = ['googleClientId', 'googleClientSecret', 'spotifyClientId'] as const;
+const OPTIONAL_STRING_KEYS = ['googleClientId', 'spotifyClientId'] as const;
 const SECRET_KEY = 'googleClientSecret';
 const SECRET_ENC_KEY = 'googleClientSecretEnc';
 const VALID_VIEWS = new Set<BeamSettings['lastView']>([
@@ -122,7 +122,6 @@ export class SettingsStore {
         this.upsertStmt.run(key, JSON.stringify(value));
       }
       for (const optKey of OPTIONAL_STRING_KEYS) {
-        if (optKey === SECRET_KEY) continue;
         if (!values[optKey]) {
           this.deleteStmt.run(optKey);
         }

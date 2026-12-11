@@ -2,16 +2,9 @@ import type {
   MediaSessionInfo,
   MediaStateSnapshot,
   MediaTrack,
-  SpotifyPlaylistSummary,
 } from '../../core/types.ts';
 import type { BeamDatabase } from '../db/client.ts';
-import { decryptSecret, encryptSecret } from '../security/secrets.ts';
-import {
-  exchangeTokenForm,
-  runLoopbackPkceFlow,
-  toOAuthErrorMessage,
-  type StoredOAuthTokens,
-} from './oauth-pkce.ts';
+import { SpotifyClient } from './spotify-client.ts';
 
 export interface MusicBridgePort {
   musicCommand(
@@ -49,9 +42,7 @@ function friendlyAppName(appId: string): string {
  * library/search/playback. Shows an honest empty state when no media is active.
  */
 export class MusicService {
-  private readonly getTokenStmt;
-  private readonly upsertTokenStmt;
-  private readonly deleteTokenStmt;
+  private readonly spotify: SpotifyClient;
 
   private smtcTrack: MediaTrack | null = null;
   private smtcPlaying = false;
@@ -59,22 +50,16 @@ export class MusicService {
   private smtcSessions: MediaSessionInfo[] = [];
   private activeSessionId: string | undefined;
 
-  private spotifyPlaylists: SpotifyPlaylistSummary[] = [];
-
   constructor(
-    private readonly db: BeamDatabase,
+    db: BeamDatabase,
     private readonly bridge: MusicBridgePort,
-    private readonly openExternal: (url: string) => Promise<void>,
-    private readonly getClientId: () => string,
+    openExternal: (url: string) => Promise<void>,
+    getClientId: () => string,
     private readonly onChanged: (state: MediaStateSnapshot) => void = () => {},
   ) {
-    this.getTokenStmt = this.db.prepare(
-      "SELECT encrypted_tokens_b64 FROM oauth_tokens WHERE provider = 'spotify'",
-    );
-    this.upsertTokenStmt = this.db.prepare(
-      "INSERT INTO oauth_tokens (provider, encrypted_tokens_b64, updated_at) VALUES ('spotify', ?, ?) ON CONFLICT(provider) DO UPDATE SET encrypted_tokens_b64 = excluded.encrypted_tokens_b64, updated_at = excluded.updated_at",
-    );
-    this.deleteTokenStmt = this.db.prepare("DELETE FROM oauth_tokens WHERE provider = 'spotify'");
+    this.spotify = new SpotifyClient(db, openExternal, getClientId, () => {
+      this.onChanged(this.getState());
+    });
   }
 
   getState(): MediaStateSnapshot {
@@ -85,10 +70,10 @@ export class MusicService {
       seekSec: this.smtcSeekSec,
       currentTrack: this.smtcTrack,
       tracks,
-      playlists: this.spotifyPlaylists,
+      playlists: this.spotify.getPlaylists(),
       sessions: this.smtcSessions,
       activeSessionId: this.activeSessionId,
-      spotifyConnected: this.isSpotifyConnected(),
+      spotifyConnected: this.spotify.isConnected(),
     };
   }
 
@@ -147,8 +132,8 @@ export class MusicService {
 
   async refreshFromBridge(): Promise<void> {
     await this.bridge.musicCommand('music.snapshot');
-    if (this.isSpotifyConnected() && this.spotifyPlaylists.length === 0) {
-      void this.loadSpotifyPlaylists().catch(() => {});
+    if (this.spotify.isConnected() && this.spotify.getPlaylists().length === 0) {
+      void this.spotify.loadPlaylists().catch(() => {});
     }
   }
 
@@ -164,10 +149,6 @@ export class MusicService {
     await this.bridge.musicCommand('music.prev');
   }
 
-  async stopMedia(): Promise<void> {
-    await this.bridge.musicCommand('music.pause');
-  }
-
   async seek(sec: number): Promise<void> {
     await this.bridge.musicSeek(Math.max(0, Math.round(sec)) * 1000);
   }
@@ -178,146 +159,15 @@ export class MusicService {
 
   async selectTrack(trackOrUri: string): Promise<void> {
     if (trackOrUri.startsWith('spotify:')) {
-      await this.playSpotifyUri(trackOrUri);
-      return;
+      await this.spotify.playUri(trackOrUri);
     }
   }
 
   async connectSpotify(): Promise<{ ok: boolean; error?: string }> {
-    const clientId = this.getClientId().trim();
-    if (!clientId) {
-      return {
-        ok: false,
-        error: 'Add your Spotify Client ID in Settings first',
-      };
-    }
-
-    try {
-      const { code, verifier, redirectUri } = await runLoopbackPkceFlow({
-        authEndpoint: 'https://accounts.spotify.com/authorize',
-        clientId,
-        scopes: [
-          'user-read-playback-state',
-          'user-modify-playback-state',
-          'playlist-read-private',
-          'playlist-read-collaborative',
-        ],
-        preferredPorts: [43821],
-        openExternal: this.openExternal,
-      });
-
-      const tokens = await exchangeTokenForm('https://accounts.spotify.com/api/token', {
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri: redirectUri,
-        client_id: clientId,
-        code_verifier: verifier,
-      });
-
-      this.saveTokens(tokens);
-      await this.loadSpotifyPlaylists();
-      this.onChanged(this.getState());
-      return { ok: true };
-    } catch (error) {
-      return {
-        ok: false,
-        error: toOAuthErrorMessage(error, 'Could not connect Spotify'),
-      };
-    }
+    return this.spotify.connect();
   }
 
   disconnectSpotify(): void {
-    this.deleteTokenStmt.run();
-    this.spotifyPlaylists = [];
-    this.onChanged(this.getState());
-  }
-
-  private async loadSpotifyPlaylists(): Promise<void> {
-    const token = await this.getValidAccessToken();
-    if (!token) return;
-    const resp = await fetch('https://api.spotify.com/v1/me/playlists?limit=10', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!resp.ok) return;
-    const data = (await resp.json()) as {
-      items?: Array<{ id: string; name: string; uri: string; tracks?: { total?: number } }>;
-    };
-    this.spotifyPlaylists = (data.items ?? []).map((p) => ({
-      id: p.id,
-      name: p.name,
-      uri: p.uri,
-      trackCount: p.tracks?.total ?? 0,
-      leadTrackId: p.uri,
-    }));
-    this.onChanged(this.getState());
-  }
-
-  private async playSpotifyUri(uri: string): Promise<void> {
-    const token = await this.getValidAccessToken();
-    if (!token) {
-      await this.openExternal(uri);
-      return;
-    }
-
-    const body = uri.startsWith('spotify:track:') ? { uris: [uri] } : { context_uri: uri };
-    const resp = await fetch('https://api.spotify.com/v1/me/player/play', {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
-
-    if (resp.status === 404 || resp.status === 403) {
-      // Fallback to local Spotify protocol URI when no active Connect device exists or Premium check restricts remote API.
-      await this.openExternal(uri);
-    }
-  }
-
-  private isSpotifyConnected(): boolean {
-    return Boolean(this.getTokenStmt.get());
-  }
-
-  private loadTokens(): StoredOAuthTokens | null {
-    const row = this.getTokenStmt.get() as { encrypted_tokens_b64: string } | undefined;
-    if (!row) return null;
-    try {
-      return JSON.parse(decryptSecret(row.encrypted_tokens_b64)) as StoredOAuthTokens;
-    } catch {
-      return null;
-    }
-  }
-
-  private saveTokens(tokens: StoredOAuthTokens): void {
-    const blob = encryptSecret(JSON.stringify(tokens));
-    this.upsertTokenStmt.run(blob, Date.now());
-  }
-
-  private async getValidAccessToken(): Promise<string | null> {
-    const tokens = this.loadTokens();
-    if (!tokens) return null;
-    if (Date.now() < tokens.expiresAtMs) return tokens.accessToken;
-    if (!tokens.refreshToken) return null;
-
-    const clientId = this.getClientId().trim();
-    if (!clientId) return null;
-
-    try {
-      const refreshed = await exchangeTokenForm('https://accounts.spotify.com/api/token', {
-        grant_type: 'refresh_token',
-        refresh_token: tokens.refreshToken,
-        client_id: clientId,
-      });
-      const merged: StoredOAuthTokens = {
-        accessToken: refreshed.accessToken,
-        refreshToken: refreshed.refreshToken ?? tokens.refreshToken,
-        expiresAtMs: refreshed.expiresAtMs,
-      };
-      this.saveTokens(merged);
-      return merged.accessToken;
-    } catch {
-      return null;
-    }
+    this.spotify.disconnect();
   }
 }

@@ -1,4 +1,5 @@
 import { app, clipboard, nativeImage, screen, shell } from 'electron';
+import { openExternalSafe } from './shell-actions.ts';
 import type { BeamSettings, ClipboardItem, DownloadItem, ShelfItem } from '../core/types.ts';
 import { IPC } from '../shared/ipc.ts';
 import { Bridge } from './bridge.ts';
@@ -83,15 +84,8 @@ function boot(): void {
     },
   );
 
-  const openExternalSafe = async (rawUrl: string) => {
-    try {
-      const parsed = new URL(rawUrl);
-      if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'spotify:') {
-        await shell.openExternal(parsed.toString());
-      }
-    } catch {
-      // ignore invalid URLs
-    }
+  const openExternal = async (rawUrl: string): Promise<void> => {
+    await openExternalSafe(rawUrl);
   };
 
   const alertService = new AlertService(
@@ -174,15 +168,14 @@ function boot(): void {
   const musicService = new MusicService(
     db,
     bridge,
-    openExternalSafe,
+    openExternal,
     () => settings.spotifyClientId || process.env.BEAM_SPOTIFY_CLIENT_ID || bundledSpotifyClientId,
     (state) => sendToRenderer(IPC.mediaChanged, state),
   );
 
   const calendarService = new CalendarSyncService(
     db,
-    openExternalSafe,
-    () => settings,
+    openExternal,
     () => ({
       clientId: settings.googleClientId || process.env.BEAM_GOOGLE_CLIENT_ID || bundledGoogleClientId,
       clientSecret: settings.googleClientId

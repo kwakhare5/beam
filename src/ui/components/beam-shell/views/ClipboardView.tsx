@@ -115,7 +115,7 @@ export function ClipboardView({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
-      {pendingCleanupCount > 0 && <div role="status" className="rounded-xl bg-feature-today-bg px-3 py-1.5 text-xs text-ink ring-1 ring-feature-today/20">{pendingCleanupCount} {pendingCleanupCount === 1 ? 'image needs' : 'images need'} cleanup. Try clearing clipboard again in Settings.</div>}
+      {pendingCleanupCount > 0 && <div role="status" className="rounded-xl border border-feature-today/25 bg-feature-today-bg px-3 py-1.5 text-xs text-ink">{pendingCleanupCount} {pendingCleanupCount === 1 ? 'image needs' : 'images need'} cleanup. Try clearing clipboard again in Settings.</div>}
       <div className="flex shrink-0 items-center justify-between gap-2 pt-0.5">
         <SegmentedTabs
           items={FILTER_TABS}

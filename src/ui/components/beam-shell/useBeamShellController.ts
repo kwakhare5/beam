@@ -247,7 +247,6 @@ export function useBeamShellController({
     togglePlay,
     nextTrack,
     prevTrack,
-    stopMedia,
     seek,
     selectTrack,
     switchSession,
@@ -257,12 +256,11 @@ export function useBeamShellController({
   const {
     calendar,
     calendarConnected,
-    nextEventSummary,
     connectAccount: connectCalendarAccount,
     disconnectAccount: disconnectCalendarAccount,
     setAccountTag: setCalendarAccountTag,
     syncNow: syncCalendarNow,
-  } = useCalendarState(host, nowMs, flashPill);
+  } = useCalendarState(host, flashPill);
 
   const hasActiveAlert = Boolean(activeAlert);
   const hasPendingAlerts = alerts.some((alert) => alert.status !== 'dismissed');
@@ -680,7 +678,6 @@ export function useBeamShellController({
       searchQuery.trim().length > 0 || keyboardNavActive ? selectedRowIndex : -1,
     clearKeyboardNav: () => setKeyboardNavActive(false),
     registerViewKeyboard,
-    executeSelectedRow,
     executeCommandAction,
     settings,
     setSettings: updateSettings,
@@ -697,7 +694,6 @@ export function useBeamShellController({
     setAutoFaded,
     calendar,
     calendarConnected,
-    nextEventSummary,
     connectCalendarAccount,
     disconnectCalendarAccount,
     setCalendarAccountTag,
@@ -707,13 +703,11 @@ export function useBeamShellController({
     joinAlert,
     snoozeAlert,
     dismissAlert,
-    triggerTestAlert,
     pillMode,
     media,
     togglePlay,
     nextTrack,
     prevTrack,
-    stopMedia,
     seek,
     selectTrack,
     switchSession,

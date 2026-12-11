@@ -26,6 +26,4 @@
 
 - [Home](https://beamm.vercel.app/)
 - [Interactive Sandbox](https://beamm.vercel.app/app)
-- [About](https://beamm.vercel.app/about)
 - [Privacy](https://beamm.vercel.app/privacy)
-- [Changelog](https://beamm.vercel.app/changelog)

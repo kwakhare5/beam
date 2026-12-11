@@ -1,11 +1,11 @@
 import { globalShortcut } from 'electron';
 
-export const DEFAULT_HOTKEY = 'Alt+Space';
-export const FALLBACK_HOTKEY = 'Ctrl+Shift+Space';
+const DEFAULT_HOTKEY = 'Alt+Space';
+const FALLBACK_HOTKEY = 'Ctrl+Shift+Space';
 
 let active: string | null = null;
 
-export function normalizeHotkeyChord(chord: string): string {
+function normalizeHotkeyChord(chord: string): string {
   return chord
     .split('+')
     .map((part) => part.trim())
@@ -13,7 +13,7 @@ export function normalizeHotkeyChord(chord: string): string {
     .join('+');
 }
 
-export function currentHotkey(): string {
+function currentHotkey(): string {
   return active ?? '';
 }
 

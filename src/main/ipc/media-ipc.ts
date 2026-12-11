@@ -7,7 +7,6 @@ export function registerMediaIpc(musicService: MusicService): void {
   ipcMain.handle(IPC.mediaTogglePlay, () => musicService.togglePlay());
   ipcMain.handle(IPC.mediaNext, () => musicService.nextTrack());
   ipcMain.handle(IPC.mediaPrev, () => musicService.prevTrack());
-  ipcMain.handle(IPC.mediaStop, () => musicService.stopMedia());
   ipcMain.handle(IPC.mediaSeek, (_event, sec: number) => musicService.seek(sec));
   ipcMain.handle(IPC.mediaSelectTrack, (_event, trackId: string) =>
     musicService.selectTrack(trackId),

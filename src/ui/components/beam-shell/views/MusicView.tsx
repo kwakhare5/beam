@@ -43,9 +43,8 @@ export function MusicView({
   onTogglePlay: () => void;
   onPrevTrack: () => void;
   onNextTrack: () => void;
-  onStopMedia: () => void;
   onSeek: (sec: number) => void;
-  onSwitchSession?: (sessionId: string) => void;
+  onSwitchSession?: () => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
   const [filter, setFilter] = useState<MusicFilter>('all');
@@ -121,7 +120,7 @@ export function MusicView({
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => onSwitchSession(nextSession.id)}
+                  onClick={() => onSwitchSession()}
                   aria-label={`Switch to ${nextSession.appName}`}
                   title={`Switch player (${nextSession.appName})`}
                 >

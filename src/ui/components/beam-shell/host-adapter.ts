@@ -89,10 +89,9 @@ export interface BeamHostAdapter {
     togglePlay: () => Promise<void>;
     nextTrack: () => Promise<void>;
     prevTrack: () => Promise<void>;
-    stopMedia: () => Promise<void>;
     seek: (sec: number) => Promise<void>;
     selectTrack: (trackId: string) => Promise<void>;
-    switchSession?: (sessionId: string) => Promise<void>;
+    switchSession?: () => Promise<void>;
     connectSpotify: () => Promise<{ ok: boolean; error?: string }>;
     disconnectSpotify?: () => Promise<void>;
     onChange?: (listener: (state: MediaStateSnapshot) => void) => () => void;

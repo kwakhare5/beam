@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BeamPill } from '../src/ui/components/beam-shell/BeamPill';
 
-const base = { panelOpen: false, flashMessage: null, onTogglePanel: () => {}, alerts: [], nowMs: 100, onJoinAlert: () => {}, onSnoozeAlert: () => {}, onDismissAlert: () => {}, track: null, isPlaying: false, seekSec: 0, onTogglePlay: () => {}, onNextTrack: () => {}, timer: { totalSec: 0, remainingSec: 0, running: false, label: '' }, shelfItems: [], nextEventSummary: 'Secret sample meeting' };
+const base = { panelOpen: false, flashMessage: null, onTogglePanel: () => {}, alerts: [], nowMs: 100, onJoinAlert: () => {}, onSnoozeAlert: () => {}, onDismissAlert: () => {}, track: null, isPlaying: false, seekSec: 0, onTogglePlay: () => {}, onNextTrack: () => {}, timer: { totalSec: 0, remainingSec: 0, running: false, label: '' }, shelfItems: [] };
 
 describe('pill meeting privacy', () => {
   it('hides meeting titles in the idle tooltip and meeting alerts', () => {

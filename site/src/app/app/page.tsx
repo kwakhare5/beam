@@ -1,6 +1,4 @@
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { BrandLockup } from '@ui/components/brand';
+import { SiteFooter, SiteHeader } from '../../components/site-chrome';
 import { SandboxStage } from '../../components/sandbox-stage';
 
 export const metadata = {
@@ -12,35 +10,30 @@ export const metadata = {
 
 export default function AppPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-site-ink">
-      <header className="sticky top-0 z-40 shrink-0 border-b border-site-line bg-surface/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="transition-opacity hover:opacity-80">
-            <BrandLockup size={26} />
-          </Link>
-          <Link
-            href="/"
-            className="btn-hairline inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-site-ink"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Back
-          </Link>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-site-canvas text-site-ink">
+      <SiteHeader />
 
       <main
         id="content"
-        className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-4 pb-12 pt-8 sm:pt-12"
+        className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col items-center px-5 pb-16 pt-8 sm:px-8 sm:pt-12"
       >
-        <div className="mb-6 hidden w-full items-end justify-between gap-6 md:flex">
+        <div className="mb-6 flex w-full flex-col justify-between gap-2 md:flex-row md:items-end md:gap-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-cobalt">Interactive preview</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Get to know Beam</h1>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-feature-calendar">
+              Interactive preview
+            </p>
+            <h1 className="mt-1.5 text-[28px] font-semibold tracking-[-0.03em] text-site-ink sm:text-[32px]">
+              Get to know Beam
+            </h1>
           </div>
-          <p className="max-w-xs text-sm leading-relaxed text-site-body">Choose a view in the bar to explore your day, files, clipboard, and music.</p>
+          <p className="max-w-xs text-[14px] leading-relaxed text-site-muted">
+            Choose a view in the bar to explore your day, files, clipboard, and music.
+          </p>
         </div>
         <SandboxStage />
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

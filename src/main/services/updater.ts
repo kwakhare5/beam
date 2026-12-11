@@ -4,7 +4,7 @@ import type { UpdateSnapshot } from '../../shared/ipc.ts';
 const INITIAL_CHECK_MS = 30_000;
 const REPEAT_CHECK_MS = 4 * 60 * 60 * 1000;
 
-export interface UpdaterDeps {
+interface UpdaterDeps {
   version: string;
   packaged: boolean;
   onChange: (snapshot: UpdateSnapshot) => void;

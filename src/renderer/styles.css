@@ -5,11 +5,6 @@
 @import '../ui/styles/components.css';
 @source '../ui';
 
-@theme {
-  --font-display: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
-}
-
 @layer base {
   html,
   body,

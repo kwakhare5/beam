@@ -8,7 +8,6 @@ import type { BeamView } from './types';
 export interface BeamHeaderProps {
   activeView: BeamView;
   commandOpen: boolean;
-  onOpenCommand: () => void;
   onCloseCommand: () => void;
   searchQuery: string;
   onSearchChange: (next: string) => void;
@@ -30,7 +29,6 @@ const VIEW_HEADER_TITLES: Record<BeamView, string> = {
 export function BeamHeader({
   activeView,
   commandOpen,
-  onOpenCommand,
   onCloseCommand,
   searchQuery,
   onSearchChange,
@@ -56,7 +54,6 @@ export function BeamHeader({
             inputRef={searchInputRef}
             value={searchQuery}
             onChange={onSearchChange}
-            size="md"
             placeholder="Search Beam"
             ariaLabel="Search Beam"
             className="min-w-0 flex-1"
@@ -77,7 +74,7 @@ export function BeamHeader({
       ) : (
         <>
           <div className="min-w-0 pl-0.5">
-            <h2 className="truncate font-[family-name:var(--font-display)] text-[17px] font-semibold leading-tight tracking-[-0.025em] text-ink">
+            <h2 className="truncate font-display text-[17px] font-semibold leading-tight tracking-[-0.025em] text-ink">
               {title}
             </h2>
           </div>

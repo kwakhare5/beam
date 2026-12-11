@@ -24,7 +24,7 @@ function loadTrayImage(): Electron.NativeImage {
   return nativeImage.createEmpty();
 }
 
-export interface TrayHandlers {
+interface TrayHandlers {
   getHotkey?: () => string;
   onOpenSearch: () => void;
   onOpenToday: () => void;
