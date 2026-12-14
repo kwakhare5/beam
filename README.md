@@ -28,6 +28,17 @@
 - `Ctrl+,` — Settings
 - `Esc` — Clear search, close search, or collapse
 
+## Architecture
+```
+Renderer (React UI, sandboxed)
+   ↕ IPC (src/preload/index.ts + src/shared/ipc.ts)
+Main Process (Electron: src/main/)
+   ├── SQLite DB (beam.db via better-sqlite3)
+   ├── Services (Calendar sync, Spotify PKCE, Timer/Alerts, Updater)
+   └── BeamBridge.exe (native/BeamBridge/, stdio JSON lines)
+         └── Windows APIs (SMTC music, clipboard, fullscreen, Zone.Identifier)
+```
+
 ## Build
 Windows 11 (x64), Node.js 22+, .NET 10 SDK.
 
