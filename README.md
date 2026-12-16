@@ -29,14 +29,20 @@
 - `Esc` — Clear search, close search, or collapse
 
 ## Architecture
-```
-Renderer (React UI, sandboxed)
-   ↕ IPC (src/preload/index.ts + src/shared/ipc.ts)
-Main Process (Electron: src/main/)
-   ├── SQLite DB (beam.db via better-sqlite3)
-   ├── Services (Calendar sync, Spotify PKCE, Timer/Alerts, Updater)
-   └── BeamBridge.exe (native/BeamBridge/, stdio JSON lines)
-         └── Windows APIs (SMTC music, clipboard, fullscreen, Zone.Identifier)
+```mermaid
+flowchart TD
+  UI["Renderer (React UI, sandboxed)"]
+  IPC["Preload IPC (src/preload + src/shared/ipc.ts)"]
+  Main["Main Process (Electron: src/main/)"]
+  DB[("SQLite (beam.db)")]
+  Svc["Services (Calendar, Spotify, Timer/Alerts, Updater)"]
+  Bridge["BeamBridge.exe (stdio JSON lines)"]
+  Win["Windows APIs (SMTC, Clipboard, Fullscreen, Zone.Identifier)"]
+
+  UI <--> IPC <--> Main
+  Main --> DB
+  Main --> Svc
+  Main <--> Bridge <--> Win
 ```
 
 ## Build
