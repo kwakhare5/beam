@@ -1,7 +1,7 @@
 # DESIGN.md — Beam Design System & Taste
 
-## 1. Visual Philosophy: Hardware Paper
-Beam is a light-mode-first Windows 11 floating utility built with the clarity of Swiss editorial print and the tactility of physical desktop hardware (Dieter Rams / Teenage Engineering). Every surface, switch, and recessed tray has clear physical hierarchy without visual noise.
+## 1. Visual Philosophy: Calm Monochrome Hardware Paper
+Beam is a light-mode Windows 11 floating utility built with the clarity of Swiss editorial print and calm desktop hardware. The interface stays overwhelmingly monochrome (`#F5F5F3` paper, `#FFFFFF` shell, `#1C1D22` graphite ink); color appears **only** as authentic functional signals (Spotify's green mark, a single warm urgency tint on live Leave/Meeting alerts, and real app icons)—never decorative rainbow dots or color swatches.
 
 ---
 
@@ -12,42 +12,41 @@ Beam is a light-mode-first Windows 11 floating utility built with the clarity of
 - **Raised Shell / Pill / Cards:** `#FFFFFF` (`--color-surface`)
 - **Recessed Hover / Pressed Well:** `#ECECE7` (`--color-hover`)
 - **Hairline Borders:** `#E2E2DA` (`--color-hairline`), inner dividers `#EAEAE3`
-- **Primary Ink & Dark Hardware Switches:** `#1C1D22` (`--color-ink`, never `#000000` or `#0B0D12`)
-- **Graphite Hover / Top Bevel:** `#2A2C34`
+- **Primary Ink & Graphite CTAs:** `#1C1D22` (`--color-ink`, never `#000000`)
 - **Secondary Muted Ink:** `#5E616B` (`--color-muted`)
 
-### 2.2 Pixel-Pop Accents (One Accent Per Surface Rule)
-Never mix competing accents on the same row or card. Each surface owns one primary accent:
-- **Cobalt Blue `#286EF9`:** Google Calendar, active Join CTAs, focus rings (lip `#1954CC`)
-- **Vivid Orange `#FB7C01`:** Time-to-Leave alerts, quick timers, leave badges (lip `#C96000`)
-- **Electric Violet `#894EF0`:** Plain-English Capture preview chips & command input (lip `#6932C7`)
-- **Hot Pink `#F12B93`:** Pinned clipboard items & favorites (lip `#C11B72`)
-- **Emerald Green `#10A760`:** Spotify Connect playback & live sync status (lip `#0B824A`)
-- **Warm Gold `#E5A915`:** File Shelf badges, missing-file warnings, snooze (lip `#B9850B`)
+### 2.2 Functional Signal Accents (Strict Restraint)
+Color is never used for decorative borders, category dots, or rainbow tags. It is reserved strictly for real status signals and authentic service icons:
+- **Cobalt `#286EF9`:** Active **Join** meeting action & today highlight
+- **Amber/Orange `#FB7C01`:** **Time-to-Leave** urgency & active timer signal
+- **Emerald `#10A760`:** Spotify Connect playback & synced indicator
+- **Warm Gold `#E5A915`:** Beam Star mark (`beam-mark-b.svg` / `beam-mark-c.svg`) & missing-file warning
 
 ---
 
 ## 3. Typography & Mono Diet
 - **Display Headings:** `Plus Jakarta Sans` (`600` / `700` / `800`, `-0.028em` tracking)
-- **Body, UI Lists, Clipboard, Calendar & Buttons:** `Inter` (`400` / `500` / `600`, `tabular-nums` for times, counts, and file sizes)
-- **Monospace (`JetBrains Mono`) — Strictly Limited:** Used **only** on physical keyboard keycaps (`Alt + Space`) and live ticking countdown numbers (`24:59`). Never use monospace for UI copy, clipboard lists, width badges, or domain labels.
+- **Body, UI Lists, Clipboard, Calendar & Controls:** `Inter` (`400` / `500` / `600`, `tabular-nums` for times, counts, and file sizes)
+- **Monospace (`JetBrains Mono`) — Strictly Limited:** Used **only** on physical keyboard keycaps (`Alt + Space`) and live countdown timer digits (`24:59`). Never use monospace for UI copy, clipboard lists, width labels, or dates.
 
 ---
 
-## 4. Geometry, Elevation & Tactile Switch Craft
-- **Floating Pill:** `rounded-full`, `#FFFFFF` raised shell, `1px` `#DCDCD4` border, `inset 0 1px 0 #FFFFFF`, soft grounded shadow (`0 10px 28px -8px rgba(28, 29, 34, 0.16)`).
-- **Open Panel:** `rounded-[20px]`, `#FFFFFF` shell, `1px` `#E2E2DA` border, `inset 0 1px 0 #FFFFFF`, crisp natural drop shadow (`0 24px 60px -18px rgba(28, 29, 34, 0.18)`).
-- **Recessed Trays:** `#F5F5F3` inner wells (`rounded-[12px]`, `1px` `#E5E5DF` border, `inset 0 1px 2px rgba(28, 29, 34, 0.05)`) holding `#FFFFFF` item cards (`rounded-[10px]`).
-- **3-Tier Physical Switch Buttons:**
-  1. **Graphite Primary Switch (`#1C1D22`):** Satin top-to-bottom bevel (`#2B2D36` → `#1C1D22`), subtle micro-texture, `1px` top specular highlight, `2px` `#101114` physical key lip, depresses `1.5px` on click.
-  2. **Porcelain Keycap (`#FFFFFF`):** Crisp `#FFFFFF` → `#F4F4F0` cap, `1px` `#DCDCD4` border, `inset 0 1px 0 #FFFFFF`, `2px` `#D4D4CC` bottom lip.
-  3. **Pixel-Pop Accent Switch:** Satin top highlight + matching darker bottom lip (`--lip` per hue) so every CTA feels tactile.
-- **Website Canvas:** Warm paper `#F5F5F3` with a `2.4%` matte paper grain overlay and subtle `#DCDCD4` dot-grid framing behind interactive Beam stages.
+## 4. Geometry, Elevation & Lightweight Craft
+- **Fixed-Height, Dynamic-Width Panel:** The open panel maintains a steady **fixed height (`340px` body)** so switching tabs never causes vertical jumpiness, while smoothly animating width per active tab:
+  - **Compact (`380px`):** Shelf, Settings
+  - **Medium (`440px`):** Music / Spotify, Clipboard History
+  - **Wide (`540px`):** Calendar (Agenda + Month), Source-Grouped Downloads
+- **Floating Pill (Collapsed Default):** Compact `~88×32px` `#FFFFFF` capsule (`1px solid #DCDCD4`) showing `beam-mark-b.svg` + `"beam"` at rest (`0.85` opacity → `1.0` on hover). Text morphs quietly inside the pill for active media, countdown, shelf drop count, or a single queued alert.
+- **Sliding Segmented Tabs:** Tabs sit inside a flush `#F5F5F3` segmented bar with a crisp `#FFFFFF` active pill (`1px solid #E2E2DA`)—zero colored tab dots.
+- **Lightweight Hairline & Capsule Buttons (No Heavy 3D Lips):**
+  - Primary Graphite Capsule (`#1C1D22` + `scale(0.985)` press)
+  - Hairline Capsule (`#FFFFFF`, `1px solid #DCDCD4`, subtle warm sheen + `scale(0.985)` press)
+  - Hover-Revealed Row Chips (list rows stay calm at rest and reveal lightweight hairline actions on hover/focus)
 
 ---
 
-## 5. Icons, Logos & Motion
-- **Locked Logo Marks:** [assets/logo/beam-mark-b.svg](assets/logo/beam-mark-b.svg) (primary) and [assets/logo/beam-mark-c.svg](assets/logo/beam-mark-c.svg) (oval-eye mascot variant). Rendered from real SVG files, never approximated inline.
-- **UI Icons:** Crisp uniform `1.75px` stroke **Lucide** SVGs (`14px` pill/row, `16px` tabs/buttons, `18px` cards). Zero Unicode symbol hacks (`✓`, `▶`) or emoji placeholders.
-- **Service & Source Marks:** Clean vector brand SVGs for Spotify, Google Calendar, Google Meet, Zoom, Microsoft Teams, Chrome, VS Code, Figma, Terminal, GitHub, Google Drive, and Discord.
-- **Motion:** Snappy `150ms–200ms` `cubic-bezier(0.2, 0.8, 0.2, 1)` transitions for dynamic panel resizing (`380px` / `440px` / `540px`), single-alert pill swaps, and button key travel. Zero idle pulsing or bounce; honors `prefers-reduced-motion`.
+## 5. Single-Module Architecture, Icons & Motion
+- **Single Source (`<BeamShell />`):** One deep self-contained UI module shared identically between the desktop app spec, the website hero demo, and the `/app` sandbox—no external control toolbars or divergent mockups.
+- **Locked Logo Marks:** [assets/logo/beam-mark-b.svg](assets/logo/beam-mark-b.svg) and [assets/logo/beam-mark-c.svg](assets/logo/beam-mark-c.svg), rendered from real SVG files.
+- **UI & Service Icons:** Uniform `1.75px` **Lucide** SVGs + authentic service marks (Spotify, Google Calendar, Meet, Zoom, Teams, Chrome, VS Code, Figma, GitHub, Google Drive, Discord).
+- **Motion:** Snappy `150ms` `cubic-bezier(0.2, 0.8, 0.2, 1)` width transitions and upward pill expansion; honors `prefers-reduced-motion`.

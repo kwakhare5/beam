@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="paper-grain min-h-screen bg-paper text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-3xl px-5 py-14 sm:px-8">
         <span className="text-[12px] font-semibold uppercase tracking-wider text-emerald">
@@ -20,27 +20,27 @@ export default function PrivacyPage() {
           copy, drop, or capture stays on your Windows PC.
         </p>
 
-        <div className="mt-8 space-y-5 rounded-2xl border border-hairline bg-surface p-6 text-[14.5px] leading-relaxed text-muted">
+        <div className="card-paper mt-8 space-y-5 rounded-2xl p-6 text-[14.5px] leading-relaxed text-muted">
           <div>
             <h2 className="text-[16px] font-bold text-ink">Direct Desktop OAuth (PKCE)</h2>
             <p className="mt-1">
               Google Calendar and Spotify sign-in use desktop PKCE loopback flows directly between your
               PC and Google or Spotify. Refresh tokens are encrypted on disk with Windows DPAPI via
-              Electron <code className="font-[family-name:var(--font-mono)] text-ink">safeStorage</code>.
+              Electron <strong className="font-semibold text-ink">safeStorage</strong>.
             </p>
           </div>
           <div>
             <h2 className="text-[16px] font-bold text-ink">Clipboard Privacy Guards</h2>
             <p className="mt-1">
-              Beam checks Windows clipboard exclusion hints (<code className="font-[family-name:var(--font-mono)] text-ink">ExcludeClipboardContentFromMonitorProcessing</code>) and
-              respects your password-manager blocklist before saving any entry to SQLite.
+              Beam checks Windows clipboard exclusion hints and respects your password-manager
+              blocklist before saving any entry to SQLite.
             </p>
           </div>
           <div>
             <h2 className="text-[16px] font-bold text-ink">Zero File Duplication</h2>
             <p className="mt-1">
-              Shelf stores file paths only and Downloads reads existing NTFS{' '}
-              <code className="font-[family-name:var(--font-mono)] text-ink">Zone.Identifier</code> metadata locally.
+              Shelf stores file paths only and Downloads reads existing NTFS Zone.Identifier metadata
+              locally.
             </p>
           </div>
         </div>

@@ -17,18 +17,12 @@ Beam is a local-first Windows 11 Electron desktop utility paired with a static N
 ---
 
 ## 2. Visual System & Dynamic Geometry
-- **Theme:** Light-mode Hardware Paper (`#FFFFFF` shell, `#F5F5F3` recessed wells, `#E2E2DA` borders, Warm Graphite `#1C1D22` ink) across both the Windows desktop app and the marketing website (`site/`). Full tokens, 3-tier tactile switch textures, mono-diet rules, and icon standards live in [DESIGN.md](DESIGN.md).
-- **Extracted Pixel-Pop Accent Tokens:**
-  - Cobalt Blue `#286EF9` (Calendar, Join CTAs, focus rings)
-  - Vivid Orange `#FB7C01` (Time-to-Leave alerts, active timer, highlights)
-  - Electric Violet `#894EF0` (Plain-English Capture chips, command bar)
-  - Hot Pink `#F12B93` (Pinned clipboard entries, favorites)
-  - Emerald Green `#10A760` (Spotify playback, live sync state)
-  - Warm Gold `#E5A915` (Warnings, missing files, snooze, completion)
+- **Theme:** Calm monochrome Light-Mode Hardware Paper (`#FFFFFF` shell, `#F5F5F3` recessed wells, `#E2E2DA` borders, Warm Graphite `#1C1D22` ink) across both the Windows desktop app and the marketing website (`site/`), with color reserved strictly for functional status signals and real service icons. Full tokens, lightweight hairline button craft, mono-diet rules, and icon standards live in [DESIGN.md](DESIGN.md).
 - **Logo Marks:** [assets/logo/beam-mark-b.svg](assets/logo/beam-mark-b.svg) (primary) and [assets/logo/beam-mark-c.svg](assets/logo/beam-mark-c.svg) (mascot variant).
-- **Dynamic Window Sizing:**
-  - **Resting Pill:** Hugs active content width; anchored `12px` above Windows 11 taskbar bottom-center by default, draggable with magnetic snap points (bottom-center, top-center, corners).
-  - **Open Panel Widths:** Compact `380px` (Capture/Search, Shelf), Medium `440px` (Music/Spotify, Clipboard History), Wide `540px` (Calendar Agenda + Month, Source-Grouped Downloads). Height adapts smoothly to content, clamped inside current display work area.
+- **Dynamic Window Sizing & Pill-First Expansion:**
+  - **Resting Pill (Collapsed by Default):** Compact `~88×32px` idle capsule (`beam-mark-b.svg` + `"beam"`), anchored `12px` above Windows 11 taskbar bottom-center by default, draggable with magnetic snap points (bottom-center, top-center, corners). Hover wakes opacity (`0.85 → 1.0`) and reveals micro-transports only during active media/alerts; dragging a file over the collapsed pill shows `"Drop to stash"` and stashes silently.
+  - **Open Panel (Fixed Height, Dynamic Width):** Steady `340px` panel body height across tabs while smoothly animating width (`380px` Shelf/Settings, `440px` Music/Clipboard, `540px` Calendar/Downloads), clamped inside the current display work area. Clicking the pill opens contextually; `Alt+Space` opens focused on the Auto-Intent Capture/Search bar; `Ctrl+1..5` switches tabs, `Up/Down` navigates rows, `Enter` executes primary action, `Esc` / outside-click / **Paste back** (`Shift` for copy-only) / **Join** collapses back to the pill with brief `"Pasted"` confirmation.
+- **Single-Panel Ergonomics:** Sliding segmented tab bar inside `#F5F5F3` tray; newest Downloads domain group expanded by default while older groups fold into 1-line headers; hover-revealed row actions; single gentle completion chime (mutable in Settings) and quiet `1 of N` alert queue counter.
 
 ---
 
