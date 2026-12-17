@@ -26,20 +26,30 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           <Link href="/changelog" className="transition-colors hover:text-ink">
             Changelog
           </Link>
+          <Link href="/app" className="transition-colors hover:text-ink">
+            App UI
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2.5">
+          <Link
+            href="/app"
+            className="btn-tactile-paper inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-cobalt" aria-hidden="true" />
+            <span>App UI</span>
+          </Link>
           <a
             href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden rounded-lg border border-hairline bg-surface px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-hover sm:inline-flex"
+            className="btn-tactile-paper hidden rounded-lg px-3 py-1.5 text-[13px] font-medium text-ink sm:inline-flex"
           >
             GitHub
           </a>
           <a
             href={DOWNLOAD_URL}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-black"
+            className="btn-tactile-dark inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-semibold text-white"
           >
             Download
             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
