@@ -36,7 +36,7 @@ function MiniSnippet({ feature }: { feature: BentoFeature }) {
               <GoogleCalendarMark size={13} />
               <span>Design Review · 2:00 PM</span>
             </span>
-            <span className="btn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-cobalt">
+            <span className="btn-chip inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-semibold text-cobalt">
               <MeetMark size={11} />
               Join
             </span>

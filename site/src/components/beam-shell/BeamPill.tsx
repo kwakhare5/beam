@@ -165,7 +165,7 @@ export function BeamPill({
               <button
                 type="button"
                 onClick={() => onJoinAlert(activeAlert)}
-                className="btn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-cobalt"
+                className="btn-chip inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-semibold text-cobalt"
               >
                 <Video className="h-2.5 w-2.5" strokeWidth={1.75} />
                 Join
@@ -174,7 +174,7 @@ export function BeamPill({
             <button
               type="button"
               onClick={onSnoozeAlert}
-              className="btn-chip rounded-full px-2 py-0.5 text-[10.5px] font-medium text-muted hover:text-ink"
+              className="btn-chip rounded-md px-2 py-0.5 text-[10.5px] font-medium text-muted hover:text-ink"
             >
               Snooze
             </button>
@@ -182,7 +182,7 @@ export function BeamPill({
               type="button"
               onClick={onDismissAlert}
               aria-label="Dismiss alert"
-              className="rounded-full p-0.5 text-muted transition-colors hover:bg-hover hover:text-ink"
+              className="rounded-md p-0.5 text-muted transition-colors hover:bg-hover hover:text-ink"
             >
               <X className="h-3 w-3" strokeWidth={1.75} />
             </button>
@@ -215,7 +215,7 @@ export function BeamPill({
               type="button"
               onClick={onTogglePlay}
               aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="rounded-full p-0.5 text-ink hover:bg-hover"
+              className="rounded-md p-0.5 text-ink hover:bg-hover"
             >
               {isPlaying ? (
                 <Pause className="h-3 w-3" strokeWidth={1.75} />
@@ -227,7 +227,7 @@ export function BeamPill({
               type="button"
               onClick={onNextTrack}
               aria-label="Next track"
-              className="rounded-full p-0.5 text-muted hover:bg-hover hover:text-ink"
+              className="rounded-md p-0.5 text-muted hover:bg-hover hover:text-ink"
             >
               <SkipForward className="h-3 w-3" strokeWidth={1.75} />
             </button>

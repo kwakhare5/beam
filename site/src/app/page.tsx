@@ -22,7 +22,7 @@ export default function HomePage() {
         {/* Section 1: Minimal Hero + Real Interactive Beam Pill */}
         <section className="pb-16 pt-10 sm:pb-20 sm:pt-14">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3.5 py-1 text-[12px] font-medium text-muted">
+            <div className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-3.5 py-1 text-[12px] font-medium text-muted">
               <span>Windows 11 · 12px above taskbar</span>
             </div>
 
@@ -40,7 +40,7 @@ export default function HomePage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={DOWNLOAD_URL}
-                className="btn-graphite group inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-semibold text-white"
+                className="btn-graphite group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 text-[14px] font-semibold text-white"
               >
                 Download for Windows 11
                 <ArrowUpRight
@@ -50,7 +50,7 @@ export default function HomePage() {
               </a>
               <Link
                 href="/app"
-                className="btn-hairline inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2.5 text-[14px] font-semibold text-ink"
+                className="btn-hairline inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-5 py-2.5 text-[14px] font-semibold text-ink"
               >
                 Open Full Sandbox
                 <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
@@ -75,7 +75,7 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="max-w-md text-[14.5px] leading-relaxed text-muted">
-              Steady 340px height, adaptive width (380px, 440px, or 540px) inside one calm panel.
+              Compact 272px fixed height, 420–480px adaptive width with left icon rail and combined overview.
             </p>
           </div>
 
@@ -162,7 +162,7 @@ export default function HomePage() {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
                   href={DOWNLOAD_URL}
-                  className="btn-graphite group inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2.5 text-[14px] font-semibold text-white"
+                  className="btn-graphite group inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-5 py-2.5 text-[14px] font-semibold text-white"
                 >
                   Download Windows 11
                   <ArrowUpRight
@@ -174,7 +174,7 @@ export default function HomePage() {
                   href={RELEASE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-hairline inline-flex min-h-[44px] items-center rounded-full px-4 py-2.5 text-[14px] font-semibold text-ink"
+                  className="btn-hairline inline-flex min-h-[44px] items-center rounded-lg px-4 py-2.5 text-[14px] font-semibold text-ink"
                 >
                   Release notes
                 </a>
