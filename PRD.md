@@ -35,6 +35,7 @@ Beam is a lightweight, dark-mode-first Windows 11 floating utility pill and adap
   - **Hot Pink:** `#F12B93` (pinned items, favorite/liked indicators)
   - **Emerald Green:** `#10A760` (Spotify playback, live connected/sync status)
   - **Warm Gold:** `#E5A915` (warnings, missing-file/snooze badges, completion)
+- **Logo Assets (`assets/logo/`):** Refined 5-point Beam Star (`#E5A915` → `#FB7C01`) with white sclera and dark pupils (`beam-mark-b.svg` primary / `beam-mark-c.svg` oval-eye mascot variant), dark app squircle (`beam-app-b.svg`), dark/light `"Beam"` horizontal lockups (`beam-lockup-b-dark.svg`, `beam-lockup-b-light.svg`), and monochrome tray mark (`beam-mono.svg`).
 
 ---
 
