@@ -52,14 +52,15 @@ interface ViewMeta {
   label: string;
   widthPx: 420 | 440 | 460 | 480;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  activeColorClass: string;
 }
 
 const RAIL_PRIMARY_VIEWS: ViewMeta[] = [
-  { id: 'home', label: 'Overview', widthPx: 460, icon: LayoutGrid },
-  { id: 'calendar', label: 'Calendar', widthPx: 480, icon: Calendar },
-  { id: 'files', label: 'Shelf & Downloads', widthPx: 480, icon: Layers },
-  { id: 'clipboard', label: 'Clipboard', widthPx: 440, icon: Clipboard },
-  { id: 'music', label: 'Music', widthPx: 440, icon: Music2 },
+  { id: 'home', label: 'Overview', widthPx: 460, icon: LayoutGrid, activeColorClass: 'text-ink' },
+  { id: 'calendar', label: 'Calendar', widthPx: 480, icon: Calendar, activeColorClass: 'text-cobalt' },
+  { id: 'files', label: 'Shelf & Downloads', widthPx: 480, icon: Layers, activeColorClass: 'text-gold' },
+  { id: 'clipboard', label: 'Clipboard', widthPx: 440, icon: Clipboard, activeColorClass: 'text-pink' },
+  { id: 'music', label: 'Music', widthPx: 440, icon: Music2, activeColorClass: 'text-emerald' },
 ];
 
 const RAIL_SETTINGS_VIEW: ViewMeta = {
@@ -67,6 +68,7 @@ const RAIL_SETTINGS_VIEW: ViewMeta = {
   label: 'Settings',
   widthPx: 420,
   icon: Settings,
+  activeColorClass: 'text-ink',
 };
 
 const ALL_VIEWS: ViewMeta[] = [...RAIL_PRIMARY_VIEWS, RAIL_SETTINGS_VIEW];
@@ -601,7 +603,7 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
             }}
             title={activeView === 'home' ? 'Collapse Beam' : 'Return to Home'}
             aria-label={activeView === 'home' ? 'Collapse Beam' : 'Return to Home'}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-transparent transition-colors hover:border-hairline hover:bg-surface"
+            className="btn-hairline flex h-7 w-7 items-center justify-center rounded-md"
           >
             <StarLogo size={18} variant={logoVariant} />
           </button>
@@ -629,10 +631,10 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
                     setActiveView(view.id);
                     setSelectedRowIndex(0);
                   }}
-                  className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
+                  className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
                     isActive
-                      ? 'border-hairline bg-surface text-ink shadow-xs'
-                      : 'border-transparent text-muted hover:bg-hover/70 hover:text-ink'
+                      ? `btn-hairline ${view.activeColorClass}`
+                      : 'border border-transparent text-muted hover:bg-hover/70 hover:text-ink'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -652,10 +654,10 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
             setActiveView('settings');
             setSelectedRowIndex(0);
           }}
-          className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
+          className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
             activeView === 'settings'
-              ? 'border-hairline bg-surface text-ink shadow-xs'
-              : 'border-transparent text-muted hover:bg-hover/70 hover:text-ink'
+              ? `btn-hairline ${RAIL_SETTINGS_VIEW.activeColorClass}`
+              : 'border border-transparent text-muted hover:bg-hover/70 hover:text-ink'
           }`}
         >
           <Settings className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -675,11 +677,14 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
           }}
           className="shrink-0 border-b border-hairline px-2.5 py-1.5"
         >
-          <div className="recessed-tray flex h-7 items-center gap-1.5 rounded-lg px-2">
+          <div className="recessed-tray flex min-h-8 items-center gap-1.5 rounded-lg px-2 py-0.5">
             {isCommandInput ? (
               <Terminal className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.75} />
             ) : (
-              <Search className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
+              <Search
+                className={`h-3.5 w-3.5 shrink-0 ${parsedCapture ? 'text-violet' : 'text-muted'}`}
+                strokeWidth={1.75}
+              />
             )}
             <input
               ref={inputRef}
@@ -691,7 +696,8 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
               className="min-w-0 flex-1 bg-transparent text-[11.5px] text-ink placeholder:text-muted/65 focus:outline-none"
             />
             {isOffline && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-hairline bg-surface px-1.5 py-0.5 text-[9.5px] font-medium text-orange">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-hairline bg-surface px-1.5 py-0.5 text-[9.5px] font-semibold text-orange">
+                <span className="h-1.5 w-1.5 rounded-full bg-orange" />
                 <WifiOff className="h-2.5 w-2.5" strokeWidth={1.75} />
                 Offline
               </span>
@@ -700,7 +706,7 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
               <button
                 type="button"
                 onClick={() => setBarInput('')}
-                className="rounded-md px-1 text-[10.5px] text-muted hover:text-ink"
+                className="btn-hairline inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-muted hover:text-ink"
               >
                 Clear
               </button>
@@ -710,7 +716,7 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
           </div>
 
           {isCommandInput && (
-            <div className="mt-1.5 flex h-7 items-center justify-between gap-2 rounded-lg border border-hairline bg-paper px-2 text-[11px]">
+            <div className="mt-1.5 flex min-h-8 items-center justify-between gap-2 rounded-lg border border-hairline bg-paper px-2 py-0.5 text-[11px]">
               {matchedCommand ? (
                 <>
                   <div className="min-w-0 truncate">
@@ -719,7 +725,7 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
                   </div>
                   <button
                     type="submit"
-                    className="btn-graphite inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-white"
+                    className="btn-graphite inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-white"
                   >
                     Run
                   </button>
@@ -733,20 +739,24 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
           )}
 
           {parsedCapture && (
-            <div className="mt-1.5 flex h-7 items-center justify-between gap-2 rounded-lg border border-hairline bg-paper px-2 text-[11px]">
-              <div className="min-w-0 truncate">
-                <span className="font-semibold text-ink">{parsedCapture.title}</span>
-                <span className="ml-1.5 text-muted">
+            <div className="mt-1.5 flex min-h-8 items-center justify-between gap-2 rounded-lg border border-violet/30 bg-violet/[0.05] px-2 py-0.5 text-[11px]">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-violet/25 bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-violet">
+                  <span className="h-1.5 w-1.5 rounded-full bg-violet" />
+                  {parsedCapture.kind === 'timer' ? 'Timer' : 'Capture'}
+                </span>
+                <span className="truncate font-semibold text-ink">{parsedCapture.title}</span>
+                <span className="shrink-0 text-muted">
                   ·{' '}
                   {parsedCapture.kind === 'timer'
-                    ? `${Math.round((parsedCapture.timerSeconds ?? 0) / 60)}m timer`
+                    ? `${Math.round((parsedCapture.timerSeconds ?? 0) / 60)}m`
                     : `${formatPreviewTime(parsedCapture.startIso)} · ${parsedCapture.durationMin}m`}
-                  {isOffline && parsedCapture.kind !== 'timer' ? ' · Queued offline' : ''}
+                  {isOffline && parsedCapture.kind !== 'timer' ? ' · Queued' : ''}
                 </span>
               </div>
               <button
                 type="submit"
-                className="btn-graphite inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-white"
+                className="btn-accent inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-violet px-2.5 text-[11px] font-semibold text-white"
               >
                 {parsedCapture.kind === 'timer' ? (
                   <>

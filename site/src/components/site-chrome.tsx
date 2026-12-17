@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { DOWNLOAD_URL, REPO_URL } from '../content/site';
 import { BrandLockup, StarLogo } from './brand';
+import { Windows11Mark } from './service-icons';
 
 export function SiteHeader({ home = false }: { home?: boolean }) {
   const prefix = home ? '' : '/';
@@ -39,7 +40,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-hairline hidden h-8 items-center rounded-lg px-3 text-[12.5px] font-medium text-ink sm:inline-flex"
+            className="btn-hairline hidden h-8 items-center rounded-lg px-3 text-[12.5px] font-semibold text-ink sm:inline-flex"
           >
             GitHub
           </a>
@@ -47,7 +48,8 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             href={DOWNLOAD_URL}
             className="btn-graphite group inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold text-white"
           >
-            Download
+            <Windows11Mark size={13} />
+            <span>Download</span>
             <ArrowUpRight
               className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               strokeWidth={2}

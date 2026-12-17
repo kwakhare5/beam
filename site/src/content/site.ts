@@ -22,14 +22,14 @@ export const BENTO_FEATURES: BentoFeature[] = [
     title: 'Events, Join links & queued alerts',
     summary:
       'Personal and work Google Calendars in one view. Auto-detects Meet, Zoom, and Teams links and shows one alert at a time instead of stacking.',
-    widthHint: '480px',
+    widthHint: '520px',
   },
   {
     id: 'ttl',
     eyebrow: 'Time-to-Leave',
     title: 'Leave alerts & quick timers',
     summary:
-      'Calculates travel time for physical addresses with a lead buffer, plus sleep-safe countdown timers triggered straight from capture.',
+      'Calculates travel time for physical addresses with a lead buffer, plus sleep-safe countdown timers.',
     widthHint: 'Pill',
   },
   {
@@ -37,7 +37,7 @@ export const BENTO_FEATURES: BentoFeature[] = [
     eyebrow: 'Plain-English Capture',
     title: 'Type naturally, date fills in',
     summary:
-      'Type "call mom tomorrow 5pm" or "25m" in the Alt + Space bar. Parses offline as you type and saves straight to Google Calendar.',
+      'Type "call mom tomorrow 5pm" or "25m" in the Alt + Space bar to schedule or start a timer instantly.',
     widthHint: 'Auto',
   },
   {
@@ -45,24 +45,24 @@ export const BENTO_FEATURES: BentoFeature[] = [
     eyebrow: 'Clipboard History',
     title: 'Searchable history with source & age',
     summary:
-      'Tracks text, links, images, and copied files with source app and age. Pin favorites, skip password apps, and paste right back.',
-    widthHint: '440px',
+      'Tracks text, links, and copied files with source app and age. Pin favorites and paste right back.',
+    widthHint: '520px',
   },
   {
     id: 'spotify',
     eyebrow: 'Spotify & Now Playing',
     title: 'Control any player or play Spotify',
     summary:
-      'Windows SMTC controls play/pause, skip, and seek for any app. Connect Spotify to search songs and auto-wake playback.',
-    widthHint: '420px',
+      'Windows SMTC controls play/pause, skip, and seek for any app. Connect Spotify to play tracks directly.',
+    widthHint: '520px',
   },
   {
     id: 'shelf-downloads',
     eyebrow: 'Shelf & Downloads',
     title: 'Survives restarts. Grouped by source.',
     summary:
-      'Stash files across restarts, copy all in one go, or drag out anywhere. Downloads automatically group by the site they came from.',
-    widthHint: 'Combined · 460px',
+      'Stash files across restarts, copy all in one go, or drag out anywhere. Downloads group by origin domain.',
+    widthHint: '520px',
   },
 ];
 
@@ -107,8 +107,8 @@ export const FAQ_ITEMS = [
     a: 'Universal Now Playing controls work for any media app with no account via Windows SMTC. Searching and playing specific tracks via the Spotify Web API requires Spotify Premium.',
   },
   {
-    q: 'Why is the open panel fixed-height with dynamic width?',
-    a: 'Keeping a compact 272px fixed height prevents vertical jumping as you switch views from the left logo/icon rail, while width adapts smoothly between 420px and 480px across the Combined Overview and tool views.',
+    q: 'Why is the open panel 520px × 320px?',
+    a: 'Keeping one consistent 520px × 320px frame with a slim left icon rail prevents jumping between views while giving every calendar, list, and file shelf plenty of breathing room.',
   },
 ];
 
