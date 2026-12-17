@@ -1,0 +1,91 @@
+import React from 'react';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import { DOWNLOAD_URL, REPO_URL } from '../content/site';
+import { BrandLockup, StarLogo } from './brand';
+
+export function SiteHeader({ home = false }: { home?: boolean }) {
+  const prefix = home ? '' : '/';
+  return (
+    <header className="sticky top-0 z-40 border-b border-hairline bg-paper/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+        <Link href="/" className="transition-opacity hover:opacity-85">
+          <BrandLockup size={26} />
+        </Link>
+
+        <nav className="hidden items-center gap-7 text-[14px] font-medium text-muted sm:flex">
+          <Link href={`${prefix}#features`} className="transition-colors hover:text-ink">
+            Features
+          </Link>
+          <Link href={`${prefix}#privacy`} className="transition-colors hover:text-ink">
+            Privacy
+          </Link>
+          <Link href={`${prefix}#faq`} className="transition-colors hover:text-ink">
+            FAQ
+          </Link>
+          <Link href="/changelog" className="transition-colors hover:text-ink">
+            Changelog
+          </Link>
+        </nav>
+
+        <div className="flex items-center gap-2.5">
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden rounded-lg border border-hairline bg-surface px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-hover sm:inline-flex"
+          >
+            GitHub
+          </a>
+          <a
+            href={DOWNLOAD_URL}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-black"
+          >
+            Download
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-hairline bg-paper">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="flex items-center gap-3">
+          <StarLogo size={28} variant="c" />
+          <div>
+            <div className="font-[family-name:var(--font-display)] text-[15px] font-bold text-ink">
+              beam
+            </div>
+            <p className="text-[12.5px] text-muted">
+              Floating Windows 11 command pill. Dark app, local-first, zero Beam servers.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-5 text-[13px] font-medium text-muted">
+          <Link href="/about" className="transition-colors hover:text-ink">
+            About
+          </Link>
+          <Link href="/privacy" className="transition-colors hover:text-ink">
+            Privacy
+          </Link>
+          <Link href="/changelog" className="transition-colors hover:text-ink">
+            Changelog
+          </Link>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-ink"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}
