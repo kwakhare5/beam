@@ -26,6 +26,16 @@ Beam is a lightweight, dark-mode-first Windows 11 floating utility pill and adap
 - **Serverless Desktop OAuth:** Google Calendar and Spotify use desktop PKCE / loopback OAuth with tokens encrypted locally via Windows DPAPI / Credential Manager—zero Beam backend servers.
 - **Local Persistence:** SQLite + DPAPI-encrypted stores in `%APPDATA%\Beam\` for Shelf paths, Clipboard History, cached calendar events, offline capture queue, and settings.
 
+### 2.4 Visual Tone & Brand Color Palette
+- **Tone:** Playful, high-contrast pixel-pop accents over clean surfaces (dark charcoal/obsidian surfaces in the Windows app; warm off-white `#F5F5F3` and pure white `#FFFFFF` neutrals available for the marketing website alongside dark showcase cards).
+- **Accent Palette (Extracted Brand Colors):**
+  - **Cobalt Blue:** `#286EF9` (primary focus, active links, calendar/join CTAs)
+  - **Vivid Orange:** `#FB7C01` (Time-to-Leave alerts, highlights, active timer)
+  - **Electric Violet:** `#894EF0` (Capture / AI-style parsing chips, command bar)
+  - **Hot Pink:** `#F12B93` (pinned items, favorite/liked indicators)
+  - **Emerald Green:** `#10A760` (Spotify playback, live connected/sync status)
+  - **Warm Gold:** `#E5A915` (warnings, missing-file/snooze badges, completion)
+
 ---
 
 ## 3. Core Features
