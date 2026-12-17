@@ -10,10 +10,13 @@ import {
   Music2,
   Search,
   Settings,
+  Terminal,
   Timer,
+  WifiOff,
 } from 'lucide-react';
 import {
   addShelfItems,
+  clearShelf,
   dismissActiveAlert,
   enqueueAlert,
   getActiveAlert,
@@ -28,8 +31,9 @@ import {
   type QueuedAlert,
   type ShelfItem,
 } from '@core/index.ts';
+import { playBeamChime } from '../../lib/chime';
 import { StarLogo } from '../brand';
-import { BeamPill, type ActiveTimerState } from './BeamPill';
+import { BeamPill, type ActiveTimerState, type PillAnchor } from './BeamPill';
 import { BeamTabs, type BeamView } from './BeamTabs';
 import {
   buildSeedAlerts,
@@ -66,10 +70,38 @@ const RAIL_SETTINGS_VIEW: ViewMeta = {
 };
 
 const ALL_VIEWS: ViewMeta[] = [...RAIL_PRIMARY_VIEWS, RAIL_SETTINGS_VIEW];
+const VALID_VIEW_IDS = new Set<string>(ALL_VIEWS.map((v) => v.id));
+
+interface QuickCommand {
+  id: 'quiet' | 'test_alert' | 'settings' | 'clear_shelf' | 'offline';
+  syntax: string;
+  label: string;
+}
+
+const QUICK_COMMANDS: QuickCommand[] = [
+  { id: 'quiet', syntax: '> quiet', label: 'Toggle Quiet Mode' },
+  { id: 'test_alert', syntax: '> test alert', label: 'Test Alert Queue' },
+  { id: 'settings', syntax: '> settings', label: 'Open Settings' },
+  { id: 'clear_shelf', syntax: '> clear shelf', label: 'Clear Shelf' },
+  { id: 'offline', syntax: '> offline', label: 'Toggle Offline Mode' },
+];
+
+function matchQuickCommand(raw: string): QuickCommand | null {
+  const trimmed = raw.trim().toLowerCase();
+  if (!trimmed.startsWith('>')) return null;
+  const query = trimmed.slice(1).trim();
+  if (!query) return null;
+  return (
+    QUICK_COMMANDS.find((c) => c.syntax.slice(2) === query) ??
+    QUICK_COMMANDS.find((c) => c.syntax.slice(2).startsWith(query)) ??
+    QUICK_COMMANDS.find((c) => c.syntax.slice(2).includes(query)) ??
+    null
+  );
+}
 
 function isExplicitCaptureIntent(raw: string): boolean {
   const s = raw.trim().toLowerCase();
-  if (!s) return false;
+  if (!s || s.startsWith('>')) return false;
   if (/^(?:timer\s+)?\d+\s*(?:m|min|mins|h|hr|hrs|s|sec)$/i.test(s)) return true;
   if (
     /\b(today|tomorrow|tonight|mon|monday|tue|tuesday|wed|wednesday|thu|thursday|fri|friday|sat|saturday|sun|sunday|remind|reminder|at\s+\d|am|pm)\b/.test(
@@ -90,6 +122,17 @@ function formatPreviewTime(iso: string): string {
   });
 }
 
+function formatCountdownTitle(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
 export interface BeamShellProps {
   /** Compact inline stage for the Home hero vs full-height viewport sandbox for /app */
   layout?: 'hero' | 'sandbox';
@@ -98,7 +141,8 @@ export interface BeamShellProps {
 /**
  * Single deep self-contained Beam UI module shared identically between the Hero and /app.
  * Starts collapsed as the resting pill; expands into a fixed-height (272px), tight-width
- * (420px–480px) Hardware Paper panel with a 42px left icon rail and Combined Overview default.
+ * (420px–480px) Hardware Paper panel with a 42px left icon rail, > quick commands,
+ * offline capture queue, smart top/bottom panel flip, and magnetic pill drag-snap.
  */
 export function BeamShell({ layout = 'hero' }: BeamShellProps) {
   const [hydrated, setHydrated] = useState(false);
@@ -108,7 +152,12 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
   const [selectedRowIndex, setSelectedRowIndex] = useState(0);
   const [logoVariant, setLogoVariant] = useState<'b' | 'c'>('b');
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [quietMode, setQuietMode] = useState(false);
+  const [autoFaded, setAutoFaded] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
+  const [queuedEventIds, setQueuedEventIds] = useState<string[]>([]);
   const [settings, setSettings] = useState<BeamSettings>(DEFAULT_BEAM_SETTINGS);
+  const [dragPreviewAnchor, setDragPreviewAnchor] = useState<PillAnchor | null>(null);
 
   const [barInput, setBarInput] = useState('');
   const [flashMessage, setFlashMessage] = useState<string | null>(null);
@@ -140,11 +189,17 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
     running: false,
   });
 
+  const stageRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const soundEnabledRef = useRef(soundEnabled);
+  const lastChimedAlertIdRef = useRef<string | null>(null);
+
+  soundEnabledRef.current = soundEnabled;
 
   const flashPill = useCallback((message: string) => {
     setFlashMessage(message);
+    setAutoFaded(false);
   }, []);
 
   useEffect(() => {
@@ -153,7 +208,7 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
     return () => window.clearTimeout(t);
   }, [flashMessage]);
 
-  // Hydrate real clock + persisted shelf on mount
+  // Hydrate real clock, persisted shelf, and optional ?view= query safely without useSearchParams
   useEffect(() => {
     const realNow = Date.now();
     setNowMs(realNow);
@@ -171,6 +226,14 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
     } catch {
       // Ignore invalid local storage
     }
+
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = params.get('view');
+    if (viewParam && VALID_VIEW_IDS.has(viewParam)) {
+      setActiveView(viewParam as BeamView);
+      setPanelOpen(true);
+    }
+
     setHydrated(true);
   }, []);
 
@@ -227,16 +290,171 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
       ? 'timer'
       : hasActiveMedia && isPlaying
         ? 'now_playing'
-        : 'idle';
+        : quietMode || autoFaded
+          ? 'quiet'
+          : 'idle';
+
+  // Play chime when timer ends or alert triggers
+  useEffect(() => {
+    if (!alertsTriggered) {
+      lastChimedAlertIdRef.current = null;
+      return;
+    }
+    if (activeAlert && activeAlert.id !== lastChimedAlertIdRef.current) {
+      lastChimedAlertIdRef.current = activeAlert.id;
+      if (soundEnabledRef.current) {
+        playBeamChime();
+      }
+    }
+  }, [alertsTriggered, activeAlert]);
+
+  // Quiet Auto-Fade when resting idle with panel closed
+  useEffect(() => {
+    if (
+      settings.quietFadeSeconds <= 0 ||
+      panelOpen ||
+      activeAlert ||
+      timer.running ||
+      (hasActiveMedia && isPlaying)
+    ) {
+      setAutoFaded(false);
+      return;
+    }
+    const timeout = window.setTimeout(
+      () => setAutoFaded(true),
+      settings.quietFadeSeconds * 1000
+    );
+    return () => window.clearTimeout(timeout);
+  }, [
+    settings.quietFadeSeconds,
+    panelOpen,
+    activeAlert,
+    timer.running,
+    hasActiveMedia,
+    isPlaying,
+    nowMs,
+  ]);
+
+  const currentTrack =
+    SEED_MUSIC_TRACKS[currentTrackIndex % SEED_MUSIC_TRACKS.length];
+
+  // Sync document.title in /app sandbox mode
+  useEffect(() => {
+    if (layout !== 'sandbox') return;
+    if (timer.running) {
+      document.title = `${formatCountdownTitle(timer.remainingSec)} · beam`;
+    } else if (hasActiveMedia && isPlaying) {
+      document.title = `${currentTrack.title} · beam`;
+    } else {
+      document.title = 'beam';
+    }
+  }, [layout, timer.running, timer.remainingSec, hasActiveMedia, isPlaying, currentTrack.title]);
+
+  const nextEventSummary = useMemo(() => {
+    const sorted = [...events].sort(
+      (a, b) => new Date(a.startIso).getTime() - new Date(b.startIso).getTime()
+    );
+    const upcoming = sorted.find((e) => new Date(e.endIso).getTime() >= nowMs);
+    if (!upcoming) return null;
+    const d = new Date(upcoming.startIso);
+    const hh = d.getHours() % 12 || 12;
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm} ${upcoming.title}`;
+  }, [events, nowMs]);
 
   const currentViewMeta = ALL_VIEWS.find((v) => v.id === activeView) ?? RAIL_PRIMARY_VIEWS[0];
+  const isCommandInput = barInput.trim().startsWith('>');
+  const matchedCommand = useMemo(
+    () => (isCommandInput ? matchQuickCommand(barInput) : null),
+    [isCommandInput, barInput]
+  );
   const captureIntent = isExplicitCaptureIntent(barInput);
   const parsedCapture = useMemo(() => {
     if (!captureIntent) return null;
     return parsePlainEnglishCapture(barInput, new Date(nowMs));
   }, [captureIntent, barInput, nowMs]);
 
-  const filterQuery = captureIntent ? '' : barInput;
+  const filterQuery = captureIntent || isCommandInput ? '' : barInput;
+
+  const triggerTestAlerts = useCallback(
+    (kind?: AlertKind) => {
+      const now = Date.now();
+      lastChimedAlertIdRef.current = null;
+      setAlerts(buildSeedAlerts(now));
+      if (kind === 'timer_done') {
+        setAlerts((prev) =>
+          enqueueAlert(prev, {
+            id: `test-timer-${now}`,
+            kind: 'timer_done',
+            title: '25m Focus Complete',
+            subtitle: 'Timer done',
+            triggerAtMs: now - 500,
+          })
+        );
+      }
+      setAlertsTriggered(true);
+      setPanelOpen(false);
+    },
+    []
+  );
+
+  const handleToggleOffline = useCallback(() => {
+    if (isOffline) {
+      const count = queuedEventIds.length;
+      setIsOffline(false);
+      setQueuedEventIds([]);
+      flashPill(count > 0 ? `Synced ${count} queued` : 'Online');
+    } else {
+      setIsOffline(true);
+      flashPill('Offline mode');
+    }
+  }, [isOffline, queuedEventIds.length, flashPill]);
+
+  const handleToggleQuietMode = useCallback(() => {
+    setQuietMode((prev) => {
+      const next = !prev;
+      flashPill(next ? 'Quiet Mode On' : 'Quiet Mode Off');
+      return next;
+    });
+  }, [flashPill]);
+
+  const handleStart25mTimer = useCallback(() => {
+    setTimer({
+      label: 'Focus',
+      remainingSec: 25 * 60,
+      totalSec: 25 * 60,
+      running: true,
+    });
+    setPanelOpen(false);
+    flashPill('25m timer');
+  }, [flashPill]);
+
+  const executeQuickCommand = useCallback(
+    (cmd: QuickCommand) => {
+      setBarInput('');
+      switch (cmd.id) {
+        case 'quiet':
+          handleToggleQuietMode();
+          break;
+        case 'test_alert':
+          triggerTestAlerts('time_to_leave');
+          break;
+        case 'settings':
+          setActiveView('settings');
+          setSelectedRowIndex(0);
+          setPanelOpen(true);
+          break;
+        case 'clear_shelf':
+          setShelfItems(clearShelf());
+          flashPill('Shelf cleared');
+          break;
+        case 'offline':
+          handleToggleOffline();
+          break;
+      }
+    },
+    [handleToggleQuietMode, triggerTestAlerts, handleToggleOffline, flashPill]
+  );
 
   const commitCapture = useCallback(() => {
     if (!parsedCapture) return;
@@ -264,10 +482,13 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
       colorHex: '#286EF9',
     };
     setEvents((prev) => [newEvent, ...prev]);
+    if (isOffline) {
+      setQueuedEventIds((prev) => [...prev, newEvent.id]);
+    }
     setBarInput('');
     setActiveView('calendar');
-    flashPill(`Saved: ${parsedCapture.title}`);
-  }, [parsedCapture, flashPill]);
+    flashPill(isOffline ? `Queued: ${parsedCapture.title}` : `Saved: ${parsedCapture.title}`);
+  }, [parsedCapture, isOffline, flashPill]);
 
   // Keyboard shortcuts: Alt+Space, Esc, Ctrl+1..6, Up/Down
   useEffect(() => {
@@ -319,6 +540,7 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
   }, [panelOpen]);
 
   const handleTogglePill = useCallback(() => {
+    setAutoFaded(false);
     setPanelOpen((prev) => {
       if (prev) return false;
       setActiveView('home');
@@ -345,315 +567,419 @@ export function BeamShell({ layout = 'hero' }: BeamShellProps) {
     [flashPill]
   );
 
-  const triggerTestAlerts = useCallback((kind?: AlertKind) => {
-    const now = Date.now();
-    setAlerts(buildSeedAlerts(now));
-    if (kind === 'timer_done') {
-      setAlerts((prev) =>
-        enqueueAlert(prev, {
-          id: `test-timer-${now}`,
-          kind: 'timer_done',
-          title: '25m Focus Complete',
-          subtitle: 'Timer done',
-          triggerAtMs: now - 500,
-        })
-      );
-    }
-    setAlertsTriggered(true);
-    setPanelOpen(false);
-  }, []);
-
-  const currentTrack =
-    SEED_MUSIC_TRACKS[currentTrackIndex % SEED_MUSIC_TRACKS.length];
-
   const isSandbox = layout === 'sandbox';
+  const anchor = isSandbox ? settings.restAnchor : 'bottom-center';
+  const isTopAnchor = anchor === 'top-center';
+  const isRightAnchor = anchor === 'bottom-right';
+
+  const stageAlignmentClass = isTopAnchor
+    ? 'justify-start items-center'
+    : isRightAnchor
+      ? 'justify-end items-end'
+      : 'justify-end items-center';
+
+  const panelElement = panelOpen ? (
+    <div
+      style={{ maxWidth: `${currentViewMeta.widthPx}px` }}
+      className="panel-paper-shell flex h-[272px] w-full overflow-hidden rounded-[14px] text-ink transition-[max-width] duration-150 ease-out"
+    >
+      {/* 42px Left Brand & Icon Rail */}
+      <aside
+        aria-label="Beam navigation"
+        className="flex h-full w-[42px] shrink-0 flex-col items-center justify-between border-r border-hairline bg-paper/75 py-2"
+      >
+        <div className="flex flex-col items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              if (activeView !== 'home') {
+                setActiveView('home');
+                setSelectedRowIndex(0);
+              } else {
+                setPanelOpen(false);
+              }
+            }}
+            title={activeView === 'home' ? 'Collapse Beam' : 'Return to Home'}
+            aria-label={activeView === 'home' ? 'Collapse Beam' : 'Return to Home'}
+            className="flex h-7 w-7 items-center justify-center rounded-md border border-transparent transition-colors hover:border-hairline hover:bg-surface"
+          >
+            <StarLogo size={18} variant={logoVariant} />
+          </button>
+
+          <div className="h-px w-5 bg-hairline" />
+
+          <nav
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label="Beam views"
+            className="flex flex-col items-center gap-1"
+          >
+            {RAIL_PRIMARY_VIEWS.map((view) => {
+              const Icon = view.icon;
+              const isActive = activeView === view.id;
+              return (
+                <button
+                  key={view.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={view.label}
+                  title={view.label}
+                  onClick={() => {
+                    setActiveView(view.id);
+                    setSelectedRowIndex(0);
+                  }}
+                  className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
+                    isActive
+                      ? 'border-hairline bg-surface text-ink shadow-xs'
+                      : 'border-transparent text-muted hover:bg-hover/70 hover:text-ink'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeView === 'settings'}
+          aria-label="Settings"
+          title="Settings"
+          onClick={() => {
+            setActiveView('settings');
+            setSelectedRowIndex(0);
+          }}
+          className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
+            activeView === 'settings'
+              ? 'border-hairline bg-surface text-ink shadow-xs'
+              : 'border-transparent text-muted hover:bg-hover/70 hover:text-ink'
+          }`}
+        >
+          <Settings className="h-3.5 w-3.5" strokeWidth={1.75} />
+        </button>
+      </aside>
+
+      {/* Right Main Column: Unified Auto-Intent Bar + Content Well */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (matchedCommand) {
+              executeQuickCommand(matchedCommand);
+              return;
+            }
+            if (parsedCapture) commitCapture();
+          }}
+          className="shrink-0 border-b border-hairline px-2.5 py-1.5"
+        >
+          <div className="recessed-tray flex h-7 items-center gap-1.5 rounded-lg px-2">
+            {isCommandInput ? (
+              <Terminal className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.75} />
+            ) : (
+              <Search className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
+            )}
+            <input
+              ref={inputRef}
+              type="text"
+              value={barInput}
+              onChange={(e) => setBarInput(e.target.value)}
+              placeholder='Capture "call mom tomorrow 5pm", > command, or filter...'
+              aria-label="Capture, command, or filter"
+              className="min-w-0 flex-1 bg-transparent text-[11.5px] text-ink placeholder:text-muted/65 focus:outline-none"
+            />
+            {isOffline && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-hairline bg-surface px-1.5 py-0.5 text-[9.5px] font-medium text-orange">
+                <WifiOff className="h-2.5 w-2.5" strokeWidth={1.75} />
+                Offline
+              </span>
+            )}
+            {barInput ? (
+              <button
+                type="button"
+                onClick={() => setBarInput('')}
+                className="rounded-md px-1 text-[10.5px] text-muted hover:text-ink"
+              >
+                Clear
+              </button>
+            ) : (
+              <kbd className="kbd-cap shrink-0 text-[9.5px]">Alt + Space</kbd>
+            )}
+          </div>
+
+          {isCommandInput && (
+            <div className="mt-1.5 flex h-7 items-center justify-between gap-2 rounded-lg border border-hairline bg-paper px-2 text-[11px]">
+              {matchedCommand ? (
+                <>
+                  <div className="min-w-0 truncate">
+                    <span className="font-semibold text-ink">{matchedCommand.label}</span>
+                    <span className="ml-1.5 text-muted">· {matchedCommand.syntax}</span>
+                  </div>
+                  <button
+                    type="submit"
+                    className="btn-graphite inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-white"
+                  >
+                    Run
+                  </button>
+                </>
+              ) : (
+                <div className="min-w-0 truncate text-[10.5px] text-muted">
+                  Commands: &gt; quiet · &gt; test alert · &gt; settings · &gt; clear shelf · &gt; offline
+                </div>
+              )}
+            </div>
+          )}
+
+          {parsedCapture && (
+            <div className="mt-1.5 flex h-7 items-center justify-between gap-2 rounded-lg border border-hairline bg-paper px-2 text-[11px]">
+              <div className="min-w-0 truncate">
+                <span className="font-semibold text-ink">{parsedCapture.title}</span>
+                <span className="ml-1.5 text-muted">
+                  ·{' '}
+                  {parsedCapture.kind === 'timer'
+                    ? `${Math.round((parsedCapture.timerSeconds ?? 0) / 60)}m timer`
+                    : `${formatPreviewTime(parsedCapture.startIso)} · ${parsedCapture.durationMin}m`}
+                  {isOffline && parsedCapture.kind !== 'timer' ? ' · Queued offline' : ''}
+                </span>
+              </div>
+              <button
+                type="submit"
+                className="btn-graphite inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-white"
+              >
+                {parsedCapture.kind === 'timer' ? (
+                  <>
+                    <Timer className="h-3 w-3" strokeWidth={1.75} />
+                    Start
+                  </>
+                ) : (
+                  <>
+                    <CalendarPlus className="h-3 w-3" strokeWidth={1.75} />
+                    {isOffline ? 'Queue' : 'Add'}
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </form>
+
+        <div className="min-h-0 flex-1 overflow-hidden p-2.5">
+          <BeamTabs
+            activeView={activeView}
+            filterQuery={filterQuery}
+            selectedRowIndex={selectedRowIndex}
+            nowMs={nowMs}
+            logoVariant={logoVariant}
+            soundEnabled={soundEnabled}
+            isOffline={isOffline}
+            queuedEventIds={queuedEventIds}
+            onNavigate={(view) => {
+              setActiveView(view);
+              setSelectedRowIndex(0);
+            }}
+            onClearSearch={() => setBarInput('')}
+            onToggleSound={() => setSoundEnabled((s) => !s)}
+            onToggleOffline={handleToggleOffline}
+            onChangeLogoVariant={setLogoVariant}
+            onFlashPill={flashPill}
+            onCollapse={() => setPanelOpen(false)}
+            events={events}
+            onTriggerTestAlerts={triggerTestAlerts}
+            timer={timer}
+            onToggleTimer={() =>
+              setTimer((prev) => ({
+                ...prev,
+                remainingSec: prev.remainingSec <= 0 ? prev.totalSec : prev.remainingSec,
+                running: !prev.running,
+              }))
+            }
+            onResetTimer={() =>
+              setTimer((prev) => ({
+                ...prev,
+                remainingSec: prev.totalSec,
+                running: false,
+              }))
+            }
+            tracks={SEED_MUSIC_TRACKS}
+            currentTrackIndex={currentTrackIndex}
+            isPlaying={isPlaying}
+            hasActiveMedia={hasActiveMedia}
+            seekSec={seekSec}
+            onSelectTrack={(trackId) => {
+              const idx = SEED_MUSIC_TRACKS.findIndex((t) => t.id === trackId);
+              if (idx !== -1) {
+                setCurrentTrackIndex(idx);
+                setSeekSec(0);
+                setHasActiveMedia(true);
+                setIsPlaying(true);
+                flashPill(SEED_MUSIC_TRACKS[idx].title);
+              }
+            }}
+            onTogglePlay={() => {
+              setHasActiveMedia(true);
+              setIsPlaying((p) => !p);
+            }}
+            onPrevTrack={() => {
+              setCurrentTrackIndex(
+                (i) => (i - 1 + SEED_MUSIC_TRACKS.length) % SEED_MUSIC_TRACKS.length
+              );
+              setSeekSec(0);
+              setHasActiveMedia(true);
+              setIsPlaying(true);
+            }}
+            onNextTrack={() => {
+              setCurrentTrackIndex((i) => (i + 1) % SEED_MUSIC_TRACKS.length);
+              setSeekSec(0);
+              setHasActiveMedia(true);
+              setIsPlaying(true);
+            }}
+            onSeek={(sec) => setSeekSec(sec)}
+            onStopMedia={() => {
+              setIsPlaying(false);
+              setHasActiveMedia(false);
+            }}
+            shelfItems={shelfItems}
+            onUpdateShelf={setShelfItems}
+            clipboardItems={clipboardItems}
+            onUpdateClipboard={setClipboardItems}
+            downloads={downloads}
+            settings={settings}
+            onUpdateSettings={setSettings}
+          />
+        </div>
+      </div>
+    </div>
+  ) : (
+    <p className="pb-1 text-center text-[12px] text-muted">
+      Click the pill or press <kbd className="kbd-cap text-[10.5px]">Alt + Space</kbd>
+    </p>
+  );
+
+  const pillElement = (
+    <BeamPill
+      mode={pillMode}
+      logoVariant={logoVariant}
+      panelOpen={panelOpen}
+      flashMessage={flashMessage}
+      onTogglePanel={handleTogglePill}
+      alerts={alerts}
+      nowMs={nowMs}
+      onJoinAlert={(alert) => {
+        flashPill(`Joined: ${alert.title}`);
+        setAlerts((prev) => dismissActiveAlert(prev, Date.now()));
+        setPanelOpen(false);
+      }}
+      onSnoozeAlert={() => {
+        setAlerts((prev) => snoozeActiveAlert(prev, 5, Date.now()));
+        flashPill('Snoozed 5m');
+      }}
+      onDismissAlert={() => {
+        setAlerts((prev) => dismissActiveAlert(prev, Date.now()));
+      }}
+      track={currentTrack}
+      isPlaying={isPlaying}
+      seekSec={seekSec}
+      onTogglePlay={() => {
+        setHasActiveMedia(true);
+        setIsPlaying((p) => !p);
+      }}
+      onNextTrack={() => {
+        setCurrentTrackIndex((i) => (i + 1) % SEED_MUSIC_TRACKS.length);
+        setSeekSec(0);
+        setHasActiveMedia(true);
+        setIsPlaying(true);
+      }}
+      timer={timer}
+      shelfItems={shelfItems}
+      onDropFilesOnPill={handleDropFilesOnPill}
+      nextEventSummary={nextEventSummary}
+      quietMode={quietMode || autoFaded}
+      anchor={anchor}
+      onOpenBeam={() => {
+        setPanelOpen(true);
+        window.setTimeout(() => inputRef.current?.focus(), 30);
+      }}
+      onStart25mTimer={handleStart25mTimer}
+      onTestAlertQueue={() => triggerTestAlerts('time_to_leave')}
+      onToggleQuietMode={handleToggleQuietMode}
+      onDragSnap={
+        isSandbox
+          ? (nextAnchor) => {
+              setSettings((prev) => ({ ...prev, restAnchor: nextAnchor }));
+              flashPill(`Docked ${nextAnchor}`);
+            }
+          : undefined
+      }
+      onDragPreviewAnchor={isSandbox ? setDragPreviewAnchor : undefined}
+      dragBoundsRef={isSandbox ? stageRef : undefined}
+    />
+  );
 
   return (
     <div
-      className={`dot-grid-bg relative flex w-full flex-col items-center justify-end transition-all duration-200 ${
+      ref={stageRef}
+      onMouseMove={() => {
+        if (autoFaded) setAutoFaded(false);
+      }}
+      className={`dot-grid-bg relative flex w-full flex-col transition-all duration-200 ${stageAlignmentClass} ${
         isSandbox
-          ? 'min-h-[calc(100vh-5.5rem)] px-4 pb-10 pt-8'
+          ? 'min-h-[calc(100vh-7.5rem)] rounded-2xl border border-hairline/70 px-4 pb-8 pt-6 sm:px-6'
           : panelOpen
             ? 'mx-auto min-h-[396px] max-w-3xl rounded-3xl border border-hairline px-4 pb-7 pt-8 sm:px-8'
             : 'mx-auto min-h-[150px] max-w-2xl rounded-3xl border border-hairline px-4 pb-7 pt-8 sm:px-8'
       }`}
     >
-      <div ref={shellRef} className="flex w-full flex-col items-center gap-3">
-        {/* Compact Fixed-Height (272px) Panel with 42px Left Rail & Tight Width (420px–480px) */}
-        {panelOpen ? (
+      {/* Magnetic drag-snap zone indicators while dragging pill in /app */}
+      {isSandbox && dragPreviewAnchor && (
+        <>
           <div
-            style={{ maxWidth: `${currentViewMeta.widthPx}px` }}
-            className="panel-paper-shell flex h-[272px] w-full overflow-hidden rounded-[14px] text-ink transition-[max-width] duration-150 ease-out"
+            className={`pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-lg border border-dashed px-3 py-1 text-[10.5px] font-medium transition-colors ${
+              dragPreviewAnchor === 'top-center'
+                ? 'border-ink bg-surface text-ink'
+                : 'border-hairline bg-paper/80 text-muted'
+            }`}
           >
-            {/* 42px Left Brand & Icon Rail */}
-            <aside
-              aria-label="Beam navigation"
-              className="flex h-full w-[42px] shrink-0 flex-col items-center justify-between border-r border-hairline bg-paper/75 py-2"
-            >
-              <div className="flex flex-col items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeView !== 'home') {
-                      setActiveView('home');
-                      setSelectedRowIndex(0);
-                    } else {
-                      setPanelOpen(false);
-                    }
-                  }}
-                  title={activeView === 'home' ? 'Collapse Beam' : 'Return to Home'}
-                  aria-label={activeView === 'home' ? 'Collapse Beam' : 'Return to Home'}
-                  className="flex h-7 w-7 items-center justify-center rounded-md border border-transparent transition-colors hover:border-hairline hover:bg-surface"
-                >
-                  <StarLogo size={18} variant={logoVariant} />
-                </button>
-
-                <div className="h-px w-5 bg-hairline" />
-
-                <nav
-                  role="tablist"
-                  aria-orientation="vertical"
-                  aria-label="Beam views"
-                  className="flex flex-col items-center gap-1"
-                >
-                  {RAIL_PRIMARY_VIEWS.map((view) => {
-                    const Icon = view.icon;
-                    const isActive = activeView === view.id;
-                    return (
-                      <button
-                        key={view.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        aria-label={view.label}
-                        title={view.label}
-                        onClick={() => {
-                          setActiveView(view.id);
-                          setSelectedRowIndex(0);
-                        }}
-                        className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
-                          isActive
-                            ? 'border-hairline bg-surface text-ink shadow-xs'
-                            : 'border-transparent text-muted hover:bg-hover/70 hover:text-ink'
-                        }`}
-                      >
-                        <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === 'settings'}
-                aria-label="Settings"
-                title="Settings"
-                onClick={() => {
-                  setActiveView('settings');
-                  setSelectedRowIndex(0);
-                }}
-                className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
-                  activeView === 'settings'
-                    ? 'border-hairline bg-surface text-ink shadow-xs'
-                    : 'border-transparent text-muted hover:bg-hover/70 hover:text-ink'
-                }`}
-              >
-                <Settings className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </button>
-            </aside>
-
-            {/* Right Main Column: Unified Auto-Intent Bar + Content Well */}
-            <div className="flex min-w-0 flex-1 flex-col">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (parsedCapture) commitCapture();
-                }}
-                className="shrink-0 border-b border-hairline px-2.5 py-1.5"
-              >
-                <div className="recessed-tray flex h-7 items-center gap-1.5 rounded-md px-2">
-                  <Search className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={barInput}
-                    onChange={(e) => setBarInput(e.target.value)}
-                    placeholder='Capture "call mom tomorrow 5pm" or filter...'
-                    aria-label="Capture or filter"
-                    className="min-w-0 flex-1 bg-transparent text-[11.5px] text-ink placeholder:text-muted/65 focus:outline-none"
-                  />
-                  {barInput ? (
-                    <button
-                      type="button"
-                      onClick={() => setBarInput('')}
-                      className="rounded-md px-1 text-[10.5px] text-muted hover:text-ink"
-                    >
-                      Clear
-                    </button>
-                  ) : (
-                    <kbd className="kbd-cap shrink-0 text-[9.5px]">Alt + Space</kbd>
-                  )}
-                </div>
-
-                {parsedCapture && (
-                  <div className="mt-1.5 flex h-7 items-center justify-between gap-2 rounded-md border border-hairline bg-paper px-2 text-[11px]">
-                    <div className="min-w-0 truncate">
-                      <span className="font-semibold text-ink">{parsedCapture.title}</span>
-                      <span className="ml-1.5 text-muted">
-                        ·{' '}
-                        {parsedCapture.kind === 'timer'
-                          ? `${Math.round((parsedCapture.timerSeconds ?? 0) / 60)}m timer`
-                          : `${formatPreviewTime(parsedCapture.startIso)} · ${parsedCapture.durationMin}m`}
-                      </span>
-                    </div>
-                    <button
-                      type="submit"
-                      className="btn-graphite inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white"
-                    >
-                      {parsedCapture.kind === 'timer' ? (
-                        <>
-                          <Timer className="h-3 w-3" strokeWidth={1.75} />
-                          Start
-                        </>
-                      ) : (
-                        <>
-                          <CalendarPlus className="h-3 w-3" strokeWidth={1.75} />
-                          Add
-                        </>
-                      )}
-                    </button>
-                  </div>
-                )}
-              </form>
-
-              <div className="min-h-0 flex-1 overflow-hidden p-2.5">
-                <BeamTabs
-                  activeView={activeView}
-                  filterQuery={filterQuery}
-                  selectedRowIndex={selectedRowIndex}
-                  nowMs={nowMs}
-                  logoVariant={logoVariant}
-                  soundEnabled={soundEnabled}
-                  onNavigate={(view) => {
-                    setActiveView(view);
-                    setSelectedRowIndex(0);
-                  }}
-                  onToggleSound={() => setSoundEnabled((s) => !s)}
-                  onChangeLogoVariant={setLogoVariant}
-                  onFlashPill={flashPill}
-                  onCollapse={() => setPanelOpen(false)}
-                  events={events}
-                  onTriggerTestAlerts={triggerTestAlerts}
-                  timer={timer}
-                  onToggleTimer={() =>
-                    setTimer((prev) => ({
-                      ...prev,
-                      remainingSec: prev.remainingSec <= 0 ? prev.totalSec : prev.remainingSec,
-                      running: !prev.running,
-                    }))
-                  }
-                  onResetTimer={() =>
-                    setTimer((prev) => ({
-                      ...prev,
-                      remainingSec: prev.totalSec,
-                      running: false,
-                    }))
-                  }
-                  tracks={SEED_MUSIC_TRACKS}
-                  currentTrackIndex={currentTrackIndex}
-                  isPlaying={isPlaying}
-                  hasActiveMedia={hasActiveMedia}
-                  seekSec={seekSec}
-                  onSelectTrack={(trackId) => {
-                    const idx = SEED_MUSIC_TRACKS.findIndex((t) => t.id === trackId);
-                    if (idx !== -1) {
-                      setCurrentTrackIndex(idx);
-                      setSeekSec(0);
-                      setHasActiveMedia(true);
-                      setIsPlaying(true);
-                      flashPill(SEED_MUSIC_TRACKS[idx].title);
-                    }
-                  }}
-                  onTogglePlay={() => {
-                    setHasActiveMedia(true);
-                    setIsPlaying((p) => !p);
-                  }}
-                  onPrevTrack={() => {
-                    setCurrentTrackIndex(
-                      (i) => (i - 1 + SEED_MUSIC_TRACKS.length) % SEED_MUSIC_TRACKS.length
-                    );
-                    setSeekSec(0);
-                    setHasActiveMedia(true);
-                    setIsPlaying(true);
-                  }}
-                  onNextTrack={() => {
-                    setCurrentTrackIndex((i) => (i + 1) % SEED_MUSIC_TRACKS.length);
-                    setSeekSec(0);
-                    setHasActiveMedia(true);
-                    setIsPlaying(true);
-                  }}
-                  onSeek={(sec) => setSeekSec(sec)}
-                  onStopMedia={() => {
-                    setIsPlaying(false);
-                    setHasActiveMedia(false);
-                  }}
-                  shelfItems={shelfItems}
-                  onUpdateShelf={setShelfItems}
-                  clipboardItems={clipboardItems}
-                  onUpdateClipboard={setClipboardItems}
-                  downloads={downloads}
-                  settings={settings}
-                  onUpdateSettings={setSettings}
-                />
-              </div>
-            </div>
+            top-center
           </div>
-        ) : (
-          <p className="pb-1 text-center text-[12px] text-muted">
-            Click the pill or press <kbd className="kbd-cap text-[10.5px]">Alt + Space</kbd>
-          </p>
-        )}
+          <div
+            className={`pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg border border-dashed px-3 py-1 text-[10.5px] font-medium transition-colors ${
+              dragPreviewAnchor === 'bottom-center'
+                ? 'border-ink bg-surface text-ink'
+                : 'border-hairline bg-paper/80 text-muted'
+            }`}
+          >
+            bottom-center
+          </div>
+          <div
+            className={`pointer-events-none absolute bottom-4 right-4 rounded-lg border border-dashed px-3 py-1 text-[10.5px] font-medium transition-colors ${
+              dragPreviewAnchor === 'bottom-right'
+                ? 'border-ink bg-surface text-ink'
+                : 'border-hairline bg-paper/80 text-muted'
+            }`}
+          >
+            bottom-right
+          </div>
+        </>
+      )}
 
-        {/* Collapsed Resting Pill */}
-        <BeamPill
-          mode={pillMode}
-          logoVariant={logoVariant}
-          panelOpen={panelOpen}
-          flashMessage={flashMessage}
-          onTogglePanel={handleTogglePill}
-          alerts={alerts}
-          nowMs={nowMs}
-          onJoinAlert={(alert) => {
-            flashPill(`Joined: ${alert.title}`);
-            setAlerts((prev) => dismissActiveAlert(prev, Date.now()));
-            setPanelOpen(false);
-          }}
-          onSnoozeAlert={() => {
-            setAlerts((prev) => snoozeActiveAlert(prev, 5, Date.now()));
-            flashPill('Snoozed 5m');
-          }}
-          onDismissAlert={() => {
-            setAlerts((prev) => dismissActiveAlert(prev, Date.now()));
-          }}
-          track={currentTrack}
-          isPlaying={isPlaying}
-          seekSec={seekSec}
-          onTogglePlay={() => {
-            setHasActiveMedia(true);
-            setIsPlaying((p) => !p);
-          }}
-          onNextTrack={() => {
-            setCurrentTrackIndex((i) => (i + 1) % SEED_MUSIC_TRACKS.length);
-            setSeekSec(0);
-            setHasActiveMedia(true);
-            setIsPlaying(true);
-          }}
-          timer={timer}
-          shelfItems={shelfItems}
-          onDropFilesOnPill={handleDropFilesOnPill}
-        />
+      <div
+        ref={shellRef}
+        className={`flex w-full flex-col gap-3 ${
+          isRightAnchor ? 'items-end' : 'items-center'
+        }`}
+      >
+        {isTopAnchor ? (
+          <>
+            {pillElement}
+            {panelElement}
+          </>
+        ) : (
+          <>
+            {panelElement}
+            {pillElement}
+          </>
+        )}
       </div>
     </div>
   );

@@ -4,15 +4,18 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bell,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
   ExternalLink,
+  EyeOff,
   FileText,
   Folder,
   FolderOpen,
   GripVertical,
+  Info,
   Layers,
   MapPin,
   Music2,
@@ -21,7 +24,6 @@ import {
   Play,
   Plus,
   RotateCcw,
-  ShieldCheck,
   SkipBack,
   SkipForward,
   Trash2,
@@ -30,12 +32,13 @@ import {
   Video,
   Volume2,
   VolumeX,
+  Wifi,
+  WifiOff,
   X,
 } from 'lucide-react';
 import {
   addShelfItems,
   buildMonthGrid,
-  BUILTIN_EXCLUDED_CLIPBOARD_APPS,
   clearShelf,
   computeLeaveTime,
   extractJoinLink,
@@ -65,7 +68,7 @@ import {
   SourceAppMark,
   SpotifyMark,
 } from '../service-icons';
-import type { ActiveTimerState } from './BeamPill';
+import type { ActiveTimerState, PillAnchor } from './BeamPill';
 import {
   SEED_EVENT_TRAVEL_MIN,
   SEED_MUSIC_TRACKS,
@@ -82,8 +85,12 @@ export interface BeamTabsProps {
   nowMs: number;
   logoVariant: 'b' | 'c';
   soundEnabled: boolean;
+  isOffline: boolean;
+  queuedEventIds: string[];
   onNavigate: (view: BeamView) => void;
+  onClearSearch: () => void;
   onToggleSound: () => void;
+  onToggleOffline: () => void;
   onChangeLogoVariant: (variant: 'b' | 'c') => void;
   onFlashPill: (message: string) => void;
   onCollapse: () => void;
@@ -173,6 +180,15 @@ function buildShelfItemFromDownload(dl: DownloadItem): ShelfItem {
   };
 }
 
+function extractUrlHostname(raw: string): string | null {
+  if (!/^https?:\/\//i.test(raw.trim())) return null;
+  try {
+    return new URL(raw.trim()).hostname.replace(/^www\./i, '');
+  } catch {
+    return null;
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Home: Combined Overview (460px)                                            */
 /* -------------------------------------------------------------------------- */
@@ -180,6 +196,7 @@ function buildShelfItemFromDownload(dl: DownloadItem): ShelfItem {
 /** Compact 2-column landing overview inside the 272px panel. */
 function HomeView({
   events,
+  queuedEventIds,
   filterQuery,
   nowMs,
   settings,
@@ -201,6 +218,7 @@ function HomeView({
   onCollapse,
 }: {
   events: CalendarEvent[];
+  queuedEventIds: string[];
   filterQuery: string;
   nowMs: number;
   settings: BeamSettings;
@@ -237,6 +255,7 @@ function HomeView({
   const nextLeave = nextEvent
     ? computeLeaveTime(nextEvent.startIso, nextTravelMin, settings.defaultLeadBufferMin)
     : null;
+  const nextIsQueued = nextEvent ? queuedEventIds.includes(nextEvent.id) : false;
 
   const currentTrack = tracks[currentTrackIndex % tracks.length] ?? SEED_MUSIC_TRACKS[0];
   const progressPct = hasActiveMedia
@@ -247,7 +266,7 @@ function HomeView({
   const latestClip = useMemo(() => {
     const q = filterQuery.trim().toLowerCase();
     if (!q) return clipboardItems[0] ?? null;
-    return searchClipboardItems(clipboardItems, q)[0] ?? clipboardItems[0] ?? null;
+    return searchClipboardItems(clipboardItems, q)[0] ?? null;
   }, [clipboardItems, filterQuery]);
 
   return (
@@ -271,8 +290,15 @@ function HomeView({
 
           {nextEvent ? (
             <div className="min-w-0 space-y-1">
-              <div className="truncate text-[12px] font-semibold text-ink">
-                {nextEvent.title}
+              <div className="flex items-center gap-1.5">
+                <div className="truncate text-[12px] font-semibold text-ink">
+                  {nextEvent.title}
+                </div>
+                {nextIsQueued && (
+                  <span className="shrink-0 rounded-md border border-hairline bg-surface px-1.5 py-0.5 text-[9.5px] font-medium text-orange">
+                    Queued
+                  </span>
+                )}
               </div>
               <div className="truncate text-[10.5px] tabular-nums text-muted">
                 {formatShortTime(nextEvent.startIso)} – {formatShortTime(nextEvent.endIso)}
@@ -284,7 +310,16 @@ function HomeView({
               </div>
             </div>
           ) : (
-            <div className="text-[11px] text-muted">No upcoming events</div>
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-hairline bg-surface/70 px-2 py-1.5">
+              <span className="truncate text-[10.5px] text-muted">No upcoming events</span>
+              <button
+                type="button"
+                onClick={() => onNavigate('calendar')}
+                className="btn-chip inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+              >
+                Calendar
+              </button>
+            </div>
           )}
 
           <div className="flex items-center justify-between gap-1.5 pt-1">
@@ -295,7 +330,7 @@ function HomeView({
                   onFlashPill(`Joined ${nextJoin.provider}`);
                   onCollapse();
                 }}
-                className="btn-chip inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-semibold text-cobalt"
+                className="btn-chip inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-cobalt"
               >
                 <ProviderMark provider={nextJoin.provider} size={11} />
                 Join
@@ -321,7 +356,7 @@ function HomeView({
         <div className="flex shrink-0 items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-1.5">
           <div className="flex min-w-0 items-center gap-1.5">
             <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+              className={`h-1.5 w-1.5 shrink-0 rounded-[2px] ${
                 timer.running ? 'bg-orange' : 'bg-hairline'
               }`}
             />
@@ -337,7 +372,7 @@ function HomeView({
                 type="button"
                 onClick={onResetTimer}
                 aria-label="Reset timer"
-                className="rounded-md p-1 text-muted transition-colors hover:bg-hover hover:text-ink"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-ink"
               >
                 <RotateCcw className="h-3 w-3" strokeWidth={1.75} />
               </button>
@@ -345,7 +380,7 @@ function HomeView({
             <button
               type="button"
               onClick={onToggleTimer}
-              className={`rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${
+              className={`inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium ${
                 timer.running ? 'btn-chip text-ink' : 'btn-graphite text-white'
               }`}
             >
@@ -382,7 +417,7 @@ function HomeView({
                 type="button"
                 onClick={onPrevTrack}
                 aria-label="Previous track"
-                className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink"
               >
                 <SkipBack className="h-3 w-3" strokeWidth={1.75} />
               </button>
@@ -390,7 +425,7 @@ function HomeView({
                 type="button"
                 onClick={onTogglePlay}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="btn-graphite rounded-md p-1 text-white"
+                className="btn-graphite inline-flex h-6 items-center justify-center rounded-md px-2.5 text-[11px] font-medium text-white"
               >
                 {isPlaying ? (
                   <Pause className="h-3 w-3" strokeWidth={1.75} />
@@ -402,7 +437,7 @@ function HomeView({
                 type="button"
                 onClick={onNextTrack}
                 aria-label="Next track"
-                className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink"
               >
                 <SkipForward className="h-3 w-3" strokeWidth={1.75} />
               </button>
@@ -435,19 +470,27 @@ function HomeView({
                 {shelfPayload.count} shelf {shelfPayload.count === 1 ? 'file' : 'files'}
               </span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (shelfPayload.count === 0) return;
-                safeWriteClipboard(shelfPayload.paths);
-                onFlashPill(`Copied ${shelfPayload.count} files`);
-              }}
-              disabled={shelfPayload.count === 0}
-              className="btn-graphite inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white disabled:opacity-40"
-            >
-              <Copy className="h-2.5 w-2.5" strokeWidth={1.75} />
-              Copy all
-            </button>
+            {shelfPayload.count > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  safeWriteClipboard(shelfPayload.paths);
+                  onFlashPill(`Copied ${shelfPayload.count} files`);
+                }}
+                className="btn-graphite inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-white"
+              >
+                <Copy className="h-2.5 w-2.5" strokeWidth={1.75} />
+                Copy all
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onNavigate('files')}
+                className="btn-chip inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+              >
+                Add files
+              </button>
+            )}
           </div>
 
           <div className="border-t border-hairline" />
@@ -475,13 +518,24 @@ function HomeView({
                     onCollapse();
                   }
                 }}
-                className="btn-chip shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold text-ink"
+                className="btn-chip inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
               >
                 Paste
               </button>
             </div>
           ) : (
-            <span className="text-[10.5px] text-muted">Clipboard empty</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] text-muted">
+                {filterQuery.trim() ? 'No matching clips' : 'Clipboard empty'}
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate('clipboard')}
+                className="btn-chip inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+              >
+                Open
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -495,18 +549,22 @@ function HomeView({
 
 function CalendarView({
   events,
+  queuedEventIds,
   filterQuery,
   selectedRowIndex,
   nowMs,
   settings,
+  onClearSearch,
   onFlashPill,
   onCollapse,
 }: {
   events: CalendarEvent[];
+  queuedEventIds: string[];
   filterQuery: string;
   selectedRowIndex: number;
   nowMs: number;
   settings: BeamSettings;
+  onClearSearch: () => void;
   onFlashPill: (msg: string) => void;
   onCollapse: () => void;
 }) {
@@ -569,7 +627,7 @@ function CalendarView({
           <span>Google Calendar</span>
         </div>
 
-        <div className="recessed-tray inline-flex rounded-md p-0.5 text-[10.5px]">
+        <div className="recessed-tray inline-flex rounded-lg p-0.5 text-[10.5px]">
           {(['all', 'work', 'personal'] as const).map((acct) => (
             <button
               key={acct}
@@ -607,8 +665,20 @@ function CalendarView({
 
           <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
             {dayEvents.length === 0 ? (
-              <div className="flex h-full items-center justify-center rounded-md border border-dashed border-hairline bg-surface p-2 text-center text-[11px] text-muted">
-                No events scheduled
+              <div className="flex h-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-hairline bg-surface p-2 text-center text-[11px] text-muted">
+                <span>No events scheduled</span>
+                {(filterQuery.trim() || accountFilter !== 'all') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountFilter('all');
+                      onClearSearch();
+                    }}
+                    className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+                  >
+                    Clear filters
+                  </button>
+                )}
               </div>
             ) : (
               dayEvents.map((evt, idx) => {
@@ -620,11 +690,12 @@ function CalendarView({
                   settings.defaultLeadBufferMin
                 );
                 const isSelected = idx === selectedRowIndex;
+                const isQueued = queuedEventIds.includes(evt.id);
 
                 return (
                   <div
                     key={evt.id}
-                    className={`group rounded-md border bg-surface px-2 py-1.5 transition-colors ${
+                    className={`group rounded-lg border bg-surface px-2 py-1.5 transition-colors ${
                       isSelected ? 'border-ink' : 'border-hairline hover:border-bevel'
                     }`}
                   >
@@ -639,6 +710,11 @@ function CalendarView({
                             <GoogleCalendarMark size={12} />
                           )}
                           <span className="truncate">{evt.title}</span>
+                          {isQueued && (
+                            <span className="shrink-0 rounded-md border border-hairline bg-paper px-1.5 py-0.5 text-[9px] font-medium text-orange">
+                              Queued
+                            </span>
+                          )}
                         </div>
                         <div className="mt-0.5 truncate text-[10px] tabular-nums text-muted">
                           {formatShortTime(evt.startIso)} – {formatShortTime(evt.endIso)}
@@ -657,7 +733,7 @@ function CalendarView({
                             onFlashPill(`Joined ${join.provider}`);
                             onCollapse();
                           }}
-                          className={`btn-chip shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-cobalt ${
+                          className={`btn-chip h-6 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-cobalt ${
                             idx === 0 ? 'inline-flex' : 'hidden group-hover:inline-flex'
                           }`}
                         >
@@ -738,7 +814,7 @@ function CalendarView({
                     <span>{cell.day}</span>
                     {count > 0 && (
                       <span
-                        className={`absolute bottom-0.5 right-0.5 h-1 w-1 rounded-full ${
+                        className={`absolute bottom-0.5 right-0.5 h-1 w-1 rounded-[1px] ${
                           isSelected ? 'bg-white' : 'bg-cobalt'
                         }`}
                       />
@@ -762,6 +838,8 @@ function CalendarView({
 /* Files: Shelf + Source-Grouped Downloads side by side (480px)               */
 /* -------------------------------------------------------------------------- */
 
+const DOWNLOAD_DRAG_MIME = 'application/x-beam-download-id';
+
 function FilesView({
   shelfItems,
   downloads,
@@ -779,6 +857,8 @@ function FilesView({
 }) {
   const [dragOver, setDragOver] = useState(false);
   const [clearArmed, setClearArmed] = useState(false);
+  const [copiedAll, setCopiedAll] = useState(false);
+  const [inspectedDownloadId, setInspectedDownloadId] = useState<string | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<{ item: ShelfItem; index: number } | null>(
     null
   );
@@ -795,6 +875,12 @@ function FilesView({
     const t = window.setTimeout(() => setClearArmed(false), 4000);
     return () => window.clearTimeout(t);
   }, [clearArmed]);
+
+  useEffect(() => {
+    if (!copiedAll) return;
+    const t = window.setTimeout(() => setCopiedAll(false), 1500);
+    return () => window.clearTimeout(t);
+  }, [copiedAll]);
 
   const addFilesFromList = (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -881,6 +967,14 @@ function FilesView({
         onDrop={(e) => {
           e.preventDefault();
           setDragOver(false);
+          const dlId = e.dataTransfer.getData(DOWNLOAD_DRAG_MIME);
+          if (dlId) {
+            const match = downloads.find((d) => d.id === dlId);
+            if (match) {
+              onAddToShelf(match);
+              return;
+            }
+          }
           addFilesFromList(e.dataTransfer.files);
         }}
         className={`recessed-tray col-span-6 flex min-h-0 flex-col gap-1.5 rounded-lg p-1.5 transition-colors ${
@@ -888,21 +982,38 @@ function FilesView({
         }`}
       >
         <div className="flex shrink-0 items-center justify-between gap-1 px-0.5">
-          <span className="text-[11px] font-semibold text-ink">
+          <span className="truncate text-[11px] font-semibold text-ink">
             Shelf ({shelfItems.length})
           </span>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="btn-chip inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-ink"
-          >
-            <Upload className="h-2.5 w-2.5" strokeWidth={1.75} />
-            Drop / Add
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            {payload.count > 0 && (
+              <div
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('text/plain', payload.paths);
+                  e.dataTransfer.effectAllowed = 'copy';
+                  onFlashPill('Dragging all');
+                }}
+                title="Drag all shelf paths"
+                className="inline-flex h-6 cursor-grab items-center gap-1 rounded-md border border-hairline bg-surface px-2 text-[10.5px] font-medium text-ink transition-colors hover:border-bevel active:cursor-grabbing"
+              >
+                <GripVertical className="h-3 w-3 text-muted" strokeWidth={1.75} />
+                Drag all
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="btn-chip inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-ink"
+            >
+              <Upload className="h-2.5 w-2.5" strokeWidth={1.75} />
+              Add
+            </button>
+          </div>
         </div>
 
         {undoSnapshot && (
-          <div className="flex shrink-0 items-center justify-between rounded-md border border-hairline bg-surface px-2 py-0.5 text-[10px]">
+          <div className="flex shrink-0 items-center justify-between rounded-lg border border-hairline bg-surface px-2 py-0.5 text-[10px]">
             <span className="truncate text-muted">Removed {undoSnapshot.item.name}</span>
             <button
               type="button"
@@ -922,15 +1033,20 @@ function FilesView({
 
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
           {visibleShelf.length === 0 ? (
-            <div className="flex h-full items-center justify-center rounded-md border border-dashed border-hairline bg-surface/60 p-2 text-center text-[10.5px] text-muted">
-              {dragOver ? 'Drop to stash' : 'Drop files here'}
+            <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-hairline bg-surface/60 p-2 text-center text-[10.5px] text-muted">
+              {dragOver ? 'Drop to stash' : 'Drop files or drag from Downloads'}
             </div>
           ) : (
             visibleShelf.map((item) => (
               <div
                 key={item.id}
                 draggable={!item.missing}
-                className={`group flex items-center justify-between gap-1.5 rounded-md border border-hairline bg-surface px-2 py-1 ${
+                title={item.path}
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('text/plain', item.path);
+                  e.dataTransfer.effectAllowed = 'copy';
+                }}
+                className={`group flex items-center justify-between gap-1.5 rounded-lg border border-hairline bg-surface px-2 py-1 ${
                   item.missing ? 'opacity-65' : ''
                 }`}
               >
@@ -944,9 +1060,10 @@ function FilesView({
                   <div className="min-w-0">
                     <div className="truncate text-[11px] font-medium text-ink">{item.name}</div>
                     <div className="flex items-center gap-1 text-[9.5px] tabular-nums text-muted">
-                      <span>{formatBytes(item.sizeBytes)}</span>
+                      <span className="group-hover:hidden">{formatBytes(item.sizeBytes)}</span>
+                      <span className="hidden truncate group-hover:inline">{item.path}</span>
                       {item.missing && (
-                        <span className="inline-flex items-center gap-0.5 font-medium text-orange">
+                        <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-orange">
                           · <AlertTriangle className="h-2.5 w-2.5" strokeWidth={1.75} /> Missing
                         </span>
                       )}
@@ -958,7 +1075,7 @@ function FilesView({
                   <button
                     type="button"
                     onClick={() => handleToggleMissing(item)}
-                    className="btn-chip rounded-md px-1.5 py-0.5 text-[9.5px] text-muted hover:text-ink"
+                    className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-muted hover:text-ink"
                   >
                     {item.missing ? 'Fix' : 'Miss'}
                   </button>
@@ -966,7 +1083,7 @@ function FilesView({
                     type="button"
                     onClick={() => handleRemove(item.id)}
                     aria-label={`Remove ${item.name}`}
-                    className="rounded-md p-0.5 text-muted hover:bg-hover hover:text-ink"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink"
                   >
                     <X className="h-3 w-3" strokeWidth={1.75} />
                   </button>
@@ -988,7 +1105,7 @@ function FilesView({
               setClearArmed(false);
             }}
             disabled={shelfItems.length === 0}
-            className="btn-hairline inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium text-muted hover:text-ink disabled:opacity-40"
+            className="btn-hairline inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-muted hover:text-ink disabled:opacity-40"
           >
             <Trash2 className="h-2.5 w-2.5" strokeWidth={1.75} />
             {clearArmed ? 'Confirm?' : 'Clear'}
@@ -999,13 +1116,23 @@ function FilesView({
             onClick={() => {
               if (payload.count === 0) return;
               safeWriteClipboard(payload.paths);
+              setCopiedAll(true);
               onFlashPill(`Copied ${payload.count} files`);
             }}
             disabled={payload.count === 0}
-            className="btn-graphite inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white disabled:opacity-40"
+            className="btn-graphite inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-white disabled:opacity-40"
           >
-            <Copy className="h-2.5 w-2.5" strokeWidth={1.75} />
-            Copy all ({payload.count})
+            {copiedAll ? (
+              <>
+                <Check className="h-2.5 w-2.5 text-emerald" strokeWidth={2} />
+                Copied
+              </>
+            ) : (
+              <>
+                <Copy className="h-2.5 w-2.5" strokeWidth={1.75} />
+                Copy all ({payload.count})
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -1014,12 +1141,12 @@ function FilesView({
       <div className="recessed-tray col-span-6 flex min-h-0 flex-col gap-1.5 rounded-lg p-1.5">
         <div className="flex shrink-0 items-center justify-between px-0.5">
           <span className="text-[11px] font-semibold text-ink">Downloads</span>
-          <span className="text-[10px] tabular-nums text-muted">By source</span>
+          <span className="text-[10px] tabular-nums text-muted">Drag to Shelf</span>
         </div>
 
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
           {groups.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-[10.5px] text-muted">
+            <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-hairline bg-surface/60 text-[10.5px] text-muted">
               No matching downloads
             </div>
           ) : (
@@ -1028,7 +1155,7 @@ function FilesView({
               return (
                 <div
                   key={group.domain}
-                  className="rounded-md border border-hairline bg-surface"
+                  className="rounded-lg border border-hairline bg-surface"
                 >
                   <button
                     type="button"
@@ -1055,47 +1182,92 @@ function FilesView({
                       {group.items.map((dl) => {
                         const zone = parseZoneIdentifier(dl.zoneIdentifierRaw ?? '');
                         const onShelf = shelfItems.some((s) => s.path === dl.path);
+                        const isInspected = inspectedDownloadId === dl.id;
+                        const zoneTooltip = [
+                          zone.zoneId !== undefined ? `ZoneId=${zone.zoneId}` : null,
+                          zone.hostUrl ? `HostUrl=${zone.hostUrl}` : null,
+                          zone.referrerUrl ? `ReferrerUrl=${zone.referrerUrl}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join('\n');
+
                         return (
                           <div
                             key={dl.id}
-                            className="group flex items-center justify-between gap-1 rounded-md px-1.5 py-1 transition-colors hover:bg-paper"
+                            draggable
+                            onDragStart={(e) => {
+                              e.dataTransfer.setData(DOWNLOAD_DRAG_MIME, dl.id);
+                              e.dataTransfer.setData('text/plain', dl.path);
+                              e.dataTransfer.effectAllowed = 'copy';
+                            }}
+                            title={zoneTooltip || dl.path}
+                            className="group cursor-grab rounded-lg px-1.5 py-1 transition-colors hover:bg-paper active:cursor-grabbing"
                           >
-                            <div className="min-w-0">
-                              <div className="truncate text-[10.5px] font-medium text-ink">
-                                {dl.fileName}
-                              </div>
-                              <div className="truncate text-[9.5px] tabular-nums text-muted">
-                                {formatBytes(dl.sizeBytes)}
-                                {zone.hostUrl ? ` · ${dl.sourceDomain}` : ''}
+                            <div className="flex items-center justify-between gap-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setInspectedDownloadId((cur) => (cur === dl.id ? null : dl.id))
+                                }
+                                className="min-w-0 flex-1 text-left"
+                              >
+                                <div className="truncate text-[10.5px] font-medium text-ink">
+                                  {dl.fileName}
+                                </div>
+                                <div className="flex items-center gap-1 truncate text-[9.5px] tabular-nums text-muted">
+                                  <span>{formatBytes(dl.sizeBytes)}</span>
+                                  {(zone.hostUrl || zone.referrerUrl) && (
+                                    <span className="inline-flex items-center gap-0.5 text-muted">
+                                      · <Info className="h-2.5 w-2.5" strokeWidth={1.75} /> Zone
+                                    </span>
+                                  )}
+                                </div>
+                              </button>
+
+                              <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                                <button
+                                  type="button"
+                                  onClick={() => onFlashPill(`Opened ${dl.fileName}`)}
+                                  aria-label="Open file"
+                                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink"
+                                >
+                                  <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.75} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => onFlashPill(`Revealed ${dl.fileName}`)}
+                                  aria-label="Reveal in Explorer"
+                                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink"
+                                >
+                                  <FolderOpen className="h-2.5 w-2.5" strokeWidth={1.75} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => onAddToShelf(dl)}
+                                  disabled={onShelf}
+                                  className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink disabled:opacity-50"
+                                >
+                                  {onShelf ? 'Added' : '+ Shelf'}
+                                </button>
                               </div>
                             </div>
 
-                            <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-                              <button
-                                type="button"
-                                onClick={() => onFlashPill(`Opened ${dl.fileName}`)}
-                                aria-label="Open file"
-                                className="btn-chip rounded-md p-0.5 text-muted hover:text-ink"
-                              >
-                                <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.75} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onFlashPill(`Revealed ${dl.fileName}`)}
-                                aria-label="Reveal in Explorer"
-                                className="btn-chip rounded-md p-0.5 text-muted hover:text-ink"
-                              >
-                                <FolderOpen className="h-2.5 w-2.5" strokeWidth={1.75} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onAddToShelf(dl)}
-                                disabled={onShelf}
-                                className="btn-chip rounded-md px-1.5 py-0.5 text-[9.5px] font-medium text-ink disabled:opacity-50"
-                              >
-                                {onShelf ? 'Added' : '+ Shelf'}
-                              </button>
-                            </div>
+                            {isInspected && (zone.hostUrl || zone.referrerUrl) && (
+                              <div className="mt-1 space-y-0.5 rounded-lg border border-hairline bg-surface px-2 py-1 text-[9.5px] text-muted">
+                                {zone.hostUrl && (
+                                  <div className="break-all">
+                                    <span className="font-semibold text-ink">HostUrl: </span>
+                                    {zone.hostUrl}
+                                  </div>
+                                )}
+                                {zone.referrerUrl && (
+                                  <div className="break-all">
+                                    <span className="font-semibold text-ink">ReferrerUrl: </span>
+                                    {zone.referrerUrl}
+                                  </div>
+                                )}
+                              </div>
+                            )}
                           </div>
                         );
                       })}
@@ -1121,6 +1293,7 @@ function ClipboardView({
   selectedRowIndex,
   nowMs,
   settings,
+  onClearSearch,
   onUpdateClipboard,
   onFlashPill,
   onCollapse,
@@ -1130,19 +1303,22 @@ function ClipboardView({
   selectedRowIndex: number;
   nowMs: number;
   settings: BeamSettings;
+  onClearSearch: () => void;
   onUpdateClipboard: React.Dispatch<React.SetStateAction<ClipboardItem[]>>;
   onFlashPill: (msg: string) => void;
   onCollapse: () => void;
 }) {
+  const [kindFilter, setKindFilter] = useState<'all' | 'link' | 'text'>('all');
   const [showSimulator, setShowSimulator] = useState(false);
   const [snippetText, setSnippetText] = useState('https://github.com/kwakhare/Beam');
   const [sourceApp, setSourceApp] = useState('VS Code');
   const [excludedNotice, setExcludedNotice] = useState<string | null>(null);
 
-  const visibleItems = useMemo(
-    () => searchClipboardItems(items, filterQuery),
-    [items, filterQuery]
-  );
+  const visibleItems = useMemo(() => {
+    const searched = searchClipboardItems(items, filterQuery);
+    if (kindFilter === 'all') return searched;
+    return searched.filter((item) => item.kind === kindFilter);
+  }, [items, filterQuery, kindFilter]);
 
   const handleSimulateCopy = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1170,12 +1346,31 @@ function ClipboardView({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-1.5">
-      <div className="flex shrink-0 items-center justify-between text-[10.5px] text-muted">
-        <span>{visibleItems.length} saved · Shift+click copies without pasting</span>
+      <div className="flex shrink-0 items-center justify-between gap-2 text-[10.5px] text-muted">
+        <div className="inline-flex items-center gap-1">
+          {(['all', 'link', 'text'] as const).map((kind) => {
+            const label = kind === 'all' ? 'All' : kind === 'link' ? 'Links' : 'Text';
+            return (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => setKindFilter(kind)}
+                className={`rounded-md px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
+                  kindFilter === kind
+                    ? 'border border-hairline bg-surface text-ink shadow-xs'
+                    : 'text-muted hover:bg-paper hover:text-ink'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+          <span className="ml-1 tabular-nums text-muted">{visibleItems.length} saved</span>
+        </div>
         <button
           type="button"
           onClick={() => setShowSimulator((s) => !s)}
-          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-ink hover:bg-paper"
+          className="btn-chip inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-ink"
         >
           <Plus className="h-3 w-3" strokeWidth={1.75} />
           Simulate copy
@@ -1211,7 +1406,7 @@ function ClipboardView({
             </select>
             <button
               type="submit"
-              className="btn-graphite shrink-0 rounded-md px-2.5 py-1 text-[10.5px] font-semibold text-white"
+              className="btn-graphite inline-flex h-6 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium text-white"
             >
               Add
             </button>
@@ -1223,70 +1418,103 @@ function ClipboardView({
       )}
 
       <div className="recessed-tray min-h-0 flex-1 space-y-1 overflow-y-auto rounded-lg p-1.5">
-        {visibleItems.map((item, idx) => {
-          const isSelected = idx === selectedRowIndex;
-          return (
-            <div
-              key={item.id}
-              className={`group flex items-center justify-between gap-2 rounded-md border bg-surface px-2.5 py-1.5 transition-colors ${
-                isSelected ? 'border-ink' : 'border-hairline hover:border-bevel'
-              }`}
+        {visibleItems.length === 0 ? (
+          <div className="flex h-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-hairline bg-surface p-3 text-center">
+            <span className="text-[11px] text-muted">No matches</span>
+            <button
+              type="button"
+              onClick={() => {
+                setKindFilter('all');
+                onClearSearch();
+              }}
+              className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
             >
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-[11.5px] font-medium text-ink">
-                  {item.content}
-                </div>
-                <div className="mt-0.5 flex items-center gap-1.5 text-[10px] tabular-nums text-muted">
-                  <span className="inline-flex items-center gap-1 text-ink">
-                    <SourceAppMark app={item.sourceApp} size={11} />
-                    {item.sourceApp}
-                  </span>
-                  <span>·</span>
-                  <span>{formatRelativeAge(item.createdAtMs, nowMs)}</span>
-                  {item.pinned && <span className="font-medium text-ink">· Pinned</span>}
-                </div>
-              </div>
+              Clear search
+            </button>
+          </div>
+        ) : (
+          visibleItems.map((item, idx) => {
+            const isSelected = idx === selectedRowIndex;
+            const urlHost = extractUrlHostname(item.content);
 
+            return (
               <div
-                className={`flex shrink-0 items-center gap-1 transition-opacity ${
-                  item.pinned || isSelected
-                    ? 'opacity-100'
-                    : 'opacity-0 group-hover:opacity-100'
+                key={item.id}
+                className={`group flex items-center justify-between gap-2 rounded-lg border bg-surface px-2.5 py-1.5 transition-colors ${
+                  isSelected ? 'border-ink' : 'border-hairline hover:border-bevel'
                 }`}
               >
-                <button
-                  type="button"
-                  onClick={() =>
-                    onUpdateClipboard((prev) => togglePinClipboardItem(prev, item.id))
-                  }
-                  aria-label={item.pinned ? 'Unpin' : 'Pin'}
-                  className={`rounded-md p-1 transition-colors ${
-                    item.pinned
-                      ? 'bg-paper text-ink'
-                      : 'text-muted hover:bg-hover hover:text-ink'
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    {urlHost && <DomainMark domain={urlHost} size={11} />}
+                    <div className="truncate text-[11.5px] font-medium text-ink">
+                      {item.content}
+                    </div>
+                  </div>
+                  <div className="mt-0.5 flex items-center gap-1.5 text-[10px] tabular-nums text-muted">
+                    <span className="inline-flex items-center gap-1 text-ink">
+                      <SourceAppMark app={item.sourceApp} size={11} />
+                      {item.sourceApp}
+                    </span>
+                    <span>·</span>
+                    <span>{formatRelativeAge(item.createdAtMs, nowMs)}</span>
+                    {item.pinned && <span className="font-medium text-ink">· Pinned</span>}
+                  </div>
+                </div>
+
+                <div
+                  className={`flex shrink-0 items-center gap-1 transition-opacity ${
+                    item.pinned || isSelected
+                      ? 'opacity-100'
+                      : 'opacity-0 group-hover:opacity-100'
                   }`}
                 >
-                  <Pin className="h-3 w-3" strokeWidth={1.75} />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    safeWriteClipboard(item.content);
-                    if (e.shiftKey) {
-                      onFlashPill('Copied');
-                    } else {
-                      onFlashPill('Pasted');
-                      onCollapse();
+                  {urlHost && (
+                    <a
+                      href={item.content}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => onFlashPill(`Opened ${urlHost}`)}
+                      className="btn-chip hidden h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-cobalt group-hover:inline-flex"
+                    >
+                      <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.75} />
+                      Open
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateClipboard((prev) => togglePinClipboardItem(prev, item.id))
                     }
-                  }}
-                  className="btn-chip rounded-md px-2 py-0.5 text-[10px] font-semibold text-ink"
-                >
-                  Paste
-                </button>
+                    aria-label={item.pinned ? 'Unpin' : 'Pin'}
+                    className={`inline-flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+                      item.pinned
+                        ? 'bg-paper text-ink'
+                        : 'text-muted hover:bg-hover hover:text-ink'
+                    }`}
+                  >
+                    <Pin className="h-3 w-3" strokeWidth={1.75} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      safeWriteClipboard(item.content);
+                      if (e.shiftKey) {
+                        onFlashPill('Copied');
+                      } else {
+                        onFlashPill('Pasted');
+                        onCollapse();
+                      }
+                    }}
+                    className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+                  >
+                    Paste
+                  </button>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   );
@@ -1326,6 +1554,33 @@ function MusicView({
   onStopMedia: () => void;
 }) {
   const [localQuery, setLocalQuery] = useState('');
+  const [wakingSpotify, setWakingSpotify] = useState(false);
+  const wakeTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (wakeTimeoutRef.current !== null) {
+        window.clearTimeout(wakeTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleTrackPick = (trackId: string) => {
+    if (hasActiveMedia) {
+      onSelectTrack(trackId);
+      return;
+    }
+    if (wakeTimeoutRef.current !== null) {
+      window.clearTimeout(wakeTimeoutRef.current);
+    }
+    setWakingSpotify(true);
+    wakeTimeoutRef.current = window.setTimeout(() => {
+      wakeTimeoutRef.current = null;
+      setWakingSpotify(false);
+      onSelectTrack(trackId);
+    }, 400);
+  };
+
   const q = (filterQuery || localQuery).trim().toLowerCase();
   const current = tracks[currentTrackIndex % tracks.length] ?? SEED_MUSIC_TRACKS[0];
 
@@ -1370,7 +1625,7 @@ function MusicView({
                 type="button"
                 onClick={onPrevTrack}
                 aria-label="Previous track"
-                className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink"
               >
                 <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
@@ -1378,7 +1633,7 @@ function MusicView({
                 type="button"
                 onClick={onTogglePlay}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="btn-graphite rounded-md p-1.5 text-white"
+                className="btn-graphite inline-flex h-6 items-center justify-center rounded-md px-2.5 text-[11px] font-medium text-white"
               >
                 {isPlaying ? (
                   <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -1390,7 +1645,7 @@ function MusicView({
                 type="button"
                 onClick={onNextTrack}
                 aria-label="Next track"
-                className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink"
               >
                 <SkipForward className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
@@ -1430,13 +1685,17 @@ function MusicView({
         <div className="recessed-tray flex shrink-0 items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
             <Music2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Nothing playing — pick a track below
+            {wakingSpotify ? (
+              <span className="font-medium text-emerald">Waking Spotify...</span>
+            ) : (
+              'Nothing playing — pick a track below'
+            )}
           </span>
           <SpotifyMark size={13} />
         </div>
       )}
 
-      <div className="flex shrink-0 items-center gap-2 rounded-md border border-hairline bg-surface px-2 py-1">
+      <div className="flex shrink-0 items-center gap-2 rounded-lg border border-hairline bg-surface px-2 py-1">
         <SpotifyMark size={13} />
         <input
           type="text"
@@ -1456,8 +1715,8 @@ function MusicView({
             <button
               key={track.id}
               type="button"
-              onClick={() => onSelectTrack(track.id)}
-              className={`group flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-1 text-left transition-colors ${
+              onClick={() => handleTrackPick(track.id)}
+              className={`group flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1 text-left transition-colors ${
                 active || isSelected
                   ? 'border-ink bg-paper'
                   : 'border-hairline bg-surface hover:bg-paper/70'
@@ -1481,8 +1740,8 @@ function MusicView({
           <button
             key={pl.id}
             type="button"
-            onClick={() => onSelectTrack(pl.leadTrackId)}
-            className="flex w-full items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-2.5 py-1 text-left transition-colors hover:bg-paper/70"
+            onClick={() => handleTrackPick(pl.leadTrackId)}
+            className="flex w-full items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-1 text-left transition-colors hover:bg-paper/70"
           >
             <span className="truncate text-[11px] font-medium text-ink">{pl.name}</span>
             <span className="shrink-0 text-[10px] tabular-nums text-muted">
@@ -1499,11 +1758,16 @@ function MusicView({
 /* Settings (420px) — 1-line rows + Test Alert Queue                          */
 /* -------------------------------------------------------------------------- */
 
+const ANCHOR_OPTIONS: PillAnchor[] = ['bottom-center', 'bottom-right', 'top-center'];
+
 function SettingsView({
   settings,
   logoVariant,
   soundEnabled,
+  isOffline,
+  queuedCount,
   onToggleSound,
+  onToggleOffline,
   onUpdateSettings,
   onChangeLogoVariant,
   onTriggerTestAlerts,
@@ -1511,30 +1775,21 @@ function SettingsView({
   settings: BeamSettings;
   logoVariant: 'b' | 'c';
   soundEnabled: boolean;
+  isOffline: boolean;
+  queuedCount: number;
   onToggleSound: () => void;
+  onToggleOffline: () => void;
   onUpdateSettings: React.Dispatch<React.SetStateAction<BeamSettings>>;
   onChangeLogoVariant: (v: 'b' | 'c') => void;
   onTriggerTestAlerts: (kind?: AlertKind) => void;
 }) {
+  const quietAutoFadeOn = settings.quietFadeSeconds > 0;
+  const nextAnchor =
+    ANCHOR_OPTIONS[(ANCHOR_OPTIONS.indexOf(settings.restAnchor) + 1) % ANCHOR_OPTIONS.length];
+
   return (
-    <div className="recessed-tray h-full space-y-1.5 overflow-y-auto rounded-lg p-1.5 text-[11px]">
-      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
-        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-          <GoogleCalendarMark size={13} />
-          Google Calendar
-        </span>
-        <span className="text-[10.5px] font-medium text-emerald">2 connected</span>
-      </div>
-
-      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
-        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-          <SpotifyMark size={13} />
-          Spotify Connect
-        </span>
-        <span className="text-[10.5px] font-medium text-emerald">Desktop active</span>
-      </div>
-
-      <div className="flex items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-2.5 py-1">
+    <div className="recessed-tray h-full space-y-1 overflow-y-auto rounded-lg p-1.5 text-[11px]">
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-1">
         <span className="shrink-0 font-medium text-ink">Origin</span>
         <input
           type="text"
@@ -1550,18 +1805,76 @@ function SettingsView({
         </span>
       </div>
 
-      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
-        <span className="font-medium text-ink">Star mark</span>
+      <div className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-2.5 py-1">
+        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+          <EyeOff className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
+          Quiet Auto-Fade
+        </span>
+        <button
+          type="button"
+          onClick={() =>
+            onUpdateSettings((prev) => ({
+              ...prev,
+              quietFadeSeconds: prev.quietFadeSeconds > 0 ? 0 : 5,
+            }))
+          }
+          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+        >
+          {quietAutoFadeOn ? `On (${settings.quietFadeSeconds}s)` : 'Off'}
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-2.5 py-1">
+        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+          {isOffline ? (
+            <WifiOff className="h-3.5 w-3.5 text-orange" strokeWidth={1.75} />
+          ) : (
+            <Wifi className="h-3.5 w-3.5 text-emerald" strokeWidth={1.75} />
+          )}
+          Simulate Offline
+          {queuedCount > 0 && (
+            <span className="text-[10px] font-medium text-orange">
+              · {queuedCount} queued
+            </span>
+          )}
+        </span>
+        <button
+          type="button"
+          onClick={onToggleOffline}
+          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+        >
+          {isOffline ? 'Offline' : 'Online'}
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-2.5 py-1">
+        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+          {soundEnabled ? (
+            <Volume2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+          ) : (
+            <VolumeX className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
+          )}
+          Alert Chime
+        </span>
+        <button
+          type="button"
+          onClick={onToggleSound}
+          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
+        >
+          {soundEnabled ? 'On' : 'Muted'}
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-2.5 py-1">
+        <span className="font-medium text-ink">Star Mark</span>
         <div className="flex items-center gap-1">
           {(['b', 'c'] as const).map((v) => (
             <button
               key={v}
               type="button"
               onClick={() => onChangeLogoVariant(v)}
-              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium ${
-                logoVariant === v
-                  ? 'border-ink bg-paper text-ink'
-                  : 'border-hairline text-muted'
+              className={`btn-chip inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium ${
+                logoVariant === v ? 'border-ink bg-paper text-ink' : 'text-muted'
               }`}
             >
               <StarLogo size={11} variant={v} />
@@ -1571,35 +1884,23 @@ function SettingsView({
         </div>
       </div>
 
-      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
-        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-          {soundEnabled ? (
-            <Volume2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-          ) : (
-            <VolumeX className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
-          )}
-          Alert chime
-        </span>
+      <div className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-2.5 py-1">
+        <span className="font-medium text-ink">Anchor</span>
         <button
           type="button"
-          onClick={onToggleSound}
-          className="btn-chip rounded-md px-2 py-0.5 text-[10px] font-medium text-ink"
+          onClick={() =>
+            onUpdateSettings((prev) => ({
+              ...prev,
+              restAnchor: nextAnchor,
+            }))
+          }
+          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
         >
-          {soundEnabled ? 'On' : 'Muted'}
+          {settings.restAnchor}
         </button>
       </div>
 
-      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
-        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald" strokeWidth={1.75} />
-          Blocked clipboard apps
-        </span>
-        <span className="text-[10.5px] tabular-nums text-muted">
-          {BUILTIN_EXCLUDED_CLIPBOARD_APPS.length + settings.blockedClipboardApps.length}
-        </span>
-      </div>
-
-      <div className="flex items-center justify-between rounded-md border border-hairline bg-surface px-2.5 py-1.5">
+      <div className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-2.5 py-1">
         <span className="inline-flex items-center gap-1.5 font-medium text-ink">
           <Bell className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
           Alert queue preview
@@ -1607,7 +1908,7 @@ function SettingsView({
         <button
           type="button"
           onClick={() => onTriggerTestAlerts('time_to_leave')}
-          className="btn-chip rounded-md px-2 py-0.5 text-[10px] font-semibold text-ink"
+          className="btn-chip inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-medium text-ink"
         >
           Test alert queue
         </button>
@@ -1627,6 +1928,7 @@ export function BeamTabs(props: BeamTabsProps) {
       return (
         <HomeView
           events={props.events}
+          queuedEventIds={props.queuedEventIds}
           filterQuery={props.filterQuery}
           nowMs={props.nowMs}
           settings={props.settings}
@@ -1652,10 +1954,12 @@ export function BeamTabs(props: BeamTabsProps) {
       return (
         <CalendarView
           events={props.events}
+          queuedEventIds={props.queuedEventIds}
           filterQuery={props.filterQuery}
           selectedRowIndex={props.selectedRowIndex}
           nowMs={props.nowMs}
           settings={props.settings}
+          onClearSearch={props.onClearSearch}
           onFlashPill={props.onFlashPill}
           onCollapse={props.onCollapse}
         />
@@ -1682,6 +1986,7 @@ export function BeamTabs(props: BeamTabsProps) {
           selectedRowIndex={props.selectedRowIndex}
           nowMs={props.nowMs}
           settings={props.settings}
+          onClearSearch={props.onClearSearch}
           onUpdateClipboard={props.onUpdateClipboard}
           onFlashPill={props.onFlashPill}
           onCollapse={props.onCollapse}
@@ -1711,7 +2016,10 @@ export function BeamTabs(props: BeamTabsProps) {
           settings={props.settings}
           logoVariant={props.logoVariant}
           soundEnabled={props.soundEnabled}
+          isOffline={props.isOffline}
+          queuedCount={props.queuedEventIds.length}
           onToggleSound={props.onToggleSound}
+          onToggleOffline={props.onToggleOffline}
           onUpdateSettings={props.onUpdateSettings}
           onChangeLogoVariant={props.onChangeLogoVariant}
           onTriggerTestAlerts={props.onTriggerTestAlerts}
