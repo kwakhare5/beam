@@ -17,7 +17,7 @@ export function HeroStage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <div className="card-paper flex flex-col items-center rounded-2xl px-4 pb-3 pt-5 sm:px-8 sm:pt-6">
+      <div className="beam-ground-stage flex flex-col items-center rounded-2xl border border-bevel/70 px-4 py-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_12px_28px_-14px_rgba(29,29,31,0.16)] sm:px-10 sm:py-10">
         <div className="w-full overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible">
           <div className="mx-auto w-fit">
             <BeamShell
@@ -28,18 +28,6 @@ export function HeroStage() {
               collapseOnOutsideClick={false}
               showCollapsedHint={false}
             />
-          </div>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="mt-3 flex w-full items-center justify-center border-t border-hairline pt-2.5"
-        >
-          <div className="flex items-center gap-2 opacity-80">
-            <span className="h-2.5 w-2.5 rounded-[3px] bg-cobalt/45" />
-            <span className="h-2.5 w-2.5 rounded-[3px] bg-ink/20" />
-            <span className="h-2.5 w-2.5 rounded-[3px] bg-ink/20" />
-            <span className="h-2.5 w-2.5 rounded-[3px] bg-ink/20" />
           </div>
         </div>
       </div>

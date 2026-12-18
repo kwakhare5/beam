@@ -15,7 +15,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
     <header className="sticky top-0 z-40 border-b border-hairline bg-surface/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="shrink-0 transition-opacity hover:opacity-85">
-          <BrandLockup size={26} interactive />
+          <BrandLockup size={26} />
         </Link>
 
         <nav className="hidden items-center gap-6 text-[14px] font-medium text-muted md:flex">
@@ -113,7 +113,7 @@ export function SiteFooter() {
     <footer className="border-t border-hairline bg-surface">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex items-center gap-3">
-          <StarLogo size={26} interactive />
+          <StarLogo size={26} />
           <div>
             <div className="font-[family-name:var(--font-display)] text-[15px] font-bold text-ink">
               beam
