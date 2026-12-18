@@ -22,6 +22,7 @@ publish:
   provider: github
   owner: kwakhare5
   repo: beam
+  releaseType: release
 nsis:
   oneClick: true
   perMachine: false

@@ -81,7 +81,7 @@ export function FeaturesSection() {
         </div>
       </div>
 
-      <div className="card-paper mt-6 w-full rounded-2xl p-3 sm:p-6">
+      <div className="mt-6 w-full">
         <div className="beam-scroll w-full overflow-x-auto md:overflow-visible">
           <div className="mx-auto w-fit">
             <BeamShell
