@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { shouldExcludeSourceApp } from '../core/clipboard-store.ts';
 import type { ClipboardItem, ClipboardKind } from '../core/types.ts';
@@ -70,6 +70,18 @@ function parseFilePaths(json: string | null): string[] | undefined {
   }
 }
 
+function loadImagePreview(imagePath: string | null): string | undefined {
+  if (!imagePath || !existsSync(imagePath)) return undefined;
+  try {
+    const stat = statSync(imagePath);
+    if (stat.size <= 0 || stat.size > 2 * 1024 * 1024) return undefined;
+    const b64 = readFileSync(imagePath).toString('base64');
+    return `data:image/png;base64,${b64}`;
+  } catch {
+    return undefined;
+  }
+}
+
 function toClipboardItem(row: ClipboardRow): ClipboardItem {
   const filePaths = parseFilePaths(row.file_paths_json);
   const content =
@@ -81,6 +93,7 @@ function toClipboardItem(row: ClipboardRow): ClipboardItem {
     kind: (row.kind as ClipboardKind) || 'text',
     content,
     imagePath: row.image_path ?? undefined,
+    imageDataUrl: row.kind === 'image' ? loadImagePreview(row.image_path) : undefined,
     filePaths,
     sourceApp: row.source_app || 'Windows',
     sourceIconB64: row.source_icon_b64 ?? undefined,

@@ -3,13 +3,13 @@ import type { RestAnchor, ShellBoundsPayload, ShellStatePayload, ShellView } fro
 import {
   clampPanelHeight,
   clampPanelWidth,
-  clampToWorkArea,
   computeAnchorBounds,
-  computePanelBounds,
+  computeExpandedShellLayout,
   PANEL_HEIGHT,
   PANEL_WIDTH,
   PILL_DEFAULT_WIDTH,
   PILL_HEIGHT,
+  resizeAnchoredPillBounds,
   type Rect,
 } from './geometry.ts';
 import { preloadScriptPath, rendererHtmlPath } from './paths.ts';
@@ -24,6 +24,8 @@ export class WindowManager {
   private pillSize = { width: PILL_DEFAULT_WIDTH, height: PILL_HEIGHT };
   private panelSize = { width: PANEL_WIDTH, height: PANEL_HEIGHT };
   private pillBounds: Rect | null = null;
+  private pillOffsetX: number | undefined;
+  private expandDown: boolean | undefined;
   private hiddenByFullscreen = false;
   private hiddenByUser = false;
   private helperOk = true;
@@ -116,6 +118,8 @@ export class WindowManager {
       restAnchor: this.restAnchor,
       helperOk: this.helperOk,
       fullscreenActive: this.fullscreenActive,
+      pillOffsetX: this.pillOffsetX,
+      expandDown: this.expandDown,
     };
   }
 
@@ -167,6 +171,9 @@ export class WindowManager {
       );
     }
     this.placeWindow();
+    if (this.open) {
+      this.onStateEmit(this.getState(undefined, false));
+    }
   }
 
   resetPosition(): RestAnchor {
@@ -179,6 +186,9 @@ export class WindowManager {
       this.pillSize.height,
     );
     this.placeWindow();
+    if (this.open) {
+      this.onStateEmit(this.getState(undefined, false));
+    }
     return this.restAnchor;
   }
 
@@ -188,6 +198,7 @@ export class WindowManager {
     this.open = true;
     this.ignoreBlurUntil = Date.now() + 250;
     if (tab) this.activeTab = tab;
+    this.panelSize.width = this.activeTab === 'files' ? 640 : 580;
     this.placeWindow();
     if (!this.win.isVisible()) {
       this.win.show();
@@ -221,13 +232,18 @@ export class WindowManager {
       this.pillSize.height = Math.max(28, Math.round(payload.pillHeight));
     }
 
-    if (payload.open) {
+    if (payload.open && this.open) {
+      if (payload.tab) this.activeTab = payload.tab;
       this.panelSize.width = clampPanelWidth(payload.width);
       this.panelSize.height = clampPanelHeight(payload.height);
     }
 
-    this.open = payload.open;
+    const prevOffset = this.pillOffsetX;
+    const prevExpandDown = this.expandDown;
     this.placeWindow();
+    if (this.open && (this.pillOffsetX !== prevOffset || this.expandDown !== prevExpandDown)) {
+      this.onStateEmit(this.getState(undefined, false));
+    }
   }
 
   updatePillBoundsAfterDrag(settledBounds: Rect, anchor: RestAnchor): void {
@@ -253,95 +269,55 @@ export class WindowManager {
       this.pillSize.height,
     );
     const pill = this.pillBounds
-      ? clampToWorkArea(
-          {
-            x: this.pillBounds.x,
-            y: this.pillBounds.y,
-            width: this.pillSize.width,
-            height: this.pillSize.height,
-          },
+      ? resizeAnchoredPillBounds(
+          this.pillBounds,
+          this.pillSize.width,
+          this.pillSize.height,
+          this.restAnchor,
           workArea,
         )
       : anchorPill;
     this.pillBounds = pill;
 
     if (!this.open) {
+      this.pillOffsetX = undefined;
+      this.expandDown = this.restAnchor === 'top-center';
       this.win.setBounds(pill);
       this.applyShape(pill, null);
       console.log(`[window] pill=${pill.x},${pill.y},${pill.width},${pill.height}`);
       return;
     }
 
-    const totalHeight = this.panelSize.height + SHELL_GAP + this.pillSize.height;
-    const panelOuter = computePanelBounds(
+    const layout = computeExpandedShellLayout(
       pill,
       workArea,
       this.panelSize.width,
       this.panelSize.height,
+      SHELL_GAP,
       this.restAnchor,
     );
+    this.pillOffsetX = layout.pillLocalRect.x;
+    this.expandDown = layout.expandDown;
 
-    const windowRect = clampToWorkArea(
-      {
-        x: panelOuter.x,
-        y:
-          this.restAnchor === 'top-center'
-            ? pill.y
-            : pill.y + pill.height - totalHeight,
-        width: this.panelSize.width,
-        height: totalHeight,
-      },
-      workArea,
-    );
-
-    this.win.setBounds(windowRect);
-    this.applyShape(pill, windowRect);
+    this.win.setBounds(layout.windowRect);
+    this.applyShape(pill, layout);
     console.log(
-      `[panel] bounds=${windowRect.x},${windowRect.y},${this.panelSize.width},${this.panelSize.height}`,
+      `[panel] bounds=${layout.windowRect.x},${layout.windowRect.y},${layout.panelRect.width},${layout.panelRect.height}`,
     );
   }
 
-  private applyShape(pill: Rect, windowRect: Rect | null): void {
+  private applyShape(
+    pill: Rect,
+    layout: { panelRect: Rect; pillLocalRect: Rect } | null,
+  ): void {
     if (!this.win || this.win.isDestroyed()) return;
     try {
-      if (!windowRect) {
+      if (!layout) {
         this.win.setShape([{ x: 0, y: 0, width: pill.width, height: pill.height }]);
         return;
       }
 
-      const panelRect =
-        this.restAnchor === 'top-center'
-          ? {
-              x: 0,
-              y: this.pillSize.height + SHELL_GAP,
-              width: this.panelSize.width,
-              height: this.panelSize.height,
-            }
-          : {
-              x: 0,
-              y: 0,
-              width: this.panelSize.width,
-              height: this.panelSize.height,
-            };
-
-      const pillLocalX =
-        this.restAnchor === 'bottom-right'
-          ? windowRect.width - this.pillSize.width
-          : Math.round((windowRect.width - this.pillSize.width) / 2);
-      const pillLocalY =
-        this.restAnchor === 'top-center'
-          ? 0
-          : this.panelSize.height + SHELL_GAP;
-
-      this.win.setShape([
-        panelRect,
-        {
-          x: Math.max(0, pillLocalX),
-          y: Math.max(0, pillLocalY),
-          width: this.pillSize.width,
-          height: this.pillSize.height,
-        },
-      ]);
+      this.win.setShape([layout.panelRect, layout.pillLocalRect]);
     } catch {
       // Ignore setShape failures on headless/unsupported surfaces.
     }

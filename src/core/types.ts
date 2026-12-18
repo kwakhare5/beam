@@ -1,10 +1,14 @@
-export type PanelTab =
+export type ShellView =
+  | 'today'
   | 'calendar'
-  | 'music'
-  | 'shelf'
+  | 'files'
   | 'clipboard'
-  | 'downloads'
+  | 'music'
   | 'settings';
+
+export type PanelTab = ShellView;
+
+export type PillAnchor = 'bottom-center' | 'top-center' | 'bottom-right';
 
 export type PillMode =
   | 'idle'
@@ -77,6 +81,7 @@ export interface ClipboardItem {
   content: string;
   preview?: string;
   imagePath?: string;
+  imageDataUrl?: string;
   filePaths?: string[];
   sourceApp: string;
   sourceIconB64?: string;
@@ -102,6 +107,83 @@ export interface BeamSettings {
   hotkey: string;
   autoHideFullscreen: boolean;
   quietFadeSeconds: number;
-  restAnchor: 'bottom-center' | 'top-center' | 'bottom-right';
+  restAnchor: PillAnchor;
   blockedClipboardApps: string[];
+  soundEnabled: boolean;
+  quietMode: boolean;
+  googleClientId?: string;
+  googleClientSecret?: string;
+  spotifyClientId?: string;
+}
+
+export interface ActiveTimerState {
+  label: string;
+  remainingSec: number;
+  totalSec: number;
+  running: boolean;
+  deadlineMs?: number;
+}
+
+export interface MediaTrack {
+  id: string;
+  title: string;
+  artist: string;
+  album?: string;
+  durationSec: number;
+  sourceApp: string;
+  artworkDataUrl?: string;
+  uri?: string;
+}
+
+export interface MediaSessionInfo {
+  id: string;
+  appId: string;
+  appName: string;
+  isCurrent: boolean;
+}
+
+export interface SpotifyPlaylistSummary {
+  id: string;
+  name: string;
+  uri: string;
+  trackCount: number;
+  leadTrackId?: string;
+}
+
+export interface MediaStateSnapshot {
+  hasActiveMedia: boolean;
+  isPlaying: boolean;
+  seekSec: number;
+  currentTrack: MediaTrack | null;
+  tracks: MediaTrack[];
+  playlists: SpotifyPlaylistSummary[];
+  sessions: MediaSessionInfo[];
+  activeSessionId?: string;
+  spotifyConnected: boolean;
+}
+
+export interface CalendarAccountInfo {
+  id: string;
+  email: string;
+  displayName: string;
+  tag: 'work' | 'personal';
+  enabled: boolean;
+  lastSyncedAtMs?: number;
+}
+
+export interface CalendarStateSnapshot {
+  accounts: CalendarAccountInfo[];
+  events: CalendarEvent[];
+  travelMinutesByEventId: Record<string, number>;
+  syncing?: boolean;
+  error?: string;
+}
+
+export interface UpdateSnapshot {
+  version: string;
+  phase: 'idle' | 'checking' | 'downloading' | 'ready' | 'error';
+  packaged: boolean;
+  availableVersion?: string;
+  percent?: number;
+  error?: string;
 }

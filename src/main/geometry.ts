@@ -122,3 +122,95 @@ export function computePanelBounds(
 
   return clampToWorkArea({ x, y, width, height }, workArea);
 }
+
+export function resizeAnchoredPillBounds(
+  currentPill: Rect,
+  newWidth: number,
+  newHeight: number,
+  restAnchor: RestAnchor,
+  workArea: Rect,
+): Rect {
+  const maxWidth = Math.max(60, workArea.width - PILL_GAP * 2);
+  const w = Math.min(maxWidth, Math.max(60, Math.round(newWidth)));
+  const h = Math.max(28, Math.round(newHeight));
+
+  let x: number;
+  if (restAnchor === 'bottom-right') {
+    x = currentPill.x + currentPill.width - w;
+  } else {
+    x = Math.round(currentPill.x + (currentPill.width - w) / 2);
+  }
+
+  const y =
+    restAnchor === 'top-center'
+      ? currentPill.y
+      : currentPill.y + currentPill.height - h;
+
+  return clampToWorkArea({ x, y, width: w, height: h }, workArea);
+}
+
+export interface ExpandedShellLayout {
+  windowRect: Rect;
+  panelRect: Rect;
+  pillLocalRect: Rect;
+  expandDown: boolean;
+}
+
+export function computeExpandedShellLayout(
+  pill: Rect,
+  workArea: Rect,
+  panelWidth: number,
+  panelHeight: number,
+  gap: number,
+  restAnchor: RestAnchor = inferRestAnchor(pill, workArea),
+): ExpandedShellLayout {
+  const width = Math.min(clampPanelWidth(panelWidth), workArea.width);
+  const maxPanelHeight = Math.max(200, workArea.height - gap - pill.height);
+  const height = Math.min(clampPanelHeight(panelHeight), maxPanelHeight);
+  const totalHeight = height + gap + pill.height;
+
+  const spaceAbove = pill.y - workArea.y;
+  const spaceBelow = workArea.y + workArea.height - (pill.y + pill.height);
+
+  let expandDown: boolean;
+  if (restAnchor === 'top-center') {
+    expandDown = spaceBelow >= height + gap || spaceBelow >= spaceAbove;
+  } else {
+    expandDown = spaceAbove < height + gap && spaceBelow > spaceAbove;
+  }
+
+  const rawX =
+    restAnchor === 'bottom-right'
+      ? pill.x + pill.width - width
+      : Math.round(pill.x + (pill.width - width) / 2);
+
+  const rawY = expandDown ? pill.y : pill.y + pill.height - totalHeight;
+
+  const windowRect = clampToWorkArea(
+    { x: rawX, y: rawY, width, height: totalHeight },
+    workArea,
+  );
+
+  const pillLocalX = Math.max(
+    0,
+    Math.min(windowRect.width - pill.width, Math.round(pill.x - windowRect.x)),
+  );
+  const pillLocalY = expandDown ? 0 : height + gap;
+
+  return {
+    windowRect,
+    panelRect: {
+      x: 0,
+      y: expandDown ? pill.height + gap : 0,
+      width: windowRect.width,
+      height,
+    },
+    pillLocalRect: {
+      x: pillLocalX,
+      y: pillLocalY,
+      width: pill.width,
+      height: pill.height,
+    },
+    expandDown,
+  };
+}

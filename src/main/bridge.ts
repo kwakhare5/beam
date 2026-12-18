@@ -207,6 +207,32 @@ export class Bridge {
     }
   }
 
+  async musicCommand(
+    cmd: 'music.toggle' | 'music.pause' | 'music.next' | 'music.prev' | 'music.cycle' | 'music.snapshot',
+  ): Promise<{ ok: boolean; error?: string }> {
+    try {
+      const reply = await this.request(cmd);
+      return {
+        ok: Boolean(reply.ok),
+        error: typeof reply.error === 'string' ? reply.error : undefined,
+      };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  async musicSeek(positionMs: number): Promise<{ ok: boolean; error?: string }> {
+    try {
+      const reply = await this.request('music.seek', { positionMs: Math.max(0, Math.round(positionMs)) });
+      return {
+        ok: Boolean(reply.ok),
+        error: typeof reply.error === 'string' ? reply.error : undefined,
+      };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
   stop(): void {
     this.stopping = true;
     if (this.restartTimer) {

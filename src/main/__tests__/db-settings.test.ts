@@ -91,4 +91,40 @@ describe('db schema & settings persistence', () => {
     };
     expect(() => encryptSecret('secret', disabledStorage)).toThrow(/encryption unavailable/i);
   });
+
+  it('encrypts googleClientSecret and deletes cleared OAuth keys from settings table', () => {
+    const db = openBeamDatabase(makeTempDbPath());
+    const fakeStorage: SafeStorageLike = {
+      isEncryptionAvailable: () => true,
+      encryptString: (plain) => Buffer.from(`enc:${plain}`, 'utf8'),
+      decryptString: (buf) => buf.toString('utf8').replace(/^enc:/, ''),
+    };
+    const store = new SettingsStore(db, fakeStorage);
+
+    store.update({
+      googleClientId: 'gid-123',
+      googleClientSecret: 'gsec-456',
+      spotifyClientId: 'sid-789',
+    });
+
+    const rawSecretRow = db
+      .prepare("SELECT key, value_json FROM settings WHERE key LIKE 'googleClientSecret%'")
+      .all() as Array<{ key: string; value_json: string }>;
+    expect(rawSecretRow.map((r) => r.key)).toEqual(['googleClientSecretEnc']);
+    expect(rawSecretRow[0].value_json).not.toContain('gsec-456');
+    expect(store.getAll().googleClientSecret).toBe('gsec-456');
+
+    const cleared = store.update({
+      googleClientId: '',
+      googleClientSecret: '',
+      spotifyClientId: '',
+    });
+    expect(cleared.googleClientId).toBeUndefined();
+    expect(cleared.googleClientSecret).toBeUndefined();
+    expect(cleared.spotifyClientId).toBeUndefined();
+    expect(store.getAll().googleClientId).toBeUndefined();
+    expect(store.getAll().googleClientSecret).toBeUndefined();
+    expect(store.getAll().spotifyClientId).toBeUndefined();
+    db.close();
+  });
 });

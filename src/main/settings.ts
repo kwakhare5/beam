@@ -1,5 +1,7 @@
+import { safeStorage } from 'electron';
 import type { BeamSettings } from '../core/types.ts';
 import type { BeamDatabase } from './db/client.ts';
+import { decryptSecret, encryptSecret, type SafeStorageLike } from './security/secrets.ts';
 
 export const DEFAULT_BEAM_SETTINGS: BeamSettings = {
   originAddress: '',
@@ -9,6 +11,8 @@ export const DEFAULT_BEAM_SETTINGS: BeamSettings = {
   quietFadeSeconds: 5,
   restAnchor: 'bottom-center',
   blockedClipboardApps: ['1Password', 'Bitwarden', 'KeePassXC'],
+  soundEnabled: true,
+  quietMode: false,
 };
 
 const VALID_ANCHORS = new Set<BeamSettings['restAnchor']>([
@@ -16,6 +20,10 @@ const VALID_ANCHORS = new Set<BeamSettings['restAnchor']>([
   'top-center',
   'bottom-right',
 ]);
+
+const OPTIONAL_STRING_KEYS = ['googleClientId', 'googleClientSecret', 'spotifyClientId'] as const;
+const SECRET_KEY = 'googleClientSecret';
+const SECRET_ENC_KEY = 'googleClientSecretEnc';
 
 function normalizeSettings(raw: Partial<BeamSettings>): BeamSettings {
   const lead =
@@ -34,7 +42,9 @@ function normalizeSettings(raw: Partial<BeamSettings>): BeamSettings {
       : DEFAULT_BEAM_SETTINGS.restAnchor;
 
   const blockedClipboardApps = Array.isArray(raw.blockedClipboardApps)
-    ? raw.blockedClipboardApps.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    ? raw.blockedClipboardApps.filter(
+        (item): item is string => typeof item === 'string' && item.trim().length > 0,
+      )
     : [...DEFAULT_BEAM_SETTINGS.blockedClipboardApps];
 
   return {
@@ -52,18 +62,38 @@ function normalizeSettings(raw: Partial<BeamSettings>): BeamSettings {
     quietFadeSeconds: quietFade,
     restAnchor,
     blockedClipboardApps,
+    soundEnabled:
+      typeof raw.soundEnabled === 'boolean'
+        ? raw.soundEnabled
+        : DEFAULT_BEAM_SETTINGS.soundEnabled,
+    quietMode:
+      typeof raw.quietMode === 'boolean' ? raw.quietMode : DEFAULT_BEAM_SETTINGS.quietMode,
+    ...(typeof raw.googleClientId === 'string' && raw.googleClientId.trim()
+      ? { googleClientId: raw.googleClientId.trim() }
+      : {}),
+    ...(typeof raw.googleClientSecret === 'string' && raw.googleClientSecret.trim()
+      ? { googleClientSecret: raw.googleClientSecret.trim() }
+      : {}),
+    ...(typeof raw.spotifyClientId === 'string' && raw.spotifyClientId.trim()
+      ? { spotifyClientId: raw.spotifyClientId.trim() }
+      : {}),
   };
 }
 
 export class SettingsStore {
   private readonly getStmt;
   private readonly upsertStmt;
+  private readonly deleteStmt;
 
-  constructor(private readonly db: BeamDatabase) {
+  constructor(
+    private readonly db: BeamDatabase,
+    private readonly secretBackend: SafeStorageLike | undefined = safeStorage,
+  ) {
     this.getStmt = this.db.prepare('SELECT key, value_json FROM settings');
     this.upsertStmt = this.db.prepare(
       'INSERT INTO settings (key, value_json) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json',
     );
+    this.deleteStmt = this.db.prepare('DELETE FROM settings WHERE key = ?');
   }
 
   getAll(): BeamSettings {
@@ -71,6 +101,17 @@ export class SettingsStore {
     const merged: Record<string, unknown> = { ...DEFAULT_BEAM_SETTINGS };
     for (const row of rows) {
       try {
+        if (row.key === SECRET_ENC_KEY) {
+          const enc = JSON.parse(row.value_json) as unknown;
+          if (
+            typeof enc === 'string' &&
+            enc &&
+            this.secretBackend?.isEncryptionAvailable()
+          ) {
+            merged[SECRET_KEY] = decryptSecret(enc, this.secretBackend);
+          }
+          continue;
+        }
         merged[row.key] = JSON.parse(row.value_json);
       } catch {
         continue;
@@ -83,7 +124,29 @@ export class SettingsStore {
     const next = normalizeSettings({ ...this.getAll(), ...patch });
     const write = this.db.transaction((values: BeamSettings) => {
       for (const [key, value] of Object.entries(values)) {
+        if (key === SECRET_KEY) continue;
         this.upsertStmt.run(key, JSON.stringify(value));
+      }
+      for (const optKey of OPTIONAL_STRING_KEYS) {
+        if (optKey === SECRET_KEY) continue;
+        if (!values[optKey]) {
+          this.deleteStmt.run(optKey);
+        }
+      }
+
+      // Store googleClientSecret DPAPI-encrypted when available; clear plaintext key.
+      this.deleteStmt.run(SECRET_KEY);
+      if (values.googleClientSecret) {
+        if (this.secretBackend?.isEncryptionAvailable()) {
+          this.upsertStmt.run(
+            SECRET_ENC_KEY,
+            JSON.stringify(encryptSecret(values.googleClientSecret, this.secretBackend)),
+          );
+        } else {
+          this.upsertStmt.run(SECRET_KEY, JSON.stringify(values.googleClientSecret));
+        }
+      } else {
+        this.deleteStmt.run(SECRET_ENC_KEY);
       }
     });
     write(next);

@@ -1,0 +1,93 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { openBeamDatabase } from '../db/client.ts';
+import { AlertService } from '../services/alert-service.ts';
+import { TimerService } from '../services/timer-service.ts';
+
+const tempDirs: string[] = [];
+
+function makeTempDb(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'beam-timer-alert-'));
+  tempDirs.push(dir);
+  return join(dir, 'beam.db');
+}
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop();
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe('TimerService & AlertService', () => {
+  it('persists deadline-based timer across restart and fires completion once', () => {
+    const dbPath = makeTempDb();
+    const db1 = openBeamDatabase(dbPath);
+    const t0 = 1_700_000_000_000;
+    const svc1 = new TimerService(db1);
+    const started = svc1.start(10, 'Deep Work', t0);
+    expect(started.running).toBe(true);
+    expect(started.deadlineMs).toBe(t0 + 600_000);
+    db1.close();
+
+    const db2 = openBeamDatabase(dbPath);
+    const onCompleted = vi.fn();
+    const svc2 = new TimerService(db2, undefined, onCompleted);
+    const mid = svc2.getState(t0 + 120_000);
+    expect(mid.running).toBe(true);
+    expect(mid.remainingSec).toBe(480);
+
+    expect(svc2.tick(t0 + 600_500)).toBe(true);
+    expect(onCompleted).toHaveBeenCalledWith('Deep Work', t0 + 600_500);
+    expect(svc2.tick(t0 + 601_500)).toBe(false);
+    db2.close();
+  });
+
+  it('persists alert_queue, prioritizes due alerts, snoozes, and dismisses', () => {
+    const db = openBeamDatabase(makeTempDb());
+    const openExternal = vi.fn();
+    const alerts = new AlertService(db, undefined, openExternal);
+    const t0 = 1_700_000_000_000;
+
+    alerts.enqueue(
+      { id: 'leave', kind: 'time_to_leave', title: 'Leave now', subtitle: '18m', triggerAtMs: t0 - 1000 },
+      t0,
+    );
+    alerts.enqueue(
+      {
+        id: 'meet',
+        kind: 'meeting_now',
+        title: 'Standup',
+        subtitle: 'Meet',
+        joinUrl: 'https://meet.google.com/abc',
+        triggerAtMs: t0 - 500,
+      },
+      t0,
+    );
+
+    const active1 = alerts.list().find((a) => a.status === 'active');
+    expect(active1?.id).toBe('meet');
+
+    alerts.snooze(5, t0);
+    const active2 = alerts.list().find((a) => a.status === 'active');
+    expect(active2?.id).toBe('leave');
+
+    alerts.join(
+      {
+        id: 'meet',
+        kind: 'meeting_now',
+        priority: 1,
+        title: 'Standup',
+        subtitle: 'Meet',
+        joinUrl: 'https://meet.google.com/abc',
+        triggerAtMs: t0 - 500,
+        status: 'active',
+      },
+      t0,
+    );
+    expect(openExternal).toHaveBeenCalledWith('https://meet.google.com/abc');
+    db.close();
+  });
+});
