@@ -16,7 +16,6 @@
   /* Purposeful Pixel-Pop feature accents */
   --color-cobalt: #286ef9;
   --color-orange: #fb7c01;
-  --color-violet: #894ef0;
   --color-pink: #f12b93;
   --color-emerald: #10a760;
   --color-gold: #e5a915;
@@ -74,10 +73,10 @@
     inset: 0;
     z-index: 50;
     pointer-events: none;
-    opacity: 0.022;
+    opacity: 0.032;
     background-repeat: repeat;
     background-size: 180px 180px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   }
 
   .dot-grid-bg {
@@ -207,6 +206,64 @@
   .timer-digits {
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
+  }
+
+  .beam-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #d4d4cb transparent;
+  }
+
+  .beam-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .beam-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .beam-scroll::-webkit-scrollbar-thumb {
+    background-color: #d4d4cb;
+    border-radius: 9999px;
+  }
+
+  .beam-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: #b8b8ae;
+  }
+
+  .beam-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    border-radius: 2px;
+    outline: none;
+  }
+
+  .beam-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: #10a760;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(28, 29, 34, 0.28);
+    cursor: pointer;
+    transition: transform 120ms ease;
+  }
+
+  .beam-range::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  .beam-range::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: #10a760;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(28, 29, 34, 0.28);
+    cursor: pointer;
   }
 }
 

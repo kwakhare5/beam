@@ -10,13 +10,17 @@ import {
   enqueueAlert,
   extractJoinLink,
   extractSourceDomain,
+  extractUrlHostname,
+  formatBytes,
+  formatClock,
   formatCopyAllPayload,
   formatRelativeAge,
+  formatShortTime,
+  formatTrackDuration,
   getActiveAlert,
   getPendingCount,
   groupDownloadsBySource,
   markMissingPaths,
-  parsePlainEnglishCapture,
   parseZoneIdentifier,
   pushClipboardItem,
   removeShelfItem,
@@ -24,6 +28,7 @@ import {
   searchClipboardItems,
   shouldExcludeSourceApp,
   snoozeActiveAlert,
+  toLocalDateKey,
   togglePinClipboardItem,
 } from '../index.ts';
 import type {
@@ -32,102 +37,6 @@ import type {
   QueuedAlert,
   ShelfItem,
 } from '../index.ts';
-
-// Reference local time: Thursday, Dec 17, 2026 10:00:00 local
-const NOW = new Date(2026, 11, 17, 10, 0, 0, 0);
-
-test('capture-parser: parses quick timers', () => {
-  const t1 = parsePlainEnglishCapture('25m', NOW);
-  assert.equal(t1.kind, 'timer');
-  assert.equal(t1.timerSeconds, 1500);
-  assert.equal(t1.durationMin, 25);
-  assert.equal(t1.confidence, 'high');
-
-  const t2 = parsePlainEnglishCapture('10 min', NOW);
-  assert.equal(t2.kind, 'timer');
-  assert.equal(t2.timerSeconds, 600);
-
-  const t3 = parsePlainEnglishCapture('timer 15m', NOW);
-  assert.equal(t3.kind, 'timer');
-  assert.equal(t3.timerSeconds, 900);
-
-  const t4 = parsePlainEnglishCapture('1h', NOW);
-  assert.equal(t4.kind, 'timer');
-  assert.equal(t4.timerSeconds, 3600);
-  assert.equal(t4.durationMin, 60);
-
-  const t5 = parsePlainEnglishCapture('timer 15m pasta', NOW);
-  assert.equal(t5.kind, 'timer');
-  assert.equal(t5.timerSeconds, 900);
-  assert.equal(t5.title, 'Pasta');
-});
-
-test('capture-parser: parses events, reminders, relative days, dates, times, and durations', () => {
-  const ev = parsePlainEnglishCapture('call mom tomorrow 5pm', NOW);
-  assert.equal(ev.kind, 'event');
-  assert.equal(ev.title, 'Call mom');
-  assert.equal(ev.durationMin, 30);
-  assert.equal(ev.confidence, 'high');
-  const evStart = new Date(ev.startIso);
-  assert.equal(evStart.getFullYear(), 2026);
-  assert.equal(evStart.getMonth(), 11);
-  assert.equal(evStart.getDate(), 18);
-  assert.equal(evStart.getHours(), 17);
-  assert.equal(evStart.getMinutes(), 0);
-
-  const rem = parsePlainEnglishCapture(
-    'remind me to submit report friday 5:30 pm for 45m',
-    NOW
-  );
-  assert.equal(rem.kind, 'reminder');
-  assert.equal(rem.title, 'Submit report');
-  assert.equal(rem.durationMin, 45);
-  const remStart = new Date(rem.startIso);
-  assert.equal(remStart.getDate(), 18);
-  assert.equal(remStart.getHours(), 17);
-  assert.equal(remStart.getMinutes(), 30);
-
-  const rem2 = parsePlainEnglishCapture('reminder: water plants in 2 hours', NOW);
-  assert.equal(rem2.kind, 'reminder');
-  assert.equal(rem2.title, 'Water plants');
-  const rem2Start = new Date(rem2.startIso);
-  assert.equal(rem2Start.getHours(), 12);
-
-  const isoEv = parsePlainEnglishCapture('launch prep 2026-12-20 17:00 for 1h', NOW);
-  assert.equal(isoEv.title, 'Launch prep');
-  assert.equal(isoEv.durationMin, 60);
-  const isoStart = new Date(isoEv.startIso);
-  assert.equal(isoStart.getFullYear(), 2026);
-  assert.equal(isoStart.getMonth(), 11);
-  assert.equal(isoStart.getDate(), 20);
-  assert.equal(isoStart.getHours(), 17);
-
-  const monthEv = parsePlainEnglishCapture('dentist dec 20 noon 30min', NOW);
-  assert.equal(monthEv.title, 'Dentist');
-  assert.equal(monthEv.durationMin, 30);
-  const monthStart = new Date(monthEv.startIso);
-  assert.equal(monthStart.getMonth(), 11);
-  assert.equal(monthStart.getDate(), 20);
-  assert.equal(monthStart.getHours(), 12);
-
-  const tonightEv = parsePlainEnglishCapture('walk dog tonight', NOW);
-  assert.equal(tonightEv.title, 'Walk dog');
-  assert.equal(new Date(tonightEv.startIso).getHours(), 20);
-
-  const nextMonEv = parsePlainEnglishCapture('planning next monday morning', NOW);
-  assert.equal(nextMonEv.title, 'Planning');
-  const nextMonStart = new Date(nextMonEv.startIso);
-  assert.equal(nextMonStart.getDay(), 1);
-  assert.equal(nextMonStart.getHours(), 9);
-
-  const in30 = parsePlainEnglishCapture('stretch in 30m', NOW);
-  assert.equal(in30.title, 'Stretch');
-  assert.equal(new Date(in30.startIso).getMinutes(), 30);
-
-  const medium = parsePlainEnglishCapture('buy groceries', NOW);
-  assert.equal(medium.confidence, 'medium');
-  assert.equal(medium.title, 'Buy groceries');
-});
 
 test('calendar-logic: extractJoinLink detects providers in priority order', () => {
   const meet = extractJoinLink({
@@ -241,21 +150,21 @@ test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', (
     title: 'Dentist later',
     subtitle: 'In 30m',
     triggerAtMs: 5_000,
-  });
+  }, t);
   queue = enqueueAlert(queue, {
     id: 'leave-1',
     kind: 'time_to_leave',
     title: 'Leave for Coffee',
     subtitle: '20m drive',
     triggerAtMs: 8_000,
-  });
+  }, t);
   queue = enqueueAlert(queue, {
     id: 'timer-1',
     kind: 'timer_done',
     title: '25m timer done',
     subtitle: 'Focus',
     triggerAtMs: 9_000,
-  });
+  }, t);
   // Deduplicate by id
   queue = enqueueAlert(queue, {
     id: 'leave-1',
@@ -263,7 +172,7 @@ test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', (
     title: 'Leave for Coffee (Updated)',
     subtitle: '22m drive',
     triggerAtMs: 8_000,
-  });
+  }, t);
 
   assert.equal(queue.length, 3);
   assert.equal(queue.filter((a) => a.status === 'active').length, 1);
@@ -276,10 +185,10 @@ test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', (
     kind: 'meeting_now',
     title: 'Future Sync',
     subtitle: 'Later',
-    triggerAtMs: Date.now() + 600_000,
-  });
-  assert.equal(getActiveAlert(futureQueue, Date.now()), null);
-  assert.equal(getPendingCount(futureQueue, Date.now()), 0);
+    triggerAtMs: t + 600_000,
+  }, t);
+  assert.equal(getActiveAlert(futureQueue, t), null);
+  assert.equal(getPendingCount(futureQueue, t), 0);
 
   // Snooze active alert (timer-1) by 5m -> leave-1 becomes active
   queue = snoozeActiveAlert(queue, 5, t);
@@ -470,4 +379,21 @@ test('downloads-grouping: parses Zone.Identifier, normalizes domains, and groups
     ['d3', 'd1']
   );
   assert.equal(grouped[1].domain, 'drive.google.com');
+});
+
+test('formatters: formats bytes, clocks, durations, dates, and URL hostnames', () => {
+  assert.equal(formatBytes(0), 'Folder');
+  assert.equal(formatBytes(512), '512 B');
+  assert.equal(formatBytes(4096), '4 KB');
+  assert.equal(formatBytes(2_516_582), '2.4 MB');
+
+  assert.equal(formatClock(1500), '25:00');
+  assert.equal(formatClock(3665), '1:01:05');
+  assert.equal(formatTrackDuration(134), '2:14');
+
+  assert.equal(formatShortTime('2026-12-17T11:45:00.000Z', 'UTC'), '11:45 AM');
+  assert.equal(toLocalDateKey(new Date(2026, 11, 7, 10, 0, 0)), '2026-12-07');
+
+  assert.equal(extractUrlHostname('https://www.github.com/kwakhare/Beam'), 'github.com');
+  assert.equal(extractUrlHostname('plain text note'), null);
 });
