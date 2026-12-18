@@ -8,6 +8,7 @@ release/
 native/**/bin/
 native/**/obj/
 .scratch/
+.worktrees/
 .agents/
 .vercel
 *.log
