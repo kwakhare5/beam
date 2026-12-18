@@ -187,32 +187,44 @@
     box-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgba(28, 29, 34, 0.04);
   }
 
+  @keyframes beamStarFloat {
+    0%,
+    100% {
+      translate: 0 0;
+      rotate: -1deg;
+    }
+    50% {
+      translate: 0 -2.5px;
+      rotate: 1.5deg;
+    }
+  }
+
   .timer-digits {
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
   }
 
   .beam-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: #d4d4cb transparent;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   .beam-scroll::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    display: none;
   }
 
-  .beam-scroll::-webkit-scrollbar-track {
-    background: transparent;
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button,
+  .beam-input-no-spin::-webkit-inner-spin-button,
+  .beam-input-no-spin::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
 
-  .beam-scroll::-webkit-scrollbar-thumb {
-    background-color: #d4d4cb;
-    border-radius: 9999px;
-  }
-
-  .beam-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: #b8b8ae;
+  input[type="number"],
+  .beam-input-no-spin {
+    -moz-appearance: textfield;
+    appearance: textfield;
   }
 
   .beam-range {
@@ -251,11 +263,46 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  @layer components {
+    .beam-star-float {
+      animation: beamStarFloat 3.6s ease-in-out infinite;
+      transform-origin: center;
+      will-change: transform, translate, rotate;
+    }
+
+    .beam-star-interactive {
+      cursor: pointer;
+      transform-origin: center;
+      transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .beam-star-interactive:hover {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .beam-star-interactive:active {
+      transform: scale(0.94);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  .beam-star-float {
+    animation: none !important;
+    translate: none !important;
+    rotate: none !important;
+  }
+
+  .beam-star-interactive:hover,
+  .beam-star-interactive:active {
+    transform: none !important;
   }
 }
