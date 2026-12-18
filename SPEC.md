@@ -6,8 +6,8 @@ Beam is a local-first Windows 11 Electron desktop utility paired with a static N
 ### 1.1 Desktop Process Boundaries
 - **Electron Main Process (`src/main/`):** Window lifecycle, bottom-center taskbar anchoring & magnetic snap geometry, fullscreen auto-hide orchestration, global `Alt+Space` hotkey, system tray, SQLite persistence (`%APPDATA%\Beam\beam.db`), DPAPI token encryption (`safeStorage`), serverless PKCE loopback OAuth listener, Google Calendar sync, Spotify Connect API client, OSRM routing client, Downloads directory watcher, Alert Queue scheduler, and `BeamBridge` supervisor.
 - **Preload Bridge (`src/preload/`):** Strict `contextIsolation: true`, `nodeIntegration: false`, typed `window.beam` IPC surface.
-- **Renderer (`src/renderer/`):** Shared monochrome Hardware Paper UI (`<BeamShell />` + `src/components/ui/` primitives) with `34px` adaptive `BeamPill` and `600px × 280px–420px` bounded adaptive panel featuring:
-  - `44px` left vertical navigation rail (`Today`, `Calendar`, `Files`, `Clipboard`, `Music`, bottom `Settings`)
+- **Renderer (`src/renderer/`):** Shared monochrome Hardware Paper UI (`<BeamShell />` + `src/components/ui/` primitives) with `34px` adaptive `BeamPill` and `540px × 180px–380px` bounded adaptive panel featuring:
+  - `40px` left vertical navigation rail (`Today`, `Calendar`, `Files`, `Clipboard`, `Music`, bottom `Settings`)
   - Top **Global Search & `>` Quick-Command Bar** (`Alt+Space` auto-focused) + Collapse button
 - **Native Helper (`native/BeamBridge/`):** Windowless `.NET 10` (`net10.0-windows10.0.19041.0`) executable communicating over newline-delimited JSON on stdin/stdout (`MusicWatcher`, `FileClipboard`, `ClipboardWatcher`, `ZoneReader`, `FullscreenWatcher`).
 
@@ -17,7 +17,7 @@ Beam is a local-first Windows 11 Electron desktop utility paired with a static N
 - **Theme:** Strict monochrome Hardware Paper ([DESIGN.md](DESIGN.md)): `#F5F5F3` canvas/trays, `#FFFFFF` shell/rows/active tabs, `#E2E2DA` hairlines, `#1C1D22` graphite ink & primary CTAs. Color strictly for live status signals, alert urgency, and authentic brand/file SVGs.
 - **Logo Marks:** [assets/logo/beam-mark-b.svg](assets/logo/beam-mark-b.svg) (primary) and [assets/logo/beam-mark-c.svg](assets/logo/beam-mark-c.svg) (footer/mascot variant).
 - **Resting Pill (`34px` height, `rounded-full`):** Anchored `12px` above Windows 11 taskbar bottom-center by default, draggable to `bottom-center`, `bottom-right`, or `top-center`. Shows at most one context by priority (`Alert` > `Timer` > `Now Playing` > `Shelf flash` > `Idle "beam"`), `1.5px` bottom progress line during Timer/Playback, right-click menu, and `"Drop to stash"` on file drag-over.
-- **Open Panel (`600px` fixed width × `280px–420px` bounded adaptive height, `rounded-xl`):**
+- **Open Panel (`540px` fixed width × `180px–380px` bounded adaptive height, `rounded-xl`):**
   - `Alt+Space` toggles open (focusing Search/Command) or closed.
   - Typing plain text searches across Calendar, Clipboard, Files (Shelf + Downloads), and Music in one grouped list; `>` runs commands (`> timer 25m`, `> 10m`, `> quiet`, `> clear shelf`, `> settings`, `> test alert`).
   - `↑ / ↓` navigates rows directly from the Search input; `Enter` executes the primary action (`Paste`, `Join`, `Play`, `Open`); `Shift+Enter` runs the safe secondary action (`Copy only`); `Esc` clears search text first if non-empty, then collapses to the pill; `Ctrl+1..5` switches views, `Ctrl+,` opens `Settings`.

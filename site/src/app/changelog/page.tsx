@@ -15,38 +15,34 @@ export default function ChangelogPage() {
         <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">
           Roadmap &amp; Releases
         </span>
-        <h1 className="mt-2 text-[32px] font-bold">Beam Revamp Changelog</h1>
+        <h1 className="mt-2 text-[32px] font-bold">What&apos;s New in Beam</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
-          Tracking milestones as Beam evolves into a unified Hardware Paper command pill for Windows
-          11.
+          Updates as we build a fast, minimal quick bar for Windows 11.
         </p>
 
         <div className="mt-8 space-y-4">
           <div className="card-paper rounded-2xl p-6">
             <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold text-ink">In Active Development</span>
-              <span className="text-[12px] text-muted">Hardware Paper Redesign</span>
+              <span className="text-[12px] font-semibold text-ink">In Progress</span>
+              <span className="text-[12px] text-muted">Clean Redesign</span>
             </div>
             <h2 className="mt-2 text-[18px] font-bold">
-              Unified Hardware Paper Panel &amp; Global Alt + Space Commands
+              Compact Panel, Quick Search &amp; Alt + Space Actions
             </h2>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[14px] text-muted">
               <li>
-                Unified every view inside a bounded 600px adaptive Hardware Paper shell with strict
-                monochrome surfaces and 3-variant button grammar.
+                Put every tool inside one compact, light-mode panel with clean spacing and zero extra clutter.
               </li>
               <li>
-                Added a top global Search &amp; <kbd className="kbd-cap text-[11px]">&gt;</kbd>{' '}
-                Command bar so <kbd className="kbd-cap text-[11px]">Alt + Space</kbd> lets you jump
-                straight to events, clipboard items, files, or quick timers.
+                Added quick search and <kbd className="kbd-cap text-[11px]">&gt;</kbd> actions so{' '}
+                <kbd className="kbd-cap text-[11px]">Alt + Space</kbd> jumps straight to meetings,
+                copied items, files, or timers.
               </li>
               <li>
-                Replaced nested sub-menus and icon rails with a single-level horizontal tab strip
-                (Today, Calendar, Files, Clipboard, Music).
+                Kept navigation to one simple left bar (Today, Calendar, Files, Clipboard, Music).
               </li>
               <li>
-                Connected the homepage hero and live feature walkthrough directly to the shared
-                BeamShell component with zero duplicate mock cards.
+                Connected the live interactive preview right on the homepage to the real Beam UI.
               </li>
             </ul>
           </div>

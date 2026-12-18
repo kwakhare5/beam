@@ -26,6 +26,16 @@ internal static class Program
             Protocol.Log($"fullscreen unavailable: {ex.Message}");
         }
 
+        using var clipboard = new ClipboardWatcher();
+        try
+        {
+            clipboard.Start();
+        }
+        catch (Exception ex)
+        {
+            Protocol.Log($"clipboard unavailable: {ex.Message}");
+        }
+
         try
         {
             while (Console.In.ReadLine() is { } line)
@@ -77,6 +87,29 @@ internal static class Program
                     case "display.geometry":
                         ReplyDisplayGeometry(id, request);
                         break;
+                    case "files.copy":
+                        CopyFiles(id, request);
+                        break;
+                    case "files.paste":
+                        PasteFiles(id);
+                        break;
+                    case "clipboard.copy":
+                        WriteClipboard(id, request, clipboard, pasteAfter: false);
+                        break;
+                    case "clipboard.paste":
+                        WriteClipboard(id, request, clipboard, pasteAfter: true);
+                        break;
+                    case "downloads.path":
+                        Protocol.Emit(new JsonObject
+                        {
+                            ["id"] = id,
+                            ["ok"] = true,
+                            ["path"] = ZoneReader.GetDownloadsPath(),
+                        });
+                        break;
+                    case "zone.read":
+                        ReadZones(id, request);
+                        break;
                     default:
                         Protocol.Emit(new JsonObject
                         {
@@ -124,5 +157,101 @@ internal static class Program
         var reply = MonitorGeometry.GetSnapshot(x, y);
         reply["id"] = id;
         Protocol.Emit(reply);
+    }
+
+    private static void CopyFiles(JsonNode? id, JsonObject request)
+    {
+        var paths = ReadPaths(request);
+        if (paths is null)
+        {
+            Protocol.Emit(new JsonObject
+            {
+                ["id"] = id,
+                ["ok"] = false,
+                ["error"] = "paths must be a non-empty string array",
+            });
+            return;
+        }
+
+        if (FileClipboard.Copy(paths, out var error))
+        {
+            Protocol.Emit(new JsonObject { ["id"] = id, ["ok"] = true });
+        }
+        else
+        {
+            Protocol.Emit(new JsonObject { ["id"] = id, ["ok"] = false, ["error"] = error });
+        }
+    }
+
+    private static void PasteFiles(JsonNode? id)
+    {
+        if (FileClipboard.Paste(out var paths, out var error))
+        {
+            var array = new JsonArray();
+            foreach (var path in paths) array.Add(path);
+            Protocol.Emit(new JsonObject { ["id"] = id, ["ok"] = true, ["paths"] = array });
+        }
+        else
+        {
+            Protocol.Emit(new JsonObject { ["id"] = id, ["ok"] = false, ["error"] = error });
+        }
+    }
+
+    private static void WriteClipboard(JsonNode? id, JsonObject request, ClipboardWatcher clipboard, bool pasteAfter)
+    {
+        var kind = request["kind"] is JsonValue kv && kv.TryGetValue<string>(out var k) ? k : "text";
+        var textContent = request["textContent"] is JsonValue tv && tv.TryGetValue<string>(out var t) ? t : null;
+        var imagePath = request["imagePath"] is JsonValue iv && iv.TryGetValue<string>(out var img) ? img : null;
+        var filePaths = ReadPaths(request, "filePaths") ?? ReadPaths(request, "paths");
+
+        var ok = pasteAfter
+            ? clipboard.PastePayload(kind, textContent, filePaths, imagePath, out var error)
+            : clipboard.CopyPayload(kind, textContent, filePaths, imagePath, out error);
+
+        Protocol.Emit(ok
+            ? new JsonObject { ["id"] = id, ["ok"] = true }
+            : new JsonObject { ["id"] = id, ["ok"] = false, ["error"] = error });
+    }
+
+    private static void ReadZones(JsonNode? id, JsonObject request)
+    {
+        var paths = ReadPaths(request);
+        var zones = new JsonObject();
+        if (paths is not null)
+        {
+            foreach (var path in paths)
+            {
+                zones[path] = ZoneReader.ReadZoneIdentifier(path);
+            }
+        }
+
+        Protocol.Emit(new JsonObject
+        {
+            ["id"] = id,
+            ["ok"] = true,
+            ["zones"] = zones,
+        });
+    }
+
+    private static List<string>? ReadPaths(JsonObject request, string property = "paths")
+    {
+        if (request[property] is not JsonArray array || array.Count == 0)
+        {
+            return null;
+        }
+
+        var paths = new List<string>(array.Count);
+        foreach (var item in array)
+        {
+            if (item is not JsonValue value ||
+                !value.TryGetValue<string>(out var path) ||
+                string.IsNullOrWhiteSpace(path) ||
+                path.Contains('\0'))
+            {
+                return null;
+            }
+            paths.Add(path);
+        }
+        return paths;
     }
 }

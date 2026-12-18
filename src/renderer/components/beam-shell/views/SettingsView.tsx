@@ -54,20 +54,20 @@ export function SettingsView({
       : '10';
 
   return (
-    <div className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
-      <section className="space-y-1.5">
+    <div className="beam-scroll flex h-full min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5">
+      <section className="space-y-1">
         <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
           General
         </h3>
-        <SurfaceTray className="space-y-1.5">
+        <SurfaceTray className="space-y-1">
           <RowItem
-            primary="Global Hotkey"
-            secondary="Toggle Beam panel anywhere"
+            primary="Shortcut"
+            secondary="Open Beam from anywhere"
             actions={<kbd className="kbd-cap">{settings.hotkey}</kbd>}
           />
 
           <RowItem
-            primary="Rest Anchor"
+            primary="Position"
             actions={
               <SegmentedTabs
                 items={ANCHOR_OPTIONS}
@@ -79,14 +79,14 @@ export function SettingsView({
                     restAnchor: next,
                   }))
                 }
-                ariaLabel="Rest anchor"
+                ariaLabel="Pill position"
               />
             }
           />
 
           <RowItem
-            primary="Quiet Auto-Fade"
-            secondary="Dim resting pill after inactivity"
+            primary="Dim when idle"
+            secondary="Fade the pill when not in use"
             actions={
               <Button
                 variant={quietAutoFadeOn ? 'primary' : 'secondary'}
@@ -106,8 +106,8 @@ export function SettingsView({
           />
 
           <RowItem
-            primary="Alert Chime"
-            secondary="Two-note chime for meetings & timer"
+            primary="Sound"
+            secondary="Play a chime for timers & meetings"
             actions={
               <Button
                 variant={soundEnabled ? 'primary' : 'secondary'}
@@ -122,8 +122,8 @@ export function SettingsView({
           />
 
           <RowItem
-            primary="Launch at Startup"
-            secondary="Start Beam quietly on sign-in"
+            primary="Open on startup"
+            secondary="Start in the background when you sign in"
             actions={
               <Button
                 variant={accounts.launchAtStartup ? 'primary' : 'secondary'}
@@ -144,18 +144,18 @@ export function SettingsView({
         </SurfaceTray>
       </section>
 
-      <section className="space-y-1.5">
+      <section className="space-y-1">
         <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
           Accounts
         </h3>
-        <SurfaceTray className="space-y-1.5">
+        <SurfaceTray className="space-y-1">
           <RowItem
             leading={<GoogleCalendarMark size={16} />}
             primary="Google Calendar"
             secondary={
               <span className={accounts.calendarConnected ? 'font-medium text-emerald' : ''}>
                 {accounts.calendarConnected
-                  ? 'Connected · work & personal'
+                  ? 'Connected'
                   : 'Not connected'}
               </span>
             }
@@ -182,8 +182,8 @@ export function SettingsView({
             secondary={
               <span className={accounts.spotifyConnected ? 'font-medium text-emerald' : ''}>
                 {accounts.spotifyConnected
-                  ? 'Connected · playlists & search'
-                  : 'Not connected · SMTC active'}
+                  ? 'Connected'
+                  : 'Not connected · media keys still work'}
               </span>
             }
             actions={
@@ -205,13 +205,13 @@ export function SettingsView({
         </SurfaceTray>
       </section>
 
-      <section className="space-y-1.5">
+      <section className="space-y-1">
         <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
-          Location &amp; Privacy
+          Travel &amp; Privacy
         </h3>
-        <SurfaceTray className="space-y-1.5">
+        <SurfaceTray className="space-y-1">
           <RowItem
-            primary="Home Origin"
+            primary="Start address"
             actions={
               <input
                 type="text"
@@ -222,14 +222,14 @@ export function SettingsView({
                     originAddress: e.target.value,
                   }))
                 }
-                aria-label="Home origin address"
-                className="h-7 w-52 rounded-md border border-hairline bg-surface px-2.5 text-[11.5px] font-medium text-ink focus:border-cobalt/50 focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                aria-label="Start address"
+                className="h-7 w-48 rounded-md border border-hairline bg-surface px-2 text-[11.5px] font-medium text-ink focus:border-cobalt/50 focus:outline-none focus:ring-2 focus:ring-cobalt/15"
               />
             }
           />
 
           <RowItem
-            primary="Leave Buffer"
+            primary="Leave early"
             actions={
               <SegmentedTabs
                 items={BUFFER_OPTIONS}
@@ -241,17 +241,17 @@ export function SettingsView({
                     defaultLeadBufferMin: Number(next),
                   }))
                 }
-                ariaLabel="Leave buffer"
+                ariaLabel="Leave early by"
               />
             }
           />
 
           <RowItem
-            primary="Clipboard Blocklist"
-            secondary={`Ignored: ${settings.blockedClipboardApps.join(', ') || 'None'}`}
+            primary="Ignored apps"
+            secondary={settings.blockedClipboardApps.join(', ') || 'None'}
             actions={
               <Button variant="secondary" size="sm" onClick={onClearClipboard}>
-                Clear History
+                Clear
               </Button>
             }
           />

@@ -118,6 +118,95 @@ export class Bridge {
     return this.request('display.geometry', x !== undefined && y !== undefined ? { x, y } : {});
   }
 
+  async copyFiles(paths: string[]): Promise<{ ok: boolean; error?: string }> {
+    try {
+      const reply = await this.request('files.copy', { paths });
+      return {
+        ok: Boolean(reply.ok),
+        error: typeof reply.error === 'string' ? reply.error : undefined,
+      };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  async pasteFiles(): Promise<{ ok: boolean; paths: string[]; error?: string }> {
+    try {
+      const reply = await this.request('files.paste');
+      const paths = Array.isArray(reply.paths)
+        ? reply.paths.filter((item): item is string => typeof item === 'string')
+        : [];
+      return {
+        ok: Boolean(reply.ok),
+        paths,
+        error: typeof reply.error === 'string' ? reply.error : undefined,
+      };
+    } catch (error) {
+      return { ok: false, paths: [], error: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  async copyClipboard(payload: {
+    kind: string;
+    textContent?: string;
+    filePaths?: string[];
+    imagePath?: string;
+  }): Promise<{ ok: boolean; error?: string }> {
+    try {
+      const reply = await this.request('clipboard.copy', payload);
+      return {
+        ok: Boolean(reply.ok),
+        error: typeof reply.error === 'string' ? reply.error : undefined,
+      };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  async pasteClipboard(payload: {
+    kind: string;
+    textContent?: string;
+    filePaths?: string[];
+    imagePath?: string;
+  }): Promise<{ ok: boolean; error?: string }> {
+    try {
+      const reply = await this.request('clipboard.paste', payload);
+      return {
+        ok: Boolean(reply.ok),
+        error: typeof reply.error === 'string' ? reply.error : undefined,
+      };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  async getDownloadsPath(): Promise<string | null> {
+    try {
+      const reply = await this.request('downloads.path');
+      return reply.ok && typeof reply.path === 'string' && reply.path.trim().length > 0
+        ? reply.path
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async readZones(paths: string[]): Promise<Record<string, string | null>> {
+    if (paths.length === 0) return {};
+    try {
+      const reply = await this.request('zone.read', { paths });
+      const zones = reply.zones;
+      if (!zones || typeof zones !== 'object' || Array.isArray(zones)) return {};
+      const out: Record<string, string | null> = {};
+      for (const [key, val] of Object.entries(zones as Record<string, unknown>)) {
+        out[key] = typeof val === 'string' ? val : null;
+      }
+      return out;
+    } catch {
+      return {};
+    }
+  }
+
   stop(): void {
     this.stopping = true;
     if (this.restartTimer) {

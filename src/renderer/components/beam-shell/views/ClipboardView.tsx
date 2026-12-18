@@ -6,10 +6,8 @@ import {
   extractUrlHostname,
   formatRelativeAge,
   searchClipboardItems,
-  togglePinClipboardItem,
   type ClipboardItem,
 } from '@core/index.ts';
-import { copyToClipboard } from '../../../lib/clipboard-browser';
 import { DomainMark, SourceAppMark } from '../../icons';
 import {
   Button,
@@ -30,22 +28,39 @@ const FILTER_TABS: ReadonlyArray<SegmentedTabItem<ClipboardFilter>> = [
   { id: 'pinned', label: 'Pinned' },
 ];
 
+function ClipAppIcon({ item, size }: { item: ClipboardItem; size: number }) {
+  if (item.sourceIconB64) {
+    return (
+      <img
+        src={item.sourceIconB64}
+        alt=""
+        width={size}
+        height={size}
+        className="shrink-0 rounded-[2px] object-contain"
+      />
+    );
+  }
+  return <SourceAppMark app={item.sourceApp} size={size} />;
+}
+
 /** Monochrome Hardware Paper Clipboard History inside the Beam panel. */
 export function ClipboardView({
   items,
   selectedRowIndex,
   nowMs,
-  onUpdateClipboard,
-  onFlashPill,
-  onCollapse,
+  onTogglePin,
+  onCopyClip,
+  onPasteClip,
+  onOpenLink,
   onRegisterKeyboard,
 }: {
   items: ClipboardItem[];
   selectedRowIndex: number;
   nowMs: number;
-  onUpdateClipboard: React.Dispatch<React.SetStateAction<ClipboardItem[]>>;
-  onFlashPill: (msg: string) => void;
-  onCollapse: () => void;
+  onTogglePin: (id: string) => void;
+  onCopyClip: (item: ClipboardItem) => void;
+  onPasteClip: (item: ClipboardItem) => void;
+  onOpenLink: (url: string, label?: string) => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
   const [filter, setFilter] = useState<ClipboardFilter>('all');
@@ -60,15 +75,13 @@ export function ClipboardView({
 
   const activateClip = useCallback(
     (item: ClipboardItem, shiftKey: boolean) => {
-      copyToClipboard(item.content);
       if (shiftKey) {
-        onFlashPill('Copied');
+        onCopyClip(item);
       } else {
-        onFlashPill('Pasted');
-        onCollapse();
+        onPasteClip(item);
       }
     },
-    [onFlashPill, onCollapse]
+    [onCopyClip, onPasteClip]
   );
 
   useEffect(() => {
@@ -86,34 +99,33 @@ export function ClipboardView({
   const hasActiveFilter = query.trim().length > 0 || filter !== 'all';
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5">
+    <div className="flex h-full min-h-0 flex-col gap-2">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <SegmentedTabs
           items={FILTER_TABS}
           value={filter}
           onChange={setFilter}
           tone="ink"
-          ariaLabel="Filter clipboard items"
+          ariaLabel="Filter copied items"
         />
 
         <SearchInput
           value={query}
           onChange={setQuery}
-          placeholder="Filter clips…"
-          ariaLabel="Filter clipboard history"
-          className="w-44"
+          placeholder="Search copied..."
+          ariaLabel="Search copied items"
+          className="w-40"
         />
       </div>
 
       {visibleItems.length === 0 ? (
         <EmptyState
-          className="min-h-0 flex-1"
           icon={<Clipboard className="h-4 w-4" strokeWidth={1.75} />}
-          title={items.length === 0 ? 'Clipboard history empty' : 'No matching clips'}
+          title={items.length === 0 ? 'Nothing copied yet' : 'No matches'}
           description={
             items.length === 0
-              ? 'Copied links and snippets will appear here.'
-              : 'Try a different keyword or reset the active filter.'
+              ? 'Copied text, links, and files appear here.'
+              : 'Try another word or clear the filter.'
           }
           action={
             hasActiveFilter ? (
@@ -125,13 +137,13 @@ export function ClipboardView({
                   setQuery('');
                 }}
               >
-                Reset filter
+                Clear filter
               </Button>
             ) : undefined
           }
         />
       ) : (
-        <SurfaceTray className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto">
+        <SurfaceTray className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto">
           {visibleItems.map((item, idx) => {
             const urlHost = extractUrlHostname(item.content);
             return (
@@ -144,14 +156,14 @@ export function ClipboardView({
                   urlHost ? (
                     <DomainMark domain={urlHost} size={16} />
                   ) : (
-                    <SourceAppMark app={item.sourceApp} size={16} />
+                    <ClipAppIcon item={item} size={16} />
                   )
                 }
                 primary={item.content}
                 secondary={
                   <>
                     <span className="inline-flex items-center gap-1.5 text-ink/80">
-                      <SourceAppMark app={item.sourceApp} size={12} />
+                      <ClipAppIcon item={item} size={12} />
                       {item.sourceApp}
                     </span>
                     <span>·</span>
@@ -175,12 +187,7 @@ export function ClipboardView({
                         size="icon"
                         aria-label={`Open ${urlHost}`}
                         title={`Open ${urlHost}`}
-                        onClick={() => {
-                          if (typeof window !== 'undefined') {
-                            window.open(item.content, '_blank', 'noopener,noreferrer');
-                          }
-                          onFlashPill(`Opened ${urlHost}`);
-                        }}
+                        onClick={() => onOpenLink(item.content, `Opened ${urlHost}`)}
                       >
                         <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
                       </Button>
@@ -190,10 +197,7 @@ export function ClipboardView({
                       size="icon"
                       aria-label="Copy without closing"
                       title="Copy without closing"
-                      onClick={() => {
-                        copyToClipboard(item.content);
-                        onFlashPill('Copied');
-                      }}
+                      onClick={() => onCopyClip(item)}
                     >
                       <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
                     </Button>
@@ -203,9 +207,7 @@ export function ClipboardView({
                       aria-label={item.pinned ? 'Unpin clip' : 'Pin clip'}
                       aria-pressed={item.pinned}
                       title={item.pinned ? 'Unpin' : 'Pin'}
-                      onClick={() =>
-                        onUpdateClipboard((prev) => togglePinClipboardItem(prev, item.id))
-                      }
+                      onClick={() => onTogglePin(item.id)}
                       className={
                         item.pinned
                           ? 'border !border-cobalt/25 !bg-cobalt/10 !text-cobalt hover:!bg-cobalt/15'

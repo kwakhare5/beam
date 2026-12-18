@@ -341,7 +341,7 @@ export function GlobalSearchResults({
         <div className="flex min-h-0 flex-auto flex-col justify-center">
           <EmptyState
             icon={<Terminal className="h-4 w-4" strokeWidth={1.75} />}
-            title="No matching command"
+            title="No matching action"
             description="Try > timer 25m, > 15m, > quiet, > clear shelf, > test alert, or > settings"
           />
         </div>
@@ -349,17 +349,17 @@ export function GlobalSearchResults({
     }
 
     return (
-      <div className="beam-scroll flex min-h-0 flex-auto flex-col gap-2 overflow-y-auto pr-0.5">
+      <div className="beam-scroll flex min-h-0 flex-auto flex-col gap-1.5 overflow-y-auto pr-0.5">
         <div className="flex items-center justify-between px-0.5">
           <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
-            Quick Commands
+            Actions
           </span>
           <span className="text-[10.5px] text-muted">
-            {trimmed.length === 0 ? 'Type to search or pick a command' : 'Press Enter to run'}
+            {trimmed.length === 0 ? 'Pick an action or type to search' : 'Press Enter to run'}
           </span>
         </div>
 
-        <SurfaceTray className="space-y-1.5">
+        <SurfaceTray className="space-y-1">
           {commands.map((cmd, idx) => {
             const isSelected = idx === selectedRowIndex;
             return (
@@ -405,14 +405,14 @@ export function GlobalSearchResults({
         <EmptyState
           icon={<Search className="h-4 w-4" strokeWidth={1.75} />}
           title={`No matches for "${trimmed}"`}
-          description="Search calendar, files, clips, music — or type > for commands"
+          description="Search meetings, files, copied items, or songs — or type >"
         />
       </div>
     );
   }
 
   return (
-    <div className="beam-scroll flex min-h-0 flex-auto flex-col gap-2.5 overflow-y-auto pr-0.5">
+    <div className="beam-scroll flex min-h-0 flex-auto flex-col gap-2 overflow-y-auto pr-0.5">
       {sections.map(({ category, items }) => (
         <section key={category} className="space-y-1">
           <div className="flex items-center justify-between px-0.5">
@@ -424,7 +424,7 @@ export function GlobalSearchResults({
             </span>
           </div>
 
-          <SurfaceTray className="space-y-1.5">
+          <SurfaceTray className="space-y-1">
             {items.map(({ hit, flatIndex }) => {
               const isSelected = flatIndex === selectedRowIndex;
               const badge = (

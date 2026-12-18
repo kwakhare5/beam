@@ -13,19 +13,14 @@ import {
   X,
 } from 'lucide-react';
 import {
-  addShelfItems,
-  clearShelf,
   formatBytes,
   formatCopyAllPayload,
-  removeShelfItem,
-  restoreRemovedItem,
   type DownloadItem,
   type ShelfItem,
 } from '@core/index.ts';
-import { copyToClipboard } from '../../../lib/clipboard-browser';
+import { getBeamApi } from '../../../lib/beam-api';
 import { FileTypeMark } from '../../icons';
 import { Button, EmptyState, RowItem, SurfaceTray } from '../../ui';
-import { filesToShelfItems } from '../seed-data';
 
 export const DOWNLOAD_DRAG_MIME = 'application/x-beam-download-id';
 
@@ -34,16 +29,28 @@ export function ShelfPane({
   shelfItems,
   downloads,
   selectedRowIndex,
-  onUpdateShelf,
+  onAddFiles,
+  onPickFiles,
+  onRemoveItem,
+  onRestoreItem,
+  onClearShelf,
+  onCopyAll,
+  onStartDrag,
+  onOpenPath,
   onAddDownloadToShelf,
-  onFlashPill,
 }: {
   shelfItems: ShelfItem[];
   downloads: DownloadItem[];
   selectedRowIndex: number;
-  onUpdateShelf: React.Dispatch<React.SetStateAction<ShelfItem[]>>;
+  onAddFiles: (files: FileList) => void;
+  onPickFiles: () => void;
+  onRemoveItem: (id: string) => Promise<{ removed: ShelfItem | null; index: number }>;
+  onRestoreItem: (item: ShelfItem, index?: number) => void;
+  onClearShelf: () => void;
+  onCopyAll: () => Promise<boolean>;
+  onStartDrag: (paths: string[]) => void;
+  onOpenPath: (path: string, name: string) => void;
   onAddDownloadToShelf: (dl: DownloadItem) => void;
-  onFlashPill: (msg: string) => void;
 }) {
   const [dragOver, setDragOver] = useState(false);
   const [clearArmed, setClearArmed] = useState(false);
@@ -73,17 +80,22 @@ export function ShelfPane({
 
   const addFilesFromList = (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    const incoming = filesToShelfItems(files, 'drop');
-    onUpdateShelf((prev) => addShelfItems(prev, incoming));
-    onFlashPill(`${incoming.length} added`);
+    onAddFiles(files);
   };
 
-  const handleRemove = (id: string) => {
-    onUpdateShelf((prev) => {
-      const res = removeShelfItem(prev, id);
-      if (res.removed) setUndoSnapshot({ item: res.removed, index: res.index });
-      return res.items;
-    });
+  const handleOpenPicker = () => {
+    if (getBeamApi()) {
+      onPickFiles();
+      return;
+    }
+    fileInputRef.current?.click();
+  };
+
+  const handleRemove = async (id: string) => {
+    const res = await onRemoveItem(id);
+    if (res.removed) {
+      setUndoSnapshot({ item: res.removed, index: res.index });
+    }
   };
 
   const payload = formatCopyAllPayload(shelfItems);
@@ -112,7 +124,7 @@ export function ShelfPane({
         }
         addFilesFromList(e.dataTransfer.files);
       }}
-      className={`flex h-full min-h-0 flex-col gap-2 transition-colors ${
+      className={`flex h-full min-h-0 flex-col gap-1.5 transition-colors ${
         dragOver ? 'border-ink/40 bg-hover/65 ring-1 ring-ink/15' : ''
       }`}
     >
@@ -142,9 +154,10 @@ export function ShelfPane({
           <Button
             variant="secondary"
             size="icon"
-            onClick={() => fileInputRef.current?.click()}
+            onClick={handleOpenPicker}
             aria-label="Add files to shelf"
             title="Add files"
+            data-add-files
           >
             <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
           </Button>
@@ -156,7 +169,7 @@ export function ShelfPane({
                 setClearArmed(true);
                 return;
               }
-              onUpdateShelf(clearShelf());
+              onClearShelf();
               setClearArmed(false);
             }}
             disabled={shelfItems.length === 0}
@@ -172,9 +185,9 @@ export function ShelfPane({
             size="sm"
             onClick={() => {
               if (payload.count === 0) return;
-              copyToClipboard(payload.paths);
-              setCopiedAll(true);
-              onFlashPill(`Copied ${payload.count} files`);
+              void onCopyAll().then((ok) => {
+                if (ok) setCopiedAll(true);
+              });
             }}
             disabled={payload.count === 0}
           >
@@ -186,7 +199,7 @@ export function ShelfPane({
             ) : (
               <>
                 <Copy className="h-3 w-3" strokeWidth={1.75} />
-                Copy all
+                Copy
               </>
             )}
           </Button>
@@ -199,10 +212,9 @@ export function ShelfPane({
           <Button
             variant="secondary"
             size="sm"
+            data-files-undo
             onClick={() => {
-              onUpdateShelf((prev) =>
-                restoreRemovedItem(prev, undoSnapshot.item, undoSnapshot.index)
-              );
+              onRestoreItem(undoSnapshot.item, undoSnapshot.index);
               setUndoSnapshot(null);
             }}
           >
@@ -212,17 +224,18 @@ export function ShelfPane({
         </div>
       )}
 
-      <div className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+      <div className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
         {shelfItems.length === 0 ? (
           <EmptyState
             icon={<Upload className="h-4 w-4" strokeWidth={1.75} />}
-            title={dragOver ? 'Drop to stash on Shelf' : 'Drop files here or on the pill'}
-            description="Or click + on any download"
+            title={dragOver ? 'Drop to add' : 'Drop files here or on the pill'}
+            description="Or click + next to a download"
             action={
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={handleOpenPicker}
+                data-add-files
               >
                 <Upload className="h-3 w-3" strokeWidth={1.75} />
                 Add files
@@ -238,6 +251,12 @@ export function ShelfPane({
                 key={item.id}
                 draggable={!item.missing}
                 onDragStart={(e) => {
+                  if (item.missing) return;
+                  if (getBeamApi()) {
+                    e.preventDefault();
+                    onStartDrag([item.path]);
+                    return;
+                  }
                   e.dataTransfer.setData('text/plain', item.path);
                   e.dataTransfer.effectAllowed = 'copy';
                 }}
@@ -247,7 +266,7 @@ export function ShelfPane({
                   muted={item.missing}
                   title={item.path}
                   onClick={
-                    item.missing ? undefined : () => onFlashPill(`Opened ${item.name}`)
+                    item.missing ? undefined : () => onOpenPath(item.path, item.name)
                   }
                   leading={<FileTypeMark fileName={item.name} isDir={item.isDir} size={17} />}
                   primary={item.name}
@@ -268,7 +287,7 @@ export function ShelfPane({
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => onFlashPill(`Opened ${item.name}`)}
+                          onClick={() => onOpenPath(item.path, item.name)}
                           aria-label={`Open ${item.name}`}
                           title={`Open ${item.name}`}
                         >
@@ -278,7 +297,7 @@ export function ShelfPane({
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => handleRemove(item.id)}
+                        onClick={() => void handleRemove(item.id)}
                         aria-label={`Remove ${item.name}`}
                         title={`Remove ${item.name}`}
                       >

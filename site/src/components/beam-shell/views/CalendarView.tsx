@@ -156,10 +156,9 @@ export function CalendarView({
     return (
       <div className="flex h-full min-h-0 flex-col justify-center">
         <EmptyState
-          className="h-full"
           icon={<GoogleCalendarMark size={20} />}
           title="Connect Google Calendar"
-          description="View your weekly agenda, one-click meeting joins, and leave reminders."
+          description="See your week, join meetings in one click, and get leave reminders."
           action={
             <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectCalendar}>
               Connect Google Calendar
@@ -286,16 +285,15 @@ export function CalendarView({
         </span>
       </div>
 
-      <div className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+      <div className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
         {dayEvents.length === 0 ? (
           <EmptyState
-            className="h-full"
             icon={<GoogleCalendarMark size={18} />}
-            title="No events scheduled"
+            title="Nothing scheduled"
             description={
               accountFilter !== 'all'
-                ? 'No events match this calendar filter.'
-                : 'Your agenda is clear for this day.'
+                ? 'No events match this filter.'
+                : 'Your day is clear.'
             }
             action={
               accountFilter !== 'all' ? (

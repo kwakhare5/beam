@@ -306,7 +306,7 @@ export function BeamPill({
 
           {/* Priority order: Drag-over > Flash > Alert > Timer > Now Playing > Shelf Badge > Idle */}
           {dragOver ? (
-            <span className="font-medium text-ink">Drop to stash</span>
+            <span className="font-medium text-ink">Drop to add</span>
           ) : flashMessage ? (
             <span className="inline-flex items-center gap-1 font-medium text-ink">
               <Check className="h-3 w-3 text-emerald" strokeWidth={2} />
@@ -509,7 +509,7 @@ export function BeamPill({
             className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[11.5px] font-medium text-ink transition-colors hover:bg-hover"
           >
             <Bell className="h-3 w-3 text-muted" strokeWidth={1.75} />
-            Test Alert Queue
+            Test alert
           </button>
           <div className="my-1 border-t border-hairline" />
           <button
@@ -523,7 +523,7 @@ export function BeamPill({
           >
             <span className="inline-flex items-center gap-2">
               <EyeOff className="h-3 w-3 text-muted" strokeWidth={1.75} />
-              Quiet Mode
+              Dim pill
             </span>
             <span className="text-[10px] font-semibold text-muted">
               {quietMode ? 'On' : 'Off'}

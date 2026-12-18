@@ -17,7 +17,7 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-2 rounded-lg border border-hairline bg-paper p-4 text-center ${className}`}
+      className={`flex flex-col items-center justify-center gap-1.5 rounded-lg border border-hairline bg-paper p-3 text-center ${className}`}
     >
       {icon && (
         <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-surface text-muted">

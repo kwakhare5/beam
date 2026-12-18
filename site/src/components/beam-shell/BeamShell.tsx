@@ -184,10 +184,10 @@ export function BeamShell({
   const showCommandOverlay = ctrl.commandOpen || ctrl.searchQuery.trim().length > 0;
 
   const panelElement = ctrl.panelOpen ? (
-    <div className="beam-scroll w-full max-w-full overflow-x-auto px-1 py-1">
+    <div className={frameless ? 'w-[540px] shrink-0' : 'beam-scroll w-full max-w-full overflow-x-auto px-1 py-1'}>
       <div
         onMouseMove={ctrl.clearKeyboardNav}
-        className="panel-paper-shell beam-panel-enter mx-auto flex min-h-[280px] max-h-[420px] w-[600px] shrink-0 overflow-hidden rounded-xl text-ink"
+        className="panel-paper-shell beam-panel-enter mx-auto flex min-h-[180px] max-h-[380px] w-[540px] shrink-0 overflow-hidden rounded-xl text-ink"
       >
         <BeamRail
           activeView={ctrl.activeView}
@@ -197,7 +197,7 @@ export function BeamShell({
           onDropDownloadOnFiles={ctrl.addDownloadToShelfById}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5 overflow-hidden p-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 overflow-hidden p-2.5">
           <BeamHeader
             activeView={ctrl.activeView}
             commandOpen={ctrl.commandOpen}

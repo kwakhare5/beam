@@ -112,7 +112,7 @@ export function ShelfPane({
         }
         addFilesFromList(e.dataTransfer.files);
       }}
-      className={`flex h-full min-h-0 flex-col gap-2 transition-colors ${
+      className={`flex h-full min-h-0 flex-col gap-1.5 transition-colors ${
         dragOver ? 'border-ink/40 bg-hover/65 ring-1 ring-ink/15' : ''
       }`}
     >
@@ -186,7 +186,7 @@ export function ShelfPane({
             ) : (
               <>
                 <Copy className="h-3 w-3" strokeWidth={1.75} />
-                Copy all
+                Copy
               </>
             )}
           </Button>
@@ -212,12 +212,12 @@ export function ShelfPane({
         </div>
       )}
 
-      <div className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+      <div className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
         {shelfItems.length === 0 ? (
           <EmptyState
             icon={<Upload className="h-4 w-4" strokeWidth={1.75} />}
-            title={dragOver ? 'Drop to stash on Shelf' : 'Drop files here or on the pill'}
-            description="Or click + on any download"
+            title={dragOver ? 'Drop to add' : 'Drop files here or on the pill'}
+            description="Or click + next to a download"
             action={
               <Button
                 variant="secondary"

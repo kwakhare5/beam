@@ -10,9 +10,9 @@ export interface Rect {
 export const PILL_DEFAULT_WIDTH = 92;
 export const PILL_HEIGHT = 34;
 export const PILL_GAP = 12;
-export const PANEL_WIDTH = 600;
-export const PANEL_MIN_HEIGHT = 280;
-export const PANEL_MAX_HEIGHT = 420;
+export const PANEL_WIDTH = 540;
+export const PANEL_MIN_HEIGHT = 180;
+export const PANEL_MAX_HEIGHT = 380;
 export const SNAP_DISTANCE = 10;
 
 export function clampPanelHeight(height: number): number {

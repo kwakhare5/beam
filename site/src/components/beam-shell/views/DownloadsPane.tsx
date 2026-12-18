@@ -35,20 +35,20 @@ export function DownloadsPane({
   };
 
   return (
-    <SurfaceTray className="flex h-full min-h-0 flex-col gap-2">
+    <SurfaceTray className="flex h-full min-h-0 flex-col gap-1.5">
       <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
         <span className="text-[12px] font-semibold tabular-nums text-ink">
           Downloads ({downloads.length})
         </span>
-        <span className="text-[11px] text-muted">Click + to stash</span>
+        <span className="text-[11px] text-muted">Click + to add</span>
       </div>
 
-      <div className="beam-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pr-0.5">
+      <div className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
         {groups.length === 0 ? (
           <EmptyState
             icon={<Download className="h-4 w-4" strokeWidth={1.75} />}
             title="No recent downloads"
-            description="Downloads appear here grouped by source site"
+            description="New downloads show up here by site"
             className="h-full border-0 bg-transparent p-3"
           />
         ) : (
@@ -77,7 +77,7 @@ export function DownloadsPane({
                 </button>
 
                 {isOpen && (
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     {group.items.map((dl) => {
                       const normalizedPath = dl.path.trim().toLowerCase();
                       const onShelf = shelfItems.some(

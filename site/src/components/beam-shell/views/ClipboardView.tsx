@@ -86,34 +86,33 @@ export function ClipboardView({
   const hasActiveFilter = query.trim().length > 0 || filter !== 'all';
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5">
+    <div className="flex h-full min-h-0 flex-col gap-2">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <SegmentedTabs
           items={FILTER_TABS}
           value={filter}
           onChange={setFilter}
           tone="ink"
-          ariaLabel="Filter clipboard items"
+          ariaLabel="Filter copied items"
         />
 
         <SearchInput
           value={query}
           onChange={setQuery}
-          placeholder="Filter clips…"
-          ariaLabel="Filter clipboard history"
-          className="w-44"
+          placeholder="Search copied..."
+          ariaLabel="Search copied items"
+          className="w-40"
         />
       </div>
 
       {visibleItems.length === 0 ? (
         <EmptyState
-          className="min-h-0 flex-1"
           icon={<Clipboard className="h-4 w-4" strokeWidth={1.75} />}
-          title={items.length === 0 ? 'Clipboard history empty' : 'No matching clips'}
+          title={items.length === 0 ? 'Nothing copied yet' : 'No matches'}
           description={
             items.length === 0
-              ? 'Copied links and snippets will appear here.'
-              : 'Try a different keyword or reset the active filter.'
+              ? 'Copied text, links, and files appear here.'
+              : 'Try another word or clear the filter.'
           }
           action={
             hasActiveFilter ? (
@@ -125,13 +124,13 @@ export function ClipboardView({
                   setQuery('');
                 }}
               >
-                Reset filter
+                Clear filter
               </Button>
             ) : undefined
           }
         />
       ) : (
-        <SurfaceTray className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto">
+        <SurfaceTray className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto">
           {visibleItems.map((item, idx) => {
             const urlHost = extractUrlHostname(item.content);
             return (

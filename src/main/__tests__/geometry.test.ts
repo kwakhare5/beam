@@ -41,7 +41,7 @@ describe('geometry', () => {
     });
   });
 
-  it('clamps panel height to 280-420px and expands upward from bottom anchors or downward from top-center', () => {
+  it('clamps panel height to 180-380px and expands upward from bottom anchors or downward from top-center', () => {
     expect(clampPanelHeight(120)).toBe(PANEL_MIN_HEIGHT);
     expect(clampPanelHeight(600)).toBe(PANEL_MAX_HEIGHT);
     expect(clampPanelHeight(340)).toBe(340);

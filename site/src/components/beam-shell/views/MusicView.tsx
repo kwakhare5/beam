@@ -87,8 +87,8 @@ export function MusicView({
       : 0;
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5">
-      <SurfaceTray className="shrink-0 space-y-2">
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      <SurfaceTray className="shrink-0 space-y-1.5">
         {hasActiveMedia ? (
           <>
             <RowItem
@@ -98,7 +98,7 @@ export function MusicView({
                 </div>
               }
               primary={<span className="truncate font-semibold">{current.title}</span>}
-              secondary={`${current.artist} · ${current.sourceApp} · SMTC`}
+              secondary={`${current.artist} · ${current.sourceApp}`}
               actions={
                 <>
                   <Button
@@ -172,7 +172,7 @@ export function MusicView({
               </div>
             }
             primary="Nothing playing"
-            secondary="Windows SMTC · Pick a track below to play"
+            secondary="Pick a song below or play from any Windows app"
             actions={
               <Button
                 variant="primary"
@@ -192,7 +192,7 @@ export function MusicView({
         <RowItem
           className="shrink-0"
           leading={<SpotifyMark size={16} />}
-          primary="Connect Spotify for playlists & full catalog search"
+          primary="Connect Spotify to search songs & playlists"
           actions={
             <Button variant="primary" tone="emerald" size="sm" onClick={onConnectSpotify}>
               Connect Spotify
@@ -202,33 +202,32 @@ export function MusicView({
       )}
 
       <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
-        <span className="text-[12px] font-semibold text-ink">Queue &amp; Search</span>
+        <span className="text-[12px] font-semibold text-ink">Up Next</span>
 
         <SearchInput
           value={query}
           onChange={setQuery}
-          placeholder="Search Spotify tracks & playlists..."
-          ariaLabel="Filter tracks and playlists"
-          className="w-56"
+          placeholder="Search songs & playlists..."
+          ariaLabel="Search songs and playlists"
+          className="w-52"
         />
       </div>
 
       {totalRows === 0 ? (
         <EmptyState
-          className="min-h-0 flex-1"
           icon={<Music2 className="h-4 w-4" strokeWidth={1.75} />}
-          title="No matching tracks"
-          description="Try another title, artist, or source app."
+          title="No matching songs"
+          description="Try another song, artist, or app."
           action={
             query ? (
               <Button variant="secondary" size="sm" onClick={() => setQuery('')}>
-                Reset filter
+                Clear filter
               </Button>
             ) : undefined
           }
         />
       ) : (
-        <SurfaceTray className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto">
+        <SurfaceTray className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto">
           {matchingTracks.map((track, idx) => {
             const active = hasActiveMedia && track.id === current.id;
             return (

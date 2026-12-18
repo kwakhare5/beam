@@ -28,6 +28,7 @@ export class WindowManager {
   private helperOk = true;
   private fullscreenActive = false;
   private ignoreBlurUntil = 0;
+  private modalDialogOpen = false;
 
   constructor(
     initialAnchor: RestAnchor,
@@ -85,7 +86,7 @@ export class WindowManager {
     win.setAlwaysOnTop(true, 'screen-saver');
 
     win.on('blur', () => {
-      if (this.open && Date.now() >= this.ignoreBlurUntil) {
+      if (this.open && !this.modalDialogOpen && Date.now() >= this.ignoreBlurUntil) {
         this.onBlurCollapse();
       }
     });
@@ -119,6 +120,13 @@ export class WindowManager {
 
   setHelperOk(ok: boolean): void {
     this.helperOk = ok;
+  }
+
+  setModalDialogOpen(open: boolean): void {
+    this.modalDialogOpen = open;
+    if (!open) {
+      this.ignoreBlurUntil = Date.now() + 250;
+    }
   }
 
   setFullscreen(active: boolean): void {

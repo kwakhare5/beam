@@ -6,9 +6,13 @@ import {
   clearShelf,
   dismissActiveAlert,
   enqueueAlert,
+  formatCopyAllPayload,
   getActiveAlert,
   parseQuickCommand,
+  removeShelfItem as removeShelfItemPure,
+  restoreRemovedItem,
   snoozeActiveAlert,
+  togglePinClipboardItem,
   type AlertKind,
   type BeamSettings,
   type CalendarEvent,
@@ -21,6 +25,7 @@ import {
 } from '@core/index.ts';
 import { getBeamApi } from '../../lib/beam-api';
 import { playBeamChime } from '../../lib/chime';
+import { copyToClipboard } from '../../lib/clipboard-browser';
 import {
   buildSeedAlerts,
   buildSeedCalendarEvents,
@@ -121,12 +126,14 @@ export function useBeamController({
     buildSeedAlerts(SEED_ANCHOR_MS)
   );
   const [alertsTriggered, setAlertsTriggered] = useState(false);
-  const [shelfItems, setShelfItems] = useState<ShelfItem[]>(SEED_SHELF_ITEMS);
+  const [shelfItems, setShelfItems] = useState<ShelfItem[]>(() =>
+    getBeamApi() ? [] : SEED_SHELF_ITEMS
+  );
   const [clipboardItems, setClipboardItems] = useState<ClipboardItem[]>(() =>
-    buildSeedClipboardItems(SEED_ANCHOR_MS)
+    getBeamApi() ? [] : buildSeedClipboardItems(SEED_ANCHOR_MS)
   );
   const [downloads, setDownloads] = useState<DownloadItem[]>(() =>
-    buildSeedDownloads(SEED_ANCHOR_MS)
+    getBeamApi() ? [] : buildSeedDownloads(SEED_ANCHOR_MS)
   );
 
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
@@ -203,6 +210,15 @@ export function useBeamController({
     void api.getSettings().then((loaded) => {
       if (mounted) setSettings(loaded);
     });
+    void api.listShelf().then((loaded) => {
+      if (mounted) setShelfItems(loaded);
+    });
+    void api.listClipboard().then((loaded) => {
+      if (mounted) setClipboardItems(loaded);
+    });
+    void api.listDownloads().then((loaded) => {
+      if (mounted) setDownloads(loaded);
+    });
     void api.getShellState().then((state) => {
       if (!mounted) return;
       setPanelOpen(state.open);
@@ -232,10 +248,25 @@ export function useBeamController({
       setSettings(nextSettings);
     });
 
+    const offShelf = api.onShelfChanged((nextShelf) => {
+      setShelfItems(nextShelf);
+    });
+
+    const offClipboard = api.onClipboardChanged((nextClips) => {
+      setClipboardItems(nextClips);
+    });
+
+    const offDownloads = api.onDownloadsChanged((nextDownloads) => {
+      setDownloads(nextDownloads);
+    });
+
     return () => {
       mounted = false;
       offShell();
       offSettings();
+      offShelf();
+      offClipboard();
+      offDownloads();
     };
   }, []);
 
@@ -244,10 +275,9 @@ export function useBeamController({
     setNowMs(realNow);
     setEvents(buildSeedCalendarEvents(new Date(realNow)));
     setAlerts(buildSeedAlerts(realNow));
-    setClipboardItems(buildSeedClipboardItems(realNow));
-    setDownloads(buildSeedDownloads(realNow));
-
     if (!getBeamApi()) {
+      setClipboardItems(buildSeedClipboardItems(realNow));
+      setDownloads(buildSeedDownloads(realNow));
       try {
         const saved = window.localStorage.getItem(WORKBENCH_SHELF_STORAGE_KEY);
         if (saved) {
@@ -283,7 +313,7 @@ export function useBeamController({
   }, [externalView, externalTrigger]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || getBeamApi()) return;
     try {
       window.localStorage.setItem(WORKBENCH_SHELF_STORAGE_KEY, JSON.stringify(shelfItems));
     } catch {
@@ -529,7 +559,11 @@ export function useBeamController({
           return;
         case 'clear_shelf':
           closeCommandBar();
-          setShelfItems(clearShelf());
+          if (getBeamApi()) {
+            void getBeamApi()!.clearShelf().then(setShelfItems);
+          } else {
+            setShelfItems(clearShelf());
+          }
           setShelfBadgeActive(false);
           flashPill('Shelf cleared');
           return;
@@ -546,9 +580,64 @@ export function useBeamController({
   );
 
   const clearClipboardHistory = useCallback(() => {
-    setClipboardItems([]);
+    const api = getBeamApi();
+    if (api) {
+      void api.clearClipboard().then(setClipboardItems);
+    } else {
+      setClipboardItems([]);
+    }
     flashPill('Clipboard cleared');
   }, [flashPill]);
+
+  const toggleClipboardPin = useCallback((id: string) => {
+    const api = getBeamApi();
+    if (api) {
+      void api.toggleClipboardPin(id).then(setClipboardItems);
+      return;
+    }
+    setClipboardItems((prev) => togglePinClipboardItem(prev, id));
+  }, []);
+
+  const copyClipboardItem = useCallback(
+    (item: ClipboardItem) => {
+      const api = getBeamApi();
+      if (api) {
+        void api.copyClipboardItem(item.id);
+      } else {
+        copyToClipboard(item.content);
+      }
+      flashPill('Copied');
+    },
+    [flashPill]
+  );
+
+  const pasteClipboardItem = useCallback(
+    (item: ClipboardItem) => {
+      const api = getBeamApi();
+      if (api) {
+        void api.pasteClipboardItem(item.id);
+        flashPill('Pasted');
+        return;
+      }
+      copyToClipboard(item.content);
+      flashPill('Pasted');
+      setPanelOpenSynced(false);
+    },
+    [flashPill, setPanelOpenSynced]
+  );
+
+  const openExternalUrl = useCallback(
+    (url: string, label?: string) => {
+      const api = getBeamApi();
+      if (api) {
+        void api.openExternal(url);
+      } else if (typeof window !== 'undefined') {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      if (label) flashPill(label);
+    },
+    [flashPill]
+  );
 
   const connectCalendar = useCallback(() => {
     setAccounts((prev) => ({ ...prev, calendarConnected: true }));
@@ -725,15 +814,148 @@ export function useBeamController({
     getBeamApi()?.openShell(contextualView, false);
   }, [navigateView, panelOpen, pillMode, setPanelOpenSynced]);
 
-  const handleDropFilesOnPill = useCallback(
-    (files: FileList) => {
-      const incoming = filesToShelfItems(files, 'drop-pill');
+  const addFilesToShelf = useCallback(
+    async (files: FileList, showBadge = false) => {
+      const api = getBeamApi();
+      if (api) {
+        const paths = api.getPathForFiles(files);
+        if (paths.length === 0) return;
+        const res = await api.addShelfPaths(paths);
+        setShelfItems(res.items);
+        if (res.addedCount > 0) {
+          if (showBadge) setShelfBadgeActive(true);
+          flashPill(`${res.addedCount} ${res.addedCount === 1 ? 'file' : 'files'}`);
+        }
+        return;
+      }
+      const incoming = filesToShelfItems(files, showBadge ? 'drop-pill' : 'drop');
       if (incoming.length === 0) return;
       setShelfItems((prev) => addShelfItems(prev, incoming));
-      setShelfBadgeActive(true);
+      if (showBadge) setShelfBadgeActive(true);
       flashPill(`${incoming.length} ${incoming.length === 1 ? 'file' : 'files'}`);
     },
     [flashPill]
+  );
+
+  const pickFilesForShelf = useCallback(async () => {
+    const api = getBeamApi();
+    if (!api) return;
+    const res = await api.pickShelfFiles();
+    setShelfItems(res.items);
+    if (res.addedCount > 0) {
+      flashPill(`${res.addedCount} added`);
+    }
+  }, [flashPill]);
+
+  const removeShelfById = useCallback(
+    async (id: string): Promise<{ removed: ShelfItem | null; index: number }> => {
+      const api = getBeamApi();
+      if (api) {
+        const res = await api.removeShelfItem(id);
+        setShelfItems(res.items);
+        return { removed: res.removed, index: res.index };
+      }
+      let result: { removed: ShelfItem | null; index: number } = { removed: null, index: -1 };
+      setShelfItems((prev) => {
+        const res = removeShelfItemPure(prev, id);
+        result = { removed: res.removed, index: res.index };
+        return res.items;
+      });
+      return result;
+    },
+    []
+  );
+
+  const restoreShelfSnapshot = useCallback(async (item: ShelfItem, index?: number) => {
+    const api = getBeamApi();
+    if (api) {
+      const items = await api.restoreShelfItem(item, index);
+      setShelfItems(items);
+      return;
+    }
+    setShelfItems((prev) => restoreRemovedItem(prev, item, index));
+  }, []);
+
+  const clearAllShelf = useCallback(async () => {
+    const api = getBeamApi();
+    if (api) {
+      const items = await api.clearShelf();
+      setShelfItems(items);
+      setShelfBadgeActive(false);
+      return;
+    }
+    setShelfItems(clearShelf());
+    setShelfBadgeActive(false);
+  }, []);
+
+  const copyAllShelf = useCallback(async (): Promise<boolean> => {
+    const api = getBeamApi();
+    if (api) {
+      const res = await api.copyAllShelf();
+      if (res.ok && res.count > 0) {
+        flashPill(`Copied ${res.count} ${res.count === 1 ? 'file' : 'files'}`);
+        return true;
+      }
+      return false;
+    }
+    const payload = formatCopyAllPayload(shelfItems);
+    if (payload.count === 0) return false;
+    copyToClipboard(payload.paths);
+    flashPill(`Copied ${payload.count} ${payload.count === 1 ? 'file' : 'files'}`);
+    return true;
+  }, [flashPill, shelfItems]);
+
+  const startShelfDrag = useCallback((paths: string[]) => {
+    getBeamApi()?.startShelfDrag(paths);
+  }, []);
+
+  const openFilePath = useCallback(
+    async (filePath: string, name: string) => {
+      const api = getBeamApi();
+      if (api) {
+        const ok = await api.openFilePath(filePath);
+        flashPill(ok ? `Opened ${name}` : `Missing ${name}`);
+        if (!ok) {
+          void api.validateShelf().then(setShelfItems);
+        }
+        return;
+      }
+      flashPill(`Opened ${name}`);
+    },
+    [flashPill]
+  );
+
+  const revealFilePath = useCallback(
+    async (filePath: string, name: string) => {
+      const api = getBeamApi();
+      if (api) {
+        const ok = await api.revealFilePath(filePath);
+        flashPill(ok ? `Revealed ${name}` : `Missing ${name}`);
+        return;
+      }
+      flashPill(`Revealed ${name}`);
+    },
+    [flashPill]
+  );
+
+  const copyFilePath = useCallback(
+    async (filePath: string, name: string) => {
+      const api = getBeamApi();
+      if (api) {
+        await api.copyFilePath(filePath);
+      } else {
+        copyToClipboard(filePath);
+      }
+      flashPill(`Copied ${name}`);
+    },
+    [flashPill]
+  );
+
+  const handleDropFilesOnPill = useCallback(
+    (files: FileList) => {
+      void addFilesToShelf(files, true);
+    },
+    [addFilesToShelf]
   );
 
   const selectTrack = useCallback(
@@ -856,8 +1078,22 @@ export function useBeamController({
     startTimer,
     shelfItems,
     setShelfItems,
+    addFilesToShelf,
+    pickFilesForShelf,
+    removeShelfById,
+    restoreShelfSnapshot,
+    clearAllShelf,
+    copyAllShelf,
+    startShelfDrag,
+    openFilePath,
+    revealFilePath,
+    copyFilePath,
     clipboardItems,
     setClipboardItems,
+    toggleClipboardPin,
+    copyClipboardItem,
+    pasteClipboardItem,
+    openExternalUrl,
     downloads,
     handleTogglePill,
     handleDropFilesOnPill,
@@ -896,6 +1132,17 @@ export function useBeamController({
     addDownloadToShelfById: (dlId: string) => {
       const match = downloads.find((d) => d.id === dlId);
       if (!match) return;
+      const api = getBeamApi();
+      if (api) {
+        void api.addShelfPaths([match.path]).then((res) => {
+          setShelfItems(res.items);
+          if (res.addedCount > 0) {
+            setShelfBadgeActive(true);
+            flashPill(`Added ${match.fileName}`);
+          }
+        });
+        return;
+      }
       const item: ShelfItem = {
         id: `dl-shelf-${match.id}`,
         path: match.path,

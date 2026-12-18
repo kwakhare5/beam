@@ -1,0 +1,286 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { shouldExcludeSourceApp } from '../core/clipboard-store.ts';
+import type { ClipboardItem, ClipboardKind } from '../core/types.ts';
+import type { BeamDatabase } from './db/client.ts';
+
+export const CLIPBOARD_UNPINNED_CAP = 200;
+
+export interface ClipboardBridgePort {
+  copyClipboard(payload: {
+    kind: ClipboardKind;
+    textContent?: string;
+    filePaths?: string[];
+    imagePath?: string;
+  }): Promise<{ ok: boolean; error?: string }>;
+  pasteClipboard(payload: {
+    kind: ClipboardKind;
+    textContent?: string;
+    filePaths?: string[];
+    imagePath?: string;
+  }): Promise<{ ok: boolean; error?: string }>;
+}
+
+export interface ClipboardShellPort {
+  collapseWindow(): void;
+}
+
+export interface ClipboardCaptureInput {
+  kind: 'text' | 'link' | 'file' | 'image' | 'excluded';
+  sourceApp: string;
+  exeName?: string;
+  sourceIconB64?: string | null;
+  windowsExcludeHint?: boolean;
+  textContent?: string;
+  filePaths?: string[];
+  imageBase64?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+}
+
+interface ClipboardRow {
+  id: string;
+  kind: string;
+  text_content: string | null;
+  image_path: string | null;
+  file_paths_json: string | null;
+  source_app: string | null;
+  source_icon_b64: string | null;
+  pinned: number;
+  content_hash: string;
+  created_at: number;
+}
+
+function resolveKind(kind: ClipboardCaptureInput['kind'], content: string): ClipboardKind {
+  if (kind === 'file' || kind === 'image' || kind === 'link') return kind;
+  if (/^https?:\/\/\S+$/i.test(content.trim())) return 'link';
+  return 'text';
+}
+
+function parseFilePaths(json: string | null): string[] | undefined {
+  if (!json) return undefined;
+  try {
+    const parsed = JSON.parse(json) as unknown;
+    if (!Array.isArray(parsed)) return undefined;
+    const valid = parsed.filter((item): item is string => typeof item === 'string' && item.length > 0);
+    return valid.length > 0 ? valid : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function toClipboardItem(row: ClipboardRow): ClipboardItem {
+  const filePaths = parseFilePaths(row.file_paths_json);
+  const content =
+    row.text_content ??
+    (filePaths ? filePaths.map((p) => basename(p) || p).join(', ') : row.image_path ? 'Image' : '');
+
+  return {
+    id: row.id,
+    kind: (row.kind as ClipboardKind) || 'text',
+    content,
+    imagePath: row.image_path ?? undefined,
+    filePaths,
+    sourceApp: row.source_app || 'Windows',
+    sourceIconB64: row.source_icon_b64 ?? undefined,
+    sourceColor: '#1C1D22',
+    pinned: row.pinned === 1,
+    createdAtMs: row.created_at,
+  };
+}
+
+function computeContentHash(kind: ClipboardKind, contentKey: string): string {
+  return createHash('sha256').update(`${kind}\0${contentKey}`).digest('hex');
+}
+
+/**
+ * Deep Clipboard History service owning SQLite persistence (`clipboard_items`),
+ * privacy exclusion filtering, 200-unpinned cap retention, Pin, and focus-restored paste-back.
+ */
+export class ClipboardService {
+  private readonly listStmt;
+  private readonly latestStmt;
+  private readonly getByIdStmt;
+  private readonly insertStmt;
+  private readonly togglePinStmt;
+  private readonly pruneSelectStmt;
+  private readonly deleteByIdStmt;
+  private readonly selectImagesStmt;
+  private readonly clearStmt;
+
+  constructor(
+    private readonly db: BeamDatabase,
+    private readonly bridge: ClipboardBridgePort,
+    private readonly shellPort: ClipboardShellPort,
+    private readonly imageDir: string,
+    private readonly maxUnpinned: number = CLIPBOARD_UNPINNED_CAP,
+  ) {
+    this.listStmt = this.db.prepare(
+      'SELECT id, kind, text_content, image_path, file_paths_json, source_app, source_icon_b64, pinned, content_hash, created_at FROM clipboard_items ORDER BY pinned DESC, created_at DESC',
+    );
+    this.latestStmt = this.db.prepare(
+      'SELECT id, content_hash FROM clipboard_items ORDER BY created_at DESC LIMIT 1',
+    );
+    this.getByIdStmt = this.db.prepare(
+      'SELECT id, kind, text_content, image_path, file_paths_json, source_app, source_icon_b64, pinned, content_hash, created_at FROM clipboard_items WHERE id = ?',
+    );
+    this.insertStmt = this.db.prepare(
+      'INSERT INTO clipboard_items (id, kind, text_content, image_path, file_paths_json, source_app, source_icon_b64, pinned, content_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    );
+    this.togglePinStmt = this.db.prepare(
+      'UPDATE clipboard_items SET pinned = CASE WHEN pinned = 1 THEN 0 ELSE 1 END WHERE id = ?',
+    );
+    this.pruneSelectStmt = this.db.prepare(
+      'SELECT id, image_path FROM clipboard_items WHERE pinned = 0 ORDER BY created_at DESC LIMIT -1 OFFSET ?',
+    );
+    this.deleteByIdStmt = this.db.prepare('DELETE FROM clipboard_items WHERE id = ?');
+    this.selectImagesStmt = this.db.prepare(
+      'SELECT image_path FROM clipboard_items WHERE image_path IS NOT NULL',
+    );
+    this.clearStmt = this.db.prepare('DELETE FROM clipboard_items');
+  }
+
+  list(): ClipboardItem[] {
+    const rows = this.listStmt.all() as ClipboardRow[];
+    return rows.map(toClipboardItem);
+  }
+
+  recordCapture(
+    capture: ClipboardCaptureInput,
+    blockedApps: string[],
+    nowMs: number = Date.now(),
+  ): { recorded: boolean; items: ClipboardItem[] } {
+    const excludedByApp =
+      shouldExcludeSourceApp(capture.sourceApp, blockedApps, Boolean(capture.windowsExcludeHint)) ||
+      (capture.exeName ? shouldExcludeSourceApp(capture.exeName, blockedApps, false) : false);
+
+    if (excludedByApp || capture.kind === 'excluded') {
+      return { recorded: false, items: this.list() };
+    }
+
+    const id = `clip-${randomUUID()}`;
+    let kind: ClipboardKind;
+    let textContent: string | null = null;
+    let filePathsJson: string | null = null;
+    let imagePath: string | null = null;
+    let contentKey = '';
+
+    if (capture.kind === 'file') {
+      const files = (capture.filePaths ?? []).map((p) => p.trim()).filter((p) => p.length > 0);
+      if (files.length === 0) return { recorded: false, items: this.list() };
+      kind = 'file';
+      filePathsJson = JSON.stringify(files);
+      textContent = files.map((p) => basename(p) || p).join(', ');
+      contentKey = files.join('\n');
+    } else if (capture.kind === 'image') {
+      if (!capture.imageBase64) return { recorded: false, items: this.list() };
+      kind = 'image';
+      const dims =
+        capture.imageWidth && capture.imageHeight
+          ? `${capture.imageWidth}×${capture.imageHeight}`
+          : 'Image';
+      textContent = `Image (${dims})`;
+      contentKey = capture.imageBase64;
+    } else {
+      const text = capture.textContent ?? '';
+      if (!text.trim()) return { recorded: false, items: this.list() };
+      kind = resolveKind(capture.kind, text);
+      textContent = text;
+      contentKey = text;
+    }
+
+    const hash = computeContentHash(kind, contentKey);
+    const latest = this.latestStmt.get() as { id: string; content_hash: string } | undefined;
+    if (latest && latest.content_hash === hash) {
+      return { recorded: false, items: this.list() };
+    }
+
+    if (kind === 'image' && capture.imageBase64) {
+      mkdirSync(this.imageDir, { recursive: true });
+      imagePath = join(this.imageDir, `${id}.png`);
+      writeFileSync(imagePath, Buffer.from(capture.imageBase64, 'base64'));
+    }
+
+    const removedImages: string[] = [];
+    const tx = this.db.transaction(() => {
+      this.insertStmt.run(
+        id,
+        kind,
+        textContent,
+        imagePath,
+        filePathsJson,
+        capture.sourceApp || 'Windows',
+        capture.sourceIconB64 ?? null,
+        0,
+        hash,
+        nowMs,
+      );
+
+      const overflow = this.pruneSelectStmt.all(Math.max(0, this.maxUnpinned)) as Array<{
+        id: string;
+        image_path: string | null;
+      }>;
+      for (const old of overflow) {
+        this.deleteByIdStmt.run(old.id);
+        if (old.image_path) removedImages.push(old.image_path);
+      }
+    });
+    tx();
+
+    for (const oldImg of removedImages) {
+      try {
+        rmSync(oldImg, { force: true });
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+
+    return { recorded: true, items: this.list() };
+  }
+
+  togglePin(id: string): ClipboardItem[] {
+    this.togglePinStmt.run(id);
+    return this.list();
+  }
+
+  clear(): ClipboardItem[] {
+    const imgs = this.selectImagesStmt.all() as Array<{ image_path: string }>;
+    this.clearStmt.run();
+    for (const row of imgs) {
+      try {
+        rmSync(row.image_path, { force: true });
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+    return [];
+  }
+
+  async copyItem(id: string): Promise<boolean> {
+    const row = this.getByIdStmt.get(id) as ClipboardRow | undefined;
+    if (!row) return false;
+    const item = toClipboardItem(row);
+    const res = await this.bridge.copyClipboard({
+      kind: item.kind,
+      textContent: item.kind === 'text' || item.kind === 'link' ? item.content : undefined,
+      filePaths: item.filePaths,
+      imagePath: item.imagePath,
+    });
+    return res.ok;
+  }
+
+  async pasteItem(id: string): Promise<boolean> {
+    const row = this.getByIdStmt.get(id) as ClipboardRow | undefined;
+    if (!row) return false;
+    const item = toClipboardItem(row);
+    this.shellPort.collapseWindow();
+    const res = await this.bridge.pasteClipboard({
+      kind: item.kind,
+      textContent: item.kind === 'text' || item.kind === 'link' ? item.content : undefined,
+      filePaths: item.filePaths,
+      imagePath: item.imagePath,
+    });
+    return res.ok;
+  }
+}

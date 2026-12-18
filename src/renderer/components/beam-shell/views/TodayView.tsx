@@ -70,6 +70,9 @@ export interface TodayViewProps {
   onNextTrack: () => void;
   shelfItems: ShelfItem[];
   clipboardItems: ClipboardItem[];
+  onCopyAllShelf?: () => void;
+  onPasteClipboard?: (item: ClipboardItem) => void;
+  onCopyClipboard?: (item: ClipboardItem) => void;
   onNavigate: (view: BeamView) => void;
   onFlashPill: (msg: string) => void;
   onCollapse: () => void;
@@ -101,6 +104,9 @@ export function TodayView({
   onNextTrack,
   shelfItems,
   clipboardItems,
+  onCopyAllShelf,
+  onPasteClipboard,
+  onCopyClipboard,
   onNavigate,
   onFlashPill,
   onCollapse,
@@ -256,15 +262,19 @@ export function TodayView({
       label: firstValidShelf ? firstValidShelf.name : 'Shelf',
       status:
         shelfPayload.count > 0
-          ? `${shelfPayload.count} ${shelfPayload.count === 1 ? 'File' : 'Files'} · Shelf`
-          : '0 Files · Shelf',
-      title: shelfPayload.count > 0 ? 'Copy all shelf paths' : 'Open File Shelf',
+          ? `${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
+          : 'Empty',
+      title: shelfPayload.count > 0 ? 'Copy all shelf files' : 'Open Files',
       onExecute: () => {
         if (shelfPayload.count > 0) {
-          copyToClipboard(shelfPayload.paths);
-          onFlashPill(
-            `Copied ${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
-          );
+          if (onCopyAllShelf) {
+            onCopyAllShelf();
+          } else {
+            copyToClipboard(shelfPayload.paths);
+            onFlashPill(
+              `Copied ${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
+            );
+          }
         } else {
           onNavigate('files');
         }
@@ -280,19 +290,25 @@ export function TodayView({
       ),
       label: latestClip ? latestClip.content : 'Clipboard',
       status: latestClip
-        ? `Clip · ${formatRelativeAge(latestClip.createdAtMs, nowMs)}`
-        : 'Clip · Empty',
+        ? formatRelativeAge(latestClip.createdAtMs, nowMs)
+        : 'Empty',
       title: latestClip
-        ? 'Paste latest clip · Shift+Click to copy only'
-        : 'Open Clipboard history',
+        ? 'Click to paste · Shift+Click to copy'
+        : 'Open Clipboard',
       onExecute: (shiftKey) => {
         if (latestClip) {
-          copyToClipboard(latestClip.content);
-          if (shiftKey) {
-            onFlashPill('Copied');
+          if (shiftKey && onCopyClipboard) {
+            onCopyClipboard(latestClip);
+          } else if (!shiftKey && onPasteClipboard) {
+            onPasteClipboard(latestClip);
           } else {
-            onFlashPill('Pasted');
-            onCollapse();
+            copyToClipboard(latestClip.content);
+            if (shiftKey) {
+              onFlashPill('Copied');
+            } else {
+              onFlashPill('Pasted');
+              onCollapse();
+            }
           }
         } else {
           onNavigate('clipboard');
@@ -330,8 +346,11 @@ export function TodayView({
     nextJoin,
     nowMs,
     onCollapse,
+    onCopyAllShelf,
+    onCopyClipboard,
     onFlashPill,
     onNavigate,
+    onPasteClipboard,
     onStartTimer,
     onTogglePlay,
     onToggleTimer,
@@ -353,9 +372,9 @@ export function TodayView({
   }, [miniTiles, onRegisterKeyboard]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col justify-between gap-3">
+    <div className="flex flex-col gap-2">
       {/* Zone 1 — Active Focus Hero */}
-      <SurfaceTray className="flex min-h-0 flex-1 flex-col justify-between gap-3 p-4">
+      <SurfaceTray className="flex flex-col justify-between gap-2.5 p-3">
         {heroKind === 'alert' && activeAlert && (
           <>
             <div className="space-y-2">
@@ -534,17 +553,16 @@ export function TodayView({
 
         {heroKind === 'fallback' && (
           <>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Quick Focus
+                <div className="space-y-0.5">
+                  <div className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                    Timer
                   </div>
-                  <div className="timer-digits text-[28px] font-bold leading-none tabular-nums text-ink">
+                  <div className="timer-digits text-[24px] font-bold leading-none tabular-nums text-ink">
                     {formatClock(timer.remainingSec)}
                   </div>
                 </div>
-                <span className="text-[12px] font-medium text-muted">{timer.label}</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
@@ -628,39 +646,34 @@ export function TodayView({
         )}
       </SurfaceTray>
 
-      {/* Zone 2 — Paused / Idle Compact Strip */}
-      <div className="shrink-0 space-y-1.5">
-        <div className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
-          Other
-        </div>
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-          {miniTiles.map((tile, idx) => {
-            const isSelected = idx === selectedRowIndex;
-            return (
-              <button
-                key={tile.id}
-                type="button"
-                title={tile.title}
-                onClick={(e) => tile.onExecute(e.shiftKey)}
-                className={`flex min-w-0 flex-col gap-1 rounded-lg border p-2 text-left transition-colors ${
-                  isSelected
-                    ? 'border-bevel bg-hover shadow-[inset_2px_0_0_#1C1D22]'
-                    : 'border-hairline bg-paper/80 hover:border-bevel hover:bg-surface'
-                }`}
-              >
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <span className="shrink-0">{tile.icon}</span>
-                  <span className="truncate text-[11px] font-semibold text-ink">
-                    {tile.label}
-                  </span>
-                </div>
-                <span className="truncate text-[11px] tabular-nums text-muted">
-                  {tile.status}
+      {/* Zone 2 — Compact Quick Strip */}
+      <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:grid-cols-4">
+        {miniTiles.map((tile, idx) => {
+          const isSelected = idx === selectedRowIndex;
+          return (
+            <button
+              key={tile.id}
+              type="button"
+              title={tile.title}
+              onClick={(e) => tile.onExecute(e.shiftKey)}
+              className={`flex min-w-0 flex-col gap-0.5 rounded-lg border p-2 text-left transition-colors ${
+                isSelected
+                  ? 'border-bevel bg-hover shadow-[inset_2px_0_0_#1C1D22]'
+                  : 'border-hairline bg-paper/80 hover:border-bevel hover:bg-surface'
+              }`}
+            >
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="shrink-0">{tile.icon}</span>
+                <span className="truncate text-[11px] font-semibold text-ink">
+                  {tile.label}
                 </span>
-              </button>
-            );
-          })}
-        </div>
+              </div>
+              <span className="truncate text-[10.5px] tabular-nums text-muted">
+                {tile.status}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

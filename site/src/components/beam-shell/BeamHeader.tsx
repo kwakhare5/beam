@@ -17,13 +17,13 @@ export interface BeamHeaderProps {
   onCollapse: () => void;
 }
 
-const VIEW_HEADER_META: Record<BeamView, { title: string; subtitle: string }> = {
-  today: { title: 'Overview', subtitle: 'Active & quick actions' },
-  calendar: { title: 'Calendar', subtitle: 'Week & agenda' },
-  files: { title: 'Files', subtitle: 'Shelf & downloads' },
-  clipboard: { title: 'Clipboard', subtitle: 'History & pins' },
-  music: { title: 'Music', subtitle: 'SMTC & Spotify' },
-  settings: { title: 'Settings', subtitle: 'Preferences' },
+const VIEW_HEADER_TITLES: Record<BeamView, string> = {
+  today: 'Today',
+  calendar: 'Calendar',
+  files: 'Files',
+  clipboard: 'Clipboard',
+  music: 'Music',
+  settings: 'Settings',
 };
 
 /**
@@ -49,10 +49,10 @@ export function BeamHeader({
     return () => window.cancelAnimationFrame(rafId);
   }, [commandOpen, focusSearchTrigger, searchInputRef]);
 
-  const meta = VIEW_HEADER_META[activeView];
+  const title = VIEW_HEADER_TITLES[activeView];
 
   return (
-    <header className="flex h-[43px] shrink-0 items-center justify-between gap-2 border-b border-hairline pb-2.5">
+    <header className="flex h-[34px] shrink-0 items-center justify-between gap-2 border-b border-hairline pb-2">
       {commandOpen ? (
         <>
           <SearchInput
@@ -60,8 +60,8 @@ export function BeamHeader({
             value={searchQuery}
             onChange={onSearchChange}
             size="md"
-            placeholder="Type > timer 25m, > quiet, or jump to anything..."
-            ariaLabel="Search Beam or type > for quick commands"
+            placeholder="Search or type > for actions..."
+            ariaLabel="Search or type > for actions"
             className="min-w-0 flex-1"
           />
 
@@ -69,7 +69,7 @@ export function BeamHeader({
             variant="ghost"
             size="sm"
             onClick={onCloseCommand}
-            aria-label="Close search and commands"
+            aria-label="Close search"
             title="Close (Esc)"
             className="!h-7 !gap-1 !px-2 !text-[11px] font-medium text-muted hover:text-ink"
           >
@@ -79,25 +79,20 @@ export function BeamHeader({
         </>
       ) : (
         <>
-          <div className="flex min-w-0 items-baseline gap-2 pl-0.5">
-            <h2 className="truncate font-[family-name:var(--font-display)] text-[13.5px] font-bold tracking-tight text-ink">
-              {meta.title}
-            </h2>
-            <span className="truncate text-[11.5px] text-muted">
-              {meta.subtitle}
-            </span>
-          </div>
+          <h2 className="min-w-0 truncate pl-0.5 font-[family-name:var(--font-display)] text-[13.5px] font-bold tracking-tight text-ink">
+            {title}
+          </h2>
 
           <Button
             variant="secondary"
             size="sm"
             onClick={onOpenCommand}
-            aria-label="Open quick search and commands"
-            title="Search or run quick command (/ or Alt+Space)"
+            aria-label="Search or run quick action"
+            title="Search or run quick action (/ or Alt+Space)"
             className="ml-auto !h-7 !gap-1.5 !px-2 !text-[11.5px] !font-medium text-muted hover:text-ink"
           >
             <Search className="h-3 w-3 shrink-0" strokeWidth={1.75} />
-            <span>Quick</span>
+            <span>Search</span>
             <kbd className="rounded border border-hairline bg-paper px-1 py-0.5 text-[10px] font-semibold leading-none text-muted">
               &gt;
             </kbd>
