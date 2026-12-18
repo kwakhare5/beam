@@ -7,6 +7,9 @@ import { REPO_URL, TRUST_POINTS } from '../../content/site';
 
 export const metadata = {
   title: 'About',
+  description:
+    'Learn how Beam keeps your calendar, music, files, and clipboard fast and private on Windows 11.',
+  alternates: { canonical: '/about' },
 };
 
 export default function AboutPage() {

@@ -38,8 +38,7 @@ export function HeroSection() {
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
             href={DOWNLOAD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            download="Beam-Setup.exe"
             onMouseEnter={() => setDownloadHover(true)}
             onMouseLeave={() => setDownloadHover(false)}
             onFocus={() => setDownloadHover(true)}

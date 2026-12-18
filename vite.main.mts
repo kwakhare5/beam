@@ -9,6 +9,11 @@ const nodeExternals = [
 ];
 
 export default defineConfig({
+  define: {
+    __BEAM_GOOGLE_CLIENT_ID__: JSON.stringify(process.env.BEAM_GOOGLE_CLIENT_ID ?? ''),
+    __BEAM_GOOGLE_CLIENT_SECRET__: JSON.stringify(process.env.BEAM_GOOGLE_CLIENT_SECRET ?? ''),
+    __BEAM_SPOTIFY_CLIENT_ID__: JSON.stringify(process.env.BEAM_SPOTIFY_CLIENT_ID ?? ''),
+  },
   resolve: {
     alias: {
       '@core': resolve(root, 'src/core'),

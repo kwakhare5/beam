@@ -1,14 +1,39 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { DownloadSection } from '../components/sections/DownloadSection';
 import { FaqSection } from '../components/sections/FaqSection';
 import { FeaturesSection } from '../components/sections/FeaturesSection';
 import { HeroSection } from '../components/sections/HeroSection';
 import { PrivacySection } from '../components/sections/PrivacySection';
 import { SiteFooter, SiteHeader } from '../components/site-chrome';
+import { FAQ_ITEMS, SITE_DESCRIPTION, SITE_TITLE } from '../content/site';
+
+export const metadata: Metadata = {
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: '/' },
+};
+
+const FAQ_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
 
 export default function HomePage() {
   return (
     <div className="paper-grain flex min-h-screen flex-col bg-surface text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
+      />
       <SiteHeader home />
 
       <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-5 sm:px-8">

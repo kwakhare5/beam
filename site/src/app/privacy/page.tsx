@@ -6,6 +6,9 @@ import { REPO_URL } from '../../content/site';
 
 export const metadata = {
   title: 'Privacy',
+  description:
+    'Beam stores clipboard history, file shortcuts, and encrypted OAuth logins locally on your Windows 11 PC.',
+  alternates: { canonical: '/privacy' },
 };
 
 export default function PrivacyPage() {

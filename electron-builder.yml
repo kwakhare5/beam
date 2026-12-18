@@ -17,7 +17,7 @@ extraResources:
 win:
   target: nsis
   icon: build/icon.png
-artifactName: Beam-Setup-${version}.${ext}
+artifactName: Beam-Setup.${ext}
 publish:
   provider: github
   owner: kwakhare5

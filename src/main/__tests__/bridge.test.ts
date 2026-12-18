@@ -3,10 +3,10 @@ import { LineDecoder, parseBridgeLine } from '../bridge-protocol.ts';
 
 describe('bridge-protocol', () => {
   it('parses reply and event JSON lines and ignores invalid lines', () => {
-    expect(parseBridgeLine('{"id":1,"ok":true,"pong":true,"version":"0.2.0"}')).toEqual({
+    expect(parseBridgeLine('{"id":1,"ok":true,"pong":true,"version":"0.1.0"}')).toEqual({
       kind: 'reply',
       id: 1,
-      payload: { id: 1, ok: true, pong: true, version: '0.2.0' },
+      payload: { id: 1, ok: true, pong: true, version: '0.1.0' },
     });
 
     expect(parseBridgeLine('{"evt":"fullscreen.changed","payload":{"active":true}}')).toEqual({

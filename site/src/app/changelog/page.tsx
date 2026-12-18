@@ -6,27 +6,19 @@ import { RELEASE_URL } from '../../content/site';
 
 export const metadata = {
   title: 'Changelog',
+  description: 'Release notes and version history for Beam on Windows 11.',
+  alternates: { canonical: '/changelog' },
 };
 
 const RELEASES = [
   {
-    version: 'v0.2.0',
+    version: 'v0.1.0',
     date: 'December 2026',
-    title: 'Unified quick panel, global search, and live integrations',
+    title: 'First release for Windows 11',
     items: [
-      'Refined pill and panel sizing, drag-to-dock snapping, and crisp layout across Windows display scaling.',
-      'Brought Today, Calendar, Files, Clipboard History, and Music together behind a compact side rail.',
-      'Added universal Windows media controls, Spotify sign-in and song search, multi-account Google Calendar sync, and Time-to-Leave alerts.',
-      'Added a persistent timer, alerts that appear one at a time, an ignored clipboard apps list, and custom global shortcuts.',
-    ],
-  },
-  {
-    version: 'v0.1.2',
-    date: 'November 2026',
-    title: 'Automatic updates, media switching, and native drag-out',
-    items: [
-      'Added automatic app updates from GitHub Releases and an optional launch-at-startup setting.',
-      'Added fullscreen auto-hide, multi-file clipboard copying, and dragging shelf files straight into other Windows apps.',
+      'Floating pill above the taskbar with drag-to-dock snapping, fullscreen auto-hide, and Alt+Space global shortcut.',
+      'Today & Timer, multi-account Google Calendar with Time-to-Leave alerts, Files Shelf & Downloads grouping, Clipboard History, and Windows/Spotify Music.',
+      'Local SQLite storage with Windows-encrypted sign-ins, password manager exclusion, and automatic GitHub Releases updates.',
     ],
   },
 ];
