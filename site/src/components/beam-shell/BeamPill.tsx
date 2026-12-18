@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   formatClock,
+  formatTrackDuration,
   getActiveAlert,
   getPendingCount,
   type PillMode,
@@ -22,6 +23,7 @@ import {
   type ShelfItem,
 } from '@core/index.ts';
 import { StarLogo } from '../brand';
+import { Button } from '../ui';
 import type { MusicTrack } from './seed-data';
 import type { ActiveTimerState, PillAnchor } from './types';
 
@@ -47,6 +49,7 @@ interface BeamPillProps {
   onNextTrack: () => void;
   // Timer props
   timer: ActiveTimerState;
+  onToggleTimer?: () => void;
   // Shelf props
   shelfItems: ShelfItem[];
   onDropFilesOnPill?: (files: FileList) => void;
@@ -104,6 +107,7 @@ export function BeamPill({
   onTogglePlay,
   onNextTrack,
   timer,
+  onToggleTimer,
   shelfItems,
   onDropFilesOnPill,
   onDropDownloadOnPill,
@@ -133,7 +137,11 @@ export function BeamPill({
 
   const isQuiet = mode === 'quiet' || quietMode;
   const hasInlineButtons =
-    !dragOver && !flashMessage && ((mode === 'alert' && Boolean(activeAlert)) || mode === 'now_playing');
+    !dragOver &&
+    !flashMessage &&
+    ((mode === 'alert' && Boolean(activeAlert)) ||
+      (mode === 'timer' && Boolean(onToggleTimer)) ||
+      mode === 'now_playing');
   const fileReactionBlink =
     dragOver || Boolean(flashMessage && (flashMessage.includes('file') || flashMessage.includes('Added')));
 
@@ -270,8 +278,8 @@ export function BeamPill({
               }
             : undefined
         }
-        className={`pill-paper-shell group relative inline-flex max-w-full select-none items-center gap-2 overflow-hidden rounded-full px-3 text-[12px] text-ink ${
-          hasInlineButtons ? 'py-1' : 'py-1.5'
+        className={`pill-paper-shell group relative inline-flex h-[34px] max-w-full select-none items-center gap-2 overflow-hidden rounded-full text-[12px] text-ink ${
+          hasInlineButtons ? 'pl-3 pr-1.5' : 'px-3'
         } ${
           dragOffset
             ? 'z-40 cursor-grabbing transition-none'
@@ -299,7 +307,7 @@ export function BeamPill({
             />
           </span>
 
-          {/* Priority 0: Drag-over or transient confirmation flash ("Pasted", "3 files") */}
+          {/* Priority order: Drag-over > Flash > Alert > Timer > Now Playing > Shelf Badge > Idle */}
           {dragOver ? (
             <span className="font-medium text-ink">Drop to stash</span>
           ) : flashMessage ? (
@@ -324,7 +332,7 @@ export function BeamPill({
             </>
           ) : mode === 'timer' ? (
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-orange" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />
               <span className="timer-digits text-[12px] font-semibold text-ink">
                 {formatClock(timer.remainingSec)}
               </span>
@@ -339,12 +347,12 @@ export function BeamPill({
                 {track.title}
               </span>
               <span className="text-[11px] tabular-nums text-muted">
-                {Math.floor(seekSec / 60)}:{String(seekSec % 60).padStart(2, '0')}
+                {formatTrackDuration(seekSec)}
               </span>
             </span>
           ) : mode === 'shelf_badge' && validShelfCount > 0 ? (
             <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium tabular-nums text-ink">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
               {validShelfCount} {validShelfCount === 1 ? 'file' : 'files'}
             </span>
           ) : (
@@ -359,64 +367,84 @@ export function BeamPill({
         {!dragOver && !flashMessage && mode === 'alert' && activeAlert && (
           <div className="flex shrink-0 items-center gap-1">
             {activeAlert.joinUrl && (
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="sm"
                 data-pill-action="true"
                 onClick={() => onJoinAlert(activeAlert)}
-                className="btn-accent inline-flex h-7 items-center gap-1 rounded-md bg-cobalt px-2 text-[11px] font-semibold text-white"
+                className="!h-6 !px-2 !text-[11px]"
               >
                 <Video className="h-3 w-3" strokeWidth={1.75} />
                 Join
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               data-pill-action="true"
               onClick={onSnoozeAlert}
-              className={`inline-flex h-7 items-center rounded-md px-2 text-[11px] font-semibold ${
-                activeAlert.joinUrl
-                  ? 'btn-chip text-orange'
-                  : 'btn-accent bg-orange text-white'
-              }`}
+              className="!h-6 !px-2 !text-[11px]"
             >
               Snooze
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               data-pill-action="true"
               onClick={onDismissAlert}
               aria-label="Dismiss alert"
-              className="btn-hairline inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
+              className="!h-6 !w-6"
             >
               <X className="h-3 w-3" strokeWidth={1.75} />
-            </button>
+            </Button>
+          </div>
+        )}
+
+        {!dragOver && !flashMessage && mode === 'timer' && onToggleTimer && (
+          <div className="flex shrink-0 items-center">
+            <Button
+              variant="ghost"
+              size="icon"
+              data-pill-action="true"
+              onClick={onToggleTimer}
+              aria-label={timer.running ? 'Pause timer' : 'Resume timer'}
+              className="!h-6 !w-6"
+            >
+              {timer.running ? (
+                <Pause className="h-3 w-3" strokeWidth={1.75} />
+              ) : (
+                <Play className="h-3 w-3" strokeWidth={1.75} />
+              )}
+            </Button>
           </div>
         )}
 
         {!dragOver && !flashMessage && mode === 'now_playing' && (
           <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="icon"
               data-pill-action="true"
               onClick={onTogglePlay}
               aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="btn-accent inline-flex h-7 w-7 items-center justify-center rounded-md bg-emerald text-white"
+              className="!h-6 !w-6"
             >
               {isPlaying ? (
                 <Pause className="h-3 w-3" strokeWidth={1.75} />
               ) : (
                 <Play className="h-3 w-3" strokeWidth={1.75} />
               )}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               data-pill-action="true"
               onClick={onNextTrack}
               aria-label="Next track"
-              className="btn-chip inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:text-ink"
+              className="!h-6 !w-6"
             >
               <SkipForward className="h-3 w-3" strokeWidth={1.75} />
-            </button>
+            </Button>
           </div>
         )}
 

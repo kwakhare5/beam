@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Music2, Pause, Play, Search, SkipBack, SkipForward, Square, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Music2, Pause, Play, SkipBack, SkipForward, Square } from 'lucide-react';
 import { formatTrackDuration } from '@core/index.ts';
 import { SourceAppMark, SpotifyMark } from '../../icons';
+import { Button, EmptyState, RowItem, SearchInput, SurfaceTray } from '../../ui';
 import { SEED_MUSIC_TRACKS, SEED_SPOTIFY_PLAYLISTS, type MusicTrack } from '../seed-data';
 import type { ViewKeyboardAdapter } from '../types';
 
-/** Borderless soft-fill Now Playing + Spotify queue inside 620px × 360px. */
+/** Monochrome Hardware Paper SMTC Now Playing deck + Queue inside the Beam panel. */
 export function MusicView({
   tracks,
   selectedRowIndex,
@@ -15,6 +16,8 @@ export function MusicView({
   isPlaying,
   hasActiveMedia,
   seekSec,
+  spotifyConnected,
+  onConnectSpotify,
   onSelectTrack,
   onTogglePlay,
   onPrevTrack,
@@ -29,6 +32,8 @@ export function MusicView({
   isPlaying: boolean;
   hasActiveMedia: boolean;
   seekSec: number;
+  spotifyConnected: boolean;
+  onConnectSpotify: () => void;
   onSelectTrack: (trackId: string) => void;
   onTogglePlay: () => void;
   onPrevTrack: () => void;
@@ -38,38 +43,9 @@ export function MusicView({
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
   const [query, setQuery] = useState('');
-  const [wakingSpotify, setWakingSpotify] = useState(false);
-  const wakeTimeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (wakeTimeoutRef.current !== null) {
-        window.clearTimeout(wakeTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const handleTrackPick = useCallback(
-    (trackId: string) => {
-      if (hasActiveMedia) {
-        onSelectTrack(trackId);
-        return;
-      }
-      if (wakeTimeoutRef.current !== null) {
-        window.clearTimeout(wakeTimeoutRef.current);
-      }
-      setWakingSpotify(true);
-      wakeTimeoutRef.current = window.setTimeout(() => {
-        wakeTimeoutRef.current = null;
-        setWakingSpotify(false);
-        onSelectTrack(trackId);
-      }, 400);
-    },
-    [hasActiveMedia, onSelectTrack]
-  );
 
   const q = query.trim().toLowerCase();
-  const current = tracks[currentTrackIndex % tracks.length] ?? SEED_MUSIC_TRACKS[0];
+  const current = tracks[currentTrackIndex % Math.max(1, tracks.length)] ?? SEED_MUSIC_TRACKS[0];
 
   const matchingTracks = useMemo(() => {
     if (!q) return tracks;
@@ -82,9 +58,10 @@ export function MusicView({
   }, [tracks, q]);
 
   const matchingPlaylists = useMemo(() => {
+    if (!spotifyConnected) return [];
     if (!q) return SEED_SPOTIFY_PLAYLISTS;
     return SEED_SPOTIFY_PLAYLISTS.filter((p) => p.name.toLowerCase().includes(q));
-  }, [q]);
+  }, [spotifyConnected, q]);
 
   const totalRows = matchingTracks.length + matchingPlaylists.length;
 
@@ -94,223 +71,222 @@ export function MusicView({
       onExecute: (idx) => {
         if (idx < matchingTracks.length) {
           const track = matchingTracks[idx];
-          if (track) handleTrackPick(track.id);
+          if (track) onSelectTrack(track.id);
         } else {
           const pl = matchingPlaylists[idx - matchingTracks.length];
-          if (pl) handleTrackPick(pl.leadTrackId);
+          if (pl) onSelectTrack(pl.leadTrackId);
         }
       },
     });
     return () => onRegisterKeyboard(null);
-  }, [totalRows, matchingTracks, matchingPlaylists, handleTrackPick, onRegisterKeyboard]);
+  }, [totalRows, matchingTracks, matchingPlaylists, onSelectTrack, onRegisterKeyboard]);
 
-  const progressPct = Math.min(100, Math.round((seekSec / current.durationSec) * 100));
+  const progressPct =
+    current.durationSec > 0
+      ? Math.min(100, Math.round((seekSec / current.durationSec) * 100))
+      : 0;
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2.5">
-      {hasActiveMedia ? (
-        <div className="shrink-0 rounded-lg border border-hairline bg-paper p-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-hairline bg-surface">
-                <SourceAppMark app={current.sourceApp} size={22} />
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-[13px] font-semibold text-ink">
-                  {current.title}
+      <SurfaceTray className="shrink-0 space-y-2">
+        {hasActiveMedia ? (
+          <>
+            <RowItem
+              leading={
+                <div className="flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-paper">
+                  <SourceAppMark app={current.sourceApp} size={18} />
                 </div>
-                <div className="truncate text-[11px] text-muted">
-                  {current.artist} · {current.sourceApp}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={onPrevTrack}
-                aria-label="Previous track"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-surface text-muted hover:text-ink"
-              >
-                <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </button>
-              <button
-                type="button"
-                onClick={onTogglePlay}
-                aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="btn-accent inline-flex h-7 w-7 items-center justify-center rounded-md bg-emerald text-white"
-              >
-                {isPlaying ? (
-                  <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
-                ) : (
-                  <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={onNextTrack}
-                aria-label="Next track"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-surface text-muted hover:text-ink"
-              >
-                <SkipForward className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </button>
-              <button
-                type="button"
-                onClick={onStopMedia}
-                aria-label="Stop session"
-                title="Stop session"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-surface text-muted hover:text-ink"
-              >
-                <Square className="h-3 w-3" strokeWidth={1.75} />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-2 flex items-center gap-2">
-            <span className="w-8 text-[11px] tabular-nums text-muted">
-              {formatTrackDuration(seekSec)}
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={current.durationSec}
-              value={seekSec}
-              onChange={(e) => onSeek(Number(e.target.value))}
-              aria-label="Seek track position"
-              className="beam-range flex-1 cursor-pointer bg-hairline"
-              style={{
-                background: `linear-gradient(to right, #10A760 ${progressPct}%, #E2E2DA ${progressPct}%)`,
-              }}
+              }
+              primary={
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                      isPlaying ? 'bg-emerald' : 'bg-muted/40'
+                    }`}
+                  />
+                  <span className="truncate font-semibold">{current.title}</span>
+                </span>
+              }
+              secondary={`${current.artist} · ${current.sourceApp} · SMTC`}
+              actions={
+                <>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={onPrevTrack}
+                    aria-label="Previous track"
+                  >
+                    <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="icon"
+                    onClick={onTogglePlay}
+                    aria-label={isPlaying ? 'Pause' : 'Play'}
+                  >
+                    {isPlaying ? (
+                      <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    ) : (
+                      <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    )}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={onNextTrack}
+                    aria-label="Next track"
+                  >
+                    <SkipForward className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={onStopMedia}
+                    aria-label="Stop session"
+                    title="Stop session"
+                  >
+                    <Square className="h-3 w-3" strokeWidth={1.75} />
+                  </Button>
+                </>
+              }
             />
-            <span className="w-8 text-right text-[11px] tabular-nums text-muted">
-              {formatTrackDuration(current.durationSec)}
-            </span>
-          </div>
-        </div>
-      ) : (
-        <div className="flex shrink-0 items-center justify-between rounded-lg border border-hairline bg-paper p-2.5 text-[12px] text-muted">
-          <span className="inline-flex items-center gap-2">
-            <Music2 className="h-4 w-4 text-emerald" strokeWidth={1.75} />
-            {wakingSpotify ? (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald" />
-                Waking Spotify...
+
+            <div className="flex items-center gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-1.5">
+              <span className="w-8 text-[11px] font-medium tabular-nums text-muted">
+                {formatTrackDuration(seekSec)}
               </span>
-            ) : (
-              'Nothing playing — pick a track below'
-            )}
-          </span>
-          <SpotifyMark size={18} />
-        </div>
+              <input
+                type="range"
+                min={0}
+                max={current.durationSec}
+                value={seekSec}
+                onChange={(e) => onSeek(Number(e.target.value))}
+                aria-label="Seek track position"
+                className="beam-range flex-1 cursor-pointer bg-hairline"
+                style={{
+                  background: `linear-gradient(to right, #1C1D22 ${progressPct}%, #E2E2DA ${progressPct}%)`,
+                }}
+              />
+              <span className="w-8 text-right text-[11px] font-medium tabular-nums text-muted">
+                {formatTrackDuration(current.durationSec)}
+              </span>
+            </div>
+          </>
+        ) : (
+          <RowItem
+            leading={
+              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-paper text-muted">
+                <Music2 className="h-4 w-4" strokeWidth={1.75} />
+              </div>
+            }
+            primary="Nothing playing"
+            secondary="Windows SMTC · Pick a track below to play"
+            actions={
+              <Button
+                variant="primary"
+                size="icon"
+                onClick={onTogglePlay}
+                aria-label="Resume playback"
+              >
+                <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </Button>
+            }
+          />
+        )}
+      </SurfaceTray>
+
+      {!spotifyConnected && (
+        <RowItem
+          className="shrink-0"
+          leading={<SpotifyMark size={16} />}
+          primary="Connect Spotify for playlists & full catalog search"
+          actions={
+            <Button variant="secondary" size="sm" onClick={onConnectSpotify}>
+              Connect Spotify
+            </Button>
+          }
+        />
       )}
 
       <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
-        <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-ink">
-          <SpotifyMark size={16} />
-          <span>Spotify &amp; Queue</span>
-        </span>
+        <span className="text-[12px] font-semibold text-ink">Queue &amp; Search</span>
 
-        <div className="flex h-7 w-44 items-center gap-1.5 rounded-md border border-hairline bg-paper px-2 focus-within:border-cobalt/50 focus-within:ring-2 focus-within:ring-cobalt/15">
-          <Search className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter tracks…"
-            aria-label="Filter tracks and playlists"
-            className="min-w-0 flex-1 bg-transparent text-[11.5px] text-ink placeholder:text-muted/65 focus:outline-none"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="Clear filter"
-              className="text-muted hover:text-ink"
-            >
-              <X className="h-3 w-3" strokeWidth={1.75} />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder="Filter tracks…"
+          ariaLabel="Filter tracks and playlists"
+          className="w-44"
+        />
       </div>
 
-      <div className="beam-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pr-0.5">
-        {totalRows === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 rounded-lg border border-hairline bg-paper p-3 text-center">
-            <span className="text-[12px] text-muted">No matching tracks or playlists</span>
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              className="btn-chip inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-semibold text-ink"
-            >
-              Clear filter
-            </button>
-          </div>
-        ) : (
-          <>
-            {matchingTracks.map((track, idx) => {
-              const active = hasActiveMedia && track.id === current.id;
-              const isSelected = idx === selectedRowIndex;
-              return (
-                <button
-                  key={track.id}
-                  type="button"
-                  onClick={() => handleTrackPick(track.id)}
-                  className={`group flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors ${
-                    isSelected
-                      ? 'border-cobalt/45 bg-hover ring-1 ring-cobalt/20'
-                      : active
-                        ? 'border-emerald/45 bg-emerald/10'
-                        : 'border-hairline bg-paper hover:border-bevel hover:bg-hover/75'
-                  }`}
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <SourceAppMark app={track.sourceApp} size={16} />
-                    <div className="min-w-0">
-                      <div className="truncate text-[12px] font-medium text-ink">
-                        {track.title}
-                      </div>
-                      <div className="truncate text-[11px] text-muted">{track.artist}</div>
-                    </div>
-                  </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold ${
-                      active ? 'text-emerald' : 'text-muted group-hover:text-ink'
-                    }`}
-                  >
-                    <Play className="h-3 w-3 text-emerald" strokeWidth={1.75} />
-                    {active && isPlaying ? 'Playing' : 'Play'}
-                  </span>
-                </button>
-              );
-            })}
+      {totalRows === 0 ? (
+        <EmptyState
+          className="min-h-0 flex-1"
+          icon={<Music2 className="h-4 w-4" strokeWidth={1.75} />}
+          title="No matching tracks"
+          description="Try another title, artist, or source app."
+          action={
+            query ? (
+              <Button variant="secondary" size="sm" onClick={() => setQuery('')}>
+                Reset filter
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : (
+        <SurfaceTray className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto">
+          {matchingTracks.map((track, idx) => {
+            const active = hasActiveMedia && track.id === current.id;
+            return (
+              <RowItem
+                key={track.id}
+                selected={idx === selectedRowIndex}
+                onClick={() => onSelectTrack(track.id)}
+                leading={<SourceAppMark app={track.sourceApp} size={16} />}
+                primary={track.title}
+                secondary={`${track.artist} · ${track.sourceApp}`}
+                actions={
+                  active ? (
+                    <span className="inline-flex items-center gap-1.5 px-1 text-[11px] font-semibold text-ink">
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isPlaying ? 'bg-emerald' : 'bg-muted/50'
+                        }`}
+                      />
+                      {isPlaying ? 'Playing' : 'Paused'}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-1 text-[11px] tabular-nums text-muted">
+                      {formatTrackDuration(track.durationSec)}
+                    </span>
+                  )
+                }
+              />
+            );
+          })}
 
-            {matchingPlaylists.map((pl, plIdx) => {
-              const rowIdx = matchingTracks.length + plIdx;
-              const isSelected = rowIdx === selectedRowIndex;
-              return (
-                <button
-                  key={pl.id}
-                  type="button"
-                  onClick={() => handleTrackPick(pl.leadTrackId)}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors ${
-                    isSelected
-                      ? 'border-cobalt/45 bg-hover ring-1 ring-cobalt/20'
-                      : 'border-hairline bg-paper hover:border-bevel hover:bg-hover/75'
-                  }`}
-                >
-                  <span className="inline-flex min-w-0 items-center gap-2.5">
-                    <SpotifyMark size={16} />
-                    <span className="truncate text-[12px] font-medium text-ink">{pl.name}</span>
-                  </span>
-                  <span className="shrink-0 text-[11px] tabular-nums text-muted">
+          {matchingPlaylists.map((pl, plIdx) => {
+            const rowIdx = matchingTracks.length + plIdx;
+            return (
+              <RowItem
+                key={pl.id}
+                selected={rowIdx === selectedRowIndex}
+                onClick={() => onSelectTrack(pl.leadTrackId)}
+                leading={<SpotifyMark size={16} />}
+                primary={pl.name}
+                actions={
+                  <span className="px-1 text-[11px] tabular-nums text-muted">
                     {pl.trackCount} tracks
                   </span>
-                </button>
-              );
-            })}
-          </>
-        )}
-      </div>
+                }
+              />
+            );
+          })}
+        </SurfaceTray>
+      )}
     </div>
   );
 }

@@ -57,3 +57,15 @@ export {
   formatTrackDuration,
   toLocalDateKey,
 } from './formatters.ts';
+export {
+  listQuickCommands,
+  parseQuickCommand,
+  searchAllBeamItems,
+} from './search-commands.ts';
+export type {
+  GlobalSearchCategory,
+  GlobalSearchHit,
+  QuickCommandAction,
+  QuickCommandSuggestion,
+  SearchableTrack,
+} from './search-commands.ts';

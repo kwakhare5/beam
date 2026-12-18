@@ -23,14 +23,13 @@ import {
 } from '@core/index.ts';
 import { copyToClipboard } from '../../../lib/clipboard-browser';
 import { FileTypeMark } from '../../icons';
+import { Button, EmptyState, RowItem, SurfaceTray } from '../../ui';
 import { filesToShelfItems } from '../seed-data';
 
 export const DOWNLOAD_DRAG_MIME = 'application/x-beam-download-id';
 
-/** Borderless soft-fill File Shelf inside 620px × 360px. */
+/** Left-column persistent File Shelf tray supporting file and download drops. */
 export function ShelfPane({
-  subTab,
-  onChangeTab,
   shelfItems,
   downloads,
   selectedRowIndex,
@@ -38,8 +37,6 @@ export function ShelfPane({
   onAddDownloadToShelf,
   onFlashPill,
 }: {
-  subTab: 'shelf' | 'downloads';
-  onChangeTab: (tab: 'shelf' | 'downloads') => void;
   shelfItems: ShelfItem[];
   downloads: DownloadItem[];
   selectedRowIndex: number;
@@ -91,12 +88,16 @@ export function ShelfPane({
   const payload = formatCopyAllPayload(shelfItems);
 
   return (
-    <div
+    <SurfaceTray
       onDragOver={(e) => {
         e.preventDefault();
-        setDragOver(true);
+        if (!dragOver) setDragOver(true);
       }}
-      onDragLeave={() => setDragOver(false)}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setDragOver(false);
+        }
+      }}
       onDrop={(e) => {
         e.preventDefault();
         setDragOver(false);
@@ -110,8 +111,8 @@ export function ShelfPane({
         }
         addFilesFromList(e.dataTransfer.files);
       }}
-      className={`flex h-full min-h-0 flex-col gap-2.5 rounded-lg transition-colors ${
-        dragOver ? 'bg-paper/80 ring-2 ring-dashed ring-gold/60' : ''
+      className={`flex h-full min-h-0 flex-col gap-2 transition-colors ${
+        dragOver ? 'border-ink/40 bg-hover/65 ring-1 ring-ink/15' : ''
       }`}
     >
       <input
@@ -125,40 +126,29 @@ export function ShelfPane({
         }}
       />
 
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-0.5 rounded-lg border border-hairline bg-paper p-0.5">
-          <button
-            type="button"
-            onClick={() => onChangeTab('shelf')}
-            className={`inline-flex h-6 items-center gap-1.5 rounded-md px-2.5 text-[11px] font-semibold transition-colors ${
-              subTab === 'shelf' ? 'bg-surface text-ink shadow-xs' : 'text-muted hover:text-ink'
+      <div className="flex shrink-0 items-center justify-between gap-1.5">
+        <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-ink">
+          <span
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+              shelfItems.length > 0 ? 'bg-gold' : 'bg-hairline'
             }`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full ${shelfItems.length > 0 ? 'bg-gold' : 'bg-hairline'}`} />
-            Shelf ({shelfItems.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeTab('downloads')}
-            className={`inline-flex h-6 items-center rounded-md px-2.5 text-[11px] font-semibold transition-colors ${
-              subTab === 'downloads' ? 'bg-surface text-ink shadow-xs' : 'text-muted hover:text-ink'
-            }`}
-          >
-            Downloads ({downloads.length})
-          </button>
-        </div>
+          />
+          <span className="truncate tabular-nums">Shelf ({shelfItems.length})</span>
+        </span>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            variant="secondary"
+            size="icon"
             onClick={() => fileInputRef.current?.click()}
-            className="btn-hairline inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold text-ink"
+            aria-label="Add files to shelf"
+            title="Add files"
           >
-            <Upload className="h-3 w-3" strokeWidth={1.75} />
-            Add
-          </button>
-          <button
-            type="button"
+            <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </Button>
+          <Button
+            variant="secondary"
+            size={clearArmed ? 'sm' : 'icon'}
             onClick={() => {
               if (!clearArmed) {
                 setClearArmed(true);
@@ -168,13 +158,15 @@ export function ShelfPane({
               setClearArmed(false);
             }}
             disabled={shelfItems.length === 0}
-            className="btn-hairline inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-muted hover:text-ink disabled:opacity-40"
+            aria-label={clearArmed ? 'Confirm clear shelf' : 'Clear shelf'}
+            title="Clear shelf"
+            className="text-muted hover:text-ink"
           >
-            <Trash2 className="h-3 w-3" strokeWidth={1.75} />
-            {clearArmed ? 'Confirm?' : 'Clear'}
-          </button>
-          <button
-            type="button"
+            {clearArmed ? 'Confirm?' : <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => {
               if (payload.count === 0) return;
               copyToClipboard(payload.paths);
@@ -182,47 +174,59 @@ export function ShelfPane({
               onFlashPill(`Copied ${payload.count} files`);
             }}
             disabled={payload.count === 0}
-            className="btn-accent inline-flex h-7 items-center gap-1 rounded-md bg-gold px-2.5 text-[11px] font-semibold text-ink disabled:opacity-40"
           >
             {copiedAll ? (
               <>
-                <Check className="h-3 w-3 text-ink" strokeWidth={2.25} />
+                <Check className="h-3 w-3" strokeWidth={2.25} />
                 Copied
               </>
             ) : (
               <>
                 <Copy className="h-3 w-3" strokeWidth={1.75} />
-                Copy all ({payload.count})
+                Copy all
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
       {undoSnapshot && (
-        <div className="flex shrink-0 items-center justify-between gap-2 rounded-lg border border-hairline bg-paper px-2.5 py-1.5 text-[11px]">
+        <div className="flex shrink-0 items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-2.5 py-1 text-[11px]">
           <span className="truncate text-muted">Removed {undoSnapshot.item.name}</span>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => {
               onUpdateShelf((prev) =>
                 restoreRemovedItem(prev, undoSnapshot.item, undoSnapshot.index)
               );
               setUndoSnapshot(null);
             }}
-            className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-hairline bg-surface px-2 text-[11px] font-semibold text-ink"
           >
             <Undo2 className="h-3 w-3" strokeWidth={1.75} />
             Undo
-          </button>
+          </Button>
         </div>
       )}
 
-      <div className="beam-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pr-0.5">
+      <div className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
         {shelfItems.length === 0 ? (
-          <div className="flex h-full items-center justify-center rounded-lg border border-hairline bg-paper p-3 text-center text-[12px] text-muted">
-            {dragOver ? 'Drop to stash on Shelf' : 'Drop files anywhere here or onto the pill'}
-          </div>
+          <EmptyState
+            icon={<Upload className="h-4 w-4" strokeWidth={1.75} />}
+            title={dragOver ? 'Drop to stash on Shelf' : 'Drop files here or on the pill'}
+            description="Or click + on any download"
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload className="h-3 w-3" strokeWidth={1.75} />
+                Add files
+              </Button>
+            }
+            className="h-full border-0 bg-transparent p-3"
+          />
         ) : (
           shelfItems.map((item, idx) => {
             const isSelected = idx === selectedRowIndex;
@@ -230,67 +234,61 @@ export function ShelfPane({
               <div
                 key={item.id}
                 draggable={!item.missing}
-                title={item.path}
                 onDragStart={(e) => {
                   e.dataTransfer.setData('text/plain', item.path);
                   e.dataTransfer.effectAllowed = 'copy';
                 }}
-                className={`group flex items-center justify-between gap-3 rounded-lg border px-2.5 py-2 transition-colors ${
-                  isSelected
-                    ? 'border-cobalt/45 bg-hover ring-1 ring-cobalt/20'
-                    : 'border-hairline bg-paper hover:border-bevel hover:bg-hover/75'
-                } ${item.missing ? 'opacity-65' : ''}`}
               >
-                <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                  <FileTypeMark fileName={item.name} isDir={item.isDir} size={18} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-[12.5px] font-medium text-ink">
-                        {item.name}
-                      </span>
+                <RowItem
+                  selected={isSelected}
+                  muted={item.missing}
+                  title={item.path}
+                  onClick={
+                    item.missing ? undefined : () => onFlashPill(`Opened ${item.name}`)
+                  }
+                  leading={<FileTypeMark fileName={item.name} isDir={item.isDir} size={17} />}
+                  primary={item.name}
+                  secondary={
+                    <>
+                      <span>{formatBytes(item.sizeBytes)}</span>
                       {item.missing && (
-                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-orange">
-                          <AlertTriangle className="h-3 w-3" strokeWidth={1.75} /> Missing
+                        <span className="inline-flex items-center gap-0.5 font-semibold text-orange">
+                          <AlertTriangle className="h-3 w-3" strokeWidth={1.75} />
+                          Missing
                         </span>
                       )}
-                    </div>
-                    <div className="truncate text-[11px] tabular-nums text-muted">
-                      {formatBytes(item.sizeBytes)} · {item.path}
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className={`flex shrink-0 items-center gap-1 transition-opacity duration-150 ${
-                    isSelected
-                      ? 'opacity-100'
-                      : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
-                  }`}
-                >
-                  {!item.missing && (
-                    <button
-                      type="button"
-                      onClick={() => onFlashPill(`Opened ${item.name}`)}
-                      aria-label={`Open ${item.name}`}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-surface text-muted hover:text-ink"
-                    >
-                      <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => handleRemove(item.id)}
-                    aria-label={`Remove ${item.name}`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-surface text-muted hover:text-ink"
-                  >
-                    <X className="h-3 w-3" strokeWidth={1.75} />
-                  </button>
-                </div>
+                    </>
+                  }
+                  actions={
+                    <>
+                      {!item.missing && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => onFlashPill(`Opened ${item.name}`)}
+                          aria-label={`Open ${item.name}`}
+                          title={`Open ${item.name}`}
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleRemove(item.id)}
+                        aria-label={`Remove ${item.name}`}
+                        title={`Remove ${item.name}`}
+                      >
+                        <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </Button>
+                    </>
+                  }
+                />
               </div>
             );
           })
         )}
       </div>
-    </div>
+    </SurfaceTray>
   );
 }

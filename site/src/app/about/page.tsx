@@ -14,7 +14,10 @@ export default function AboutPage() {
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
         <StarLogo size={40} variant="b" />
-        <h1 className="mt-4 text-[32px] font-bold">About Beam</h1>
+        <span className="mt-5 block text-[12px] font-semibold uppercase tracking-wider text-muted">
+          About
+        </span>
+        <h1 className="mt-2 text-[32px] font-bold">About Beam</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
           Beam is built for Windows 11 users who want instant access to their schedule, music,
           files, clipboard, and downloads without alt-tabbing across five heavy apps.
@@ -22,13 +25,15 @@ export default function AboutPage() {
 
         <div className="card-paper mt-8 space-y-4 rounded-2xl p-6 text-[14.5px] leading-relaxed text-muted">
           <p>
-            Powered by Electron, TypeScript, React, Tailwind CSS, and a lightweight .NET Windows
-            bridge for native SMTC media, OLE drag-out, clipboard monitoring, and NTFS source
-            metadata.
+            One <kbd className="kbd-cap text-[11px]">Alt + Space</kbd> shortcut opens a calm
+            Hardware Paper panel right above your taskbar—with global search,{' '}
+            <kbd className="kbd-cap text-[11px]">&gt;</kbd> quick commands, and five single-level
+            tabs for Today, Calendar, Files, Clipboard, and Music.
           </p>
           <p>
             Zero Beam backend servers exist: Google Calendar and Spotify connect straight from your
-            PC using desktop PKCE OAuth with Windows DPAPI encryption.
+            PC using desktop PKCE sign-in with Windows DPAPI encryption, while your shelf and
+            clipboard stay local.
           </p>
         </div>
 
