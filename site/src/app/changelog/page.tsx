@@ -25,7 +25,7 @@ const RELEASES = [
 
 export default function ChangelogPage() {
   return (
-    <div className="paper-grain flex min-h-screen flex-col bg-surface text-ink">
+    <div className="flex min-h-screen flex-col bg-surface text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
         <h1 className="text-[32px] font-bold tracking-[-0.028em] sm:text-[36px]">Changelog</h1>
@@ -37,7 +37,7 @@ export default function ChangelogPage() {
           {RELEASES.map((release) => (
             <div key={release.version} className="card-paper rounded-2xl p-6">
               <div className="flex items-center justify-between">
-                <span className="rounded-md border border-hairline bg-surface px-2 py-0.5 text-[12px] font-semibold text-ink">
+                <span className="rounded-md border border-bevel bg-surface px-2 py-0.5 text-[12px] font-semibold text-ink shadow-[inset_0_1px_0_#ffffff,0_1px_1px_rgba(29,29,31,0.04)]">
                   {release.version}
                 </span>
                 <span className="text-[12px] text-muted">{release.date}</span>

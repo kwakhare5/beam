@@ -12,7 +12,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
   const prefix = home ? '' : '/';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-surface/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-hairline bg-surface/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="shrink-0 transition-opacity hover:opacity-80">
           <BrandLockup size={26} />

@@ -29,7 +29,7 @@ const FAQ_JSON_LD = {
 
 export default function HomePage() {
   return (
-    <div className="paper-grain flex min-h-screen flex-col bg-surface text-ink">
+    <div className="flex min-h-screen flex-col bg-surface text-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}

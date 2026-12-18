@@ -13,8 +13,8 @@ export const metadata = {
 
 export default function AppPage() {
   return (
-    <div className="paper-grain flex min-h-screen flex-col bg-surface text-ink">
-      <header className="sticky top-0 z-40 shrink-0 border-b border-hairline bg-surface/90 backdrop-blur-md">
+    <div className="flex min-h-screen flex-col bg-surface text-ink">
+      <header className="sticky top-0 z-40 shrink-0 border-b border-hairline bg-surface/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
           <Link href="/" className="transition-opacity hover:opacity-80">
             <BrandLockup size={26} />

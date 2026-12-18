@@ -35,7 +35,7 @@ export function PrivacySection() {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="rounded-2xl border border-hairline bg-surface p-5 shadow-[0_4px_12px_-6px_rgba(29,29,31,0.06)] sm:p-6">
+          <div className="rounded-2xl border border-hairline bg-surface p-5 shadow-[0_4px_16px_-8px_rgba(29,29,31,0.06)] sm:p-6">
             <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3.5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
                 Where your data lives
@@ -48,7 +48,7 @@ export function PrivacySection() {
                 <span className="text-[12px] font-bold text-ink">On your PC</span>
 
                 <div className="mt-3 space-y-2">
-                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2 shadow-[0_1px_2px_rgba(29,29,31,0.03)]">
                     <Monitor className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.8} />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-semibold text-ink">Beam App</div>
@@ -56,7 +56,7 @@ export function PrivacySection() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2 shadow-[0_1px_2px_rgba(29,29,31,0.03)]">
                     <Database className="h-3.5 w-3.5 shrink-0 text-cobalt" strokeWidth={1.8} />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-semibold text-ink">Local Folder</div>
@@ -66,8 +66,8 @@ export function PrivacySection() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
-                    <KeyRound className="h-3.5 w-3.5 shrink-0 text-emerald" strokeWidth={1.8} />
+                  <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2 shadow-[0_1px_2px_rgba(29,29,31,0.03)]">
+                    <KeyRound className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.8} />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-semibold text-ink">Windows Lock</div>
                       <div className="text-[11px] text-muted">Saved sign-ins</div>
@@ -81,7 +81,7 @@ export function PrivacySection() {
                   aria-hidden="true"
                   className="absolute inset-x-0 top-1/2 h-px border-t border-dashed border-bevel md:inset-x-auto md:inset-y-0 md:left-1/2 md:h-auto md:w-px md:border-l md:border-t-0"
                 />
-                <div className="relative z-10 inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-[10.5px] font-semibold text-ink shadow-[0_1px_2px_rgba(29,29,31,0.04)]">
+                <div className="relative z-10 inline-flex items-center gap-1 rounded-lg border border-bevel bg-surface px-2.5 py-1.5 text-[10.5px] font-semibold text-ink shadow-[inset_0_1px_0_#ffffff,0_1px_2px_rgba(29,29,31,0.04)]">
                   <span>Direct</span>
                   <ArrowRight className="hidden h-3 w-3 text-cobalt md:inline" strokeWidth={2} />
                   <ArrowDown className="inline h-3 w-3 text-cobalt md:hidden" strokeWidth={2} />
@@ -92,15 +92,15 @@ export function PrivacySection() {
                 <span className="text-[12px] font-bold text-ink">Your Services</span>
 
                 <div className="mt-3 space-y-2">
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-2">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-2 shadow-[0_1px_2px_rgba(29,29,31,0.03)]">
                     <span className="text-[12px] font-semibold text-ink">Google Calendar</span>
                     <span className="kbd-cap text-[10px] text-muted">Events</span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-2">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-2 shadow-[0_1px_2px_rgba(29,29,31,0.03)]">
                     <span className="text-[12px] font-semibold text-ink">Spotify</span>
                     <span className="kbd-cap text-[10px] text-muted">Music</span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-2">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-2 shadow-[0_1px_2px_rgba(29,29,31,0.03)]">
                     <span className="text-[12px] font-semibold text-ink">Maps</span>
                     <span className="kbd-cap text-[10px] text-muted">Travel time</span>
                   </div>
