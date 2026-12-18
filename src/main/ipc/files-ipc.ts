@@ -1,10 +1,9 @@
 import { app, dialog, ipcMain, nativeImage } from 'electron';
-import { existsSync, readFileSync } from 'node:fs';
 import type { ShelfItem } from '../../core/types.ts';
 import { IPC } from '../../shared/ipc.ts';
 import type { DownloadsService } from '../downloads-service.ts';
-import { logoSvgPath } from '../paths.ts';
 import type { ShelfService } from '../shelf-service.ts';
+import { loadLogoNativeImage } from '../tray.ts';
 import type { WindowManager } from '../window-manager.ts';
 
 export function registerFilesIpc(deps: {
@@ -27,16 +26,14 @@ export function registerFilesIpc(deps: {
     const win = windowManager.browserWindow;
     windowManager.setModalDialogOpen(true);
     try {
+      const dialogOpts: Electron.OpenDialogOptions = {
+        title: 'Add files to shelf',
+        properties: ['openFile', 'multiSelections'],
+      };
       const dialogResult =
         win && !win.isDestroyed()
-          ? await dialog.showOpenDialog(win, {
-              title: 'Add files to Beam Shelf',
-              properties: ['openFile', 'multiSelections'],
-            })
-          : await dialog.showOpenDialog({
-              title: 'Add files to Beam Shelf',
-              properties: ['openFile', 'multiSelections'],
-            });
+          ? await dialog.showOpenDialog(win, dialogOpts)
+          : await dialog.showOpenDialog(dialogOpts);
       if (dialogResult.canceled || dialogResult.filePaths.length === 0) {
         return { items: shelfService.list(), addedCount: 0 };
       }
@@ -66,12 +63,6 @@ export function registerFilesIpc(deps: {
     return items;
   });
 
-  ipcMain.handle(IPC.shelfValidate, () => {
-    const items = shelfService.refreshMissing();
-    emitShelf(items);
-    return items;
-  });
-
   ipcMain.handle(IPC.shelfCopyAll, async () => {
     const res = await shelfService.copyAll();
     emitShelf(res.items);
@@ -88,11 +79,7 @@ export function registerFilesIpc(deps: {
       // Fallback below
     }
     if (icon.isEmpty()) {
-      const svg = logoSvgPath();
-      if (existsSync(svg)) {
-        const dataUrl = `data:image/svg+xml;base64,${Buffer.from(readFileSync(svg, 'utf8'), 'utf8').toString('base64')}`;
-        icon = nativeImage.createFromDataURL(dataUrl).resize({ width: 24, height: 24 });
-      }
+      icon = loadLogoNativeImage(24);
     }
     if (icon.isEmpty()) {
       icon = nativeImage.createFromDataURL(

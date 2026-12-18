@@ -57,7 +57,7 @@ export function BeamHeader({
             value={searchQuery}
             onChange={onSearchChange}
             size="md"
-            placeholder="Search or type > for actions..."
+            placeholder="Search or type > for actions"
             ariaLabel="Search or type > for actions"
             className="min-w-0 flex-1"
           />
@@ -84,8 +84,8 @@ export function BeamHeader({
             variant="secondary"
             size="sm"
             onClick={onOpenCommand}
-            aria-label="Search or run quick action"
-            title="Search or run quick action (/ or Alt+Space)"
+            aria-label="Search or actions"
+            title="Search or actions (/)"
             className="ml-auto !h-7 !gap-1.5 !px-2 !text-[11.5px] !font-medium text-muted hover:text-ink"
           >
             <Search className="h-3 w-3 shrink-0" strokeWidth={1.75} />

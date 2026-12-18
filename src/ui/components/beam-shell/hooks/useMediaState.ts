@@ -91,7 +91,7 @@ export function useMediaState(
 
   const connectSpotify = useCallback(async () => {
     const res = await host.media.connectSpotify();
-    onFlash(res.ok ? 'Spotify connected' : res.error || 'Spotify sign-in cancelled');
+    onFlash(res.ok ? 'Spotify connected' : res.error || "Spotify sign-in didn't finish");
     return res;
   }, [host, onFlash]);
 

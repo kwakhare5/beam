@@ -158,7 +158,7 @@ export function ShelfPane({
             size="icon"
             onClick={handleOpenPicker}
             aria-label="Add files to shelf"
-            title="Add files"
+            title="Add files to shelf"
             data-add-files
           >
             <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -185,6 +185,7 @@ export function ShelfPane({
             variant="primary"
             tone="gold"
             size="sm"
+            title="Copy all file paths"
             onClick={() => {
               if (payload.count === 0) return;
               void onCopyAll().then((ok) => {
@@ -201,7 +202,7 @@ export function ShelfPane({
             ) : (
               <>
                 <Copy className="h-3 w-3" strokeWidth={1.75} />
-                Copy
+                Copy paths
               </>
             )}
           </Button>

@@ -38,7 +38,7 @@ export function CommandSuggestionsList({
         <EmptyState
           icon={<Terminal className="h-4 w-4" strokeWidth={1.75} />}
           title="No matching action"
-          description="Try > timer 25m, > 15m, > quiet, > clear shelf, > test alert, or > settings"
+          description="Try > timer 25m, > 15m, > quiet, or > settings"
         />
       </div>
     );

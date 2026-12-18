@@ -46,43 +46,36 @@ const STATIC_COMMANDS: QuickCommandSuggestion[] = [
   {
     id: 'timer',
     command: '> timer 25m',
-    title: 'Start Timer',
-    subtitle: 'Count down (like > timer 15m or > 45s)',
+    title: 'Timer',
+    subtitle: 'Start a countdown, like > 10m or > 45s',
     action: { kind: 'timer', seconds: 25 * 60, label: '25m timer' },
   },
   {
     id: 'timer-15',
     command: '> 15m',
-    title: '15m Timer',
-    subtitle: 'Quick 15-minute countdown',
+    title: '15m timer',
+    subtitle: 'Quick 15m countdown',
     action: { kind: 'timer', seconds: 15 * 60, label: '15m timer' },
   },
   {
     id: 'quiet',
     command: '> quiet',
-    title: 'Dim Pill',
-    subtitle: 'Make the pill softer when idle',
+    title: 'Dim pill',
+    subtitle: 'Toggle dimmed pill appearance',
     action: { kind: 'toggle_quiet' },
   },
   {
     id: 'clear-shelf',
     command: '> clear shelf',
-    title: 'Clear Shelf',
-    subtitle: 'Empty your saved file list',
+    title: 'Clear shelf',
+    subtitle: 'Remove all files from the shelf',
     action: { kind: 'clear_shelf' },
-  },
-  {
-    id: 'test-alert',
-    command: '> test alert',
-    title: 'Test Alert',
-    subtitle: 'Preview a reminder on the pill',
-    action: { kind: 'test_alert' },
   },
   {
     id: 'settings',
     command: '> settings',
     title: 'Open Settings',
-    subtitle: 'Shortcut, accounts, and address',
+    subtitle: 'Shortcut, accounts, and preferences',
     action: { kind: 'open_settings' },
   },
 ];
@@ -159,7 +152,7 @@ export function listQuickCommands(rawQuery: string): QuickCommandSuggestion[] {
         id: 'timer-custom',
         command: exactCmd,
         title: `Start ${parsed.label}`,
-        subtitle: 'Press Enter to start countdown',
+        subtitle: 'Press Enter to start',
         action: parsed,
       },
       ...matches.filter((m) => m.id !== 'timer'),
@@ -210,7 +203,7 @@ export function searchAllBeamItems(
         category: 'clipboard',
         id: `clip-${clip.id}`,
         title: clip.content,
-        subtitle: `Clipboard · ${clip.sourceApp}`,
+        subtitle: clip.sourceApp,
         payloadId: clip.id,
       });
     }
@@ -222,7 +215,7 @@ export function searchAllBeamItems(
         category: 'shelf',
         id: `shelf-${item.id}`,
         title: item.name,
-        subtitle: `Shelf · ${item.path}`,
+        subtitle: item.path,
         payloadId: item.id,
       });
     }
@@ -237,7 +230,7 @@ export function searchAllBeamItems(
         category: 'download',
         id: `dl-${dl.id}`,
         title: dl.fileName,
-        subtitle: `Downloads · ${dl.sourceDomain}`,
+        subtitle: dl.sourceDomain,
         payloadId: dl.id,
       });
     }

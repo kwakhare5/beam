@@ -157,8 +157,8 @@ export function MusicView({
                     variant="ghost"
                     size="icon"
                     onClick={onStopMedia}
-                    aria-label="Stop session"
-                    title="Stop session"
+                    aria-label="Pause"
+                    title="Pause"
                   >
                     <Square className="h-3 w-3" strokeWidth={1.75} />
                   </Button>
@@ -217,7 +217,7 @@ export function MusicView({
         <RowItem
           className="shrink-0"
           leading={<SpotifyMark size={16} />}
-          primary="Connect Spotify to search songs & playlists"
+          primary="Connect Spotify to search songs and playlists"
           actions={
             <Button variant="primary" tone="emerald" size="sm" onClick={onConnectSpotify}>
               Connect Spotify
@@ -228,14 +228,14 @@ export function MusicView({
 
       <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
         <span className="text-[12px] font-semibold text-ink">
-          {media.spotifyConnected ? 'Spotify Library & Search' : 'Up Next'}
+          {media.spotifyConnected ? 'Spotify library' : 'Tracks'}
         </span>
 
         <SearchInput
           value={query}
           onChange={setQuery}
           placeholder={
-            media.spotifyConnected ? 'Search Spotify songs & playlists...' : 'Filter queue...'
+            media.spotifyConnected ? 'Search Spotify...' : 'Filter tracks...'
           }
           ariaLabel="Search songs and playlists"
           className="w-56"
@@ -248,17 +248,17 @@ export function MusicView({
           icon={<Music2 className="h-4 w-4" strokeWidth={1.75} />}
           title={
             q
-              ? 'No matching songs'
+              ? 'No matching tracks'
               : media.spotifyConnected
                 ? 'Search Spotify above'
-                : 'No queued tracks'
+                : 'Play audio or connect Spotify'
           }
           description={
             q
               ? 'Try another song, artist, or playlist.'
               : media.spotifyConnected
                 ? 'Your playlists and search results appear here.'
-                : 'Connect Spotify or start playback in any Windows app.'
+                : 'Start playback in any app or connect Spotify above.'
           }
           action={
             query ? (
@@ -310,7 +310,7 @@ export function MusicView({
                 primary={pl.name}
                 actions={
                   <span className="px-1 text-[11px] tabular-nums text-muted">
-                    {pl.trackCount} tracks
+                    {pl.trackCount} {pl.trackCount === 1 ? 'track' : 'tracks'}
                   </span>
                 }
               />

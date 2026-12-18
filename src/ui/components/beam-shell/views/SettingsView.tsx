@@ -96,7 +96,7 @@ export function SettingsView({
   const [capturingShortcut, setCapturingShortcut] = useState(false);
   const [addressDraft, setAddressDraft] = useState(settings.originAddress);
   const [newBlockedApp, setNewBlockedApp] = useState('');
-  const [showOAuthKeys, setShowOAuthKeys] = useState(false);
+  const [showAppCredentials, setShowAppCredentials] = useState(false);
 
   useEffect(() => {
     setAddressDraft(settings.originAddress);
@@ -229,8 +229,8 @@ export function SettingsView({
           />
 
           <RowItem
-            primary="Sound"
-            secondary="Play a chime for timers & meetings"
+            primary="Chime"
+            secondary="Play a chime for timers and meetings"
             actions={
               <Button
                 variant={settings.soundEnabled ? 'primary' : 'secondary'}
@@ -244,14 +244,14 @@ export function SettingsView({
                   }))
                 }
               >
-                {settings.soundEnabled ? 'On' : 'Muted'}
+                {settings.soundEnabled ? 'On' : 'Off'}
               </Button>
             }
           />
 
           <RowItem
-            primary="Hide in fullscreen"
-            secondary="Pause pill while watching video or gaming"
+            primary="Hide during fullscreen apps"
+            secondary="Hide the pill during games or fullscreen video"
             actions={
               <Button
                 variant={settings.autoHideFullscreen ? 'primary' : 'secondary'}
@@ -273,7 +273,7 @@ export function SettingsView({
           {supportsStartupToggle && (
             <RowItem
               primary="Open on startup"
-              secondary="Start in the background when you sign in"
+              secondary="Launch automatically when you sign in"
               actions={
                 <Button
                   variant={launchAtStartup ? 'primary' : 'secondary'}
@@ -298,10 +298,10 @@ export function SettingsView({
           {supportsOAuthClientConfig && (
             <button
               type="button"
-              onClick={() => setShowOAuthKeys((s) => !s)}
+              onClick={() => setShowAppCredentials((s) => !s)}
               className="text-[10.5px] font-medium text-muted hover:text-ink"
             >
-              {showOAuthKeys ? 'Hide OAuth keys' : 'OAuth keys'}
+              {showAppCredentials ? 'Hide app credentials' : 'App credentials'}
             </button>
           )}
         </div>
@@ -379,7 +379,7 @@ export function SettingsView({
             primary="Spotify"
             secondary={
               <span className={spotifyConnected ? 'font-medium text-emerald' : ''}>
-                {spotifyConnected ? 'Connected' : 'Not connected · media keys still work'}
+                {spotifyConnected ? 'Connected' : 'Not connected · system media controls still work'}
               </span>
             }
             actions={
@@ -395,41 +395,41 @@ export function SettingsView({
             }
           />
 
-          {supportsOAuthClientConfig && showOAuthKeys && (
+          {supportsOAuthClientConfig && showAppCredentials && (
             <div className="space-y-1.5 rounded-lg border border-hairline bg-surface p-2 text-[11px]">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-muted">Google Client ID</span>
+                <span className="font-medium text-muted">Google client ID</span>
                 <input
                   type="text"
                   value={settings.googleClientId ?? ''}
                   onChange={(e) =>
                     onUpdateSettings((prev) => ({ ...prev, googleClientId: e.target.value }))
                   }
-                  placeholder="Optional Desktop OAuth ID"
+                  placeholder="Client ID"
                   className="h-6 w-52 rounded border border-hairline bg-paper px-2 text-[11px] text-ink focus:border-cobalt/50 focus:outline-none"
                 />
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-muted">Google Client Secret</span>
+                <span className="font-medium text-muted">Google client secret</span>
                 <input
                   type="password"
                   value={settings.googleClientSecret ?? ''}
                   onChange={(e) =>
                     onUpdateSettings((prev) => ({ ...prev, googleClientSecret: e.target.value }))
                   }
-                  placeholder="If required by Desktop app"
+                  placeholder="Client secret"
                   className="h-6 w-52 rounded border border-hairline bg-paper px-2 text-[11px] text-ink focus:border-cobalt/50 focus:outline-none"
                 />
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-muted">Spotify Client ID</span>
+                <span className="font-medium text-muted">Spotify client ID</span>
                 <input
                   type="text"
                   value={settings.spotifyClientId ?? ''}
                   onChange={(e) =>
                     onUpdateSettings((prev) => ({ ...prev, spotifyClientId: e.target.value }))
                   }
-                  placeholder="Optional Spotify App ID"
+                  placeholder="Spotify client ID"
                   className="h-6 w-52 rounded border border-hairline bg-paper px-2 text-[11px] text-ink focus:border-cobalt/50 focus:outline-none"
                 />
               </div>
@@ -440,7 +440,7 @@ export function SettingsView({
 
       <section className="space-y-1">
         <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
-          Travel &amp; Privacy
+          Travel
         </h3>
         <SurfaceTray className="space-y-1">
           <RowItem
@@ -478,6 +478,14 @@ export function SettingsView({
               />
             }
           />
+        </SurfaceTray>
+      </section>
+
+      <section className="space-y-1">
+        <h3 className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+          Clipboard privacy
+        </h3>
+        <SurfaceTray className="space-y-1">
 
           <div className="space-y-1.5 rounded-lg border border-hairline bg-surface px-2.5 py-2">
             <div className="flex items-center justify-between gap-2">
@@ -556,12 +564,12 @@ export function SettingsView({
                   : updateState.phase === 'downloading'
                     ? `Downloading ${updateState.percent ?? 0}%`
                     : updateState.phase === 'checking'
-                      ? 'Checking GitHub Releases...'
+                      ? 'Checking for updates...'
                       : updateState.phase === 'error'
-                        ? updateState.error || 'Update check failed'
+                        ? updateState.error || 'Could not check for updates'
                         : updateState.packaged
                           ? 'Up to date'
-                          : 'Updates active in packaged builds'
+                          : 'Automatic updates run in the installed app'
               }
               actions={
                 updateState.phase === 'ready' ? (

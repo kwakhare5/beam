@@ -134,14 +134,14 @@ export function ClipboardView({
           value={filter}
           onChange={setFilter}
           tone="ink"
-          ariaLabel="Filter copied items"
+          ariaLabel="Filter clipboard"
         />
 
         <SearchInput
           value={query}
           onChange={setQuery}
-          placeholder="Search copied..."
-          ariaLabel="Search copied items"
+          placeholder="Search clipboard..."
+          ariaLabel="Search clipboard"
           className="w-40"
         />
       </div>
@@ -179,7 +179,7 @@ export function ClipboardView({
               <RowItem
                 key={item.id}
                 selected={idx === selectedRowIndex}
-                title="Click to paste & collapse · Shift+Click to copy only"
+                title="Click to paste · Shift+Click to copy"
                 onClick={(e) => activateClip(item, e.shiftKey)}
                 leading={<ClipLeadingMark item={item} />}
                 primary={item.content}
@@ -226,8 +226,8 @@ export function ClipboardView({
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label="Copy without closing"
-                      title="Copy without closing"
+                      aria-label="Copy"
+                      title="Copy"
                       onClick={() => onCopyClip(item)}
                     >
                       <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -235,7 +235,7 @@ export function ClipboardView({
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label={item.pinned ? 'Unpin clip' : 'Pin clip'}
+                      aria-label={item.pinned ? 'Unpin' : 'Pin'}
                       aria-pressed={item.pinned}
                       title={item.pinned ? 'Unpin' : 'Pin'}
                       onClick={() => onTogglePin(item.id)}

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { BrandLockup, StarLogo } from '@ui/components/brand';
 import { Windows11Mark } from '@ui/components/icons';
 import { DOWNLOAD_URL, REPO_URL } from '../content/site';
@@ -38,7 +38,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             href="/app"
             className="btn-hairline inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold text-ink"
           >
-            Open App
+            Try it live
           </Link>
           <a
             href={REPO_URL}
@@ -52,14 +52,10 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             href={DOWNLOAD_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-graphite group hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold text-white md:inline-flex"
+            className="btn-graphite hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold text-white md:inline-flex"
           >
             <Windows11Mark size={15} />
             <span>Download</span>
-            <ArrowUpRight
-              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              strokeWidth={2}
-            />
           </a>
           <button
             type="button"
@@ -117,20 +113,18 @@ export function SiteFooter() {
     <footer className="border-t border-hairline bg-paper">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex items-center gap-3">
-          <StarLogo size={26} variant="c" />
+          <StarLogo size={26} variant="b" interactive />
           <div>
             <div className="font-[family-name:var(--font-display)] text-[15px] font-bold text-ink">
               beam
             </div>
-            <p className="text-[12.5px] text-muted">
-              Floating quick bar for Windows 11. Stays on your PC, no servers.
-            </p>
+            <p className="text-[12.5px] text-muted">Floating quick bar for Windows 11.</p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-5 text-[13px] font-medium text-muted">
           <Link href="/app" className="transition-colors hover:text-ink">
-            Open App
+            Try it live
           </Link>
           <Link href="/about" className="transition-colors hover:text-ink">
             About

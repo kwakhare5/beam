@@ -161,8 +161,8 @@ export class AlertService {
         ? {
             id: `test-timer-${nowMs}`,
             kind: 'timer_done',
-            title: '25m Focus complete',
-            subtitle: 'Timer done',
+            title: '25m timer is up',
+            subtitle: 'Timer finished',
             triggerAtMs: nowMs - 200,
           }
         : kind === 'meeting_now'
@@ -170,15 +170,15 @@ export class AlertService {
               id: `test-meet-${nowMs}`,
               kind: 'meeting_now',
               title: 'Meeting starting now',
-              subtitle: 'Test alert · Google Meet',
+              subtitle: 'Google Meet',
               joinUrl: 'https://meet.google.com',
               triggerAtMs: nowMs - 200,
             }
           : {
               id: `test-leave-${nowMs}`,
               kind: 'time_to_leave',
-              title: 'Time to leave in 10m',
-              subtitle: 'Test alert · Route check',
+              title: 'Leave in 10m',
+              subtitle: '18m drive · +10m early',
               triggerAtMs: nowMs - 200,
             };
     return this.enqueue(input, nowMs);

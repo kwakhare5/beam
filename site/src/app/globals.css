@@ -12,9 +12,14 @@
   html {
     scroll-behavior: smooth;
     overflow-x: clip;
+    scrollbar-width: none;
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   h1, h2, h3, h4 {

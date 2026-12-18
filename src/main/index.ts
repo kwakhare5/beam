@@ -96,8 +96,8 @@ function boot(): void {
         {
           id: `timer-done-${finishedAtMs}`,
           kind: 'timer_done',
-          title: `${label} complete`,
-          subtitle: 'Timer done',
+          title: `${label} is up`,
+          subtitle: 'Timer finished',
           triggerAtMs: finishedAtMs,
         },
         finishedAtMs,
@@ -124,7 +124,6 @@ function boot(): void {
     },
     (ok) => {
       windowManager.setHelperOk(ok);
-      sendToRenderer(IPC.bridgeStatusChanged, { ok });
     },
     () => {
       void bridge.ping().then(() => {
@@ -191,6 +190,7 @@ function boot(): void {
   };
 
   const { tray, updateMenu } = createTray({
+    getHotkey: () => settings.hotkey,
     onOpenSearch: () => windowManager.openPanel(undefined, true),
     onOpenToday: () => windowManager.openPanel('today', false),
     onOpenSettings: () => windowManager.openPanel('settings', false),
@@ -228,6 +228,7 @@ function boot(): void {
       settings = next;
     },
     toggleFromHotkey,
+    onHotkeyChanged: () => updateMenu(),
     onOriginOrBufferChanged: () => {
       void calendarService.syncAll();
     },
@@ -253,6 +254,7 @@ function boot(): void {
   const boundShortcut = registerHotkey(toggleFromHotkey, settings.hotkey);
   if (boundShortcut && boundShortcut !== settings.hotkey) {
     settings = settingsStore.update({ hotkey: boundShortcut });
+    updateMenu();
   }
 
   screen.on('display-metrics-changed', () => {

@@ -36,6 +36,12 @@ export interface BeamShellProps {
   stageOverlay?: (ctrl: BeamShellController) => React.ReactNode;
 }
 
+const ANCHOR_LABELS: Record<PillAnchor, string> = {
+  'top-center': 'Top',
+  'bottom-center': 'Bottom',
+  'bottom-right': 'Right',
+};
+
 /**
  * Single shared Hardware Paper UI shell powering both Electron (`frameless`)
  * and the marketing website (`hero` / `/app` sandbox) via `BeamHostAdapter`.
@@ -338,7 +344,7 @@ export function BeamShell({
     </div>
   ) : showCollapsedHint && !frameless ? (
     <p className="pb-0.5 text-center text-[12px] text-muted">
-      Click the pill, press <kbd className="kbd-cap text-[11px]">Alt + Space</kbd>, or drop a file onto it
+      Click the pill, press <kbd className="kbd-cap text-[11px]">Alt+Space</kbd>, or drop a file
     </p>
   ) : null;
 
@@ -385,7 +391,7 @@ export function BeamShell({
           !frameless
             ? (nextAnchor) => {
                 ctrl.setSettings((prev) => ({ ...prev, restAnchor: nextAnchor }));
-                ctrl.flashPill(`Docked ${nextAnchor}`);
+                ctrl.flashPill(`Docked ${ANCHOR_LABELS[nextAnchor]}`);
               }
             : undefined
         }

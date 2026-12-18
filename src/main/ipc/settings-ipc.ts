@@ -8,6 +8,13 @@ import { isStartupEnabled, setStartupEnabled } from '../services/startup.ts';
 import type { BeamUpdater } from '../services/updater.ts';
 import type { WindowManager } from '../window-manager.ts';
 
+export function emitSettings(windowManager: WindowManager, next: BeamSettings): void {
+  const win = windowManager.browserWindow;
+  if (win && !win.isDestroyed()) {
+    win.webContents.send(IPC.settingsChanged, next);
+  }
+}
+
 export function registerSettingsIpc(deps: {
   windowManager: WindowManager;
   settingsStore: SettingsStore;
@@ -16,6 +23,7 @@ export function registerSettingsIpc(deps: {
   getSettings: () => BeamSettings;
   setSettings: (next: BeamSettings) => void;
   toggleFromHotkey: () => void;
+  onHotkeyChanged?: () => void;
   onOriginOrBufferChanged?: () => void;
 }): void {
   const {
@@ -26,15 +34,9 @@ export function registerSettingsIpc(deps: {
     getSettings,
     setSettings,
     toggleFromHotkey,
+    onHotkeyChanged,
     onOriginOrBufferChanged,
   } = deps;
-
-  const emitSettings = (next: BeamSettings) => {
-    const win = windowManager.browserWindow;
-    if (win && !win.isDestroyed()) {
-      win.webContents.send(IPC.settingsChanged, next);
-    }
-  };
 
   ipcMain.handle(IPC.settingsGet, () => getSettings());
 
@@ -64,7 +66,7 @@ export function registerSettingsIpc(deps: {
       onOriginOrBufferChanged?.();
     }
 
-    emitSettings(next);
+    emitSettings(windowManager, next);
     return next;
   });
 
@@ -73,7 +75,8 @@ export function registerSettingsIpc(deps: {
     if (result.ok) {
       const next = settingsStore.update({ hotkey: result.shortcut });
       setSettings(next);
-      emitSettings(next);
+      emitSettings(windowManager, next);
+      onHotkeyChanged?.();
     }
     return result;
   });
@@ -96,6 +99,4 @@ export function registerSettingsIpc(deps: {
       return false;
     }
   });
-
-  ipcMain.handle(IPC.bridgePing, () => bridge.ping());
 }
