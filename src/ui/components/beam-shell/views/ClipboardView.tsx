@@ -241,7 +241,7 @@ export function ClipboardView({
                       onClick={() => onTogglePin(item.id)}
                       className={
                         item.pinned
-                          ? 'border !border-cobalt/25 !bg-cobalt/10 !text-cobalt hover:!bg-cobalt/15'
+                          ? 'border border-cobalt/25 bg-cobalt/10 text-cobalt hover:bg-cobalt/15'
                           : ''
                       }
                     >

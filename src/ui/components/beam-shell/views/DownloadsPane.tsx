@@ -62,7 +62,7 @@ export function DownloadsPane({
                 <button
                   type="button"
                   onClick={() => toggleDomain(group.domain)}
-                  className="flex h-6 w-full items-center justify-between rounded-md px-1 text-left transition-colors hover:bg-hover/70"
+                  className="flex h-6 w-full items-center justify-between rounded-md px-1 text-left transition-colors hover:bg-hover"
                 >
                   <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-ink">
                     <DomainMark domain={group.domain} size={14} />

@@ -20,6 +20,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: 'Beam',
   title: { default: SITE_TITLE, template: '%s · beam' },
   description: SITE_DESCRIPTION,
   icons: { icon: '/beam-mark-b.svg' },
@@ -29,11 +30,13 @@ export const metadata: Metadata = {
     siteName: 'beam',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    images: [{ url: '/beam-mark-b.svg', width: 120, height: 120, alt: 'Beam logo' }],
   },
   twitter: {
     card: 'summary',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    images: ['/beam-mark-b.svg'],
   },
 };
 

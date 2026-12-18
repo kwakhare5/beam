@@ -57,7 +57,7 @@ export function BeamRail({
   return (
     <aside
       aria-label="Beam navigation"
-      className="flex w-10 shrink-0 flex-col items-center justify-between border-r border-hairline bg-paper/70 py-2"
+      className="flex w-10 shrink-0 flex-col items-center justify-between border-r border-hairline bg-paper py-2"
     >
       <div className="flex flex-1 flex-col items-center gap-1.5">
         <button

@@ -55,9 +55,8 @@ export function SandboxStage() {
             <Button
               key={presetId}
               variant={isActive ? 'primary' : 'secondary'}
-              size="sm"
+              size="xs"
               onClick={() => demo.previewPillPreset(presetId)}
-              className="!h-6 !px-2 !text-[11px]"
             >
               {label}
             </Button>
@@ -68,17 +67,16 @@ export function SandboxStage() {
       <div className="flex items-center gap-1.5">
         <Button
           variant="secondary"
-          size="sm"
+          size="xs"
           onClick={demo.addSampleFileToShelf}
-          className="!h-6 !px-2 !text-[11px]"
         >
           + Sample File
         </Button>
         <Button
           variant={ctrl.panelOpen ? 'primary' : 'secondary'}
-          size="sm"
+          size="xs"
           onClick={demo.togglePanel}
-          className="!h-6 !px-2.5 !text-[11px]"
+          className="px-2.5"
         >
           {ctrl.panelOpen ? 'Collapse' : 'Open Beam'}
         </Button>
@@ -104,7 +102,7 @@ export function SandboxStage() {
                 className={`pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-lg border border-dashed px-3 py-1 text-[11px] font-medium transition-colors ${
                   dragPreviewAnchor === 'top-center'
                     ? 'border-cobalt bg-surface text-cobalt'
-                    : 'border-hairline bg-paper/80 text-muted'
+                    : 'border-hairline bg-paper text-muted'
                 }`}
               >
                 Top
@@ -113,7 +111,7 @@ export function SandboxStage() {
                 className={`pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg border border-dashed px-3 py-1 text-[11px] font-medium transition-colors ${
                   dragPreviewAnchor === 'bottom-center'
                     ? 'border-cobalt bg-surface text-cobalt'
-                    : 'border-hairline bg-paper/80 text-muted'
+                    : 'border-hairline bg-paper text-muted'
                 }`}
               >
                 Bottom
@@ -122,7 +120,7 @@ export function SandboxStage() {
                 className={`pointer-events-none absolute bottom-4 right-4 rounded-lg border border-dashed px-3 py-1 text-[11px] font-medium transition-colors ${
                   dragPreviewAnchor === 'bottom-right'
                     ? 'border-cobalt bg-surface text-cobalt'
-                    : 'border-hairline bg-paper/80 text-muted'
+                    : 'border-hairline bg-paper text-muted'
                 }`}
               >
                 Right

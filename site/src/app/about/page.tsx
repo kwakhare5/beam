@@ -11,11 +11,11 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-ink">
+    <div className="paper-grain flex min-h-screen flex-col bg-surface text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
-        <StarLogo size={40} />
-        <h1 className="mt-5 text-[32px] font-bold">About Beam</h1>
+        <StarLogo size={48} />
+        <h1 className="mt-5 text-[32px] font-bold tracking-[-0.028em] sm:text-[36px]">About Beam</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
           An open-source Windows 11 bar for your calendar, music, files, and clipboard.
         </p>

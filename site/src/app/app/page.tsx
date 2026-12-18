@@ -10,18 +10,20 @@ export const metadata = {
 
 export default function AppPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-ink">
-      <header className="mx-auto flex h-14 w-full max-w-6xl shrink-0 items-center justify-between px-5 sm:px-8">
-        <Link href="/" className="transition-opacity hover:opacity-80">
-          <BrandLockup size={24} />
-        </Link>
-        <Link
-          href="/"
-          className="btn-hairline inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
-          Back
-        </Link>
+    <div className="paper-grain flex min-h-screen flex-col bg-surface text-ink">
+      <header className="sticky top-0 z-40 shrink-0 border-b border-hairline bg-surface/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+          <Link href="/" className="transition-opacity hover:opacity-80">
+            <BrandLockup size={26} />
+          </Link>
+          <Link
+            href="/"
+            className="btn-hairline inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Back
+          </Link>
+        </div>
       </header>
 
       <main

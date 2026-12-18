@@ -4,8 +4,8 @@ import { FAQ_ITEMS } from '../../content/site';
 
 export function FaqSection() {
   return (
-    <section id="faq" className="bg-surface py-20 sm:py-28">
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
+    <section id="faq" className="border-t border-hairline py-16 sm:py-20">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
           <h2 className="text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
             Questions

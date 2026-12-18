@@ -18,7 +18,7 @@ const ACTIVE_CHIP_CLASS: Record<SegmentedTone, string> = {
 };
 
 /**
- * Hardware Paper segmented control: #F5F5F3 tray with #FFFFFF active chip and optional semantic tone.
+ * Apple neutral segmented control: #F2F2F7 tray with #FFFFFF active chip and optional semantic tone.
  */
 export function SegmentedTabs<T extends string>({
   items,

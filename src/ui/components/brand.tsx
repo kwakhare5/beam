@@ -15,22 +15,25 @@ type PointerSubscriber = (clientX: number, clientY: number) => void;
 const pointerSubscribers = new Set<PointerSubscriber>();
 let pointerListenerAttached = false;
 
-function handleGlobalMouseMove(event: MouseEvent): void {
+function handleGlobalPointerMove(event: Event): void {
+  const { clientX, clientY } = event as MouseEvent;
   for (const subscriber of pointerSubscribers) {
-    subscriber(event.clientX, event.clientY);
+    subscriber(clientX, clientY);
   }
 }
 
 function subscribePointer(subscriber: PointerSubscriber): () => void {
   pointerSubscribers.add(subscriber);
   if (!pointerListenerAttached && typeof window !== 'undefined') {
-    window.addEventListener('mousemove', handleGlobalMouseMove, { passive: true });
+    window.addEventListener('pointermove', handleGlobalPointerMove, { passive: true });
+    window.addEventListener('mousemove', handleGlobalPointerMove, { passive: true });
     pointerListenerAttached = true;
   }
   return () => {
     pointerSubscribers.delete(subscriber);
     if (pointerSubscribers.size === 0 && pointerListenerAttached && typeof window !== 'undefined') {
-      window.removeEventListener('mousemove', handleGlobalMouseMove);
+      window.removeEventListener('pointermove', handleGlobalPointerMove);
+      window.removeEventListener('mousemove', handleGlobalPointerMove);
       pointerListenerAttached = false;
     }
   };
@@ -43,8 +46,9 @@ function clamp(value: number, min: number, max: number): number {
 const BEAM_STAR_PATH =
   'M 60.00 18.00 C 70.50 18.00, 68.52 38.67, 74.99 43.37 C 81.46 48.07, 100.50 39.80, 103.75 49.79 C 106.99 59.77, 86.72 64.27, 84.25 71.88 C 81.78 79.49, 95.53 95.04, 87.04 101.21 C 78.54 107.39, 68.00 89.50, 60.00 89.50 C 52.00 89.50, 41.46 107.39, 32.96 101.21 C 24.47 95.04, 38.22 79.49, 35.75 71.88 C 33.28 64.27, 13.01 59.77, 16.25 49.79 C 19.50 39.80, 38.54 48.07, 45.01 43.37 C 51.48 38.67, 49.50 18.00, 60.00 18.00 Z';
 
-const MAX_PUPIL_OFFSET_X = 2.2;
-const MAX_PUPIL_OFFSET_Y = 3.2;
+const MAX_PUPIL_OFFSET_X = 3.6;
+const MAX_PUPIL_OFFSET_Y = 4.6;
+const PUPIL_TRACK_RADIUS_PX = 140;
 const BLINK_DURATION_MS = 120;
 const PERIODIC_BLINK_MS = 5000;
 
@@ -124,7 +128,7 @@ function StarMarkB({
 
   useEffect(() => {
     const applyTransform = (x: number, y: number) => {
-      const value = x === 0 && y === 0 ? '' : `translate(${x.toFixed(2)} ${y.toFixed(2)})`;
+      const value = x === 0 && y === 0 ? '' : `translate(${x.toFixed(2)}, ${y.toFixed(2)})`;
       if (value) {
         leftPupilRef.current?.setAttribute('transform', value);
         rightPupilRef.current?.setAttribute('transform', value);
@@ -134,7 +138,7 @@ function StarMarkB({
       }
     };
 
-    if (!interactive || reducedMotion) {
+    if (!interactive) {
       applyTransform(0, 0);
       return;
     }
@@ -146,8 +150,8 @@ function StarMarkB({
     let rafId: number | null = null;
 
     const tick = () => {
-      currentX += (targetX - currentX) * 0.24;
-      currentY += (targetY - currentY) * 0.24;
+      currentX += (targetX - currentX) * 0.28;
+      currentY += (targetY - currentY) * 0.28;
 
       if (Math.abs(targetX - currentX) < 0.01 && Math.abs(targetY - currentY) < 0.01) {
         currentX = targetX;
@@ -177,9 +181,16 @@ function StarMarkB({
         targetX = 0;
         targetY = 0;
       } else {
-        const reach = Math.min(1, dist / 220);
+        const reach = Math.min(1, dist / PUPIL_TRACK_RADIUS_PX);
         targetX = clamp((dx / dist) * reach * MAX_PUPIL_OFFSET_X, -MAX_PUPIL_OFFSET_X, MAX_PUPIL_OFFSET_X);
         targetY = clamp((dy / dist) * reach * MAX_PUPIL_OFFSET_Y, -MAX_PUPIL_OFFSET_Y, MAX_PUPIL_OFFSET_Y);
+      }
+
+      if (reducedMotion) {
+        currentX = targetX;
+        currentY = targetY;
+        applyTransform(currentX, currentY);
+        return;
       }
 
       if (rafId === null) {
@@ -235,15 +246,33 @@ function StarMarkB({
 
         <g clipPath={`url(#${leftClipId})`}>
           <g ref={leftPupilRef}>
-            <rect x="48.5" y="55" width="6" height="11" rx="3" fill="#111318" />
-            <circle cx="50.5" cy="58" r="1.4" fill="#FFFFFF" />
+            {interactive ? (
+              <>
+                <rect x="47" y="56" width="5.5" height="10" rx="2.75" fill="#1d1d1f" />
+                <circle cx="48.8" cy="58.6" r="1.25" fill="#FFFFFF" />
+              </>
+            ) : (
+              <>
+                <rect x="48.5" y="55" width="6" height="11" rx="3" fill="#111318" />
+                <circle cx="50.5" cy="58" r="1.4" fill="#FFFFFF" />
+              </>
+            )}
           </g>
         </g>
 
         <g clipPath={`url(#${rightClipId})`}>
           <g ref={rightPupilRef}>
-            <rect x="69" y="55" width="6" height="11" rx="3" fill="#111318" />
-            <circle cx="71" cy="58" r="1.4" fill="#FFFFFF" />
+            {interactive ? (
+              <>
+                <rect x="67.5" y="56" width="5.5" height="10" rx="2.75" fill="#1d1d1f" />
+                <circle cx="69.3" cy="58.6" r="1.25" fill="#FFFFFF" />
+              </>
+            ) : (
+              <>
+                <rect x="69" y="55" width="6" height="11" rx="3" fill="#111318" />
+                <circle cx="71" cy="58" r="1.4" fill="#FFFFFF" />
+              </>
+            )}
           </g>
         </g>
       </g>

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { BrandLockup, StarLogo } from '@ui/components/brand';
 import { Windows11Mark } from '@ui/components/icons';
-import { DOWNLOAD_URL, REPO_URL } from '../content/site';
+import { DOWNLOAD_URL, REPO_URL, SUPPORT_URL } from '../content/site';
 
 export function SiteHeader({ home = false }: { home?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -14,7 +14,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-surface/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Link href="/" className="shrink-0 transition-opacity hover:opacity-85">
+        <Link href="/" className="shrink-0 transition-opacity hover:opacity-80">
           <BrandLockup size={26} />
         </Link>
 
@@ -135,6 +135,14 @@ export function SiteFooter() {
           <Link href="/changelog" className="transition-colors hover:text-ink">
             Changelog
           </Link>
+          <a
+            href={SUPPORT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-ink"
+          >
+            Support
+          </a>
           <a
             href={REPO_URL}
             target="_blank"
