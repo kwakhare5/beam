@@ -2,10 +2,11 @@ import { BrowserWindow, screen } from 'electron';
 import type { RestAnchor, ShellBoundsPayload, ShellStatePayload, ShellView } from '../shared/ipc.ts';
 import {
   clampPanelHeight,
+  clampPanelWidth,
   clampToWorkArea,
   computeAnchorBounds,
   computePanelBounds,
-  PANEL_MIN_HEIGHT,
+  PANEL_HEIGHT,
   PANEL_WIDTH,
   PILL_DEFAULT_WIDTH,
   PILL_HEIGHT,
@@ -21,7 +22,7 @@ export class WindowManager {
   private activeTab: ShellView = 'today';
   private restAnchor: RestAnchor = 'bottom-center';
   private pillSize = { width: PILL_DEFAULT_WIDTH, height: PILL_HEIGHT };
-  private panelSize = { width: PANEL_WIDTH, height: PANEL_MIN_HEIGHT };
+  private panelSize = { width: PANEL_WIDTH, height: PANEL_HEIGHT };
   private pillBounds: Rect | null = null;
   private hiddenByFullscreen = false;
   private hiddenByUser = false;
@@ -221,7 +222,7 @@ export class WindowManager {
     }
 
     if (payload.open) {
-      this.panelSize.width = PANEL_WIDTH;
+      this.panelSize.width = clampPanelWidth(payload.width);
       this.panelSize.height = clampPanelHeight(payload.height);
     }
 

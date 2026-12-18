@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   clampPanelHeight,
+  clampPanelWidth,
   clampToWorkArea,
   computeAnchorBounds,
   computePanelBounds,
   inferRestAnchor,
+  PANEL_HEIGHT,
   PANEL_MAX_HEIGHT,
+  PANEL_MAX_WIDTH,
   PANEL_MIN_HEIGHT,
+  PANEL_MIN_WIDTH,
   PANEL_WIDTH,
   PILL_GAP,
   PILL_HEIGHT,
@@ -41,27 +45,31 @@ describe('geometry', () => {
     });
   });
 
-  it('clamps panel height to 180-380px and expands upward from bottom anchors or downward from top-center', () => {
-    expect(clampPanelHeight(120)).toBe(PANEL_MIN_HEIGHT);
+  it('clamps panel width (560-640px) and height (330-370px) and expands from anchor', () => {
+    expect(clampPanelWidth(420)).toBe(PANEL_MIN_WIDTH);
+    expect(clampPanelWidth(720)).toBe(PANEL_MAX_WIDTH);
+    expect(clampPanelWidth(600)).toBe(600);
+
+    expect(clampPanelHeight(200)).toBe(PANEL_MIN_HEIGHT);
     expect(clampPanelHeight(600)).toBe(PANEL_MAX_HEIGHT);
-    expect(clampPanelHeight(340)).toBe(340);
+    expect(clampPanelHeight(PANEL_HEIGHT)).toBe(PANEL_HEIGHT);
 
     const bottomPill = computeAnchorBounds('bottom-center', WORK_AREA, 92, PILL_HEIGHT);
-    const bottomPanel = computePanelBounds(bottomPill, WORK_AREA, PANEL_WIDTH, 340, 'bottom-center');
+    const bottomPanel = computePanelBounds(bottomPill, WORK_AREA, 640, 350, 'bottom-center');
     expect(bottomPanel).toEqual({
-      x: Math.round((1920 - PANEL_WIDTH) / 2),
-      y: bottomPill.y + bottomPill.height - 340,
-      width: PANEL_WIDTH,
-      height: 340,
+      x: Math.round((1920 - 640) / 2),
+      y: bottomPill.y + bottomPill.height - 350,
+      width: 640,
+      height: 350,
     });
 
     const topPill = computeAnchorBounds('top-center', WORK_AREA, 92, PILL_HEIGHT);
-    const topPanel = computePanelBounds(topPill, WORK_AREA, PANEL_WIDTH, 340, 'top-center');
+    const topPanel = computePanelBounds(topPill, WORK_AREA, PANEL_WIDTH, 350, 'top-center');
     expect(topPanel).toEqual({
       x: Math.round((1920 - PANEL_WIDTH) / 2),
       y: topPill.y,
       width: PANEL_WIDTH,
-      height: 340,
+      height: 350,
     });
   });
 

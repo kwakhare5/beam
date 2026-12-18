@@ -10,10 +10,17 @@ export interface Rect {
 export const PILL_DEFAULT_WIDTH = 92;
 export const PILL_HEIGHT = 34;
 export const PILL_GAP = 12;
-export const PANEL_WIDTH = 540;
-export const PANEL_MIN_HEIGHT = 180;
-export const PANEL_MAX_HEIGHT = 380;
+export const PANEL_MIN_WIDTH = 560;
+export const PANEL_WIDTH = 580;
+export const PANEL_MAX_WIDTH = 640;
+export const PANEL_MIN_HEIGHT = 330;
+export const PANEL_HEIGHT = 350;
+export const PANEL_MAX_HEIGHT = 370;
 export const SNAP_DISTANCE = 10;
+
+export function clampPanelWidth(width: number): number {
+  return Math.round(Math.min(PANEL_MAX_WIDTH, Math.max(PANEL_MIN_WIDTH, width)));
+}
 
 export function clampPanelHeight(height: number): number {
   return Math.round(Math.min(PANEL_MAX_HEIGHT, Math.max(PANEL_MIN_HEIGHT, height)));
@@ -95,10 +102,10 @@ export function computePanelBounds(
   pillBounds: Rect,
   workArea: Rect,
   panelWidth = PANEL_WIDTH,
-  panelHeight = PANEL_MIN_HEIGHT,
+  panelHeight = PANEL_HEIGHT,
   restAnchor: RestAnchor = inferRestAnchor(pillBounds, workArea),
 ): Rect {
-  const width = Math.min(PANEL_WIDTH, Math.round(panelWidth));
+  const width = clampPanelWidth(panelWidth);
   const height = clampPanelHeight(panelHeight);
 
   let x: number;

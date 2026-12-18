@@ -159,7 +159,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-5 overflow-x-auto py-6 sm:py-8">
-            <div className="mx-auto flex min-w-[540px] justify-center">
+            <div className="mx-auto flex min-w-[580px] justify-center">
               <BeamShell
                 layout="hero"
                 initialOpen

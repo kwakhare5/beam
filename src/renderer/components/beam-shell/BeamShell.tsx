@@ -59,6 +59,9 @@ export function BeamShell({
     document.body.classList.toggle('is-open', ctrl.panelOpen);
   }, [ctrl.panelOpen]);
 
+  const showCommandOverlay = ctrl.commandOpen || ctrl.searchQuery.trim().length > 0;
+  const panelWidth = !showCommandOverlay && ctrl.activeView === 'files' ? 640 : 580;
+
   useEffect(() => {
     const api = getBeamApi();
     if (!api || !frameless) return;
@@ -68,8 +71,8 @@ export function BeamShell({
       const panelRect = panelRef.current?.getBoundingClientRect();
       api.syncShellBounds({
         open: ctrl.panelOpen,
-        width: 540,
-        height: panelRect ? Math.round(panelRect.height) : 180,
+        width: panelWidth,
+        height: panelRect ? Math.round(panelRect.height) : 350,
         pillWidth: pillRect ? Math.ceil(pillRect.width) : 92,
         pillHeight: pillRect ? Math.ceil(pillRect.height) : 34,
       });
@@ -80,7 +83,7 @@ export function BeamShell({
     if (pillWrapRef.current) observer.observe(pillWrapRef.current);
     if (panelRef.current) observer.observe(panelRef.current);
     return () => observer.disconnect();
-  }, [frameless, ctrl.panelOpen, ctrl.activeView, ctrl.commandOpen, ctrl.searchQuery, ctrl.pillMode, ctrl.flashMessage]);
+  }, [frameless, panelWidth, ctrl.panelOpen, ctrl.activeView, ctrl.commandOpen, ctrl.searchQuery, ctrl.pillMode, ctrl.flashMessage]);
 
   const isSandbox = layout === 'sandbox';
   const anchor = ctrl.settings.restAnchor;
@@ -224,14 +227,16 @@ export function BeamShell({
     music: ctrl.hasActiveMedia && ctrl.isPlaying ? ('emerald' as const) : undefined,
   };
 
-  const showCommandOverlay = ctrl.commandOpen || ctrl.searchQuery.trim().length > 0;
-
   const panelElement = ctrl.panelOpen ? (
-    <div className={frameless ? 'w-[540px] shrink-0' : 'beam-scroll w-full max-w-full overflow-x-auto px-1 py-1'}>
+    <div
+      style={frameless ? { width: panelWidth } : undefined}
+      className={frameless ? 'shrink-0' : 'beam-scroll w-full max-w-full overflow-x-auto px-1 py-1'}
+    >
       <div
         ref={panelRef}
         onMouseMove={ctrl.clearKeyboardNav}
-        className="panel-paper-shell beam-panel-enter mx-auto flex min-h-[180px] max-h-[380px] w-[540px] shrink-0 overflow-hidden rounded-xl text-ink"
+        style={{ width: panelWidth }}
+        className="panel-paper-shell beam-panel-enter mx-auto flex h-[350px] min-h-[330px] max-h-[370px] min-w-[560px] max-w-[640px] shrink-0 overflow-hidden rounded-xl text-ink transition-[width] duration-150"
       >
         <BeamRail
           activeView={ctrl.activeView}
