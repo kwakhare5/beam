@@ -111,6 +111,7 @@ export function MusicView({
                   </Button>
                   <Button
                     variant="primary"
+                    tone="emerald"
                     size="icon"
                     onClick={onTogglePlay}
                     aria-label={isPlaying ? 'Pause' : 'Play'}
@@ -175,6 +176,7 @@ export function MusicView({
             actions={
               <Button
                 variant="primary"
+                tone="emerald"
                 size="icon"
                 onClick={onTogglePlay}
                 aria-label="Resume playback"
@@ -192,7 +194,7 @@ export function MusicView({
           leading={<SpotifyMark size={16} />}
           primary="Connect Spotify for playlists & full catalog search"
           actions={
-            <Button variant="secondary" size="sm" onClick={onConnectSpotify}>
+            <Button variant="primary" tone="emerald" size="sm" onClick={onConnectSpotify}>
               Connect Spotify
             </Button>
           }
@@ -205,9 +207,9 @@ export function MusicView({
         <SearchInput
           value={query}
           onChange={setQuery}
-          placeholder="Filter tracks…"
+          placeholder="Search Spotify tracks & playlists..."
           ariaLabel="Filter tracks and playlists"
-          className="w-44"
+          className="w-56"
         />
       </div>
 

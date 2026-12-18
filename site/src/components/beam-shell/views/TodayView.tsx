@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bell,
   Clipboard,
-  Copy,
+  Clock,
   Layers,
   Pause,
   Play,
@@ -12,7 +12,6 @@ import {
   SkipBack,
   SkipForward,
   Video,
-  X,
 } from 'lucide-react';
 import {
   computeLeaveTime,
@@ -30,11 +29,22 @@ import {
 } from '@core/index.ts';
 import { copyToClipboard } from '../../../lib/clipboard-browser';
 import { GoogleCalendarMark, ProviderMark, SourceAppMark } from '../../icons';
-import { Button, RowItem, SurfaceTray } from '../../ui';
+import { Button, SurfaceTray } from '../../ui';
 import { SEED_EVENT_TRAVEL_MIN, SEED_MUSIC_TRACKS, type MusicTrack } from '../seed-data';
 import type { ActiveTimerState, BeamView, ViewKeyboardAdapter } from '../types';
 
 const TIMER_PRESETS = [5, 15, 25] as const;
+
+type HeroKind = 'alert' | 'timer' | 'music' | 'fallback';
+
+interface MiniTile {
+  id: 'meeting' | 'timer' | 'music' | 'shelf' | 'clipboard';
+  icon: React.ReactNode;
+  label: string;
+  status: string;
+  title?: string;
+  onExecute: (shiftKey: boolean) => void;
+}
 
 export interface TodayViewProps {
   events: CalendarEvent[];
@@ -66,7 +76,7 @@ export interface TodayViewProps {
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }
 
-/** Focused Today control surface: active alert, quick timer, and 4 actionable feed rows. */
+/** 2-zone Today overview: single Active Focus hero block + compact Other strip. */
 export function TodayView({
   events,
   selectedRowIndex,
@@ -122,12 +132,27 @@ export function TodayView({
   const latestClip = clipboardItems[0] ?? null;
 
   const isTimerActive = timer.running || timer.remainingSec < timer.totalSec;
+  const heroKind: HeroKind = activeAlert
+    ? 'alert'
+    : isTimerActive
+      ? 'timer'
+      : hasActiveMedia && isPlaying
+        ? 'music'
+        : 'fallback';
+
+  const isMeetingAlert = activeAlert?.kind === 'meeting_now';
+
   const timerProgressPct =
     timer.totalSec > 0
       ? Math.min(
           100,
           Math.max(0, Math.round(((timer.totalSec - timer.remainingSec) / timer.totalSec) * 100))
         )
+      : 0;
+
+  const musicProgressPct =
+    currentTrack.durationSec > 0
+      ? Math.min(100, Math.max(0, Math.round((seekSec / currentTrack.durationSec) * 100)))
       : 0;
 
   const parsedCustomMinutes = Number(customMinutes);
@@ -144,490 +169,498 @@ export function TodayView({
     setCustomMinutes('');
   };
 
-  useEffect(() => {
-    onRegisterKeyboard({
-      rowCount: 4,
-      onExecute: (idx, { shiftKey }) => {
-        switch (idx) {
-          case 0:
-            if (!calendarConnected) {
-              onNavigate('calendar');
-            } else if (shiftKey && nextJoin) {
-              copyToClipboard(nextJoin.url);
-              onFlashPill('Copied meeting link');
-            } else if (shiftKey && nextEvent) {
-              copyToClipboard(nextEvent.title);
-              onFlashPill('Copied');
-            } else if (nextJoin) {
-              onFlashPill(`Joined ${nextJoin.provider}`);
-              onCollapse();
-            } else {
-              onNavigate('calendar');
-            }
-            break;
-          case 1:
-            if (shiftKey) {
-              copyToClipboard(`${currentTrack.title} — ${currentTrack.artist}`);
-              onFlashPill('Copied track');
-            } else {
-              onTogglePlay();
-            }
-            break;
-          case 2:
-            if (shelfPayload.count > 0) {
-              copyToClipboard(shelfPayload.paths);
-              onFlashPill(
-                `Copied ${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
-              );
-            } else {
-              onNavigate('files');
-            }
-            break;
-          case 3:
-            if (latestClip) {
-              copyToClipboard(latestClip.content);
-              if (shiftKey) {
-                onFlashPill('Copied');
-              } else {
-                onFlashPill('Pasted');
-                onCollapse();
-              }
-            } else {
-              onNavigate('clipboard');
-            }
-            break;
+  const miniTiles = useMemo<MiniTile[]>(() => {
+    const meetingTile: MiniTile = {
+      id: 'meeting',
+      icon: nextJoin ? (
+        <ProviderMark provider={nextJoin.provider} size={14} />
+      ) : (
+        <GoogleCalendarMark size={14} />
+      ),
+      label: nextEvent ? nextEvent.title : 'Calendar',
+      status: nextEvent
+        ? `Meet · ${formatShortTime(nextEvent.startIso)}`
+        : calendarConnected
+          ? 'Meet · Clear'
+          : 'Meet · Connect',
+      title: nextEvent
+        ? `${nextEvent.title} (${formatShortTime(nextEvent.startIso)})`
+        : 'Open Calendar',
+      onExecute: (shiftKey) => {
+        if (!calendarConnected) {
+          onNavigate('calendar');
+        } else if (shiftKey && nextJoin) {
+          copyToClipboard(nextJoin.url);
+          onFlashPill('Copied meeting link');
+        } else if (shiftKey && nextEvent) {
+          copyToClipboard(nextEvent.title);
+          onFlashPill('Copied');
+        } else if (nextJoin) {
+          onFlashPill(`Joined ${nextJoin.provider}`);
+          onCollapse();
+        } else {
+          onNavigate('calendar');
         }
       },
-    });
-    return () => onRegisterKeyboard(null);
+    };
+
+    const timerTile: MiniTile = {
+      id: 'timer',
+      icon: <Clock className="h-3.5 w-3.5 text-orange" strokeWidth={1.75} />,
+      label: isTimerActive ? formatClock(timer.remainingSec) : 'Quick Focus',
+      status: timer.running
+        ? 'Timer · Running'
+        : isTimerActive
+          ? 'Timer · Paused'
+          : 'Timer · 25m',
+      title: isTimerActive ? 'Toggle focus timer' : 'Start 25m Focus timer',
+      onExecute: () => {
+        if (isTimerActive) {
+          onToggleTimer();
+        } else {
+          onStartTimer(25, '25m Focus');
+        }
+      },
+    };
+
+    const musicTile: MiniTile = {
+      id: 'music',
+      icon: <SourceAppMark app={currentTrack.sourceApp} size={14} />,
+      label: hasActiveMedia ? currentTrack.title : 'Music',
+      status: hasActiveMedia
+        ? isPlaying
+          ? 'Music · Playing'
+          : 'Music · Paused'
+        : 'Music · Idle',
+      title: `${currentTrack.title} — ${currentTrack.artist}`,
+      onExecute: (shiftKey) => {
+        if (shiftKey) {
+          copyToClipboard(`${currentTrack.title} — ${currentTrack.artist}`);
+          onFlashPill('Copied track');
+        } else if (hasActiveMedia) {
+          onTogglePlay();
+        } else {
+          onNavigate('music');
+        }
+      },
+    };
+
+    const shelfTile: MiniTile = {
+      id: 'shelf',
+      icon: (
+        <Layers
+          className={`h-3.5 w-3.5 ${shelfPayload.count > 0 ? 'text-gold' : 'text-muted'}`}
+          strokeWidth={1.75}
+        />
+      ),
+      label: firstValidShelf ? firstValidShelf.name : 'Shelf',
+      status:
+        shelfPayload.count > 0
+          ? `${shelfPayload.count} ${shelfPayload.count === 1 ? 'File' : 'Files'} · Shelf`
+          : '0 Files · Shelf',
+      title: shelfPayload.count > 0 ? 'Copy all shelf paths' : 'Open File Shelf',
+      onExecute: () => {
+        if (shelfPayload.count > 0) {
+          copyToClipboard(shelfPayload.paths);
+          onFlashPill(
+            `Copied ${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
+          );
+        } else {
+          onNavigate('files');
+        }
+      },
+    };
+
+    const clipboardTile: MiniTile = {
+      id: 'clipboard',
+      icon: latestClip ? (
+        <SourceAppMark app={latestClip.sourceApp} size={14} />
+      ) : (
+        <Clipboard className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
+      ),
+      label: latestClip ? latestClip.content : 'Clipboard',
+      status: latestClip
+        ? `Clip · ${formatRelativeAge(latestClip.createdAtMs, nowMs)}`
+        : 'Clip · Empty',
+      title: latestClip
+        ? 'Paste latest clip · Shift+Click to copy only'
+        : 'Open Clipboard history',
+      onExecute: (shiftKey) => {
+        if (latestClip) {
+          copyToClipboard(latestClip.content);
+          if (shiftKey) {
+            onFlashPill('Copied');
+          } else {
+            onFlashPill('Pasted');
+            onCollapse();
+          }
+        } else {
+          onNavigate('clipboard');
+        }
+      },
+    };
+
+    const tiles: MiniTile[] = [];
+    if (!(heroKind === 'alert' && isMeetingAlert)) {
+      tiles.push(meetingTile);
+    }
+    if (heroKind !== 'timer' && heroKind !== 'fallback' && !(heroKind === 'alert' && !isMeetingAlert)) {
+      tiles.push(timerTile);
+    } else if (heroKind === 'alert' && isMeetingAlert) {
+      tiles.push(timerTile);
+    }
+    if (heroKind !== 'music') {
+      tiles.push(musicTile);
+    }
+    tiles.push(shelfTile, clipboardTile);
+    return tiles;
   }, [
     calendarConnected,
     currentTrack.artist,
+    currentTrack.sourceApp,
     currentTrack.title,
+    firstValidShelf,
+    hasActiveMedia,
+    heroKind,
+    isMeetingAlert,
+    isPlaying,
+    isTimerActive,
     latestClip,
     nextEvent,
     nextJoin,
+    nowMs,
     onCollapse,
     onFlashPill,
     onNavigate,
-    onRegisterKeyboard,
+    onStartTimer,
     onTogglePlay,
+    onToggleTimer,
     shelfPayload.count,
     shelfPayload.paths,
+    timer.remainingSec,
+    timer.running,
   ]);
 
-  const isMeetingAlert = activeAlert?.kind === 'meeting_now';
+  useEffect(() => {
+    onRegisterKeyboard({
+      rowCount: miniTiles.length,
+      onExecute: (idx, { shiftKey }) => {
+        const tile = miniTiles[idx];
+        if (tile) tile.onExecute(shiftKey);
+      },
+    });
+    return () => onRegisterKeyboard(null);
+  }, [miniTiles, onRegisterKeyboard]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2">
-      {activeAlert && (
-        <SurfaceTray className="shrink-0 p-1.5">
-          <RowItem
-            leading={
-              <Bell
-                className={`h-3.5 w-3.5 ${isMeetingAlert ? 'text-cobalt' : 'text-orange'}`}
-                strokeWidth={1.85}
-              />
-            }
-            primary={activeAlert.title}
-            secondary={activeAlert.subtitle}
-            actions={
-              <>
-                {activeAlert.joinUrl && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => onJoinAlert(activeAlert)}
-                  >
-                    <Video className="h-3 w-3" strokeWidth={1.75} />
-                    Join
-                  </Button>
-                )}
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={onSnoozeAlert}
+    <div className="flex h-full min-h-0 flex-col justify-between gap-3">
+      {/* Zone 1 — Active Focus Hero */}
+      <SurfaceTray className="flex min-h-0 flex-1 flex-col justify-between gap-3 p-4">
+        {heroKind === 'alert' && activeAlert && (
+          <>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-flex h-7 w-7 items-center justify-center rounded-md ${
+                    activeAlert.joinUrl || isMeetingAlert
+                      ? 'bg-cobalt/10 text-cobalt'
+                      : 'bg-orange/10 text-orange'
+                  }`}
                 >
-                  Snooze
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Dismiss alert"
-                  onClick={onDismissAlert}
-                >
-                  <X className="h-3.5 w-3.5" strokeWidth={1.75} />
-                </Button>
-              </>
-            }
-          />
-        </SurfaceTray>
-      )}
-
-      <SurfaceTray className="shrink-0 space-y-2 p-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span
-              className={`timer-digits text-[15px] font-bold leading-none tabular-nums ${
-                timer.running ? 'text-orange' : 'text-ink'
-              }`}
-            >
-              {formatClock(timer.remainingSec)}
-            </span>
-            <span className="text-[11px] font-medium text-muted">{timer.label}</span>
-
-            {isTimerActive && (
-              <div className="flex items-center gap-1 pl-0.5">
-                <Button
-                  variant={timer.running ? 'secondary' : 'primary'}
-                  size="sm"
-                  onClick={onToggleTimer}
-                >
-                  {timer.running ? 'Pause' : 'Resume'}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Reset timer"
-                  title="Reset timer"
-                  onClick={onResetTimer}
-                >
-                  <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
-                </Button>
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1">
-            {TIMER_PRESETS.map((mins) => (
-              <Button
-                key={mins}
-                variant="secondary"
-                size="sm"
-                className="px-2 tabular-nums"
-                onClick={() => onStartTimer(mins, `${mins}m Focus`)}
-              >
-                {mins}m
-              </Button>
-            ))}
-
-            <form onSubmit={handleStartCustomTimer} className="flex items-center gap-1 pl-0.5">
-              <input
-                type="number"
-                min={1}
-                max={180}
-                value={customMinutes}
-                onChange={(e) => setCustomMinutes(e.target.value)}
-                placeholder="Min"
-                aria-label="Custom timer minutes"
-                className="h-7 w-12 rounded-md border border-hairline bg-surface px-1.5 text-[11.5px] font-medium tabular-nums text-ink placeholder:text-muted/65 focus:border-cobalt/50 focus:outline-none focus:ring-2 focus:ring-cobalt/15"
-              />
-              <Button
-                type="submit"
-                variant="primary"
-                size="sm"
-                disabled={!canStartCustom}
-                className="px-2"
-              >
-                Go
-              </Button>
-            </form>
-          </div>
-        </div>
-
-        {isTimerActive && timerProgressPct > 0 && (
-          <div className="h-[2px] w-full overflow-hidden rounded-sm bg-hairline">
-            <div
-              className="h-full bg-orange transition-[width] duration-300"
-              style={{ width: `${timerProgressPct}%` }}
-            />
-          </div>
-        )}
-      </SurfaceTray>
-
-      <div className="beam-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
-        {/* 0: Next Meeting / Connect Calendar */}
-        {!calendarConnected ? (
-          <RowItem
-            selected={selectedRowIndex === 0}
-            onClick={() => onNavigate('calendar')}
-            leading={<GoogleCalendarMark size={16} />}
-            primary="Google Calendar not connected"
-            secondary="Connect to see upcoming meetings and leave alerts"
-            actions={
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => onNavigate('calendar')}
-              >
-                Connect
-              </Button>
-            }
-          />
-        ) : nextEvent ? (
-          <RowItem
-            selected={selectedRowIndex === 0}
-            onClick={() => {
-              if (nextJoin) {
-                onFlashPill(`Joined ${nextJoin.provider}`);
-                onCollapse();
-              } else {
-                onNavigate('calendar');
-              }
-            }}
-            leading={
-              nextJoin ? (
-                <ProviderMark provider={nextJoin.provider} size={16} />
-              ) : (
-                <GoogleCalendarMark size={16} />
-              )
-            }
-            primary={nextEvent.title}
-            secondary={
-              <>
-                <span>
-                  {formatShortTime(nextEvent.startIso)} – {formatShortTime(nextEvent.endIso)}
+                  {activeAlert.joinUrl || isMeetingAlert ? (
+                    <Video className="h-4 w-4" strokeWidth={1.85} />
+                  ) : (
+                    <Bell className="h-4 w-4" strokeWidth={1.85} />
+                  )}
                 </span>
-                {nextLeave?.mode === 'route' ? (
-                  <span className="inline-flex items-center gap-1 font-semibold text-orange">
-                    <span>·</span>
-                    <span>
-                      Leave {formatShortTime(nextLeave.leaveAtIso)} · {nextTravelMin}m
-                    </span>
-                  </span>
-                ) : nextJoin ? (
-                  <span className="truncate">· {nextJoin.provider}</span>
-                ) : nextEvent.location ? (
-                  <span className="truncate">· {nextEvent.location}</span>
-                ) : null}
-              </>
-            }
-            actions={
-              nextJoin ? (
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  {isMeetingAlert
+                    ? 'Starting now'
+                    : activeAlert.kind === 'timer_done'
+                      ? 'Timer complete'
+                      : 'Active alert'}
+                </span>
+              </div>
+
+              <div>
+                <h2 className="text-[16px] font-semibold leading-snug tracking-tight text-ink">
+                  {activeAlert.title}
+                </h2>
+                {activeAlert.subtitle && (
+                  <p className="mt-0.5 text-[12.5px] text-muted">{activeAlert.subtitle}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {activeAlert.joinUrl && (
                 <Button
                   variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    onFlashPill(`Joined ${nextJoin.provider}`);
-                    onCollapse();
-                  }}
+                  tone="cobalt"
+                  size="md"
+                  onClick={() => onJoinAlert(activeAlert)}
                 >
-                  <Video className="h-3 w-3" strokeWidth={1.75} />
+                  <Video className="h-3.5 w-3.5" strokeWidth={1.75} />
                   Join
                 </Button>
-              ) : (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => onNavigate('calendar')}
-                >
-                  Agenda
-                </Button>
-              )
-            }
-          />
-        ) : (
-          <RowItem
-            selected={selectedRowIndex === 0}
-            onClick={() => onNavigate('calendar')}
-            leading={<GoogleCalendarMark size={16} />}
-            primary="No upcoming meetings"
-            secondary="Your schedule is clear"
-            actions={
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => onNavigate('calendar')}
-              >
-                Calendar
+              )}
+              <Button variant="secondary" size="md" onClick={onSnoozeAlert}>
+                Snooze
               </Button>
-            }
-          />
+              <Button variant="ghost" size="md" onClick={onDismissAlert}>
+                Dismiss
+              </Button>
+            </div>
+          </>
         )}
 
-        {/* 1: Now Playing mini-strip */}
-        <RowItem
-          selected={selectedRowIndex === 1}
-          onClick={() => onNavigate('music')}
-          leading={<SourceAppMark app={currentTrack.sourceApp} size={18} />}
-          primary={
-            <span className="truncate">
-              {hasActiveMedia ? currentTrack.title : 'Nothing playing'}
-            </span>
-          }
-          secondary={
-            hasActiveMedia
-              ? `${currentTrack.artist} · ${formatTrackDuration(seekSec)} / ${formatTrackDuration(
-                  currentTrack.durationSec
-                )}`
-              : `${currentTrack.title} · Open Music`
-          }
-          actions={
-            <>
+        {heroKind === 'timer' && (
+          <>
+            <div className="space-y-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                    {timer.running ? 'Active Focus' : 'Focus Paused'}
+                  </div>
+                  <div
+                    className={`timer-digits text-[28px] font-bold leading-none tabular-nums ${
+                      timer.running ? 'text-orange' : 'text-ink'
+                    }`}
+                  >
+                    {formatClock(timer.remainingSec)}
+                  </div>
+                </div>
+                <span className="text-[12px] font-medium text-muted">{timer.label}</span>
+              </div>
+
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline">
+                <div
+                  className="h-full bg-orange transition-[width] duration-300"
+                  style={{ width: `${timerProgressPct}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button variant="primary" tone="orange" size="md" onClick={onToggleTimer}>
+                {timer.running ? (
+                  <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
+                ) : (
+                  <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
+                )}
+                {timer.running ? 'Pause' : 'Resume'}
+              </Button>
               <Button
-                variant="ghost"
+                variant="secondary"
+                size="md"
+                onClick={onResetTimer}
+                aria-label="Reset timer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                Reset
+              </Button>
+            </div>
+          </>
+        )}
+
+        {heroKind === 'music' && (
+          <>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Now Playing
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('music')}
+                  className="text-[11px] font-medium text-emerald hover:underline"
+                >
+                  Open Music
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-hairline bg-surface">
+                  <SourceAppMark app={currentTrack.sourceApp} size={24} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[15px] font-semibold text-ink">
+                    {currentTrack.title}
+                  </div>
+                  <div className="truncate text-[12px] text-muted">
+                    {currentTrack.artist} · {currentTrack.sourceApp}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline">
+                  <div
+                    className="h-full bg-emerald transition-[width] duration-300"
+                    style={{ width: `${musicProgressPct}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-[10.5px] font-medium tabular-nums text-muted">
+                  <span>{formatTrackDuration(seekSec)}</span>
+                  <span>{formatTrackDuration(currentTrack.durationSec)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button
+                variant="secondary"
                 size="icon"
                 aria-label="Previous track"
                 onClick={onPrevTrack}
               >
                 <SkipBack className="h-3.5 w-3.5" strokeWidth={1.75} />
               </Button>
-              <Button
-                variant="primary"
-                size="icon"
-                aria-label={isPlaying ? 'Pause' : 'Play'}
-                onClick={onTogglePlay}
-              >
-                {isPlaying ? (
-                  <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
-                ) : (
-                  <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
-                )}
+              <Button variant="primary" tone="emerald" size="md" onClick={onTogglePlay}>
+                <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
+                Pause
               </Button>
               <Button
-                variant="ghost"
+                variant="secondary"
                 size="icon"
                 aria-label="Next track"
                 onClick={onNextTrack}
               >
                 <SkipForward className="h-3.5 w-3.5" strokeWidth={1.75} />
               </Button>
-            </>
-          }
-        />
+            </div>
+          </>
+        )}
 
-        {/* 2: Latest Shelf quick row */}
-        <RowItem
-          selected={selectedRowIndex === 2}
-          onClick={() => {
-            if (shelfPayload.count > 0) {
-              copyToClipboard(shelfPayload.paths);
-              onFlashPill(
-                `Copied ${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
-              );
-            } else {
-              onNavigate('files');
-            }
-          }}
-          leading={
-            <span className="flex h-5 w-5 items-center justify-center">
-              <Layers
-                className={`h-4 w-4 ${shelfPayload.count > 0 ? 'text-gold' : 'text-muted'}`}
-                strokeWidth={1.75}
-              />
-            </span>
-          }
-          primary={firstValidShelf ? firstValidShelf.name : 'File Shelf empty'}
-          secondary={
-            shelfPayload.count > 1
-              ? `${shelfPayload.count} files stashed · Ready to copy`
-              : firstValidShelf
-                ? '1 file stashed · Ready to copy'
-                : 'Drop files on the pill to stash'
-          }
-          actions={
-            shelfPayload.count > 0 ? (
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onNavigate('files')}
-                >
-                  Files
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    copyToClipboard(shelfPayload.paths);
-                    onFlashPill(
-                      `Copied ${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
-                    );
-                  }}
-                >
-                  <Copy className="h-3 w-3" strokeWidth={1.75} />
-                  Copy all
-                </Button>
-              </>
-            ) : (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => onNavigate('files')}
-              >
-                Files
-              </Button>
-            )
-          }
-        />
+        {heroKind === 'fallback' && (
+          <>
+            <div className="space-y-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                    Quick Focus
+                  </div>
+                  <div className="timer-digits text-[28px] font-bold leading-none tabular-nums text-ink">
+                    {formatClock(timer.remainingSec)}
+                  </div>
+                </div>
+                <span className="text-[12px] font-medium text-muted">{timer.label}</span>
+              </div>
 
-        {/* 3: Latest Clipboard quick row */}
-        <RowItem
-          selected={selectedRowIndex === 3}
-          onClick={(e) => {
-            if (latestClip) {
-              copyToClipboard(latestClip.content);
-              if (e.shiftKey) {
-                onFlashPill('Copied');
-              } else {
-                onFlashPill('Pasted');
-                onCollapse();
-              }
-            } else {
-              onNavigate('clipboard');
-            }
-          }}
-          leading={
-            latestClip ? (
-              <SourceAppMark app={latestClip.sourceApp} size={16} />
-            ) : (
-              <Clipboard className="h-4 w-4 text-muted" strokeWidth={1.75} />
-            )
-          }
-          primary={latestClip ? latestClip.content : 'Clipboard history empty'}
-          secondary={
-            latestClip
-              ? `${latestClip.sourceApp} · ${formatRelativeAge(latestClip.createdAtMs, nowMs)}`
-              : 'Copied text and links appear here'
-          }
-          actions={
-            latestClip ? (
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onNavigate('clipboard')}
-                >
-                  All
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  title="Paste & collapse · Shift+Click to copy only"
-                  onClick={(e) => {
-                    copyToClipboard(latestClip.content);
-                    if (e.shiftKey) {
-                      onFlashPill('Copied');
-                    } else {
-                      onFlashPill('Pasted');
+              <div className="flex flex-wrap items-center gap-1.5">
+                {TIMER_PRESETS.map((mins) => (
+                  <Button
+                    key={mins}
+                    variant="secondary"
+                    size="sm"
+                    className="px-2.5 tabular-nums"
+                    onClick={() => onStartTimer(mins, `${mins}m Focus`)}
+                  >
+                    {mins}m
+                  </Button>
+                ))}
+
+                <form onSubmit={handleStartCustomTimer} className="flex items-center gap-1.5 pl-1">
+                  <input
+                    type="number"
+                    min={1}
+                    max={180}
+                    value={customMinutes}
+                    onChange={(e) => setCustomMinutes(e.target.value)}
+                    placeholder="Min"
+                    aria-label="Custom timer minutes"
+                    className="h-7 w-14 rounded-md border border-hairline bg-surface px-2 text-[11.5px] font-medium tabular-nums text-ink placeholder:text-muted/65 focus:border-cobalt/50 focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+                  />
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    tone="orange"
+                    size="sm"
+                    disabled={!canStartCustom}
+                  >
+                    Go
+                  </Button>
+                </form>
+              </div>
+            </div>
+
+            {nextEvent && (
+              <div className="flex items-center justify-between gap-2 border-t border-hairline pt-2.5">
+                <div className="flex min-w-0 items-center gap-1.5 text-[12px]">
+                  <span className="shrink-0 font-medium text-muted">Next up:</span>
+                  <span className="truncate font-semibold text-ink">{nextEvent.title}</span>
+                  <span className="shrink-0 tabular-nums text-muted">
+                    · {formatShortTime(nextEvent.startIso)}
+                  </span>
+                  {nextLeave?.mode === 'route' && (
+                    <span className="shrink-0 font-semibold tabular-nums text-orange">
+                      · Leave {formatShortTime(nextLeave.leaveAtIso)}
+                    </span>
+                  )}
+                </div>
+
+                {nextJoin ? (
+                  <Button
+                    variant="primary"
+                    tone="cobalt"
+                    size="sm"
+                    onClick={() => {
+                      onFlashPill(`Joined ${nextJoin.provider}`);
                       onCollapse();
-                    }
-                  }}
-                >
-                  Paste
-                </Button>
-              </>
-            ) : (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => onNavigate('clipboard')}
+                    }}
+                  >
+                    <Video className="h-3 w-3" strokeWidth={1.75} />
+                    Join
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    tone="cobalt"
+                    size="sm"
+                    onClick={() => onNavigate('calendar')}
+                  >
+                    Agenda
+                  </Button>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </SurfaceTray>
+
+      {/* Zone 2 — Paused / Idle Compact Strip */}
+      <div className="shrink-0 space-y-1.5">
+        <div className="px-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+          Other
+        </div>
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          {miniTiles.map((tile, idx) => {
+            const isSelected = idx === selectedRowIndex;
+            return (
+              <button
+                key={tile.id}
+                type="button"
+                title={tile.title}
+                onClick={(e) => tile.onExecute(e.shiftKey)}
+                className={`flex min-w-0 flex-col gap-1 rounded-lg border p-2 text-left transition-colors ${
+                  isSelected
+                    ? 'border-bevel bg-hover shadow-[inset_2px_0_0_#1C1D22]'
+                    : 'border-hairline bg-paper/80 hover:border-bevel hover:bg-surface'
+                }`}
               >
-                Clipboard
-              </Button>
-            )
-          }
-        />
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="shrink-0">{tile.icon}</span>
+                  <span className="truncate text-[11px] font-semibold text-ink">
+                    {tile.label}
+                  </span>
+                </div>
+                <span className="truncate text-[11px] tabular-nums text-muted">
+                  {tile.status}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

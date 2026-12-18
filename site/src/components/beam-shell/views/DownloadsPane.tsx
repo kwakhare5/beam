@@ -126,6 +126,7 @@ export function DownloadsPane({
                                 </Button>
                                 <Button
                                   variant="secondary"
+                                  tone="gold"
                                   size="icon"
                                   onClick={() => onAddToShelf(dl)}
                                   disabled={onShelf}

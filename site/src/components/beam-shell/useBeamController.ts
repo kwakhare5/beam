@@ -84,6 +84,7 @@ export function useBeamController({
   const [nowMs, setNowMs] = useState<number>(SEED_ANCHOR_MS);
   const [panelOpen, setPanelOpen] = useState(initialOpen);
   const [activeView, setActiveView] = useState<BeamView>('today');
+  const [commandOpen, setCommandOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [focusSearchTrigger, setFocusSearchTrigger] = useState(0);
   const [selectedRowIndex, setSelectedRowIndex] = useState(0);
@@ -183,6 +184,7 @@ export function useBeamController({
   useEffect(() => {
     if (!externalView) return;
     setAutoFaded(false);
+    setCommandOpen(false);
     setSearchQuery('');
     setActiveView(externalView);
     setSelectedRowIndex(0);
@@ -382,7 +384,22 @@ export function useBeamController({
     [flashPill]
   );
 
+  const openCommandBar = useCallback(() => {
+    setCommandOpen(true);
+    setSelectedRowIndex(0);
+    setKeyboardNavActive(false);
+    setFocusSearchTrigger((n) => n + 1);
+  }, []);
+
+  const closeCommandBar = useCallback(() => {
+    setCommandOpen(false);
+    setSearchQuery('');
+    setSelectedRowIndex(0);
+    setKeyboardNavActive(false);
+  }, []);
+
   const navigateView = useCallback((view: BeamView) => {
+    setCommandOpen(false);
     setSearchQuery('');
     setActiveView(view);
     setSelectedRowIndex(0);
@@ -412,16 +429,16 @@ export function useBeamController({
     (action: QuickCommandAction) => {
       switch (action.kind) {
         case 'timer':
-          setSearchQuery('');
+          closeCommandBar();
           startTimer(action.seconds / 60, action.label);
           return;
         case 'toggle_quiet':
-          setSearchQuery('');
+          closeCommandBar();
           handleToggleQuietMode();
           setPanelOpen(false);
           return;
         case 'clear_shelf':
-          setSearchQuery('');
+          closeCommandBar();
           setShelfItems(clearShelf());
           setShelfBadgeActive(false);
           flashPill('Shelf cleared');
@@ -430,12 +447,12 @@ export function useBeamController({
           navigateView('settings');
           return;
         case 'test_alert':
-          setSearchQuery('');
+          closeCommandBar();
           triggerTestAlerts('time_to_leave');
           return;
       }
     },
-    [startTimer, handleToggleQuietMode, flashPill, navigateView, triggerTestAlerts]
+    [closeCommandBar, startTimer, handleToggleQuietMode, flashPill, navigateView, triggerTestAlerts]
   );
 
   const clearClipboardHistory = useCallback(() => {
@@ -460,23 +477,27 @@ export function useBeamController({
         e.preventDefault();
         setAutoFaded(false);
         setKeyboardNavActive(false);
-        setPanelOpen((open) => {
-          const next = !open;
-          if (next) {
-            setFocusSearchTrigger((n) => n + 1);
-          }
-          return next;
-        });
+        if (panelOpen) {
+          setPanelOpen(false);
+          closeCommandBar();
+        } else {
+          setPanelOpen(true);
+          openCommandBar();
+        }
         return;
       }
       if (!panelOpen) return;
 
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (searchQuery.trim().length > 0) {
-          setSearchQuery('');
-          setSelectedRowIndex(0);
-          setKeyboardNavActive(false);
+        if (commandOpen) {
+          if (searchQuery.length > 0) {
+            setSearchQuery('');
+            setSelectedRowIndex(0);
+            setKeyboardNavActive(false);
+          } else {
+            closeCommandBar();
+          }
           return;
         }
         setKeyboardNavActive(false);
@@ -506,7 +527,7 @@ export function useBeamController({
 
       if (e.key === '/' && !e.ctrlKey && !e.altKey && !e.metaKey && !isSearchInput && !isOtherFormField) {
         e.preventDefault();
-        setFocusSearchTrigger((n) => n + 1);
+        openCommandBar();
         return;
       }
 
@@ -570,7 +591,10 @@ export function useBeamController({
   }, [
     bindGlobalHotkeys,
     panelOpen,
+    commandOpen,
     searchQuery,
+    openCommandBar,
+    closeCommandBar,
     navigateView,
     executeSelectedRow,
     executeCommandAction,
@@ -583,11 +607,12 @@ export function useBeamController({
       if (target?.closest('[data-demo-strip="true"]')) return;
       if (shellRef.current && !shellRef.current.contains(target)) {
         setPanelOpen(false);
+        closeCommandBar();
       }
     };
     document.addEventListener('mousedown', onDocPointerDown);
     return () => document.removeEventListener('mousedown', onDocPointerDown);
-  }, [panelOpen, shellRef]);
+  }, [panelOpen, shellRef, closeCommandBar]);
 
   const handleTogglePill = useCallback(() => {
     setAutoFaded(false);
@@ -664,6 +689,10 @@ export function useBeamController({
     setPanelOpen,
     activeView,
     navigateView,
+    commandOpen,
+    setCommandOpen,
+    openCommandBar,
+    closeCommandBar,
     searchQuery,
     setSearchQuery: updateSearchQuery,
     searchInputRef,

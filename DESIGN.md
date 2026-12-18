@@ -37,8 +37,13 @@ Every screen across both the desktop panel and marketing website follows one inv
 ---
 
 ## 3. Unified Button & Control Grammar
-All buttons, inputs, and segmented chips use one strict 3-variant system—no rainbow accent CTAs:
-- **Primary (`Button variant="primary"`):** Solid Warm Graphite `#1C1D22` (`btn-graphite`), white text, `1px` crisp bevel. Used for the main action (`Join`, `Copy all`, `Download`, `Connect`).
+All buttons, inputs, and segmented chips use a 3-variant system with restrained semantic tones for primary actions—no arbitrary rainbow styling:
+- **Primary (`Button variant="primary"`):** Hardware-beveled action CTA with `tone`:
+  - `ink` (default `#1C1D22`): Clipboard `Paste`, `Download`
+  - `cobalt` (`#286EF9`): Meeting `Join`, `Connect`
+  - `emerald` (`#10A760`): Music `Play / Pause`
+  - `orange` (`#FB7C01`): Timer `Go / Resume`, urgent Leave actions
+  - `gold` (`#D99B08`): Shelf `Copy all`, File stash actions
 - **Secondary (`Button variant="secondary"`):** Crisp White `#FFFFFF` (`btn-hairline`), `1px solid #DCDCD4`, `#1C1D22` text. Used for secondary actions (`Snooze`, `Add`, `Clear`, `Presets`).
 - **Ghost Icon (`Button variant="ghost"`):** Transparent → `#ECECE7` on hover, `28×28px`, `#5E616B` → `#1C1D22` on hover. Used for `Pin`, `Copy`, `Open`, `Dismiss`, `Settings`.
 - **Action Visibility:** Primary row actions are **never hidden behind `opacity-0` hover**. Row click triggers the primary action directly (`Paste` on Clipboard, `Play` on Music, `Open` on Shelf/Download), with secondary icons visibly aligned on the right.

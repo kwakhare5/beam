@@ -72,6 +72,7 @@ export function SettingsView({
               <SegmentedTabs
                 items={ANCHOR_OPTIONS}
                 value={settings.restAnchor}
+                tone="ink"
                 onChange={(next) =>
                   onUpdateSettings((prev) => ({
                     ...prev,
@@ -89,6 +90,7 @@ export function SettingsView({
             actions={
               <Button
                 variant={quietAutoFadeOn ? 'primary' : 'secondary'}
+                tone={quietAutoFadeOn ? 'emerald' : 'ink'}
                 size="sm"
                 aria-pressed={quietAutoFadeOn}
                 onClick={() =>
@@ -109,6 +111,7 @@ export function SettingsView({
             actions={
               <Button
                 variant={soundEnabled ? 'primary' : 'secondary'}
+                tone={soundEnabled ? 'emerald' : 'ink'}
                 size="sm"
                 aria-pressed={soundEnabled}
                 onClick={onToggleSound}
@@ -124,6 +127,7 @@ export function SettingsView({
             actions={
               <Button
                 variant={accounts.launchAtStartup ? 'primary' : 'secondary'}
+                tone={accounts.launchAtStartup ? 'emerald' : 'ink'}
                 size="sm"
                 aria-pressed={accounts.launchAtStartup}
                 onClick={() =>
@@ -158,6 +162,7 @@ export function SettingsView({
             actions={
               <Button
                 variant={accounts.calendarConnected ? 'secondary' : 'primary'}
+                tone="cobalt"
                 size="sm"
                 onClick={() =>
                   onUpdateAccounts((prev) => ({
@@ -184,6 +189,7 @@ export function SettingsView({
             actions={
               <Button
                 variant={accounts.spotifyConnected ? 'secondary' : 'primary'}
+                tone="emerald"
                 size="sm"
                 onClick={() =>
                   onUpdateAccounts((prev) => ({
@@ -228,6 +234,7 @@ export function SettingsView({
               <SegmentedTabs
                 items={BUFFER_OPTIONS}
                 value={bufferValue}
+                tone="cobalt"
                 onChange={(next) =>
                   onUpdateSettings((prev) => ({
                     ...prev,

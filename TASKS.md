@@ -18,6 +18,7 @@
 - [x] `W2-4` Port the approved `<BeamShell />` + `ui/` primitives into `src/renderer/` with `600px × 280–420px` adaptive bounds.
 - [x] `W2-5` Initialize SQLite (`beam.db`) + `safeStorage` DPAPI secret wrapper + Settings persistence.
 - [x] `W2R-1`–`W2R-5` Pixel-pop accents, zero unnecessary dots, frameless web demos, and YC-minimal `#features` + `#privacy` redesign (synced across `DESIGN.md`, `site/`, and `src/renderer/`).
+- [x] `UIR-1`–`UIR-5` Semantic button/tab tones (`cobalt`, `emerald`, `orange`, `gold`), contextual header + on-demand `Quick >` overlay, 2-zone vertical Overview stack, flat Calendar strip, and redesigned `#faq` + `#download` launchpad.
 
 ## Wave 3 — Local Superpowers (Shelf, Clipboard History, Downloads)
 - [ ] `W3-1` Shelf backend + UI: path-only SQLite persistence, existence validator (`Missing` badges), `BeamBridge` `CF_HDROP` Copy All + native OLE drag-out.

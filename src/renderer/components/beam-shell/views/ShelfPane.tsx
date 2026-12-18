@@ -168,6 +168,7 @@ export function ShelfPane({
           </Button>
           <Button
             variant="primary"
+            tone="gold"
             size="sm"
             onClick={() => {
               if (payload.count === 0) return;

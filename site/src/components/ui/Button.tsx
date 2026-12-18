@@ -3,12 +3,23 @@
 import React from 'react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+export type ButtonTone = 'ink' | 'cobalt' | 'emerald' | 'orange' | 'gold';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'btn-graphite text-white',
-  secondary: 'btn-hairline text-ink',
-  ghost: 'btn-ghost',
+const PRIMARY_TONE_CLASSES: Record<ButtonTone, string> = {
+  ink: 'btn-graphite text-white',
+  cobalt: 'btn-cobalt text-white',
+  emerald: 'btn-emerald text-white',
+  orange: 'btn-orange text-white',
+  gold: 'btn-gold text-white',
+};
+
+const SECONDARY_TONE_CLASSES: Record<ButtonTone, string> = {
+  ink: 'btn-hairline text-ink',
+  cobalt: 'btn-hairline !border-cobalt/30 text-cobalt hover:!bg-cobalt/10',
+  emerald: 'btn-hairline !border-emerald/30 text-emerald hover:!bg-emerald/10',
+  orange: 'btn-hairline !border-orange/30 text-orange hover:!bg-orange/10',
+  gold: 'btn-hairline !border-gold/35 text-ink hover:!bg-gold/10',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -20,21 +31,30 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  tone?: ButtonTone;
   size?: ButtonSize;
 }
 
 export function Button({
   variant = 'secondary',
+  tone = 'ink',
   size = 'sm',
   type = 'button',
   className = '',
   children,
   ...rest
 }: ButtonProps) {
+  const variantClass =
+    variant === 'primary'
+      ? PRIMARY_TONE_CLASSES[tone]
+      : variant === 'secondary'
+        ? SECONDARY_TONE_CLASSES[tone]
+        : 'btn-ghost';
+
   return (
     <button
       type={type}
-      className={`inline-flex shrink-0 items-center whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-40 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-40 ${variantClass} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {children}

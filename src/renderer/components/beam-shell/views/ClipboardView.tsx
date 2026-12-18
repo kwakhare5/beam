@@ -92,6 +92,7 @@ export function ClipboardView({
           items={FILTER_TABS}
           value={filter}
           onChange={setFilter}
+          tone="ink"
           ariaLabel="Filter clipboard items"
         />
 

@@ -80,7 +80,7 @@ export function BeamShell({
     if (pillWrapRef.current) observer.observe(pillWrapRef.current);
     if (panelRef.current) observer.observe(panelRef.current);
     return () => observer.disconnect();
-  }, [frameless, ctrl.panelOpen, ctrl.activeView, ctrl.searchQuery, ctrl.pillMode, ctrl.flashMessage]);
+  }, [frameless, ctrl.panelOpen, ctrl.activeView, ctrl.commandOpen, ctrl.searchQuery, ctrl.pillMode, ctrl.flashMessage]);
 
   const isSandbox = layout === 'sandbox';
   const anchor = ctrl.settings.restAnchor;
@@ -211,7 +211,7 @@ export function BeamShell({
     music: ctrl.hasActiveMedia && ctrl.isPlaying ? ('emerald' as const) : undefined,
   };
 
-  const isSearching = ctrl.searchQuery.trim().length > 0;
+  const showCommandOverlay = ctrl.commandOpen || ctrl.searchQuery.trim().length > 0;
 
   const panelElement = ctrl.panelOpen ? (
     <div className={frameless ? 'w-[600px] shrink-0' : 'beam-scroll w-full max-w-full overflow-x-auto px-1 py-1'}>
@@ -230,6 +230,10 @@ export function BeamShell({
 
         <div className="flex min-w-0 flex-1 flex-col gap-2.5 overflow-hidden p-3">
           <BeamHeader
+            activeView={ctrl.activeView}
+            commandOpen={ctrl.commandOpen}
+            onOpenCommand={ctrl.openCommandBar}
+            onCloseCommand={ctrl.closeCommandBar}
             searchQuery={ctrl.searchQuery}
             onSearchChange={ctrl.setSearchQuery}
             searchInputRef={ctrl.searchInputRef}
@@ -238,7 +242,7 @@ export function BeamShell({
           />
 
           <div className="flex min-h-0 flex-auto flex-col overflow-hidden">
-            {isSearching ? (
+            {showCommandOverlay ? (
               <GlobalSearchResults
                 searchQuery={ctrl.searchQuery}
                 selectedRowIndex={ctrl.selectedRowIndex}
@@ -301,7 +305,6 @@ export function BeamShell({
         onOpenBeam={() => {
           ctrl.navigateView('today');
           ctrl.setPanelOpen(true);
-          ctrl.triggerSearchFocus();
         }}
         onStart25mTimer={() => ctrl.startTimer(25)}
         onTestAlertQueue={() => ctrl.triggerTestAlerts('time_to_leave')}
