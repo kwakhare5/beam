@@ -47,7 +47,6 @@ const api: BeamPreloadApi = {
   checkForUpdates: () => ipcRenderer.invoke(IPC.updateCheck),
   installUpdate: () => ipcRenderer.invoke(IPC.updateInstall),
   openExternal: (url: string) => ipcRenderer.invoke(IPC.appOpenExternal, url),
-  pingBridge: () => ipcRenderer.invoke(IPC.bridgePing),
   getPathForFiles: (files: ArrayLike<object> | Iterable<object>) =>
     Array.from(files)
       .map((file) => {
@@ -65,7 +64,6 @@ const api: BeamPreloadApi = {
   restoreShelfItem: (item: ShelfItem, index?: number) =>
     ipcRenderer.invoke(IPC.shelfRestore, { item, index }),
   clearShelf: () => ipcRenderer.invoke(IPC.shelfClear),
-  validateShelf: () => ipcRenderer.invoke(IPC.shelfValidate),
   copyAllShelf: () => ipcRenderer.invoke(IPC.shelfCopyAll),
   startShelfDrag: (paths: string[]) => ipcRenderer.send(IPC.shelfStartDrag, paths),
   openFilePath: (filePath: string) => ipcRenderer.invoke(IPC.filesOpenPath, filePath),
@@ -112,8 +110,6 @@ const api: BeamPreloadApi = {
     subscribe<BeamSettings>(IPC.settingsChanged, listener),
   onUpdateChanged: (listener: (snapshot: UpdateSnapshot) => void) =>
     subscribe<UpdateSnapshot>(IPC.updateChanged, listener),
-  onBridgeStatus: (listener: (status: { ok: boolean }) => void) =>
-    subscribe<{ ok: boolean }>(IPC.bridgeStatusChanged, listener),
   onShelfChanged: (listener: (items: ShelfItem[]) => void) =>
     subscribe<ShelfItem[]>(IPC.shelfChanged, listener),
   onClipboardChanged: (listener: (items: ClipboardItem[]) => void) =>

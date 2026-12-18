@@ -47,8 +47,6 @@ export function createElectronHostAdapter(): BeamHostAdapter {
       checkForUpdates: () => api.checkForUpdates(),
       installUpdate: () => api.installUpdate(),
       onUpdateState: (listener) => api.onUpdateChanged(listener),
-      pingBridge: () => api.pingBridge(),
-      onBridgeStatus: (listener) => api.onBridgeStatus(listener),
     },
 
     timer: {

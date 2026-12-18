@@ -1,3 +1,4 @@
+import { extractUrlHostname } from './formatters.ts';
 import type { DownloadItem } from './types.ts';
 
 export const UNKNOWN_DOWNLOAD_SOURCE = 'Direct / Unknown';
@@ -50,50 +51,40 @@ export function parseZoneIdentifier(rawIni: string): ZoneIdentifierInfo {
 }
 
 function normalizeHost(rawUrl: string): string | null {
-  const cleaned = rawUrl.trim().replace(/^blob:/i, '');
-  if (!/^https?:\/\//i.test(cleaned)) {
+  const host = extractUrlHostname(rawUrl.trim().replace(/^blob:/i, ''))?.toLowerCase();
+  if (!host) {
     return null;
   }
 
-  try {
-    const parsed = new URL(cleaned);
-    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
-    if (!host) {
-      return null;
-    }
-
-    if (
-      host === 'github.com' ||
-      host.endsWith('.github.com') ||
-      host.endsWith('.githubusercontent.com')
-    ) {
-      return 'github.com';
-    }
-
-    if (
-      host === 'discord.com' ||
-      host === 'discord.gg' ||
-      host.endsWith('.discordapp.com') ||
-      host.endsWith('.discordapp.net')
-    ) {
-      return 'discord.com';
-    }
-
-    if (
-      host === 'drive.usercontent.google.com' ||
-      host.endsWith('.googleusercontent.com')
-    ) {
-      return 'drive.google.com';
-    }
-
-    if (host === 'files.slack.com' || host === 'slack-files.com') {
-      return 'slack.com';
-    }
-
-    return host;
-  } catch {
-    return null;
+  if (
+    host === 'github.com' ||
+    host.endsWith('.github.com') ||
+    host.endsWith('.githubusercontent.com')
+  ) {
+    return 'github.com';
   }
+
+  if (
+    host === 'discord.com' ||
+    host === 'discord.gg' ||
+    host.endsWith('.discordapp.com') ||
+    host.endsWith('.discordapp.net')
+  ) {
+    return 'discord.com';
+  }
+
+  if (
+    host === 'drive.usercontent.google.com' ||
+    host.endsWith('.googleusercontent.com')
+  ) {
+    return 'drive.google.com';
+  }
+
+  if (host === 'files.slack.com' || host === 'slack-files.com') {
+    return 'slack.com';
+  }
+
+  return host;
 }
 
 /**

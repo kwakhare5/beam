@@ -16,7 +16,7 @@ export const PANEL_MAX_WIDTH = 640;
 export const PANEL_MIN_HEIGHT = 330;
 export const PANEL_HEIGHT = 350;
 export const PANEL_MAX_HEIGHT = 370;
-export const SNAP_DISTANCE = 10;
+const SNAP_DISTANCE = 10;
 
 export function clampPanelWidth(width: number): number {
   return Math.round(Math.min(PANEL_MAX_WIDTH, Math.max(PANEL_MIN_WIDTH, width)));
@@ -98,31 +98,6 @@ export function inferRestAnchor(bounds: Rect, workArea: Rect): RestAnchor {
   return 'bottom-center';
 }
 
-export function computePanelBounds(
-  pillBounds: Rect,
-  workArea: Rect,
-  panelWidth = PANEL_WIDTH,
-  panelHeight = PANEL_HEIGHT,
-  restAnchor: RestAnchor = inferRestAnchor(pillBounds, workArea),
-): Rect {
-  const width = clampPanelWidth(panelWidth);
-  const height = clampPanelHeight(panelHeight);
-
-  let x: number;
-  if (restAnchor === 'bottom-right') {
-    x = pillBounds.x + pillBounds.width - width;
-  } else {
-    x = Math.round(pillBounds.x + (pillBounds.width - width) / 2);
-  }
-
-  const y =
-    restAnchor === 'top-center'
-      ? pillBounds.y
-      : pillBounds.y + pillBounds.height - height;
-
-  return clampToWorkArea({ x, y, width, height }, workArea);
-}
-
 export function resizeAnchoredPillBounds(
   currentPill: Rect,
   newWidth: number,
@@ -149,7 +124,7 @@ export function resizeAnchoredPillBounds(
   return clampToWorkArea({ x, y, width: w, height: h }, workArea);
 }
 
-export interface ExpandedShellLayout {
+interface ExpandedShellLayout {
   windowRect: Rect;
   panelRect: Rect;
   pillLocalRect: Rect;

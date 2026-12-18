@@ -43,16 +43,8 @@ export interface ShellStatePayload {
   tab?: ShellView;
   focusSearch?: boolean;
   restAnchor: RestAnchor;
-  helperOk: boolean;
-  fullscreenActive: boolean;
   pillOffsetX?: number;
   expandDown?: boolean;
-}
-
-export interface HotkeyRebindResult {
-  ok: boolean;
-  shortcut: string;
-  error?: string;
 }
 
 export const IPC = {
@@ -77,15 +69,12 @@ export const IPC = {
   updateInstall: 'beam:update:install',
   updateChanged: 'beam:update:changed',
   appOpenExternal: 'beam:app:open-external',
-  bridgePing: 'beam:bridge:ping',
-  bridgeStatusChanged: 'beam:bridge:status-changed',
   shelfList: 'beam:shelf:list',
   shelfAddPaths: 'beam:shelf:add-paths',
   shelfPickFiles: 'beam:shelf:pick-files',
   shelfRemove: 'beam:shelf:remove',
   shelfRestore: 'beam:shelf:restore',
   shelfClear: 'beam:shelf:clear',
-  shelfValidate: 'beam:shelf:validate',
   shelfCopyAll: 'beam:shelf:copy-all',
   shelfStartDrag: 'beam:shelf:start-drag',
   shelfChanged: 'beam:shelf:changed',
@@ -143,14 +132,13 @@ export interface BeamPreloadApi {
   showContextMenu: () => void;
   getSettings: () => Promise<BeamSettings>;
   updateSettings: (patch: Partial<BeamSettings>) => Promise<BeamSettings>;
-  rebindHotkey: (chord: string) => Promise<HotkeyRebindResult>;
+  rebindHotkey: (chord: string) => Promise<{ ok: boolean; shortcut: string; error?: string }>;
   getStartup: () => Promise<boolean>;
   setStartup: (enabled: boolean) => Promise<{ ok: boolean; enabled: boolean; error?: string }>;
   getUpdateState: () => Promise<UpdateSnapshot>;
   checkForUpdates: () => Promise<UpdateSnapshot>;
   installUpdate: () => Promise<boolean>;
   openExternal: (url: string) => Promise<boolean>;
-  pingBridge: () => Promise<{ ok: boolean; version?: string; error?: string }>;
   getPathForFiles: (files: ArrayLike<object> | Iterable<object>) => string[];
   listShelf: () => Promise<ShelfItem[]>;
   addShelfPaths: (paths: string[]) => Promise<{ items: ShelfItem[]; addedCount: number }>;
@@ -158,7 +146,6 @@ export interface BeamPreloadApi {
   removeShelfItem: (id: string) => Promise<{ items: ShelfItem[]; removed: ShelfItem | null; index: number }>;
   restoreShelfItem: (item: ShelfItem, index?: number) => Promise<ShelfItem[]>;
   clearShelf: () => Promise<ShelfItem[]>;
-  validateShelf: () => Promise<ShelfItem[]>;
   copyAllShelf: () => Promise<{ ok: boolean; count: number; error?: string }>;
   startShelfDrag: (paths: string[]) => void;
   openFilePath: (filePath: string) => Promise<boolean>;
@@ -198,7 +185,6 @@ export interface BeamPreloadApi {
   onShellState: (listener: (state: ShellStatePayload) => void) => () => void;
   onSettingsChanged: (listener: (settings: BeamSettings) => void) => () => void;
   onUpdateChanged: (listener: (snapshot: UpdateSnapshot) => void) => () => void;
-  onBridgeStatus: (listener: (status: { ok: boolean }) => void) => () => void;
   onShelfChanged: (listener: (items: ShelfItem[]) => void) => () => void;
   onClipboardChanged: (listener: (items: ClipboardItem[]) => void) => () => void;
   onDownloadsChanged: (listener: (items: DownloadItem[]) => void) => () => void;

@@ -1,3 +1,4 @@
+export { DEFAULT_BEAM_SETTINGS } from './types.ts';
 export type {
   ActiveTimerState,
   AlertKind,
@@ -13,7 +14,6 @@ export type {
   MediaSessionInfo,
   MediaStateSnapshot,
   MediaTrack,
-  PanelTab,
   PillAnchor,
   PillMode,
   QueuedAlert,
@@ -24,7 +24,6 @@ export type {
 } from './types.ts';
 
 export {
-  buildMonthGrid,
   computeLeaveTime,
   extractJoinLink,
 } from './calendar-logic.ts';
@@ -40,14 +39,12 @@ export {
   addShelfItems,
   clearShelf,
   formatCopyAllPayload,
-  markMissingPaths,
   removeShelfItem,
   restoreRemovedItem,
 } from './shelf-store.ts';
 export {
   BUILTIN_EXCLUDED_CLIPBOARD_APPS,
   formatRelativeAge,
-  pushClipboardItem,
   searchClipboardItems,
   shouldExcludeSourceApp,
   togglePinClipboardItem,

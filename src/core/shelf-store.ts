@@ -81,19 +81,6 @@ export function clearShelf(): ShelfItem[] {
 }
 
 /**
- * Marks shelf items as missing when their path is absent from existingPaths.
- */
-export function markMissingPaths(
-  items: ShelfItem[],
-  existingPaths: Set<string>
-): ShelfItem[] {
-  return items.map((item) => ({
-    ...item,
-    missing: !existingPaths.has(item.path),
-  }));
-}
-
-/**
  * Joins all existing non-missing shelf paths with newlines for CF_HDROP / clipboard copy.
  */
 export function formatCopyAllPayload(items: ShelfItem[]): {

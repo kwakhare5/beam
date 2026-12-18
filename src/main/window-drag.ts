@@ -11,14 +11,6 @@ export class WindowDragController {
     private readonly onSettled: (bounds: Rect, anchor: RestAnchor) => void,
   ) {}
 
-  get active(): boolean {
-    return this.drag !== null;
-  }
-
-  cancel(): void {
-    this.drag = null;
-  }
-
   start(screenX: number, screenY: number): void {
     const win = this.getWindow();
     if (!this.canStart() || !win || win.isDestroyed()) return;
