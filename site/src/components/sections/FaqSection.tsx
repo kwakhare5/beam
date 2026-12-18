@@ -7,14 +7,11 @@ export function FaqSection() {
     <section id="faq" className="border-t border-hairline py-16 sm:py-20">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
-          <span className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
-            FAQ
-          </span>
-          <h2 className="mt-2 text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
-            How Beam works
+          <h2 className="text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
+            Questions
           </h2>
           <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
-            Quick answers about Beam.
+            How Beam works on Windows 11.
           </p>
         </div>
 

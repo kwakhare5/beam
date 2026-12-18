@@ -171,7 +171,7 @@ export function SettingsView({
                   data-setting="shortcut"
                   onClick={() => setCapturingShortcut((s) => !s)}
                 >
-                  {capturingShortcut ? 'Press keys…' : settings.hotkey}
+                  {capturingShortcut ? 'Press keys...' : settings.hotkey}
                 </Button>
               ) : (
                 <kbd className="kbd-cap">{settings.hotkey}</kbd>

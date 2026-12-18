@@ -73,9 +73,13 @@ export function registerShellIpc(deps: {
     const win = windowManager.browserWindow;
     if (!win || win.isDestroyed()) return;
     const current = getSettings();
+    const hotkeyLabel = current.hotkey?.trim();
     const menu = Menu.buildFromTemplate([
       { label: 'Open Beam', click: () => windowManager.openPanel('today', false) },
-      { label: 'Open Search', click: () => windowManager.openPanel(undefined, true) },
+      {
+        label: hotkeyLabel ? `Open Search (${hotkeyLabel})` : 'Open Search',
+        click: () => windowManager.openPanel(undefined, true),
+      },
       {
         label: 'Start 25m Timer',
         click: () => {
@@ -83,7 +87,7 @@ export function registerShellIpc(deps: {
         },
       },
       {
-        label: 'Dim Pill',
+        label: 'Dim pill',
         type: 'checkbox',
         checked: current.quietMode,
         click: () => {

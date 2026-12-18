@@ -114,7 +114,7 @@ export function TodayIdleTimerCard({
     e.preventDefault();
     if (!canStartCustom) return;
     const clamped = Math.min(180, Math.max(1, Math.round(parsedCustomMinutes)));
-    onStartTimer(clamped, `${clamped}m Focus`);
+    onStartTimer(clamped, `${clamped}m timer`);
     setCustomMinutes('');
   };
 
@@ -140,7 +140,7 @@ export function TodayIdleTimerCard({
               size="sm"
               data-timer-preset={mins}
               className="px-2.5 tabular-nums"
-              onClick={() => onStartTimer(mins, `${mins}m Focus`)}
+              onClick={() => onStartTimer(mins, `${mins}m timer`)}
             >
               {mins}m
             </Button>
@@ -204,7 +204,7 @@ export function TodayIdleTimerCard({
               size="sm"
               onClick={() => onNavigate('calendar')}
             >
-              Agenda
+              Calendar
             </Button>
           )}
         </div>

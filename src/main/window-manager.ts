@@ -115,8 +115,6 @@ export class WindowManager {
     };
   }
 
-  setHelperOk(_ok: boolean): void {}
-
   setModalDialogOpen(open: boolean): void {
     this.modalDialogOpen = open;
     if (!open) {

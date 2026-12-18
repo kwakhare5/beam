@@ -24,33 +24,13 @@ import { Button, RowItem, SurfaceTray } from '@ui/components/ui';
 
 export const CATEGORY_META: Record<
   GlobalSearchCategory,
-  { groupLabel: string; badge: string; badgeClass: string }
+  { groupLabel: string }
 > = {
-  calendar: {
-    groupLabel: 'Calendar',
-    badge: 'Calendar',
-    badgeClass: 'border-cobalt/20 bg-cobalt/10 text-cobalt',
-  },
-  clipboard: {
-    groupLabel: 'Clipboard',
-    badge: 'Clipboard',
-    badgeClass: 'border-hairline bg-paper text-ink',
-  },
-  shelf: {
-    groupLabel: 'Shelf',
-    badge: 'Shelf',
-    badgeClass: 'border-gold/30 bg-gold/15 text-ink',
-  },
-  download: {
-    groupLabel: 'Downloads',
-    badge: 'Download',
-    badgeClass: 'border-cobalt/20 bg-cobalt/10 text-cobalt',
-  },
-  music: {
-    groupLabel: 'Music',
-    badge: 'Music',
-    badgeClass: 'border-emerald/20 bg-emerald/10 text-emerald',
-  },
+  calendar: { groupLabel: 'Calendar' },
+  clipboard: { groupLabel: 'Clipboard' },
+  shelf: { groupLabel: 'Shelf' },
+  download: { groupLabel: 'Downloads' },
+  music: { groupLabel: 'Music' },
 };
 
 export function SearchCategoryGroup({

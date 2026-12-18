@@ -122,9 +122,7 @@ function boot(): void {
         musicService.handleBridgeMusicEvent(event.payload);
       }
     },
-    (ok) => {
-      windowManager.setHelperOk(ok);
-    },
+    () => {},
     () => {
       void bridge.ping().then(() => {
         void musicService.refreshFromBridge();

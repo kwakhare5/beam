@@ -63,7 +63,6 @@ export function BeamRail({
       <div className="flex flex-1 flex-col items-center gap-1.5">
         <button
           type="button"
-          onMouseEnter={() => setStarBlink((b) => !b)}
           onClick={() => {
             setStarBlink((b) => !b);
             if (activeView !== 'today') {
@@ -78,9 +77,8 @@ export function BeamRail({
         >
           <StarLogo
             size={18}
-            variant="b"
             interactive
-            happyBlink={starBlink !== filesDragOver}
+            happyBlink={starBlink || filesDragOver}
           />
         </button>
 

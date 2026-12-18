@@ -26,8 +26,6 @@ export interface ShellStateSnapshot {
   tab?: BeamView;
   focusSearch?: boolean;
   restAnchor: PillAnchor;
-  helperOk: boolean;
-  fullscreenActive: boolean;
   pillOffsetX?: number;
   expandDown?: boolean;
 }

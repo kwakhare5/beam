@@ -13,42 +13,35 @@ export default function PrivacyPage() {
     <div className="paper-grain flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader />
       <main id="content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
-        <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">
-          Privacy
-        </span>
-        <h1 className="mt-2 text-[32px] font-bold">How Beam keeps your data private</h1>
+        <h1 className="text-[32px] font-bold">How Beam protects your data</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
-          Beam runs locally on Windows 11 with no Beam servers, no analytics inside the desktop app,
-          and no cloud sync. Everything you copy, save, or sync stays on your PC.
+          Everything you save, copy, or connect stays inside your Windows user folder on your PC.
         </p>
 
         <div className="card-paper mt-8 space-y-5 rounded-2xl p-6 text-[14.5px] leading-relaxed text-muted">
           <div>
             <h2 className="text-[16px] font-bold text-ink">Direct account sign-in</h2>
             <p className="mt-1">
-              Google Calendar and Spotify sign in directly from your computer through your browser
-              without passing through a Beam server. Your sign-in tokens are saved in a local
-              database in your Windows user app-data folder and locked using Windows user
-              encryption.
+              Google Calendar and Spotify connect straight from your computer in your browser.
+              Your sign-ins live in a local database locked by your Windows login.
             </p>
           </div>
           <div>
             <h2 className="text-[16px] font-bold text-ink">Password manager protection</h2>
             <p className="mt-1">
-              Before saving anything to your clipboard history, Beam respects Windows privacy flags
-              for sensitive copies and skips password managers (1Password, Bitwarden, KeePassXC,
-              plus any extra apps you choose to ignore).
+              Beam skips sensitive Windows copies, ignores 1Password, Bitwarden, and KeePassXC,
+              and lets you exclude any other app from clipboard history.
             </p>
           </div>
           <div>
             <h2 className="text-[16px] font-bold text-ink">
-              No duplicate files and optional travel times
+              File shortcuts and optional travel alerts
             </h2>
             <p className="mt-1">
-              Shelf saves only file paths without copying files, and Downloads groups files by
-              website using the built-in source info Windows already stores on downloads. Driving
-              time alerts look up routes through public OpenStreetMap services only when you set a
-              starting address and an event has a physical location.
+              Shelf saves only file paths without duplicating files. Downloads groups files by
+              source website using the download info Windows saves on disk. Drive times query public
+              OpenStreetMap routing only when you enter a starting address and an event has a
+              location.
             </p>
           </div>
         </div>

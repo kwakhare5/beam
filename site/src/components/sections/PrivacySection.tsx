@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ArrowUpRight, Ban, Database, KeyRound, Monitor } from 'lucide-react';
+import { ArrowDown, ArrowRight, Ban, Database, KeyRound, Monitor } from 'lucide-react';
 import { PRIVACY_PROOFS } from '../../content/site';
 
 export function PrivacySection() {
@@ -8,14 +8,11 @@ export function PrivacySection() {
     <section id="privacy" className="border-t border-hairline py-16 sm:py-20">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="lg:col-span-5">
-          <span className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
-            Privacy
-          </span>
-          <h2 className="mt-2 text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
-            Private on Windows 11.
+          <h2 className="text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
+            Your data stays on Windows 11.
           </h2>
           <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
-            Everything runs locally on your PC — no Beam servers, no tracking.
+            Everything runs on your PC with zero Beam servers or tracking.
           </p>
 
           <dl className="mt-6 divide-y divide-hairline border-y border-hairline">
@@ -30,16 +27,15 @@ export function PrivacySection() {
           <div className="mt-6">
             <Link
               href="/privacy"
-              className="btn-hairline inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
+              className="btn-hairline inline-flex h-9 items-center rounded-lg px-3.5 text-[13px] font-semibold text-ink"
             >
-              <span>How privacy works</span>
-              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+              How privacy works
             </Link>
           </div>
         </div>
 
         <div className="lg:col-span-7">
-          <div className="rounded-2xl border border-hairline bg-surface p-5 shadow-[inset_0_1px_0_#ffffff,0_1px_2px_rgba(28,29,34,0.03)] sm:p-6">
+          <div className="card-paper rounded-2xl p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3.5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
                 Where your data lives
@@ -74,7 +70,7 @@ export function PrivacySection() {
                     <KeyRound className="h-3.5 w-3.5 shrink-0 text-emerald" strokeWidth={1.8} />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-semibold text-ink">Windows Lock</div>
-                      <div className="text-[11px] text-muted">Account tokens</div>
+                      <div className="text-[11px] text-muted">Saved sign-ins</div>
                     </div>
                   </div>
                 </div>
@@ -115,10 +111,10 @@ export function PrivacySection() {
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-bevel bg-paper px-3.5 py-2.5">
               <div className="flex items-center gap-2">
                 <Ban className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.85} />
-                <span className="text-[12px] font-bold text-ink">No Beam servers</span>
+                <span className="text-[12px] font-bold text-ink">Direct connection only</span>
               </div>
               <span className="font-sans text-[10.5px] font-medium tabular-nums text-muted">
-                No cloud sync or tracking
+                Stored on your PC
               </span>
             </div>
           </div>

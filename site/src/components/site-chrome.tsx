@@ -113,12 +113,12 @@ export function SiteFooter() {
     <footer className="border-t border-hairline bg-paper">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex items-center gap-3">
-          <StarLogo size={26} variant="b" interactive />
+          <StarLogo size={26} interactive />
           <div>
             <div className="font-[family-name:var(--font-display)] text-[15px] font-bold text-ink">
               beam
             </div>
-            <p className="text-[12.5px] text-muted">Floating quick bar for Windows 11.</p>
+            <p className="text-[12.5px] text-muted">Quick bar for Windows 11.</p>
           </div>
         </div>
 

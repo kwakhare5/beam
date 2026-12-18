@@ -117,7 +117,6 @@ export class CalendarSyncService {
       displayName: r.display_name,
       tag: r.account_tag === 'personal' ? 'personal' : 'work',
       enabled: r.enabled === 1,
-      lastSyncedAtMs: r.last_synced_at ?? undefined,
     }));
 
     const travelMinutesByEventId: Record<string, number> = {};
@@ -136,7 +135,6 @@ export class CalendarSyncService {
         allDay: e.all_day === 1,
         location: e.location ?? undefined,
         hangoutLink: e.join_url ?? undefined,
-        colorHex: e.color_hex ?? '#286EF9',
       };
     });
 

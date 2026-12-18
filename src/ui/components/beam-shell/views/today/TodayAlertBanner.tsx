@@ -50,7 +50,7 @@ export function TodayAlertBanner({
           <h2 className="text-[16px] font-semibold leading-snug tracking-tight text-ink">
             {alert.title}
           </h2>
-          {alert.subtitle && (
+          {alert.subtitle && alert.kind !== 'timer_done' && (
             <p className="mt-0.5 text-[12.5px] text-muted">{alert.subtitle}</p>
           )}
         </div>

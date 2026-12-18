@@ -155,7 +155,7 @@ export function TodayView({
     const timerTile: MiniTileItem = {
       id: 'timer',
       icon: <Clock className="h-3.5 w-3.5 text-orange" strokeWidth={1.75} />,
-      label: isTimerActive ? formatClock(timer.remainingSec) : 'Focus timer',
+      label: isTimerActive ? formatClock(timer.remainingSec) : 'Timer',
       status: timer.running
         ? 'Timer · Running'
         : isTimerActive
@@ -185,10 +185,10 @@ export function TodayView({
             ? 'Music · Playing'
             : 'Music · Paused'
           : 'Music · Idle',
-      title: currentTrack ? `${currentTrack.title} — ${currentTrack.artist}` : 'Open Music',
+      title: currentTrack ? `${currentTrack.title} - ${currentTrack.artist}` : 'Open Music',
       onExecute: (shiftKey) => {
         if (shiftKey && currentTrack) {
-          onCopyText(`${currentTrack.title} — ${currentTrack.artist}`, 'Copied track');
+          onCopyText(`${currentTrack.title} - ${currentTrack.artist}`, 'Copied track');
         } else if (media.hasActiveMedia) {
           onTogglePlay();
         } else {

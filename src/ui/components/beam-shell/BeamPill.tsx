@@ -29,7 +29,6 @@ import type { ActiveTimerState, PillAnchor } from './types';
 
 interface BeamPillProps {
   mode: PillMode;
-  logoVariant: 'b' | 'c';
   panelOpen: boolean;
   flashMessage: string | null;
   onTogglePanel: () => void;
@@ -53,7 +52,6 @@ interface BeamPillProps {
   anchor?: PillAnchor;
   onOpenBeam?: () => void;
   onStart25mTimer?: () => void;
-  onTestAlertQueue?: () => void;
   onToggleQuietMode?: () => void;
   onDragSnap?: (anchor: PillAnchor) => void;
   onDragPreviewAnchor?: (anchor: PillAnchor | null) => void;
@@ -84,7 +82,6 @@ function resolveSnapAnchor(
 
 export function BeamPill({
   mode,
-  logoVariant: _logoVariant,
   panelOpen,
   flashMessage,
   onTogglePanel,
@@ -108,7 +105,6 @@ export function BeamPill({
   anchor = 'bottom-center',
   onOpenBeam,
   onStart25mTimer,
-  onTestAlertQueue: _onTestAlertQueue,
   onToggleQuietMode,
   onDragSnap,
   onDragPreviewAnchor,
@@ -306,15 +302,14 @@ export function BeamPill({
         <button
           type="button"
           aria-expanded={panelOpen}
-          aria-label={`Beam pill — click to ${panelOpen ? 'collapse' : 'open'}`}
+          aria-label={`Beam pill, click to ${panelOpen ? 'collapse' : 'open'}`}
           title={!hasInlineButtons && nextEventSummary ? nextEventSummary : undefined}
           onClick={handleActivatePill}
           className="inline-flex min-w-0 items-center gap-2 text-left focus:outline-none"
         >
-          <span className="inline-flex shrink-0 items-center transition-transform duration-150 group-hover:rotate-[6deg] group-hover:scale-110">
+          <span className="inline-flex shrink-0 items-center">
             <StarLogo
               size={16}
-              variant="b"
               interactive
               happyBlink={fileReactionBlink}
             />

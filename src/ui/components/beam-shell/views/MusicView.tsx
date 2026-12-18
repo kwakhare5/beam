@@ -157,8 +157,8 @@ export function MusicView({
                     variant="ghost"
                     size="icon"
                     onClick={onStopMedia}
-                    aria-label="Pause"
-                    title="Pause"
+                    aria-label="Stop"
+                    title="Stop"
                   >
                     <Square className="h-3 w-3" strokeWidth={1.75} />
                   </Button>
