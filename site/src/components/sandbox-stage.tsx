@@ -94,7 +94,7 @@ export function SandboxStage() {
         onDragPreviewAnchor={setDragPreviewAnchor}
         dragBoundsRef={stageRef}
         renderTopBar={renderTopBar}
-        stageClassName="min-h-[430px] px-2 pb-6 pt-4 sm:px-6"
+        stageClassName="min-h-[380px] px-1 pb-4 pt-3 sm:min-h-[430px] sm:px-6 sm:pb-6 sm:pt-4"
         stageOverlay={() =>
           dragPreviewAnchor ? (
             <>

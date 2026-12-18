@@ -17,8 +17,8 @@ export function HeroStage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <div className="card-paper flex flex-col items-center rounded-2xl p-5 sm:p-6">
-        <div className="w-full overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible">
+      <div className="card-paper flex flex-col items-center rounded-2xl p-3.5 sm:p-6">
+        <div className="beam-scroll w-full overflow-x-auto py-0.5 md:overflow-visible">
           <div className="mx-auto w-fit">
             <BeamShell
               host={host}

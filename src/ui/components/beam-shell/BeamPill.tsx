@@ -283,7 +283,7 @@ export function BeamPill({
             : undefined
         }
         data-state={mode}
-        className={`pill pill-paper-shell group relative inline-flex h-[34px] max-w-[520px] whitespace-nowrap select-none items-center gap-2 overflow-hidden rounded-full text-[12px] text-ink ${
+        className={`pill pill-paper-shell group relative inline-flex h-[34px] max-w-full whitespace-nowrap select-none items-center gap-2 overflow-hidden rounded-full text-[12px] text-ink sm:max-w-[520px] ${
           hasInlineButtons ? 'pl-3 pr-1.5' : 'px-3'
         } ${
           dragOffset

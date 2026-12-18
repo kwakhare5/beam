@@ -17,7 +17,7 @@ export function HeroSection() {
           <span>Windows 11</span>
         </div>
 
-        <h1 className="mt-5 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-[clamp(2.5rem,5.2vw,4rem)] font-extrabold leading-[1.04] text-ink">
+        <h1 className="mt-5 flex flex-nowrap items-center justify-center gap-x-2.5 text-[clamp(2rem,6vw,4rem)] font-extrabold leading-[1.04] text-ink sm:gap-x-3.5">
           <span>meet</span>
           <span className="inline-flex shrink-0 -translate-y-[0.04em] items-center justify-center whitespace-nowrap">
             <StarLogo
