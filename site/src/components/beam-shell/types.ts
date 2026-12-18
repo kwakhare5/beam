@@ -23,9 +23,18 @@ export interface ViewKeyboardAdapter {
   onExecute: (index: number, opts: { shiftKey: boolean }) => void;
 }
 
-export interface QuickCommand {
-  id: 'timer' | 'test_alert' | 'quiet' | 'settings' | 'clear_shelf';
-  syntax: string;
-  label: string;
-  minutes?: number;
+export type OverviewWidgetId =
+  | 'calendar'
+  | 'timer'
+  | 'music'
+  | 'shelf'
+  | 'clipboard';
+
+export type OverviewWidgetMode = 'active' | 'pinned' | 'hidden';
+export type OverviewWidgetSpan = 1 | 2;
+
+export interface OverviewWidgetConfig {
+  id: OverviewWidgetId;
+  mode: OverviewWidgetMode;
+  span: OverviewWidgetSpan;
 }

@@ -24,7 +24,7 @@ export default function AppPage() {
         </Link>
       </header>
 
-      <main id="content" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-4">
+      <main id="content" className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-5">
         <BeamShell layout="sandbox" />
 
         <p className="mt-2.5 text-center text-[11px] text-muted">

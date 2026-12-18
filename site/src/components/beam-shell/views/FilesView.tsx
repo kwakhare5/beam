@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { addShelfItems, type DownloadItem, type ShelfItem } from '@core/index.ts';
 import { copyToClipboard } from '../../../lib/clipboard-browser';
 import type { ViewKeyboardAdapter } from '../types';
@@ -19,11 +19,10 @@ function buildShelfItemFromDownload(dl: DownloadItem): ShelfItem {
   };
 }
 
-/** Side-by-side Persistent Shelf + Source-Grouped Downloads view. */
+/** Full-width segmented Files view (Shelf | Downloads) inside 620px × 360px. */
 export function FilesView({
   shelfItems,
   downloads,
-  filterQuery,
   selectedRowIndex,
   onUpdateShelf,
   onFlashPill,
@@ -31,23 +30,22 @@ export function FilesView({
 }: {
   shelfItems: ShelfItem[];
   downloads: DownloadItem[];
-  filterQuery: string;
   selectedRowIndex: number;
   onUpdateShelf: React.Dispatch<React.SetStateAction<ShelfItem[]>>;
   onFlashPill: (msg: string) => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
-  const visibleShelf = useMemo(() => {
-    const q = filterQuery.trim().toLowerCase();
-    if (!q) return shelfItems;
-    return shelfItems.filter((item) => item.name.toLowerCase().includes(q));
-  }, [shelfItems, filterQuery]);
+  const [subTab, setSubTab] = useState<'shelf' | 'downloads'>('shelf');
 
   useEffect(() => {
+    if (subTab !== 'shelf') {
+      onRegisterKeyboard({ rowCount: 0, onExecute: () => {} });
+      return () => onRegisterKeyboard(null);
+    }
     onRegisterKeyboard({
-      rowCount: visibleShelf.length,
+      rowCount: shelfItems.length,
       onExecute: (idx, { shiftKey }) => {
-        const item = visibleShelf[idx];
+        const item = shelfItems[idx];
         if (!item || item.missing) return;
         if (shiftKey) {
           copyToClipboard(item.path);
@@ -58,7 +56,7 @@ export function FilesView({
       },
     });
     return () => onRegisterKeyboard(null);
-  }, [visibleShelf, onRegisterKeyboard, onFlashPill]);
+  }, [subTab, shelfItems, onRegisterKeyboard, onFlashPill]);
 
   const handleAddDownloadToShelf = (dl: DownloadItem) => {
     onUpdateShelf((prev) => addShelfItems(prev, [buildShelfItemFromDownload(dl)]));
@@ -66,23 +64,28 @@ export function FilesView({
   };
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-12 gap-2.5">
-      <ShelfPane
-        shelfItems={shelfItems}
-        downloads={downloads}
-        filterQuery={filterQuery}
-        selectedRowIndex={selectedRowIndex}
-        onUpdateShelf={onUpdateShelf}
-        onAddDownloadToShelf={handleAddDownloadToShelf}
-        onFlashPill={onFlashPill}
-      />
-      <DownloadsPane
-        shelfItems={shelfItems}
-        downloads={downloads}
-        filterQuery={filterQuery}
-        onAddToShelf={handleAddDownloadToShelf}
-        onFlashPill={onFlashPill}
-      />
+    <div className="flex h-full min-h-0 flex-col">
+      {subTab === 'shelf' ? (
+        <ShelfPane
+          subTab={subTab}
+          onChangeTab={setSubTab}
+          shelfItems={shelfItems}
+          downloads={downloads}
+          selectedRowIndex={selectedRowIndex}
+          onUpdateShelf={onUpdateShelf}
+          onAddDownloadToShelf={handleAddDownloadToShelf}
+          onFlashPill={onFlashPill}
+        />
+      ) : (
+        <DownloadsPane
+          subTab={subTab}
+          onChangeTab={setSubTab}
+          shelfItems={shelfItems}
+          downloads={downloads}
+          onAddToShelf={handleAddDownloadToShelf}
+          onFlashPill={onFlashPill}
+        />
+      )}
     </div>
   );
 }
