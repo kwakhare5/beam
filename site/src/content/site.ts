@@ -79,8 +79,8 @@ export const FAQ_ITEMS = [
     a: 'Beam rests as a slim pill just above your centered Windows 11 taskbar, clear of browser tabs and window title bars. Click the pill or press Alt + Space to open the 600px adaptive panel, search across everything, or run a > command—then press Esc or click outside to collapse.',
   },
   {
-    q: 'Why does Beam have single-level tabs instead of nested menus?',
-    a: 'Every tool—Today, Calendar, Files, Clipboard, and Music—lives one click or shortcut away along the top tab strip, while the global Search & > Command bar lets you filter or trigger actions from anywhere without hunting through sub-menus.',
+    q: 'Why does Beam keep a slim icon rail on the left?',
+    a: 'Every tool—Today, Calendar, Files, Clipboard, Music, and Settings—stays one click or Ctrl+1–5 shortcut away along the left rail without crowding the search bar or forcing nested sub-menus.',
   },
   {
     q: 'What does "alerts that queue instead of stacking" mean?',

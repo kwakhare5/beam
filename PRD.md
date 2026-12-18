@@ -22,11 +22,11 @@ Beam is a lightweight, light-mode Windows 11 floating utility pill and compact c
 - **Free Drag & Magnetic Snapping:** Dragging snaps cleanly to `bottom-center`, `bottom-right`, or `top-center`, flipping panel expansion direction appropriately.
 - **Theme:** Calm monochrome Hardware Paper ([DESIGN.md](DESIGN.md)).
 
-### 2.2 Single-Level Panel (`600px × 280px–420px`)
+### 2.2 Panel Chrome (`600px × 280px–420px`)
 - **Fixed Width, Bounded Adaptive Height:** Consistent **`600px` width** across all views with height flexing smoothly between **`280px` and `420px`** based on active content so empty views aren't cavernous and dense views scroll cleanly.
-- **Top Chrome:**
-  1. **Global Search & `>` Command Bar:** Typing filters Calendar events, Clipboard clips, Shelf/Download files, and Music tracks in one grouped result list; prefixing with `>` runs deterministic commands (`> timer 25m`, `> 10m`, `> quiet`, `> clear shelf`, `> settings`, `> test alert`).
-  2. **Single-Level Labeled Tab Strip:** `Today`, `Calendar`, `Files`, `Clipboard`, `Music` + top-right `Settings` gear and Collapse button. No icon-only mystery rail and no hidden sub-tabs inside `Files`.
+- **Navigation & Search:**
+  1. **`44px` Left Vertical Rail:** Star home/collapse button, vertical views (`Today`, `Calendar`, `Files`, `Clipboard`, `Music`) with live status dots and drag-drop onto `Files`, plus `Settings` pinned at the bottom.
+  2. **Global Search & `>` Command Bar:** Typing filters Calendar events, Clipboard clips, Shelf/Download files, and Music tracks in one grouped result list; prefixing with `>` runs deterministic commands (`> timer 25m`, `> 10m`, `> quiet`, `> clear shelf`, `> settings`, `> test alert`). No hidden sub-tabs inside `Files`.
 
 ### 2.3 Architecture & Security
 - **Stack:** Electron + TypeScript + Vite (React + Tailwind) + windowless C# `.NET 10` helper (`BeamBridge` over stdio JSON lines) for Win32 SMTC, native OLE file drag-out, `CF_HDROP` clipboard read/write, foreground source-app detection, NTFS `Zone.Identifier` reading, fullscreen detection, and focus-restored paste-back.
