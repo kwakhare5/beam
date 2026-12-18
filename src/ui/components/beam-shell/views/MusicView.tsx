@@ -4,8 +4,23 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Music2, Pause, Play, SkipBack, SkipForward, Square } from 'lucide-react';
 import { formatTrackDuration, type MediaStateSnapshot } from '@core/index.ts';
 import { SourceAppMark, SpotifyMark } from '@ui/components/icons';
-import { Button, EmptyState, RowItem, SearchInput, SurfaceTray } from '@ui/components/ui';
+import {
+  Button,
+  EmptyState,
+  RowItem,
+  SearchInput,
+  SegmentedTabs,
+  SurfaceTray,
+  type SegmentedTabItem,
+} from '@ui/components/ui';
 import type { ViewKeyboardAdapter } from '../types';
+
+type MusicFilter = 'all' | 'playlists';
+
+const FILTER_TABS: ReadonlyArray<SegmentedTabItem<MusicFilter>> = [
+  { id: 'all', label: 'All' },
+  { id: 'playlists', label: 'Playlists' },
+];
 
 /** Monochrome Hardware Paper SMTC Now Playing deck + Spotify search/playlists. */
 export function MusicView({
@@ -35,9 +50,11 @@ export function MusicView({
   onSearchSpotify?: (query: string) => void;
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
+  const [filter, setFilter] = useState<MusicFilter>('all');
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const current = media.currentTrack;
+  const isPlaylistFilter = media.spotifyConnected && filter === 'playlists';
 
   useEffect(() => {
     if (!media.spotifyConnected || !onSearchSpotify) return;
@@ -48,6 +65,7 @@ export function MusicView({
   }, [media.spotifyConnected, onSearchSpotify, query]);
 
   const matchingTracks = useMemo(() => {
+    if (isPlaylistFilter) return [];
     if (!q) return media.tracks;
     return media.tracks.filter(
       (t) =>
@@ -55,7 +73,7 @@ export function MusicView({
         t.artist.toLowerCase().includes(q) ||
         t.sourceApp.toLowerCase().includes(q),
     );
-  }, [media.tracks, q]);
+  }, [isPlaylistFilter, media.tracks, q]);
 
   const matchingPlaylists = useMemo(() => {
     if (!media.spotifyConnected) return [];
@@ -134,7 +152,7 @@ export function MusicView({
                   </Button>
                   <Button
                     variant="primary"
-                    tone="emerald"
+                    tone="ink"
                     size="icon"
                     onClick={onTogglePlay}
                     aria-label={media.isPlaying ? 'Pause' : 'Play'}
@@ -179,7 +197,7 @@ export function MusicView({
                 aria-label="Seek track position"
                 className="beam-range flex-1 cursor-pointer bg-hairline"
                 style={{
-                  background: `linear-gradient(to right, ${media.isPlaying ? 'var(--color-emerald)' : 'var(--color-ink)'} ${progressPct}%, var(--color-hairline) ${progressPct}%)`,
+                  background: `linear-gradient(to right, var(--color-ink) ${progressPct}%, var(--color-hairline) ${progressPct}%)`,
                 }}
               />
               <span className="w-8 text-right text-[11px] font-medium tabular-nums text-muted">
@@ -200,7 +218,7 @@ export function MusicView({
               media.tracks.length > 0 ? (
                 <Button
                   variant="primary"
-                  tone="emerald"
+                  tone="ink"
                   size="icon"
                   onClick={onTogglePlay}
                   aria-label="Resume playback"
@@ -211,25 +229,32 @@ export function MusicView({
             }
           />
         )}
+
+        {!media.spotifyConnected && (
+          <RowItem
+            leading={<SpotifyMark size={16} />}
+            primary="Connect Spotify to search songs and playlists"
+            actions={
+              <Button variant="primary" tone="cobalt" size="sm" onClick={onConnectSpotify}>
+                Connect Spotify
+              </Button>
+            }
+          />
+        )}
       </SurfaceTray>
 
-      {!media.spotifyConnected && (
-        <RowItem
-          className="shrink-0"
-          leading={<SpotifyMark size={16} />}
-          primary="Connect Spotify to search songs and playlists"
-          actions={
-            <Button variant="primary" tone="emerald" size="sm" onClick={onConnectSpotify}>
-              Connect Spotify
-            </Button>
-          }
-        />
-      )}
-
       <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
-        <span className="text-[12px] font-semibold text-ink">
-          {media.spotifyConnected ? 'Spotify library' : 'Tracks'}
-        </span>
+        {media.spotifyConnected ? (
+          <SegmentedTabs
+            items={FILTER_TABS}
+            value={filter}
+            onChange={setFilter}
+            tone="ink"
+            ariaLabel="Filter music library"
+          />
+        ) : (
+          <span className="text-[12px] font-semibold text-ink">Tracks</span>
+        )}
 
         <SearchInput
           value={query}
@@ -238,7 +263,7 @@ export function MusicView({
             media.spotifyConnected ? 'Search Spotify...' : 'Filter tracks...'
           }
           ariaLabel="Search songs and playlists"
-          className="w-56"
+          className="w-48"
         />
       </div>
 
@@ -247,22 +272,37 @@ export function MusicView({
           className="min-h-0 flex-1"
           icon={<Music2 className="h-4 w-4" strokeWidth={1.75} />}
           title={
-            q
-              ? 'No matching tracks'
-              : media.spotifyConnected
-                ? 'Search Spotify above'
-                : 'Play audio or connect Spotify'
+            isPlaylistFilter
+              ? q
+                ? 'No matching playlists'
+                : 'No playlists yet'
+              : q
+                ? 'No matching tracks'
+                : media.spotifyConnected
+                  ? 'Search Spotify above'
+                  : 'Play audio or connect Spotify'
           }
           description={
-            q
-              ? 'Try another song, artist, or playlist.'
-              : media.spotifyConnected
-                ? 'Your playlists and search results appear here.'
-                : 'Start playback in any app or connect Spotify above.'
+            isPlaylistFilter
+              ? q
+                ? 'Try another playlist name or clear the filter.'
+                : 'Your Spotify playlists appear here once loaded.'
+              : q
+                ? 'Try another song, artist, or playlist.'
+                : media.spotifyConnected
+                  ? 'Your playlists and search results appear here.'
+                  : 'Start playback in any app or connect Spotify above.'
           }
           action={
-            query ? (
-              <Button variant="secondary" size="sm" onClick={() => setQuery('')}>
+            query || isPlaylistFilter ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setFilter('all');
+                  setQuery('');
+                }}
+              >
                 Clear filter
               </Button>
             ) : undefined
@@ -287,11 +327,14 @@ export function MusicView({
                         Playing
                       </span>
                     ) : (
-                      <span className="px-1 text-[11px] font-medium text-muted">Paused</span>
+                      <span className="rounded-md border border-hairline bg-paper px-1.5 py-0.5 text-[11px] font-medium text-muted">
+                        Paused
+                      </span>
                     )
                   ) : (
                     <span className="inline-flex items-center gap-1.5 px-1 text-[11px] tabular-nums text-muted">
                       {formatTrackDuration(track.durationSec)}
+                      <Play className="h-3 w-3 text-muted" strokeWidth={1.75} />
                     </span>
                   )
                 }
@@ -309,8 +352,9 @@ export function MusicView({
                 leading={<SpotifyMark size={16} />}
                 primary={pl.name}
                 actions={
-                  <span className="px-1 text-[11px] tabular-nums text-muted">
+                  <span className="inline-flex items-center gap-1.5 px-1 text-[11px] tabular-nums text-muted">
                     {pl.trackCount} {pl.trackCount === 1 ? 'track' : 'tracks'}
+                    <Play className="h-3 w-3 text-muted" strokeWidth={1.75} />
                   </span>
                 }
               />

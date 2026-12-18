@@ -80,7 +80,7 @@ export function CommandSuggestionsList({
               actions={
                 <Button
                   variant={isSelected ? 'primary' : 'secondary'}
-                  tone={isSelected ? 'orange' : 'ink'}
+                  tone="ink"
                   size="sm"
                   onClick={() => onExecuteCommand(cmd.action)}
                 >

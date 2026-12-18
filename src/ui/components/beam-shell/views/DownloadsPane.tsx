@@ -62,7 +62,7 @@ export function DownloadsPane({
                 <button
                   type="button"
                   onClick={() => toggleDomain(group.domain)}
-                  className="flex h-6 w-full items-center justify-between rounded-md px-1 text-left transition-colors hover:bg-hover"
+                  className="flex h-6 w-full items-center justify-between rounded-md px-1 text-left transition-colors hover:bg-[rgba(29,29,31,0.06)]"
                 >
                   <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-ink">
                     <DomainMark domain={group.domain} size={14} />
@@ -126,7 +126,7 @@ export function DownloadsPane({
                                 </Button>
                                 <Button
                                   variant="secondary"
-                                  tone="gold"
+                                  tone="ink"
                                   size="icon"
                                   onClick={() => onAddToShelf(dl)}
                                   disabled={onShelf}
@@ -138,12 +138,12 @@ export function DownloadsPane({
                                   title={onShelf ? 'Already on shelf' : 'Add to shelf'}
                                   className={
                                     onShelf
-                                      ? '!border-gold/30 !bg-gold/10 !text-gold disabled:!opacity-100'
+                                      ? '!border-bevel !bg-surface !text-ink disabled:!opacity-100'
                                       : undefined
                                   }
                                 >
                                   {onShelf ? (
-                                    <Check className="h-3.5 w-3.5 text-gold" strokeWidth={2} />
+                                    <Check className="h-3.5 w-3.5 text-ink" strokeWidth={2} />
                                   ) : (
                                     <Plus className="h-3.5 w-3.5" strokeWidth={2} />
                                   )}

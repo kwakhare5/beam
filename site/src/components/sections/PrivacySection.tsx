@@ -94,15 +94,15 @@ export function PrivacySection() {
                 <div className="mt-3 space-y-2">
                   <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-2 shadow-[0_1px_2px_rgba(29,29,31,0.03)]">
                     <span className="text-[12px] font-semibold text-ink">Google Calendar</span>
-                    <span className="kbd-cap text-[10px] text-muted">Events</span>
+                    <span className="kbd-cap text-[10px]">Events</span>
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-2 shadow-[0_1px_2px_rgba(29,29,31,0.03)]">
                     <span className="text-[12px] font-semibold text-ink">Spotify</span>
-                    <span className="kbd-cap text-[10px] text-muted">Music</span>
+                    <span className="kbd-cap text-[10px]">Music</span>
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-2.5 py-2 shadow-[0_1px_2px_rgba(29,29,31,0.03)]">
                     <span className="text-[12px] font-semibold text-ink">Maps</span>
-                    <span className="kbd-cap text-[10px] text-muted">Travel time</span>
+                    <span className="kbd-cap text-[10px]">Travel time</span>
                   </div>
                 </div>
               </div>

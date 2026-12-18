@@ -1,15 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Pause, Play, RotateCcw, Video } from 'lucide-react';
-import {
-  formatClock,
-  formatShortTime,
-  type CalendarEvent,
-  type JoinLinkInfo,
-} from '@core/index.ts';
+import { Pause, Play, RotateCcw } from 'lucide-react';
+import { formatClock } from '@core/index.ts';
 import { Button } from '@ui/components/ui';
-import type { ActiveTimerState, BeamView } from '../../types';
+import type { ActiveTimerState } from '../../types';
 
 const TIMER_PRESETS = [5, 15, 25] as const;
 
@@ -38,11 +33,7 @@ export function TodayActiveTimerCard({
             <div className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
               Timer
             </div>
-            <div
-              className={`timer-digits text-[28px] font-bold leading-none tabular-nums ${
-                timer.running ? 'text-orange' : 'text-ink'
-              }`}
-            >
+            <div className="timer-digits text-[28px] font-bold leading-none tabular-nums text-ink">
               {formatClock(timer.remainingSec)}
             </div>
           </div>
@@ -57,14 +48,14 @@ export function TodayActiveTimerCard({
 
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline">
           <div
-            className="h-full bg-orange transition-[width] duration-300"
+            className="h-full bg-ink transition-[width] duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
       </div>
 
       <div className="flex items-center gap-2">
-        <Button variant="primary" tone="orange" size="md" onClick={onToggleTimer}>
+        <Button variant="primary" tone="ink" size="md" onClick={onToggleTimer}>
           {timer.running ? (
             <Pause className="h-3.5 w-3.5" strokeWidth={1.75} />
           ) : (
@@ -89,19 +80,9 @@ export function TodayActiveTimerCard({
 export function TodayIdleTimerCard({
   timer,
   onStartTimer,
-  nextEvent,
-  nextJoin,
-  nextLeave,
-  onJoinEvent,
-  onNavigate,
 }: {
   timer: ActiveTimerState;
   onStartTimer: (minutes: number, label?: string) => void;
-  nextEvent: CalendarEvent | null;
-  nextJoin: JoinLinkInfo | null;
-  nextLeave: { leaveAtIso: string; mode: 'route' | 'buffer'; totalLeadMinutes: number } | null;
-  onJoinEvent: (url: string, provider: string) => void;
-  onNavigate: (view: BeamView) => void;
 }) {
   const [customMinutes, setCustomMinutes] = useState('');
   const parsedCustomMinutes = Number(customMinutes);
@@ -156,12 +137,12 @@ export function TodayIdleTimerCard({
               onChange={(e) => setCustomMinutes(e.target.value)}
               placeholder="Min"
               aria-label="Custom timer minutes"
-              className="beam-input-no-spin h-7 w-14 rounded-md border border-hairline bg-paper px-2 text-[11.5px] font-medium tabular-nums text-ink placeholder:text-muted/65 focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
+              className="beam-input-no-spin h-7 w-14 rounded-md border border-bevel bg-surface px-2 text-[11.5px] font-medium tabular-nums text-ink placeholder:text-muted/65 focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
             />
             <Button
               type="submit"
               variant="primary"
-              tone="orange"
+              tone="ink"
               size="sm"
               data-timer-start
               disabled={!canStartCustom}
@@ -171,44 +152,6 @@ export function TodayIdleTimerCard({
           </form>
         </div>
       </div>
-
-      {nextEvent && (
-        <div className="flex items-center justify-between gap-2 border-t border-hairline pt-2.5">
-          <div className="flex min-w-0 items-center gap-1.5 text-[12px]">
-            <span className="shrink-0 font-medium text-muted">Next up:</span>
-            <span className="truncate font-semibold text-ink">{nextEvent.title}</span>
-            <span className="shrink-0 tabular-nums text-muted">
-              · {formatShortTime(nextEvent.startIso)}
-            </span>
-            {nextLeave?.mode === 'route' && (
-              <span className="shrink-0 font-semibold tabular-nums text-orange">
-                · Leave {formatShortTime(nextLeave.leaveAtIso)}
-              </span>
-            )}
-          </div>
-
-          {nextJoin ? (
-            <Button
-              variant="primary"
-              tone="cobalt"
-              size="sm"
-              onClick={() => onJoinEvent(nextJoin.url, nextJoin.provider)}
-            >
-              <Video className="h-3 w-3" strokeWidth={1.75} />
-              Join
-            </Button>
-          ) : (
-            <Button
-              variant="secondary"
-              tone="cobalt"
-              size="sm"
-              onClick={() => onNavigate('calendar')}
-            >
-              Calendar
-            </Button>
-          )}
-        </div>
-      )}
     </>
   );
 }

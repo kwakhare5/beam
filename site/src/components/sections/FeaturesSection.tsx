@@ -69,7 +69,7 @@ export function FeaturesSection() {
 
         <div className="mt-3.5 flex max-w-2xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-center">
           <p className="text-[13.5px] leading-relaxed text-muted">{activeFeature.summary}</p>
-          <kbd className="kbd-cap text-[11px] text-muted">{activeFeature.shortcut}</kbd>
+          <kbd className="kbd-cap text-[11px]">{activeFeature.shortcut}</kbd>
         </div>
       </div>
 

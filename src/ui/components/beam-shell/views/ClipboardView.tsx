@@ -62,7 +62,7 @@ function ClipLeadingMark({ item }: { item: ClipboardItem }) {
   }
   if (item.kind === 'file') {
     return (
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-hairline bg-paper text-gold">
+      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-hairline bg-paper text-ink">
         <Files className="h-3.5 w-3.5" strokeWidth={1.75} />
       </div>
     );
@@ -142,7 +142,7 @@ export function ClipboardView({
           onChange={setQuery}
           placeholder="Search clipboard..."
           ariaLabel="Search clipboard"
-          className="w-40"
+          className="w-48"
         />
       </div>
 
@@ -233,20 +233,16 @@ export function ClipboardView({
                       <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant={item.pinned ? 'secondary' : 'ghost'}
                       size="icon"
                       aria-label={item.pinned ? 'Unpin' : 'Pin'}
                       aria-pressed={item.pinned}
                       title={item.pinned ? 'Unpin' : 'Pin'}
                       onClick={() => onTogglePin(item.id)}
-                      className={
-                        item.pinned
-                          ? 'border border-cobalt/25 bg-cobalt/10 text-cobalt hover:bg-cobalt/15'
-                          : ''
-                      }
+                      className={item.pinned ? 'text-cobalt' : ''}
                     >
                       <Pin
-                        className={`h-3.5 w-3.5 ${item.pinned ? 'fill-cobalt/20 text-cobalt' : ''}`}
+                        className={`h-3.5 w-3.5 ${item.pinned ? 'fill-cobalt/15 text-cobalt' : ''}`}
                         strokeWidth={1.75}
                       />
                     </Button>
