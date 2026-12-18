@@ -158,11 +158,8 @@ export function ClipboardView({
                     {item.pinned && (
                       <>
                         <span>·</span>
-                        <span className="inline-flex items-center gap-1 font-semibold text-ink">
-                          <span
-                            aria-hidden="true"
-                            className="h-1.5 w-1.5 rounded-full bg-ink"
-                          />
+                        <span className="inline-flex items-center gap-1 rounded-md border border-cobalt/20 bg-cobalt/10 px-1.5 py-0.5 text-[10px] font-semibold text-cobalt">
+                          <Pin className="h-2.5 w-2.5 fill-cobalt/20" strokeWidth={1.75} />
                           Pinned
                         </span>
                       </>
@@ -210,12 +207,12 @@ export function ClipboardView({
                       }
                       className={
                         item.pinned
-                          ? 'border-ink/25 bg-hover text-ink hover:bg-hover'
+                          ? 'border !border-cobalt/25 !bg-cobalt/10 !text-cobalt hover:!bg-cobalt/15'
                           : ''
                       }
                     >
                       <Pin
-                        className={`h-3.5 w-3.5 ${item.pinned ? 'fill-ink/20 text-ink' : ''}`}
+                        className={`h-3.5 w-3.5 ${item.pinned ? 'fill-cobalt/20 text-cobalt' : ''}`}
                         strokeWidth={1.75}
                       />
                     </Button>

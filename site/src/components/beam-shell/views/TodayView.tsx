@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Bell,
   Clipboard,
   Copy,
   Layers,
@@ -215,8 +216,7 @@ export function TodayView({
     shelfPayload.paths,
   ]);
 
-  const alertDotClass =
-    activeAlert?.kind === 'meeting_now' ? 'bg-cobalt' : 'bg-orange';
+  const isMeetingAlert = activeAlert?.kind === 'meeting_now';
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
@@ -224,9 +224,9 @@ export function TodayView({
         <SurfaceTray className="shrink-0 p-1.5">
           <RowItem
             leading={
-              <span
-                aria-hidden="true"
-                className={`block h-2 w-2 rounded-full ${alertDotClass}`}
+              <Bell
+                className={`h-3.5 w-3.5 ${isMeetingAlert ? 'text-cobalt' : 'text-orange'}`}
+                strokeWidth={1.85}
               />
             }
             primary={activeAlert.title}
@@ -268,12 +268,10 @@ export function TodayView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span
-              aria-hidden="true"
-              className={`h-2 w-2 shrink-0 rounded-full ${
-                timer.running ? 'bg-orange' : 'bg-muted/35'
+              className={`timer-digits text-[15px] font-bold leading-none tabular-nums ${
+                timer.running ? 'text-orange' : 'text-ink'
               }`}
-            />
-            <span className="timer-digits text-[15px] font-bold leading-none tabular-nums text-ink">
+            >
               {formatClock(timer.remainingSec)}
             </span>
             <span className="text-[11px] font-medium text-muted">{timer.label}</span>
@@ -393,7 +391,6 @@ export function TodayView({
                 {nextLeave?.mode === 'route' ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-orange">
                     <span>·</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-orange" aria-hidden="true" />
                     <span>
                       Leave {formatShortTime(nextLeave.leaveAtIso)} · {nextTravelMin}m
                     </span>
@@ -454,16 +451,8 @@ export function TodayView({
           onClick={() => onNavigate('music')}
           leading={<SourceAppMark app={currentTrack.sourceApp} size={18} />}
           primary={
-            <span className="inline-flex items-center gap-1.5">
-              {hasActiveMedia && isPlaying && (
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald"
-                />
-              )}
-              <span className="truncate">
-                {hasActiveMedia ? currentTrack.title : 'Nothing playing'}
-              </span>
+            <span className="truncate">
+              {hasActiveMedia ? currentTrack.title : 'Nothing playing'}
             </span>
           }
           secondary={
@@ -521,14 +510,11 @@ export function TodayView({
             }
           }}
           leading={
-            <span className="relative flex h-5 w-5 items-center justify-center">
-              <Layers className="h-4 w-4 text-ink" strokeWidth={1.75} />
-              {shelfPayload.count > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-gold"
-                />
-              )}
+            <span className="flex h-5 w-5 items-center justify-center">
+              <Layers
+                className={`h-4 w-4 ${shelfPayload.count > 0 ? 'text-gold' : 'text-muted'}`}
+                strokeWidth={1.75}
+              />
             </span>
           }
           primary={firstValidShelf ? firstValidShelf.name : 'File Shelf empty'}

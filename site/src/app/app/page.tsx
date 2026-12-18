@@ -26,11 +26,11 @@ export default function AppPage() {
 
       <main
         id="content"
-        className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-5"
+        className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-6 pt-2"
       >
         <BeamShell layout="sandbox" initialOpen />
 
-        <p className="mt-2.5 text-center text-[11px] text-muted">
+        <p className="mt-3 text-center text-[11px] text-muted">
           <kbd className="kbd-cap text-[10px]">/</kbd> Search &amp;{' '}
           <kbd className="kbd-cap text-[10px]">&gt;</kbd> Commands ·{' '}
           <kbd className="kbd-cap text-[10px]">Ctrl + 1–5</kbd> tabs ·{' '}

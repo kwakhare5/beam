@@ -2,7 +2,16 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Plus } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Ban,
+  Database,
+  KeyRound,
+  Monitor,
+  Plus,
+} from 'lucide-react';
 import { BeamShell } from '../components/beam-shell/BeamShell';
 import type { BeamView } from '../components/beam-shell/types';
 import { StarLogo } from '../components/brand';
@@ -14,9 +23,18 @@ import {
   DOWNLOAD_URL,
   FAQ_ITEMS,
   FEATURE_WALKTHROUGHS,
+  PRIVACY_PROOFS,
   RELEASE_URL,
-  TRUST_POINTS,
+  type FeatureAccent,
 } from '../content/site';
+
+const FEATURE_ACCENT_TEXT: Record<FeatureAccent, string> = {
+  orange: 'text-orange',
+  cobalt: 'text-cobalt',
+  gold: 'text-gold',
+  ink: 'text-ink',
+  emerald: 'text-emerald',
+};
 
 export default function HomePage() {
   const [downloadHover, setDownloadHover] = useState(false);
@@ -28,6 +46,9 @@ export default function HomePage() {
     setActiveFeatureView(view);
     setTrigger((prev) => prev + 1);
   };
+
+  const activeFeature =
+    FEATURE_WALKTHROUGHS.find((item) => item.id === activeFeatureView) ?? FEATURE_WALKTHROUGHS[0];
 
   return (
     <div className="paper-grain flex min-h-screen flex-col bg-paper text-ink">
@@ -91,105 +112,223 @@ export default function HomePage() {
 
         {/* Section 2: Interactive Feature Walkthrough */}
         <section id="features" className="border-t border-hairline py-16 sm:py-20">
-          <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">
-                Features
-              </span>
-              <h2 className="mt-1.5 text-[28px] font-bold sm:text-[34px]">
-                Five tools, one calm panel.
-              </h2>
-            </div>
-            <p className="max-w-md text-[14.5px] leading-relaxed text-muted">
-              Pick any tool on the left to switch the live panel on the right—or search and run{' '}
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+              Features
+            </span>
+            <h2 className="mt-2 text-[28px] font-bold tracking-[-0.028em] text-ink sm:text-[36px]">
+              Five everyday tools. One calm surface.
+            </h2>
+            <p className="mt-2.5 text-[15px] leading-relaxed text-muted">
+              Switch views below—or search and run{' '}
               <kbd className="kbd-cap text-[11px]">&gt;</kbd> commands right inside Beam.
             </p>
           </div>
 
-          <div className="card-paper grid grid-cols-1 gap-5 rounded-2xl p-4 sm:p-6 lg:grid-cols-12 lg:items-stretch">
+          <div className="mt-8 flex flex-col items-center">
+            <div
+              role="tablist"
+              aria-label="Beam features"
+              className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-hairline bg-surface p-1 shadow-[0_1px_2px_rgba(28,29,34,0.03)]"
+            >
+              {FEATURE_WALKTHROUGHS.map((feature) => {
+                const isActive = activeFeatureView === feature.id;
+                return (
+                  <button
+                    key={feature.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleSelectFeature(feature.id)}
+                    className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition-all duration-150 ${
+                      isActive
+                        ? `border-hairline bg-paper shadow-[0_1px_2px_rgba(28,29,34,0.04)] ${FEATURE_ACCENT_TEXT[feature.accent]}`
+                        : 'border-transparent text-muted hover:bg-hover/70 hover:text-ink'
+                    }`}
+                  >
+                    <span>{feature.tabLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-3.5 flex max-w-2xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-center">
+              <p className="text-[13.5px] leading-relaxed text-muted">{activeFeature.summary}</p>
+              <kbd className="kbd-cap text-[11px] text-muted">{activeFeature.shortcut}</kbd>
+            </div>
+          </div>
+
+          <div className="mt-5 overflow-x-auto py-6 sm:py-8">
+            <div className="mx-auto flex min-w-[600px] justify-center">
+              <BeamShell
+                layout="hero"
+                initialOpen
+                frameless
+                bindGlobalHotkeys={false}
+                externalView={activeFeatureView}
+                externalTrigger={trigger}
+              />
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 divide-y divide-hairline border-t border-hairline sm:grid-cols-2 sm:gap-x-6 sm:divide-y-0 lg:grid-cols-5 lg:gap-x-0 lg:divide-x">
+            {FEATURE_WALKTHROUGHS.map((feature) => (
+              <div
+                key={feature.id}
+                className="py-5 lg:px-5 lg:first:pl-0 lg:last:pr-0"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[13.5px] font-bold text-ink">{feature.tabLabel}</h3>
+                  <kbd className="kbd-cap text-[10px] text-muted">{feature.shortcut}</kbd>
+                </div>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+                  {feature.compactSummary}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Section 3: Asymmetric Local-First Privacy Architecture */}
+        <section id="privacy" className="border-t border-hairline py-16 sm:py-20">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             <div className="lg:col-span-5">
-              <div className="flex h-full flex-col gap-1.5 rounded-xl border border-hairline bg-paper p-2">
-                {FEATURE_WALKTHROUGHS.map((feature) => {
-                  const isActive = activeFeatureView === feature.id;
-                  return (
-                    <button
-                      key={feature.id}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => handleSelectFeature(feature.id)}
-                      className={`group relative flex w-full flex-col rounded-lg border px-4 py-3 text-left transition-all duration-150 ${
-                        isActive
-                          ? 'border-hairline bg-surface shadow-[0_1px_2px_rgba(28,29,34,0.04)]'
-                          : 'border-transparent bg-transparent hover:bg-hover'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-2 text-[14.5px] font-bold text-ink">
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                              isActive ? 'bg-ink' : 'bg-bevel group-hover:bg-muted'
-                            }`}
-                          />
-                          {feature.title}
-                        </span>
-                        <span className="kbd-cap text-[10.5px] text-muted">
-                          {feature.shortcut}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 pl-3.5 text-[13px] leading-relaxed text-muted">
-                        {feature.summary}
-                      </p>
-                    </button>
-                  );
-                })}
+              <span className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+                Privacy
+              </span>
+              <h2 className="mt-2 text-[28px] font-bold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[34px]">
+                Your data never touches a Beam server.
+              </h2>
+              <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
+                Beam runs 100% locally on Windows 11 with zero backend servers, zero telemetry on
+                your files or clipboard, and direct OAuth from your PC.
+              </p>
+
+              <dl className="mt-6 divide-y divide-hairline border-y border-hairline">
+                {PRIVACY_PROOFS.map((proof) => (
+                  <div key={proof.title} className="py-3.5">
+                    <dt className="text-[13.5px] font-bold text-ink">{proof.title}</dt>
+                    <dd className="mt-0.5 text-[13px] leading-relaxed text-muted">{proof.body}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="mt-6">
+                <Link
+                  href="/privacy"
+                  className="btn-hairline inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
+                >
+                  <span>Privacy architecture</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </Link>
               </div>
             </div>
 
             <div className="lg:col-span-7">
-              <div className="dot-grid-bg flex h-full min-h-[420px] items-center justify-center overflow-x-auto rounded-xl border border-hairline bg-paper/80 p-3 sm:p-4">
-                <div className="mx-auto flex min-w-[600px] justify-center">
-                  <BeamShell
-                    layout="hero"
-                    initialOpen
-                    frameless
-                    bindGlobalHotkeys={false}
-                    externalView={activeFeatureView}
-                    externalTrigger={trigger}
-                  />
+              <div className="rounded-2xl border border-hairline bg-surface p-5 shadow-[inset_0_1px_0_#ffffff,0_1px_2px_rgba(28,29,34,0.03)] sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3.5">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+                    Local Boundary Schematic
+                  </span>
+                  <span className="rounded-md border border-hairline bg-paper px-2 py-0.5 text-[11px] font-semibold text-ink">
+                    Direct PKCE · 0 middlemen
+                  </span>
+                </div>
+
+                <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,0.85fr)] md:items-stretch">
+                  <div className="flex flex-col justify-between rounded-xl border border-hairline bg-paper p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="text-[12px] font-bold text-ink">On your Windows PC</span>
+                      <span className="rounded border border-emerald/25 bg-emerald/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald">
+                        Local &amp; encrypted
+                      </span>
+                    </div>
+
+                    <div className="mt-3 space-y-2">
+                      <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
+                        <Monitor className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.8} />
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-semibold text-ink">Beam Desktop</div>
+                          <div className="text-[11px] text-muted">Windows 11 process</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
+                        <Database className="h-3.5 w-3.5 shrink-0 text-cobalt" strokeWidth={1.8} />
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-semibold text-ink">
+                            beam.db (SQLite)
+                          </div>
+                          <div className="truncate font-sans text-[10.5px] tabular-nums text-muted">
+                            %APPDATA%\Beam\beam.db
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 py-2">
+                        <KeyRound className="h-3.5 w-3.5 shrink-0 text-emerald" strokeWidth={1.8} />
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-semibold text-ink">
+                            Windows DPAPI Vault
+                          </div>
+                          <div className="text-[11px] text-muted">OS user-key encryption</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="relative flex items-center justify-center py-2 md:px-1.5 md:py-0">
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-1/2 h-px border-t border-dashed border-bevel md:inset-x-auto md:inset-y-0 md:left-1/2 md:h-auto md:w-px md:border-l md:border-t-0"
+                    />
+                    <div className="relative z-10 flex max-w-[116px] flex-col items-center gap-1 rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-center shadow-[0_1px_2px_rgba(28,29,34,0.04)]">
+                      <span className="text-[10px] font-semibold leading-tight text-cobalt">
+                        Direct desktop OAuth
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-ink">
+                        <span>PKCE</span>
+                        <ArrowRight className="hidden h-3 w-3 text-cobalt md:inline" strokeWidth={2} />
+                        <ArrowDown className="inline h-3 w-3 text-cobalt md:hidden" strokeWidth={2} />
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[12px] font-bold text-ink">Direct APIs</span>
+                      <span className="text-[10.5px] font-medium text-muted">PC ↔ Host</span>
+                    </div>
+
+                    <div className="mt-3 space-y-2">
+                      <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-paper/60 px-2.5 py-2">
+                        <span className="text-[12px] font-semibold text-ink">Google Calendar</span>
+                        <span className="kbd-cap text-[10px] text-muted">OAuth</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-paper/60 px-2.5 py-2">
+                        <span className="text-[12px] font-semibold text-ink">Spotify</span>
+                        <span className="kbd-cap text-[10px] text-muted">OAuth</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-paper/60 px-2.5 py-2">
+                        <span className="text-[12px] font-semibold text-ink">OSRM</span>
+                        <span className="kbd-cap text-[10px] text-muted">ETA</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-bevel bg-paper px-3.5 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <Ban className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.85} />
+                    <span className="text-[12px] font-bold text-ink">
+                      Beam Servers: None (0 bytes relayed)
+                    </span>
+                  </div>
+                  <span className="font-sans text-[10.5px] font-medium tabular-nums text-muted">
+                    Isolated · No cloud sync
+                  </span>
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 3: Local-First Trust Strip */}
-        <section id="privacy" className="border-t border-hairline py-16 sm:py-20">
-          <div className="card-paper rounded-2xl p-6 sm:p-10">
-            <div className="flex flex-col gap-4 border-b border-hairline pb-7 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">
-                  Privacy
-                </span>
-                <h2 className="mt-1.5 text-[26px] font-bold sm:text-[30px]">
-                  Local-first. No Beam servers.
-                </h2>
-              </div>
-              <Link
-                href="/privacy"
-                className="btn-hairline inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-ink"
-              >
-                Privacy architecture
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </Link>
-            </div>
-
-            <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {TRUST_POINTS.map((point) => (
-                <div key={point.title}>
-                  <h3 className="text-[15px] font-bold text-ink">{point.title}</h3>
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{point.body}</p>
-                </div>
-              ))}
             </div>
           </div>
         </section>

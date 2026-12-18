@@ -135,9 +135,14 @@ export function DownloadsPane({
                                       : `Add ${dl.fileName} to shelf`
                                   }
                                   title={onShelf ? 'Already on shelf' : 'Add to shelf'}
+                                  className={
+                                    onShelf
+                                      ? '!border-gold/30 !bg-gold/10 !text-gold disabled:!opacity-100'
+                                      : undefined
+                                  }
                                 >
                                   {onShelf ? (
-                                    <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                                    <Check className="h-3.5 w-3.5 text-gold" strokeWidth={2} />
                                   ) : (
                                     <Plus className="h-3.5 w-3.5" strokeWidth={2} />
                                   )}

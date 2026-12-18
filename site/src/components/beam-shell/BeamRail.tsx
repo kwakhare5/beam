@@ -17,11 +17,13 @@ const DOWNLOAD_DRAG_MIME = 'application/x-beam-download-id';
 export type PrimaryBeamView = Exclude<BeamView, 'settings'>;
 export type RailStatusDot = 'cobalt' | 'orange' | 'emerald' | 'gold';
 
-const DOT_CLASS: Record<RailStatusDot, string> = {
-  cobalt: 'bg-cobalt',
-  orange: 'bg-orange',
-  emerald: 'bg-emerald',
-  gold: 'bg-gold',
+const ACTIVE_ICON_CLASS: Record<BeamView, string> = {
+  today: 'text-orange',
+  calendar: 'text-cobalt',
+  files: 'text-gold',
+  clipboard: 'text-ink',
+  music: 'text-emerald',
+  settings: 'text-ink',
 };
 
 interface RailViewMeta {
@@ -42,7 +44,6 @@ const RAIL_PRIMARY_VIEWS: RailViewMeta[] = [
 /** 44px left vertical navigation rail inside the 600px Hardware Paper panel. */
 export function BeamRail({
   activeView,
-  statusDots,
   onNavigate,
   onCollapse,
   onDropDownloadOnFiles,
@@ -88,7 +89,6 @@ export function BeamRail({
           {RAIL_PRIMARY_VIEWS.map((view) => {
             const Icon = view.icon;
             const isActive = activeView === view.id;
-            const dotColor = statusDots?.[view.id];
             const isFilesTarget = view.id === 'files';
 
             return (
@@ -127,13 +127,14 @@ export function BeamRail({
                       : 'border-transparent text-muted hover:bg-hover hover:text-ink'
                 }`}
               >
-                <Icon className="h-4 w-4" strokeWidth={1.75} />
-                {dotColor && !isActive && (
-                  <span
-                    aria-hidden="true"
-                    className={`absolute right-1 top-1 h-1 w-1 rounded-full ${DOT_CLASS[dotColor]}`}
-                  />
-                )}
+                <Icon
+                  className={`h-4 w-4 ${
+                    isActive && !(isFilesTarget && filesDragOver)
+                      ? ACTIVE_ICON_CLASS[view.id]
+                      : ''
+                  }`}
+                  strokeWidth={1.75}
+                />
               </button>
             );
           })}
@@ -151,7 +152,12 @@ export function BeamRail({
                 : 'border-transparent text-muted hover:bg-hover hover:text-ink'
             }`}
           >
-            <Settings className="h-4 w-4" strokeWidth={1.75} />
+            <Settings
+              className={`h-4 w-4 ${
+                activeView === 'settings' ? ACTIVE_ICON_CLASS.settings : ''
+              }`}
+              strokeWidth={1.75}
+            />
           </button>
         </nav>
       </div>

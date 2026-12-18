@@ -288,9 +288,9 @@ export function BeamShell({
   const sandboxStateStrip = isSandbox ? (
     <div
       data-demo-strip="true"
-      className="mx-auto mb-2.5 flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3 py-1.5"
+      className="mx-auto mb-3 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-2"
     >
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         <span className="mr-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
           Pill
         </span>
@@ -321,7 +321,7 @@ export function BeamShell({
           return (
             <Button
               key={presetId}
-              variant={isActive ? 'primary' : 'secondary'}
+              variant={isActive ? 'primary' : 'ghost'}
               size="sm"
               onClick={() => ctrl.previewPillPreset(presetId)}
               className="!h-6 !px-2 !text-[11px]"
@@ -332,9 +332,9 @@ export function BeamShell({
         })}
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1">
         <Button
-          variant="secondary"
+          variant="ghost"
           size="sm"
           onClick={ctrl.addSampleFileToShelf}
           className="!h-6 !px-2 !text-[11px]"
@@ -342,7 +342,7 @@ export function BeamShell({
           + Sample File
         </Button>
         <Button
-          variant={ctrl.panelOpen ? 'primary' : 'secondary'}
+          variant={ctrl.panelOpen ? 'primary' : 'ghost'}
           size="sm"
           onClick={() => ctrl.setPanelOpen((open) => !open)}
           className="!h-6 !px-2.5 !text-[11px]"
@@ -387,12 +387,12 @@ export function BeamShell({
         onMouseMove={() => {
           if (ctrl.autoFaded) ctrl.setAutoFaded(false);
         }}
-        className={`dot-grid-bg relative flex w-full flex-col transition-all duration-200 ${stageAlignmentClass} ${
+        className={`relative flex w-full flex-col transition-all duration-200 ${stageAlignmentClass} ${
           isSandbox
-            ? 'h-[calc(100vh-11.5rem)] min-h-[460px] rounded-2xl border border-hairline px-4 pb-6 pt-5 sm:px-6'
+            ? 'h-[calc(100vh-11.5rem)] min-h-[460px] px-4 pb-6 pt-4 sm:px-6'
             : ctrl.panelOpen
-              ? 'mx-auto min-h-[460px] max-w-4xl rounded-2xl border border-hairline px-4 pb-6 pt-6 sm:px-8'
-              : 'mx-auto min-h-[140px] max-w-2xl rounded-2xl border border-hairline px-4 pb-6 pt-7 sm:px-8'
+              ? 'mx-auto min-h-[460px] max-w-4xl px-4 pb-6 pt-6 sm:px-8'
+              : 'mx-auto min-h-[140px] max-w-2xl px-4 pb-6 pt-7 sm:px-8'
         }`}
       >
         {isSandbox && ctrl.dragPreviewAnchor && (
