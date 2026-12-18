@@ -2,6 +2,8 @@
 
 import React from 'react';
 
+const SurfaceListContext = React.createContext(false);
+
 /**
  * Tier-2 grouped grey tray container inside #FFFFFF panel/cards.
  */
@@ -21,7 +23,27 @@ export function SurfaceTray({
 }
 
 /**
- * Tier-3 #FFFFFF interactive row inside a SurfaceTray (or crisp bordered row on panel).
+ * Single bordered white list container whose RowItem children render as flat hairline-divided rows.
+ */
+export function SurfaceList({
+  children,
+  className = '',
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <SurfaceListContext.Provider value={true}>
+      <div
+        className={`overflow-hidden rounded-xl border border-hairline bg-surface divide-y divide-hairline ${className}`}
+        {...rest}
+      >
+        {children}
+      </div>
+    </SurfaceListContext.Provider>
+  );
+}
+
+/**
+ * Tier-3 #FFFFFF interactive row inside a SurfaceTray/SurfaceList (or crisp bordered row on panel).
  * Primary actions are always visible; row click can fire primary action directly.
  */
 export function RowItem({
@@ -45,6 +67,17 @@ export function RowItem({
   actions?: React.ReactNode;
   className?: string;
 }) {
+  const inList = React.useContext(SurfaceListContext);
+
+  const layoutClass = inList ? 'px-2.5 py-1.5' : 'rounded-lg border px-2.5 py-1.5';
+  const surfaceClass = inList
+    ? selected
+      ? 'bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
+      : 'bg-surface hover:bg-[rgba(29,29,31,0.03)]'
+    : selected
+      ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
+      : 'border-hairline bg-surface shadow-[0_1px_1px_rgba(29,29,31,0.03)] hover:border-bevel hover:bg-[rgba(29,29,31,0.03)]';
+
   return (
     <div
       role={onClick ? 'button' : undefined}
@@ -62,13 +95,9 @@ export function RowItem({
             }
           : undefined
       }
-      className={`flex items-center justify-between gap-2 rounded-lg border px-2 py-1.5 transition-colors ${
+      className={`flex items-center justify-between gap-2 transition-colors ${layoutClass} ${
         onClick ? 'cursor-pointer' : ''
-      } ${
-        selected
-          ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
-          : 'border-hairline bg-surface shadow-[0_1px_1px_rgba(29,29,31,0.03)] hover:border-bevel hover:bg-hover'
-      } ${muted ? 'opacity-65' : ''} ${className}`}
+      } ${surfaceClass} ${muted ? 'opacity-65' : ''} ${className}`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {leading && <div className="shrink-0">{leading}</div>}

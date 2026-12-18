@@ -4,7 +4,7 @@ import React from 'react';
 import { Pause, SkipBack, SkipForward } from 'lucide-react';
 import { formatTrackDuration, type MediaTrack } from '@core/index.ts';
 import { SourceAppMark } from '@ui/components/icons';
-import { Button, SurfaceTray } from '@ui/components/ui';
+import { Button } from '@ui/components/ui';
 import type { BeamView } from '../../types';
 
 export interface MiniTileItem {
@@ -106,7 +106,7 @@ export function TodayBriefGrid({
   selectedRowIndex: number;
 }) {
   return (
-    <SurfaceTray className="grid shrink-0 grid-cols-2 gap-1.5 p-1.5 sm:grid-cols-4">
+    <div className="grid shrink-0 grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-4">
       {tiles.map((tile, idx) => {
         const isSelected = idx === selectedRowIndex;
         return (
@@ -115,10 +115,10 @@ export function TodayBriefGrid({
             type="button"
             title={tile.title}
             onClick={(e) => tile.onExecute(e.shiftKey)}
-            className={`flex min-w-0 flex-col gap-0.5 rounded-lg border p-2 text-left transition-colors ${
+            className={`flex min-w-0 flex-col gap-0.5 px-2.5 py-2 text-left transition-colors ${
               isSelected
-                ? 'border-bevel bg-surface shadow-[inset_2px_0_0_var(--color-ink)]'
-                : 'border-hairline bg-surface shadow-[0_1px_1px_rgba(29,29,31,0.03)] hover:border-bevel hover:bg-[rgba(29,29,31,0.03)]'
+                ? 'bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
+                : 'bg-surface hover:bg-[rgba(29,29,31,0.03)]'
             }`}
           >
             <div className="flex min-w-0 items-center gap-1.5">
@@ -129,6 +129,6 @@ export function TodayBriefGrid({
           </button>
         );
       })}
-    </SurfaceTray>
+    </div>
   );
 }

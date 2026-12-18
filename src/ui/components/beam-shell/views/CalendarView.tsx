@@ -12,7 +12,7 @@ import {
   type CalendarEvent,
 } from '@core/index.ts';
 import { GoogleCalendarMark, ProviderMark } from '@ui/components/icons';
-import { Button, EmptyState, RowItem, SegmentedTabs, SurfaceTray } from '@ui/components/ui';
+import { Button, EmptyState, RowItem, SegmentedTabs, SurfaceList } from '@ui/components/ui';
 import type { ViewKeyboardAdapter } from '../types';
 
 type CalendarFilter = 'all' | 'work' | 'personal';
@@ -331,77 +331,79 @@ export function CalendarView({
           }
         />
       ) : (
-        <SurfaceTray className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto">
-          {dayEvents.map((evt, idx) => {
-            const join = extractJoinLink(evt);
-            const travelMin = travelMinutesByEventId[evt.id] ?? null;
-            const leave = computeLeaveTime(
-              evt.startIso,
-              travelMin,
-              settings.defaultLeadBufferMin,
-            );
-            const isSelected = idx === selectedRowIndex;
+        <div className="beam-scroll min-h-0 flex-1 overflow-y-auto">
+          <SurfaceList>
+            {dayEvents.map((evt, idx) => {
+              const join = extractJoinLink(evt);
+              const travelMin = travelMinutesByEventId[evt.id] ?? null;
+              const leave = computeLeaveTime(
+                evt.startIso,
+                travelMin,
+                settings.defaultLeadBufferMin,
+              );
+              const isSelected = idx === selectedRowIndex;
 
-            return (
-              <RowItem
-                key={evt.id}
-                selected={isSelected}
-                onClick={() => {
-                  if (join) {
-                    onOpenExternal(join.url, `Joined ${join.provider}`);
-                    onCollapse();
-                  } else {
-                    onFlashPill(evt.title);
+              return (
+                <RowItem
+                  key={evt.id}
+                  selected={isSelected}
+                  onClick={() => {
+                    if (join) {
+                      onOpenExternal(join.url, `Joined ${join.provider}`);
+                      onCollapse();
+                    } else {
+                      onFlashPill(evt.title);
+                    }
+                  }}
+                  leading={
+                    join ? (
+                      <ProviderMark provider={join.provider} size={16} />
+                    ) : leave.mode === 'route' ? (
+                      <MapPin className="h-4 w-4 text-ink" strokeWidth={1.75} />
+                    ) : (
+                      <GoogleCalendarMark size={16} />
+                    )
                   }
-                }}
-                leading={
-                  join ? (
-                    <ProviderMark provider={join.provider} size={16} />
-                  ) : leave.mode === 'route' ? (
-                    <MapPin className="h-4 w-4 text-ink" strokeWidth={1.75} />
-                  ) : (
-                    <GoogleCalendarMark size={16} />
-                  )
-                }
-                primary={evt.title}
-                secondary={
-                  <>
-                    <span>
-                      {evt.allDay
-                        ? 'All day'
-                        : `${formatShortTime(evt.startIso)} – ${formatShortTime(evt.endIso)}`}
-                    </span>
-                    {leave.mode === 'route' ? (
-                      <span className="inline-flex items-center rounded-md bg-orange/10 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-orange">
-                        Leave {formatShortTime(leave.leaveAtIso)} · {travelMin}m
+                  primary={evt.title}
+                  secondary={
+                    <>
+                      <span>
+                        {evt.allDay
+                          ? 'All day'
+                          : `${formatShortTime(evt.startIso)} – ${formatShortTime(evt.endIso)}`}
                       </span>
-                    ) : evt.location && !join ? (
-                      <span className="truncate">· {evt.location}</span>
-                    ) : join ? (
-                      <span className="truncate">· {join.provider}</span>
-                    ) : null}
-                  </>
-                }
-                actions={
-                  join ? (
-                    <Button
-                      variant="primary"
-                      tone="cobalt"
-                      size="sm"
-                      onClick={() => {
-                        onOpenExternal(join.url, `Joined ${join.provider}`);
-                        onCollapse();
-                      }}
-                    >
-                      <Video className="h-3 w-3" strokeWidth={1.75} />
-                      Join
-                    </Button>
-                  ) : undefined
-                }
-              />
-            );
-          })}
-        </SurfaceTray>
+                      {leave.mode === 'route' ? (
+                        <span className="inline-flex items-center rounded-md bg-orange/10 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-orange">
+                          Leave {formatShortTime(leave.leaveAtIso)} · {travelMin}m
+                        </span>
+                      ) : evt.location && !join ? (
+                        <span className="truncate">· {evt.location}</span>
+                      ) : join ? (
+                        <span className="truncate">· {join.provider}</span>
+                      ) : null}
+                    </>
+                  }
+                  actions={
+                    join ? (
+                      <Button
+                        variant="primary"
+                        tone="cobalt"
+                        size="sm"
+                        onClick={() => {
+                          onOpenExternal(join.url, `Joined ${join.provider}`);
+                          onCollapse();
+                        }}
+                      >
+                        <Video className="h-3 w-3" strokeWidth={1.75} />
+                        Join
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              );
+            })}
+          </SurfaceList>
+        </div>
       )}
     </div>
   );

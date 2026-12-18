@@ -5,7 +5,6 @@ import { Clipboard, Copy, ExternalLink, Files, Image as ImageIcon, Pin } from 'l
 import {
   extractUrlHostname,
   formatRelativeAge,
-  searchClipboardItems,
   type ClipboardItem,
 } from '@core/index.ts';
 import { DomainMark, SourceAppMark } from '@ui/components/icons';
@@ -13,9 +12,8 @@ import {
   Button,
   EmptyState,
   RowItem,
-  SearchInput,
   SegmentedTabs,
-  SurfaceTray,
+  SurfaceList,
   type SegmentedTabItem,
 } from '@ui/components/ui';
 import type { ViewKeyboardAdapter } from '../types';
@@ -92,14 +90,12 @@ export function ClipboardView({
   onRegisterKeyboard: (adapter: ViewKeyboardAdapter | null) => void;
 }) {
   const [filter, setFilter] = useState<ClipboardFilter>('all');
-  const [query, setQuery] = useState('');
 
   const visibleItems = useMemo(() => {
-    const searched = searchClipboardItems(items, query);
-    if (filter === 'links') return searched.filter((item) => item.kind === 'link');
-    if (filter === 'pinned') return searched.filter((item) => item.pinned);
-    return searched;
-  }, [items, query, filter]);
+    if (filter === 'links') return items.filter((item) => item.kind === 'link');
+    if (filter === 'pinned') return items.filter((item) => item.pinned);
+    return items;
+  }, [items, filter]);
 
   const activateClip = useCallback(
     (item: ClipboardItem, shiftKey: boolean) => {
@@ -124,7 +120,7 @@ export function ClipboardView({
     return () => onRegisterKeyboard(null);
   }, [visibleItems, activateClip, onRegisterKeyboard]);
 
-  const hasActiveFilter = query.trim().length > 0 || filter !== 'all';
+  const hasActiveFilter = filter !== 'all';
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
@@ -136,14 +132,6 @@ export function ClipboardView({
           tone="ink"
           ariaLabel="Filter clipboard"
         />
-
-        <SearchInput
-          value={query}
-          onChange={setQuery}
-          placeholder="Search clipboard..."
-          ariaLabel="Search clipboard"
-          className="w-48"
-        />
       </div>
 
       {visibleItems.length === 0 ? (
@@ -154,17 +142,14 @@ export function ClipboardView({
           description={
             items.length === 0
               ? 'Copied text, links, images, and files appear here.'
-              : 'Try another word or clear the filter.'
+              : 'No items match this filter.'
           }
           action={
             hasActiveFilter ? (
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => {
-                  setFilter('all');
-                  setQuery('');
-                }}
+                onClick={() => setFilter('all')}
               >
                 Clear filter
               </Button>
@@ -172,86 +157,88 @@ export function ClipboardView({
           }
         />
       ) : (
-        <SurfaceTray className="beam-scroll min-h-0 flex-1 space-y-1 overflow-y-auto">
-          {visibleItems.map((item, idx) => {
-            const urlHost = extractUrlHostname(item.content);
-            return (
-              <RowItem
-                key={item.id}
-                selected={idx === selectedRowIndex}
-                title="Click to paste · Shift+Click to copy"
-                onClick={(e) => activateClip(item, e.shiftKey)}
-                leading={<ClipLeadingMark item={item} />}
-                primary={item.content}
-                secondary={
-                  <>
-                    <span className="inline-flex items-center gap-1.5 text-ink/80">
-                      <ClipAppIcon item={item} size={12} />
-                      {item.sourceApp}
-                    </span>
-                    <span>·</span>
-                    <span>{formatRelativeAge(item.createdAtMs, nowMs)}</span>
-                    {item.kind === 'file' && item.filePaths && item.filePaths.length > 0 && (
-                      <>
-                        <span>·</span>
-                        <span className="rounded border border-hairline bg-paper px-1 py-0.5 text-[10px] font-medium text-ink">
-                          {item.filePaths.length} {item.filePaths.length === 1 ? 'file' : 'files'}
-                        </span>
-                      </>
-                    )}
-                    {item.pinned && (
-                      <>
-                        <span>·</span>
-                        <span className="inline-flex items-center gap-1 rounded-md border border-cobalt/20 bg-cobalt/10 px-1.5 py-0.5 text-[10px] font-semibold text-cobalt">
-                          <Pin className="h-2.5 w-2.5 fill-cobalt/20" strokeWidth={1.75} />
-                          Pinned
-                        </span>
-                      </>
-                    )}
-                  </>
-                }
-                actions={
-                  <>
-                    {urlHost && (
+        <div className="beam-scroll min-h-0 flex-1 overflow-y-auto">
+          <SurfaceList>
+            {visibleItems.map((item, idx) => {
+              const urlHost = extractUrlHostname(item.content);
+              return (
+                <RowItem
+                  key={item.id}
+                  selected={idx === selectedRowIndex}
+                  title="Click to paste · Shift+Click to copy"
+                  onClick={(e) => activateClip(item, e.shiftKey)}
+                  leading={<ClipLeadingMark item={item} />}
+                  primary={item.content}
+                  secondary={
+                    <>
+                      <span className="inline-flex items-center gap-1.5 text-ink/80">
+                        <ClipAppIcon item={item} size={12} />
+                        {item.sourceApp}
+                      </span>
+                      <span>·</span>
+                      <span>{formatRelativeAge(item.createdAtMs, nowMs)}</span>
+                      {item.kind === 'file' && item.filePaths && item.filePaths.length > 0 && (
+                        <>
+                          <span>·</span>
+                          <span className="rounded border border-hairline bg-paper px-1 py-0.5 text-[10px] font-medium text-ink">
+                            {item.filePaths.length} {item.filePaths.length === 1 ? 'file' : 'files'}
+                          </span>
+                        </>
+                      )}
+                      {item.pinned && (
+                        <>
+                          <span>·</span>
+                          <span className="inline-flex items-center gap-1 rounded-md border border-cobalt/20 bg-cobalt/10 px-1.5 py-0.5 text-[10px] font-semibold text-cobalt">
+                            <Pin className="h-2.5 w-2.5 fill-cobalt/20" strokeWidth={1.75} />
+                            Pinned
+                          </span>
+                        </>
+                      )}
+                    </>
+                  }
+                  actions={
+                    <>
+                      {urlHost && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Open ${urlHost}`}
+                          title={`Open ${urlHost}`}
+                          onClick={() => onOpenLink(item.content, `Opened ${urlHost}`)}
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Open ${urlHost}`}
-                        title={`Open ${urlHost}`}
-                        onClick={() => onOpenLink(item.content, `Opened ${urlHost}`)}
+                        aria-label="Copy"
+                        title="Copy"
+                        onClick={() => onCopyClip(item)}
                       >
-                        <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
                       </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Copy"
-                      title="Copy"
-                      onClick={() => onCopyClip(item)}
-                    >
-                      <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    </Button>
-                    <Button
-                      variant={item.pinned ? 'secondary' : 'ghost'}
-                      size="icon"
-                      aria-label={item.pinned ? 'Unpin' : 'Pin'}
-                      aria-pressed={item.pinned}
-                      title={item.pinned ? 'Unpin' : 'Pin'}
-                      onClick={() => onTogglePin(item.id)}
-                      className={item.pinned ? 'text-cobalt' : ''}
-                    >
-                      <Pin
-                        className={`h-3.5 w-3.5 ${item.pinned ? 'fill-cobalt/15 text-cobalt' : ''}`}
-                        strokeWidth={1.75}
-                      />
-                    </Button>
-                  </>
-                }
-              />
-            );
-          })}
-        </SurfaceTray>
+                      <Button
+                        variant={item.pinned ? 'secondary' : 'ghost'}
+                        size="icon"
+                        aria-label={item.pinned ? 'Unpin' : 'Pin'}
+                        aria-pressed={item.pinned}
+                        title={item.pinned ? 'Unpin' : 'Pin'}
+                        onClick={() => onTogglePin(item.id)}
+                        className={item.pinned ? 'text-cobalt' : ''}
+                      >
+                        <Pin
+                          className={`h-3.5 w-3.5 ${item.pinned ? 'fill-cobalt/15 text-cobalt' : ''}`}
+                          strokeWidth={1.75}
+                        />
+                      </Button>
+                    </>
+                  }
+                />
+              );
+            })}
+          </SurfaceList>
+        </div>
       )}
     </div>
   );

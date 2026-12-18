@@ -2,4 +2,4 @@ export { Button, type ButtonProps, type ButtonSize, type ButtonTone, type Button
 export { EmptyState } from './EmptyState';
 export { SearchInput } from './SearchInput';
 export { SegmentedTabs, type SegmentedTabItem, type SegmentedTone } from './SegmentedTabs';
-export { RowItem, SurfaceTray } from './SurfaceRow';
+export { RowItem, SurfaceList, SurfaceTray } from './SurfaceRow';

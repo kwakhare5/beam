@@ -85,7 +85,7 @@ export function BeamShell({
   }, [frameless, ctrl.panelOpen]);
 
   const showCommandOverlay = ctrl.commandOpen || ctrl.searchQuery.trim().length > 0;
-  const panelWidth = 600;
+  const panelWidth = ctrl.activeView === 'files' ? 576 : 540;
 
   useEffect(() => {
     if (!frameless) return;
@@ -97,7 +97,7 @@ export function BeamShell({
         ? Math.ceil(Math.max(pillEl.offsetWidth, pillEl.scrollWidth))
         : 92;
       const measuredPillHeight = pillEl ? Math.ceil(pillEl.offsetHeight) : 34;
-      const measuredPanelHeight = panelEl ? Math.round(panelEl.offsetHeight) : 350;
+      const measuredPanelHeight = panelEl ? Math.round(panelEl.offsetHeight) : 346;
 
       host.shell.syncBounds({
         open: ctrl.panelOpen,
@@ -238,7 +238,6 @@ export function BeamShell({
             onStopMedia={ctrl.stopMedia}
             onSeek={ctrl.seek}
             onSwitchSession={ctrl.switchSession}
-            onSearchSpotify={ctrl.searchSpotify}
             onRegisterKeyboard={ctrl.registerViewKeyboard}
           />
         );
@@ -286,7 +285,7 @@ export function BeamShell({
         ref={panelRef}
         onMouseMove={ctrl.clearKeyboardNav}
         style={{ width: panelWidth }}
-        className={`panel panel-paper-shell beam-panel-enter mx-auto flex h-[350px] min-h-[330px] max-h-[370px] min-w-[560px] max-w-[640px] shrink-0 overflow-hidden rounded-xl text-ink ${
+        className={`panel panel-paper-shell beam-panel-enter mx-auto flex h-[346px] min-h-[310px] max-h-[366px] min-w-[480px] max-w-[580px] shrink-0 overflow-hidden rounded-xl text-ink ${
           frameless ? '' : 'transition-[width] duration-150'
         }`}
       >

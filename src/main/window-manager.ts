@@ -202,7 +202,7 @@ export class WindowManager {
     this.open = true;
     this.ignoreBlurUntil = Date.now() + 250;
     if (tab) this.activeTab = tab;
-    this.panelSize.width = this.activeTab === 'files' ? 640 : 580;
+    this.panelSize.width = this.activeTab === 'files' ? 576 : 540;
     this.placeWindow();
     if (!this.win.isVisible()) {
       this.win.show();

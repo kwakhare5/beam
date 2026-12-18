@@ -53,7 +53,7 @@ All buttons, inputs, and segmented chips use a 3-variant system with strictly ne
 ---
 
 ## 5. Geometry & Spacing Scale (4px / 8px)
-- **Panel Frame:** **`560px–640px` dynamic width (`580px` single-column / `640px` Files) × `350px` steady height (`330px–370px` bounds)** (`rounded-xl`, `10px` padding).
+- **Panel Frame:** **`540px` default (`576px` Files) × `346px` steady height (`310px–366px` bounds)** (`rounded-xl`, `10px` padding, `12px` edge gap, `8px` pill-to-panel gap).
 - **Resting Pill (`BeamPill`):** **`34px` height**, `rounded-full` (`#FFFFFF` + `1px solid #D2D2D7`), morphing width smoothly (`150ms`) for one active priority state at a time.
 - **Radius Scale (Strict 3 Steps):**
   - `12px` (`rounded-xl`): Open desktop panel outer shell (`16px` `rounded-2xl` for website sections).

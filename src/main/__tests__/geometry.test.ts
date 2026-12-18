@@ -46,10 +46,10 @@ describe('geometry', () => {
     });
   });
 
-  it('clamps panel width (560-640px) and height (330-370px)', () => {
+  it('clamps panel width (480-580px) and height (310-366px)', () => {
     expect(clampPanelWidth(420)).toBe(PANEL_MIN_WIDTH);
     expect(clampPanelWidth(720)).toBe(PANEL_MAX_WIDTH);
-    expect(clampPanelWidth(600)).toBe(600);
+    expect(clampPanelWidth(540)).toBe(540);
 
     expect(clampPanelHeight(200)).toBe(PANEL_MIN_HEIGHT);
     expect(clampPanelHeight(600)).toBe(PANEL_MAX_HEIGHT);
@@ -97,8 +97,8 @@ describe('geometry', () => {
     const edgeLayout = computeExpandedShellLayout(
       leftEdgePill,
       smallWorkArea,
-      580,
-      350,
+      540,
+      346,
       8,
       'bottom-center',
     );
@@ -111,8 +111,8 @@ describe('geometry', () => {
     const flipped = computeExpandedShellLayout(
       upperMidPill,
       smallWorkArea,
-      580,
-      350,
+      540,
+      346,
       8,
       'bottom-center',
     );

@@ -20,7 +20,7 @@ import {
   ProviderMark,
   SourceAppMark,
 } from '@ui/components/icons';
-import { Button, RowItem, SurfaceTray } from '@ui/components/ui';
+import { Button, RowItem, SurfaceList } from '@ui/components/ui';
 
 export const CATEGORY_META: Record<
   GlobalSearchCategory,
@@ -71,7 +71,7 @@ export function SearchCategoryGroup({
         <span className="text-[10.5px] tabular-nums text-muted">{items.length}</span>
       </div>
 
-      <SurfaceTray className="space-y-1">
+      <SurfaceList>
         {items.map(({ hit, flatIndex }) => {
           const isSelected = flatIndex === selectedRowIndex;
 
@@ -251,7 +251,7 @@ export function SearchCategoryGroup({
             />
           );
         })}
-      </SurfaceTray>
+      </SurfaceList>
     </section>
   );
 }
