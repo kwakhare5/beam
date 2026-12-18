@@ -179,7 +179,7 @@ export function MusicView({
                 aria-label="Seek track position"
                 className="beam-range flex-1 cursor-pointer bg-hairline"
                 style={{
-                  background: `linear-gradient(to right, ${media.isPlaying ? '#10A760' : '#1C1D22'} ${progressPct}%, #E2E2DA ${progressPct}%)`,
+                  background: `linear-gradient(to right, ${media.isPlaying ? 'var(--color-emerald)' : 'var(--color-ink)'} ${progressPct}%, var(--color-hairline) ${progressPct}%)`,
                 }}
               />
               <span className="w-8 text-right text-[11px] font-medium tabular-nums text-muted">

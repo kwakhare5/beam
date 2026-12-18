@@ -3,7 +3,7 @@
 import React from 'react';
 
 /**
- * Tier-2 #F5F5F3 tray container inside #FFFFFF panel/cards.
+ * Tier-2 grouped grey tray container inside #FFFFFF panel/cards.
  */
 export function SurfaceTray({
   children,
@@ -66,8 +66,8 @@ export function RowItem({
         onClick ? 'cursor-pointer' : ''
       } ${
         selected
-          ? 'border-bevel bg-hover shadow-[inset_2px_0_0_#1C1D22]'
-          : 'border-hairline bg-surface shadow-[0_1px_1px_rgba(28,29,34,0.03)] hover:border-bevel hover:bg-hover/65'
+          ? 'border-bevel bg-hover shadow-[inset_2px_0_0_var(--color-ink)]'
+          : 'border-hairline bg-surface shadow-[0_1px_1px_rgba(29,29,31,0.03)] hover:border-bevel hover:bg-hover/65'
       } ${muted ? 'opacity-65' : ''} ${className}`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">

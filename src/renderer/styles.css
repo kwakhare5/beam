@@ -2,6 +2,7 @@
 @import '@fontsource-variable/plus-jakarta-sans';
 @import 'tailwindcss';
 @import '../ui/styles/tokens.css';
+@import '../ui/styles/base.css';
 @import '../ui/styles/components.css';
 @source '../ui';
 
@@ -23,18 +24,5 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.028em;
-  }
-
-  ::selection {
-    background-color: rgba(28, 29, 34, 0.12);
-    color: #1c1d22;
   }
 }

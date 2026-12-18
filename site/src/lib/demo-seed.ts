@@ -218,7 +218,7 @@ export function buildDemoClipboardItems(nowMs: number = Date.now()): ClipboardIt
     {
       id: 'clip-3',
       kind: 'text',
-      content: 'Brand palette · #F5F5F3 / #FFFFFF / #1C1D22',
+      content: 'Brand palette · #F2F2F7 / #FFFFFF / #1D1D1F',
       sourceApp: 'Figma',
       pinned: false,
       createdAtMs: nowMs - 65 * 60_000,

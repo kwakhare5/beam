@@ -1,14 +1,14 @@
 @theme {
-  --color-paper: #f4f4f0;
+  --color-paper: #f2f2f7;
   --color-surface: #ffffff;
-  --color-ink: #1c1d22;
-  --color-muted: #5e616b;
-  --color-hairline: #dcdbd2;
-  --color-bevel: #cccbc0;
-  --color-hover: #ecebe4;
+  --color-ink: #1d1d1f;
+  --color-muted: #6e6e73;
+  --color-hairline: #e5e5ea;
+  --color-bevel: #d2d2d7;
+  --color-hover: #ebebf0;
 
   /* Semantic status signals only (never decorative rainbow buttons) */
-  --color-cobalt: #286ef9;
+  --color-cobalt: #0071e3;
   --color-orange: #fb7c01;
   --color-emerald: #10a760;
   --color-gold: #e5a915;
