@@ -127,10 +127,12 @@ export function TodayView({
       ),
       label: nextEvent ? nextEvent.title : 'Calendar',
       status: nextEvent
-        ? `Meet · ${formatShortTime(nextEvent.startIso)}`
+        ? nextJoin
+          ? `Join · ${formatShortTime(nextEvent.startIso)}`
+          : `Next · ${formatShortTime(nextEvent.startIso)}`
         : calendarConnected
-          ? 'Meet · Clear'
-          : 'Meet · Connect',
+          ? 'Next · Clear'
+          : 'Connect',
       title: nextEvent
         ? `${nextEvent.title} (${formatShortTime(nextEvent.startIso)})`
         : 'Open Calendar',
@@ -153,18 +155,18 @@ export function TodayView({
     const timerTile: MiniTileItem = {
       id: 'timer',
       icon: <Clock className="h-3.5 w-3.5 text-orange" strokeWidth={1.75} />,
-      label: isTimerActive ? formatClock(timer.remainingSec) : 'Quick Focus',
+      label: isTimerActive ? formatClock(timer.remainingSec) : 'Focus timer',
       status: timer.running
         ? 'Timer · Running'
         : isTimerActive
           ? 'Timer · Paused'
           : 'Timer · 25m',
-      title: isTimerActive ? 'Toggle focus timer' : 'Start 25m Focus timer',
+      title: isTimerActive ? 'Pause or resume timer' : 'Start 25m timer',
       onExecute: () => {
         if (isTimerActive) {
           onToggleTimer();
         } else {
-          onStartTimer(25, '25m Focus');
+          onStartTimer(25, '25m timer');
         }
       },
     };
@@ -208,7 +210,7 @@ export function TodayView({
         shelfPayload.count > 0
           ? `${shelfPayload.count} ${shelfPayload.count === 1 ? 'file' : 'files'}`
           : 'Empty',
-      title: shelfPayload.count > 0 ? 'Copy all shelf files' : 'Open Files',
+      title: shelfPayload.count > 0 ? 'Copy shelf paths' : 'Open Files',
       onExecute: () => {
         if (shelfPayload.count > 0) {
           onCopyAllShelf();

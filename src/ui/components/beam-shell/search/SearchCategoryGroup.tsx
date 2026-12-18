@@ -33,7 +33,7 @@ export const CATEGORY_META: Record<
   },
   clipboard: {
     groupLabel: 'Clipboard',
-    badge: 'Clip',
+    badge: 'Clipboard',
     badgeClass: 'border-hairline bg-paper text-ink',
   },
   shelf: {
@@ -94,13 +94,6 @@ export function SearchCategoryGroup({
       <SurfaceTray className="space-y-1">
         {items.map(({ hit, flatIndex }) => {
           const isSelected = flatIndex === selectedRowIndex;
-          const badge = (
-            <span
-              className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${CATEGORY_META[hit.category].badgeClass}`}
-            >
-              {CATEGORY_META[hit.category].badge}
-            </span>
-          );
 
           if (hit.category === 'calendar') {
             const evt = eventMap.get(hit.payloadId);
@@ -118,12 +111,7 @@ export function SearchCategoryGroup({
                     <GoogleCalendarMark size={16} />
                   )
                 }
-                primary={
-                  <span className="inline-flex min-w-0 items-center gap-1.5">
-                    <span className="truncate">{hit.title}</span>
-                    {badge}
-                  </span>
-                }
+                primary={hit.title}
                 secondary={timeLabel ? `${timeLabel} · ${hit.subtitle}` : hit.subtitle}
                 actions={
                   join ? (
@@ -158,20 +146,15 @@ export function SearchCategoryGroup({
                 selected={isSelected}
                 onClick={(e) => onExecuteHit(hit, e.shiftKey)}
                 leading={<SourceAppMark app={clip?.sourceApp ?? 'Windows'} size={16} />}
-                primary={
-                  <span className="inline-flex min-w-0 items-center gap-1.5">
-                    <span className="truncate">{hit.title}</span>
-                    {badge}
-                  </span>
-                }
+                primary={hit.title}
                 secondary={hit.subtitle}
                 actions={
                   <>
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label="Copy only"
-                      title="Copy only (Shift+Enter)"
+                      aria-label="Copy"
+                      title="Copy (Shift+Enter)"
                       onClick={() => onExecuteHit(hit, true)}
                     >
                       <Copy className="h-3 w-3" strokeWidth={1.75} />
@@ -201,24 +184,30 @@ export function SearchCategoryGroup({
                 leading={
                   <FileTypeMark fileName={item?.name ?? hit.title} isDir={item?.isDir} size={16} />
                 }
-                primary={
-                  <span className="inline-flex min-w-0 items-center gap-1.5">
-                    <span className="truncate">{hit.title}</span>
-                    {badge}
-                  </span>
-                }
+                primary={hit.title}
                 secondary={hit.subtitle}
                 actions={
                   missing ? (
                     <span className="px-1.5 text-[10.5px] font-semibold text-gold">Missing</span>
                   ) : (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => onExecuteHit(hit, false)}
-                    >
-                      Open
-                    </Button>
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Copy path"
+                        title="Copy path (Shift+Enter)"
+                        onClick={() => onExecuteHit(hit, true)}
+                      >
+                        <Copy className="h-3 w-3" strokeWidth={1.75} />
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => onExecuteHit(hit, false)}
+                      >
+                        Open
+                      </Button>
+                    </>
                   )
                 }
               />
@@ -234,16 +223,13 @@ export function SearchCategoryGroup({
                 selected={isSelected}
                 onClick={() => onExecuteHit(hit, false)}
                 leading={<DomainMark domain={dl?.sourceDomain ?? ''} size={16} />}
-                primary={
-                  <span className="inline-flex min-w-0 items-center gap-1.5">
-                    <span className="truncate">{hit.title}</span>
-                    {badge}
-                  </span>
-                }
+                primary={hit.title}
                 secondary={hit.subtitle}
                 actions={
                   onShelf ? (
-                    <span className="px-1.5 text-[10.5px] font-semibold text-muted">On Shelf</span>
+                    <span className="px-1.5 text-[10.5px] font-semibold text-muted">
+                      Already on shelf
+                    </span>
                   ) : (
                     <Button
                       variant="secondary"
@@ -251,7 +237,7 @@ export function SearchCategoryGroup({
                       onClick={() => onExecuteHit(hit, false)}
                     >
                       <Plus className="h-3 w-3" strokeWidth={1.75} />
-                      Shelf
+                      Add to shelf
                     </Button>
                   )
                 }
@@ -267,12 +253,7 @@ export function SearchCategoryGroup({
               selected={isSelected}
               onClick={() => onExecuteHit(hit, false)}
               leading={<SourceAppMark app={track?.sourceApp ?? 'Spotify'} size={16} />}
-              primary={
-                <span className="inline-flex min-w-0 items-center gap-1.5">
-                  <span className="truncate">{hit.title}</span>
-                  {badge}
-                </span>
-              }
+              primary={hit.title}
               secondary={hit.subtitle}
               actions={
                 <Button

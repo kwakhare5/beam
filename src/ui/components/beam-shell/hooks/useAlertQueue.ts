@@ -50,7 +50,7 @@ export function useAlertQueue(
     async (alert: QueuedAlert) => {
       const next = await host.alerts.join(alert);
       setAlerts(next);
-      onFlash(`Joined: ${alert.title}`);
+      onFlash(`Joined ${alert.title}`);
       onCollapse();
     },
     [host, onFlash, onCollapse],

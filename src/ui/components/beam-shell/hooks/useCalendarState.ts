@@ -49,7 +49,7 @@ export function useCalendarState(
   const connectAccount = useCallback(
     async (tag: 'work' | 'personal' = 'work') => {
       const res = await host.calendar.connectAccount(tag);
-      onFlash(res.ok ? 'Google Calendar connected' : res.error || 'Calendar sign-in cancelled');
+      onFlash(res.ok ? 'Google Calendar connected' : res.error || "Google Calendar sign-in didn't finish");
       return res;
     },
     [host, onFlash],

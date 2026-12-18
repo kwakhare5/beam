@@ -51,7 +51,7 @@ export function DownloadsPane({
           <EmptyState
             icon={<Download className="h-4 w-4" strokeWidth={1.75} />}
             title="No recent downloads"
-            description="New downloads show up here by site"
+            description="New downloads appear here by site"
             className="h-full border-0 bg-transparent p-3"
           />
         ) : (
@@ -110,8 +110,8 @@ export function DownloadsPane({
                                   variant="ghost"
                                   size="icon"
                                   onClick={() => onRevealPath(dl.path, dl.fileName)}
-                                  aria-label={`Reveal ${dl.fileName}`}
-                                  title="Reveal in Explorer"
+                                  aria-label={`Show ${dl.fileName} in Explorer`}
+                                  title="Show in Explorer"
                                 >
                                   <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
                                 </Button>

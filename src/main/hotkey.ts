@@ -71,5 +71,5 @@ export function rebindHotkey(
       active = null;
     }
   }
-  return { ok: false, shortcut: currentHotkey(), error: 'In use' };
+  return { ok: false, shortcut: currentHotkey(), error: 'Already in use' };
 }
