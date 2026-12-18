@@ -127,4 +127,78 @@ describe('db schema & settings persistence', () => {
     expect(store.getAll().spotifyClientId).toBeUndefined();
     db.close();
   });
+
+  it('fails closed when encryption is unavailable and never writes plaintext googleClientSecret', () => {
+    const db = openBeamDatabase(makeTempDbPath());
+    try {
+      const disabledStorage: SafeStorageLike = {
+        isEncryptionAvailable: () => false,
+        encryptString: () => Buffer.alloc(0),
+        decryptString: () => '',
+      };
+      const store = new SettingsStore(db, disabledStorage);
+
+      expect(() =>
+        store.update({
+          googleClientId: 'gid-123',
+          googleClientSecret: 'gsec-plaintext',
+        }),
+      ).toThrow('Windows encryption unavailable on this device');
+
+      const rows = db
+        .prepare('SELECT key, value_json FROM settings')
+        .all() as Array<{ key: string; value_json: string }>;
+      expect(rows).toEqual([]);
+      expect(store.getAll().googleClientSecret).toBeUndefined();
+    } finally {
+      db.close();
+    }
+  });
+
+  it('ignores legacy plaintext googleClientSecret rows in settings when reading', () => {
+    const db = openBeamDatabase(makeTempDbPath());
+    try {
+      db.prepare('INSERT INTO settings (key, value_json) VALUES (?, ?)').run(
+        'googleClientSecret',
+        JSON.stringify('legacy-plaintext-secret'),
+      );
+      const fakeStorage: SafeStorageLike = {
+        isEncryptionAvailable: () => true,
+        encryptString: (plain) => Buffer.from(`enc:${plain}`, 'utf8'),
+        decryptString: (buf) => buf.toString('utf8').replace(/^enc:/, ''),
+      };
+      const store = new SettingsStore(db, fakeStorage);
+
+      expect(store.getAll().googleClientSecret).toBeUndefined();
+    } finally {
+      db.close();
+    }
+  });
+
+  it('preserves existing googleClientSecretEnc on unrelated updates when DPAPI is unavailable', () => {
+    const db = openBeamDatabase(makeTempDbPath());
+    try {
+      const enabledStorage: SafeStorageLike = {
+        isEncryptionAvailable: () => true,
+        encryptString: (plain) => Buffer.from(`enc:${plain}`, 'utf8'),
+        decryptString: (buf) => buf.toString('utf8').replace(/^enc:/, ''),
+      };
+      const store1 = new SettingsStore(db, enabledStorage);
+      store1.update({ googleClientId: 'gid-123', googleClientSecret: 'gsec-keep' });
+
+      const disabledStorage: SafeStorageLike = {
+        isEncryptionAvailable: () => false,
+        encryptString: () => Buffer.alloc(0),
+        decryptString: () => '',
+      };
+      const store2 = new SettingsStore(db, disabledStorage);
+      store2.update({ soundEnabled: false });
+
+      const store3 = new SettingsStore(db, enabledStorage);
+      expect(store3.getAll().soundEnabled).toBe(false);
+      expect(store3.getAll().googleClientSecret).toBe('gsec-keep');
+    } finally {
+      db.close();
+    }
+  });
 });

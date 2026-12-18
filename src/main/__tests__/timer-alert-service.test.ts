@@ -88,6 +88,27 @@ describe('TimerService & AlertService', () => {
       t0,
     );
     expect(openExternal).toHaveBeenCalledWith('https://meet.google.com/abc');
+
+    // Enqueue a lower-priority leave alert + higher-priority timer_done alert, then join the leave alert specifically
+    alerts.enqueue(
+      { id: 'timer-1', kind: 'timer_done', title: 'Done', subtitle: '', triggerAtMs: t0 + 100 },
+      t0 + 200,
+    );
+    alerts.join(
+      {
+        id: 'leave',
+        kind: 'time_to_leave',
+        priority: 2,
+        title: 'Leave now',
+        subtitle: '18m',
+        triggerAtMs: t0 - 1000,
+        status: 'queued',
+      },
+      t0 + 200,
+    );
+    const afterJoin = alerts.list();
+    expect(afterJoin.find((a) => a.id === 'leave')?.status).toBe('dismissed');
+    expect(afterJoin.find((a) => a.id === 'timer-1')?.status).toBe('active');
     db.close();
   });
 });

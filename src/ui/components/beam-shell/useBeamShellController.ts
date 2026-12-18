@@ -65,6 +65,8 @@ export function useBeamShellController({
   const [downloads, setDownloads] = useState<DownloadItem[]>([]);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
   const panelOpenRef = useRef(panelOpen);
   panelOpenRef.current = panelOpen;
   const activeViewRef = useRef(activeView);
@@ -94,11 +96,6 @@ export function useBeamShellController({
     return () => window.clearTimeout(t);
   }, [shelfBadgeActive]);
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
   const setPanelOpenSynced = useCallback(
     (nextOrUpdater: React.SetStateAction<boolean>, tabOverride?: BeamView) => {
       const prev = panelOpenRef.current;
@@ -122,13 +119,17 @@ export function useBeamShellController({
 
   const updateSettings = useCallback<React.Dispatch<React.SetStateAction<BeamSettings>>>(
     (updater) => {
-      setSettings((prev) => {
-        const next = typeof updater === 'function' ? updater(prev) : updater;
-        void host.settings.update(next).then(setSettings);
-        return next;
+      const prev = settingsRef.current;
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      settingsRef.current = next;
+      setSettings(next);
+      void host.settings.update(next).then(setSettings).catch(() => {
+        settingsRef.current = prev;
+        setSettings(prev);
+        flashPill('Could not save setting');
       });
     },
-    [host],
+    [host, flashPill],
   );
 
   useEffect(() => {
@@ -244,6 +245,16 @@ export function useBeamShellController({
     syncNow: syncCalendarNow,
   } = useCalendarState(host, nowMs, flashPill);
 
+  useEffect(() => {
+    if (panelOpen) {
+      setNowMs(Date.now());
+    }
+    const intervalMs = timer.running || Boolean(activeAlert) ? 1000 : panelOpen ? 30_000 : 0;
+    if (intervalMs === 0) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), intervalMs);
+    return () => window.clearInterval(id);
+  }, [panelOpen, timer.running, activeAlert]);
+
   const validShelfCount = shelfItems.filter((item) => !item.missing).length;
   const pillMode: PillMode = activeAlert
     ? 'alert'
@@ -311,11 +322,9 @@ export function useBeamShellController({
   );
 
   const handleToggleQuietMode = useCallback(() => {
-    updateSettings((prev) => {
-      const nextQuiet = !prev.quietMode;
-      flashPill(nextQuiet ? 'Dim pill on' : 'Dim pill off');
-      return { ...prev, quietMode: nextQuiet };
-    });
+    const nextQuiet = !settingsRef.current.quietMode;
+    updateSettings({ ...settingsRef.current, quietMode: nextQuiet });
+    flashPill(nextQuiet ? 'Dim pill on' : 'Dim pill off');
   }, [updateSettings, flashPill]);
 
   const executeCommandAction = useCallback(

@@ -38,15 +38,23 @@ export class TimerService {
       'INSERT INTO timer_state (id, label, total_sec, remaining_sec, running, deadline_ms) VALUES (1, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET label = excluded.label, total_sec = excluded.total_sec, remaining_sec = excluded.remaining_sec, running = excluded.running, deadline_ms = excluded.deadline_ms',
     );
     this.state = this.load();
+    if (this.state.running) {
+      this.ensureMonitor();
+    }
   }
 
   startMonitor(): void {
-    if (this.checkInterval) return;
+    if (!this.state.running) return;
+    this.ensureMonitor();
+    this.tick();
+  }
+
+  private ensureMonitor(): void {
+    if (this.checkInterval || !this.state.running) return;
     this.checkInterval = setInterval(() => {
       this.tick();
     }, 1000);
     this.checkInterval.unref();
-    this.tick();
   }
 
   stop(): void {
@@ -75,6 +83,7 @@ export class TimerService {
       deadlineMs: nowMs + secs * 1000,
     };
     this.save();
+    this.ensureMonitor();
     this.onChanged(this.getState(nowMs));
     return this.getState(nowMs);
   }
@@ -88,6 +97,7 @@ export class TimerService {
         running: false,
         deadlineMs: undefined,
       };
+      this.stop();
     } else {
       const baseRemaining =
         this.state.remainingSec <= 0 ? this.state.totalSec : this.state.remainingSec;
@@ -97,6 +107,7 @@ export class TimerService {
         running: true,
         deadlineMs: nowMs + baseRemaining * 1000,
       };
+      this.ensureMonitor();
     }
     this.save();
     this.onChanged(this.getState(nowMs));
@@ -110,13 +121,17 @@ export class TimerService {
       running: false,
       deadlineMs: undefined,
     };
+    this.stop();
     this.save();
     this.onChanged(this.getState());
     return this.getState();
   }
 
   tick(nowMs: number = Date.now()): boolean {
-    if (!this.state.running || !this.state.deadlineMs) return false;
+    if (!this.state.running || !this.state.deadlineMs) {
+      this.stop();
+      return false;
+    }
     if (nowMs < this.state.deadlineMs) return false;
 
     const completedLabel = this.state.label;
@@ -126,6 +141,7 @@ export class TimerService {
       running: false,
       deadlineMs: undefined,
     };
+    this.stop();
     this.save();
     this.onChanged(this.getState(nowMs));
     this.onCompleted(completedLabel, nowMs);

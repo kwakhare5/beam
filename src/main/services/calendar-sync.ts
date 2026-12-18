@@ -43,6 +43,41 @@ interface EventRow {
   route_origin: string | null;
 }
 
+interface GoogleCalendarItem {
+  id: string;
+  summary?: string;
+  status?: string;
+  etag?: string;
+  location?: string;
+  description?: string;
+  hangoutLink?: string;
+  start?: { dateTime?: string; date?: string };
+  end?: { dateTime?: string; date?: string };
+  conferenceData?: { entryPoints?: Array<{ uri?: string }> };
+}
+
+interface SelectedCalendar {
+  id: string;
+  backgroundColor: string;
+}
+
+interface PreparedEventRow {
+  rowId: string;
+  calendarId: string;
+  colorHex: string;
+  item: GoogleCalendarItem;
+  startIso: string;
+  endIso: string;
+  allDay: boolean;
+  join: ReturnType<typeof extractJoinLink>;
+  travelMin: number | null;
+}
+
+const DEFAULT_CALENDAR_COLOR = '#286EF9';
+const ROUTE_PAST_GRACE_MS = 15 * 60_000;
+const ROUTE_HORIZON_MS = 48 * 60 * 60_000;
+const MAX_CALENDAR_PAGES = 5;
+
 export class CalendarSyncService {
   private readonly listAccountsStmt;
   private readonly getAccountStmt;
@@ -51,11 +86,13 @@ export class CalendarSyncService {
   private readonly updateTagStmt;
   private readonly listEventsStmt;
   private readonly deleteAccountEventsStmt;
+  private readonly deleteCalendarEventsStmt;
   private readonly insertEventStmt;
 
   private readonly routing = new RoutingOsrmService();
   private syncTimer: ReturnType<typeof setInterval> | null = null;
   private syncing = false;
+  private resyncRequested = false;
   private lastError: string | undefined;
 
   constructor(
@@ -83,6 +120,9 @@ export class CalendarSyncService {
       'SELECT id, account_id, calendar_id, title, start_iso, end_iso, all_day, location, join_url, join_provider, color_hex, etag, travel_minutes, route_origin FROM calendar_events ORDER BY start_iso ASC',
     );
     this.deleteAccountEventsStmt = this.db.prepare('DELETE FROM calendar_events WHERE account_id = ?');
+    this.deleteCalendarEventsStmt = this.db.prepare(
+      'DELETE FROM calendar_events WHERE account_id = ? AND calendar_id = ?',
+    );
     this.insertEventStmt = this.db.prepare(
       'INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day, location, join_url, join_provider, color_hex, etag, travel_minutes, route_origin, route_destination) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     );
@@ -166,6 +206,7 @@ export class CalendarSyncService {
           'https://www.googleapis.com/auth/userinfo.profile',
         ],
         extraAuthParams: { access_type: 'offline', prompt: 'consent' },
+        preferredPorts: [43821, 43822, 43823, 0],
         openExternal: this.openExternal,
       });
 
@@ -222,9 +263,14 @@ export class CalendarSyncService {
 
   async syncAll(): Promise<void> {
     const accounts = this.listAccountsStmt.all() as AccountRow[];
-    if (accounts.length === 0 || this.syncing) return;
+    if (accounts.length === 0) return;
+    if (this.syncing) {
+      this.resyncRequested = true;
+      return;
+    }
 
     this.syncing = true;
+    this.resyncRequested = false;
     this.lastError = undefined;
     this.onChanged(this.getState());
 
@@ -232,6 +278,8 @@ export class CalendarSyncService {
       const now = new Date();
       const timeMin = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7).toISOString();
       const timeMax = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 21).toISOString();
+      const routeMinMs = now.getTime() - ROUTE_PAST_GRACE_MS;
+      const routeMaxMs = now.getTime() + ROUTE_HORIZON_MS;
       const origin = this.getSettings().originAddress.trim();
 
       for (const acc of accounts) {
@@ -242,42 +290,57 @@ export class CalendarSyncService {
           continue;
         }
 
-        const url = new URL('https://www.googleapis.com/calendar/v3/calendars/primary/events');
-        url.searchParams.set('singleEvents', 'true');
-        url.searchParams.set('orderBy', 'startTime');
-        url.searchParams.set('maxResults', '100');
-        url.searchParams.set('timeMin', timeMin);
-        url.searchParams.set('timeMax', timeMax);
+        const calendars = await this.fetchSelectedCalendars(token);
+        const dedupedRows = new Map<string, PreparedEventRow>();
+        const succeededCalendarIds: string[] = [];
+        let authFailed = false;
 
-        const resp = await fetch(url.toString(), {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!resp.ok) {
-          this.lastError =
-            resp.status === 401
-              ? `Sign-in expired for ${acc.email}`
-              : 'Could not reach Google Calendar';
-          continue;
-        }
+        for (const cal of calendars) {
+          const calItems: GoogleCalendarItem[] = [];
+          let pageToken: string | undefined;
+          let calFailed = false;
 
-        const data = (await resp.json()) as {
-          items?: Array<{
-            id: string;
-            summary?: string;
-            status?: string;
-            etag?: string;
-            location?: string;
-            description?: string;
-            hangoutLink?: string;
-            start?: { dateTime?: string; date?: string };
-            end?: { dateTime?: string; date?: string };
-            conferenceData?: { entryPoints?: Array<{ uri?: string }> };
-          }>;
-        };
+          for (let page = 0; page < MAX_CALENDAR_PAGES; page += 1) {
+            const url = new URL(
+              `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events`,
+            );
+            url.searchParams.set('singleEvents', 'true');
+            url.searchParams.set('orderBy', 'startTime');
+            url.searchParams.set('maxResults', '100');
+            url.searchParams.set('timeMin', timeMin);
+            url.searchParams.set('timeMax', timeMax);
+            if (pageToken) url.searchParams.set('pageToken', pageToken);
 
-        const items = (data.items ?? []).filter((item) => item.status !== 'cancelled');
-        const rowsWithTravel = await Promise.all(
-          items.map(async (item) => {
+            const resp = await fetch(url.toString(), {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (!resp.ok) {
+              if (resp.status === 401) {
+                this.lastError = `Sign-in expired for ${acc.email}`;
+                authFailed = true;
+              } else {
+                this.lastError = 'Could not reach Google Calendar';
+              }
+              calFailed = true;
+              break;
+            }
+
+            const data = (await resp.json()) as {
+              items?: GoogleCalendarItem[];
+              nextPageToken?: string;
+            };
+            calItems.push(...(data.items ?? []).filter((item) => item.status !== 'cancelled' && Boolean(item.id)));
+            if (!data.nextPageToken) break;
+            pageToken = data.nextPageToken;
+          }
+
+          if (authFailed) break;
+          if (calFailed) continue;
+
+          succeededCalendarIds.push(cal.id);
+
+          // Process events sequentially so uncached routing destinations never fan out concurrently.
+          for (const item of calItems) {
             const allDay = Boolean(item.start?.date && !item.start?.dateTime);
             const startIso = item.start?.dateTime ?? `${item.start?.date ?? ''}T00:00:00`;
             const endIso = item.end?.dateTime ?? `${item.end?.date ?? ''}T00:00:00`;
@@ -287,21 +350,47 @@ export class CalendarSyncService {
               location: item.location,
               description: item.description,
             });
-            const travelMin =
-              !allDay && !join && item.location && origin
-                ? await this.routing.estimateDrivingMinutes(origin, item.location)
-                : null;
-            return { item, startIso, endIso, allDay, join, travelMin };
-          }),
-        );
+            const startMs = new Date(startIso).getTime();
+            const inRoutingWindow =
+              Number.isFinite(startMs) && startMs >= routeMinMs && startMs <= routeMaxMs;
+            const shouldRoute =
+              !allDay && !join && Boolean(item.location?.trim()) && Boolean(origin) && inRoutingWindow;
+            const travelMin = shouldRoute
+              ? await this.routing.estimateDrivingMinutes(origin, item.location!)
+              : null;
+
+            const rowId = `${acc.id}:${cal.id}:${item.id}`;
+            dedupedRows.set(rowId, {
+              rowId,
+              calendarId: cal.id,
+              colorHex: cal.backgroundColor || DEFAULT_CALENDAR_COLOR,
+              item,
+              startIso,
+              endIso,
+              allDay,
+              join,
+              travelMin,
+            });
+          }
+        }
+
+        if (authFailed || succeededCalendarIds.length === 0) {
+          continue;
+        }
 
         const tx = this.db.transaction(() => {
-          this.deleteAccountEventsStmt.run(acc.id);
-          for (const entry of rowsWithTravel) {
+          if (succeededCalendarIds.length === calendars.length) {
+            this.deleteAccountEventsStmt.run(acc.id);
+          } else {
+            for (const calId of succeededCalendarIds) {
+              this.deleteCalendarEventsStmt.run(acc.id, calId);
+            }
+          }
+          for (const entry of dedupedRows.values()) {
             this.insertEventStmt.run(
-              `${acc.id}:${entry.item.id}`,
+              entry.rowId,
               acc.id,
-              'primary',
+              entry.calendarId,
               entry.item.summary || 'Untitled event',
               entry.startIso,
               entry.endIso,
@@ -309,7 +398,7 @@ export class CalendarSyncService {
               entry.item.location ?? null,
               entry.join?.url ?? null,
               entry.join?.provider ?? null,
-              '#286EF9',
+              entry.colorHex,
               entry.item.etag ?? null,
               entry.travelMin,
               origin || null,
@@ -328,6 +417,56 @@ export class CalendarSyncService {
     } finally {
       this.syncing = false;
       this.onChanged(this.getState());
+      if (this.resyncRequested) {
+        this.resyncRequested = false;
+        void this.syncAll();
+      }
+    }
+  }
+
+  private async fetchSelectedCalendars(token: string): Promise<SelectedCalendar[]> {
+    const fallback: SelectedCalendar[] = [{ id: 'primary', backgroundColor: DEFAULT_CALENDAR_COLOR }];
+    try {
+      const seen = new Set<string>();
+      const selected: SelectedCalendar[] = [];
+      let pageToken: string | undefined;
+
+      for (let page = 0; page < MAX_CALENDAR_PAGES; page += 1) {
+        const url = new URL('https://www.googleapis.com/calendar/v3/users/me/calendarList');
+        url.searchParams.set('minAccessRole', 'reader');
+        if (pageToken) url.searchParams.set('pageToken', pageToken);
+
+        const resp = await fetch(url.toString(), {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!resp.ok) return selected.length > 0 ? selected : fallback;
+
+        const data = (await resp.json()) as {
+          items?: Array<{
+            id?: string;
+            selected?: boolean;
+            hidden?: boolean;
+            backgroundColor?: string;
+          }>;
+          nextPageToken?: string;
+        };
+
+        for (const item of data.items ?? []) {
+          if (!item.id || item.selected === false || item.hidden) continue;
+          if (seen.has(item.id)) continue;
+          seen.add(item.id);
+          selected.push({
+            id: item.id,
+            backgroundColor: item.backgroundColor || DEFAULT_CALENDAR_COLOR,
+          });
+        }
+        if (!data.nextPageToken) break;
+        pageToken = data.nextPageToken;
+      }
+
+      return selected.length > 0 ? selected : fallback;
+    } catch {
+      return fallback;
     }
   }
 

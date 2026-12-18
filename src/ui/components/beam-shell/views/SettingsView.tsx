@@ -95,6 +95,9 @@ export function SettingsView({
 }) {
   const [capturingShortcut, setCapturingShortcut] = useState(false);
   const [addressDraft, setAddressDraft] = useState(settings.originAddress);
+  const [googleIdDraft, setGoogleIdDraft] = useState(settings.googleClientId ?? '');
+  const [googleSecretDraft, setGoogleSecretDraft] = useState(settings.googleClientSecret ?? '');
+  const [spotifyIdDraft, setSpotifyIdDraft] = useState(settings.spotifyClientId ?? '');
   const [newBlockedApp, setNewBlockedApp] = useState('');
   const [showAppCredentials, setShowAppCredentials] = useState(false);
   const [clearArmed, setClearArmed] = useState(false);
@@ -102,6 +105,18 @@ export function SettingsView({
   useEffect(() => {
     setAddressDraft(settings.originAddress);
   }, [settings.originAddress]);
+
+  useEffect(() => {
+    setGoogleIdDraft(settings.googleClientId ?? '');
+  }, [settings.googleClientId]);
+
+  useEffect(() => {
+    setGoogleSecretDraft(settings.googleClientSecret ?? '');
+  }, [settings.googleClientSecret]);
+
+  useEffect(() => {
+    setSpotifyIdDraft(settings.spotifyClientId ?? '');
+  }, [settings.spotifyClientId]);
 
   useEffect(() => {
     if (!clearArmed) return;
@@ -143,6 +158,27 @@ export function SettingsView({
   const commitAddress = () => {
     if (addressDraft !== settings.originAddress) {
       onUpdateSettings((prev) => ({ ...prev, originAddress: addressDraft }));
+    }
+  };
+
+  const commitGoogleId = () => {
+    const next = googleIdDraft.trim();
+    if (next !== (settings.googleClientId ?? '')) {
+      onUpdateSettings((prev) => ({ ...prev, googleClientId: next }));
+    }
+  };
+
+  const commitGoogleSecret = () => {
+    const next = googleSecretDraft.trim();
+    if (next !== (settings.googleClientSecret ?? '')) {
+      onUpdateSettings((prev) => ({ ...prev, googleClientSecret: next }));
+    }
+  };
+
+  const commitSpotifyId = () => {
+    const next = spotifyIdDraft.trim();
+    if (next !== (settings.spotifyClientId ?? '')) {
+      onUpdateSettings((prev) => ({ ...prev, spotifyClientId: next }));
     }
   };
 
@@ -408,10 +444,12 @@ export function SettingsView({
                 <span className="font-medium text-muted">Google client ID</span>
                 <input
                   type="text"
-                  value={settings.googleClientId ?? ''}
-                  onChange={(e) =>
-                    onUpdateSettings((prev) => ({ ...prev, googleClientId: e.target.value }))
-                  }
+                  value={googleIdDraft}
+                  onChange={(e) => setGoogleIdDraft(e.target.value)}
+                  onBlur={commitGoogleId}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitGoogleId();
+                  }}
                   placeholder="Client ID"
                   className="h-7 w-52 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
@@ -420,10 +458,12 @@ export function SettingsView({
                 <span className="font-medium text-muted">Google client secret</span>
                 <input
                   type="password"
-                  value={settings.googleClientSecret ?? ''}
-                  onChange={(e) =>
-                    onUpdateSettings((prev) => ({ ...prev, googleClientSecret: e.target.value }))
-                  }
+                  value={googleSecretDraft}
+                  onChange={(e) => setGoogleSecretDraft(e.target.value)}
+                  onBlur={commitGoogleSecret}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitGoogleSecret();
+                  }}
                   placeholder="Client secret"
                   className="h-7 w-52 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
@@ -432,14 +472,19 @@ export function SettingsView({
                 <span className="font-medium text-muted">Spotify client ID</span>
                 <input
                   type="text"
-                  value={settings.spotifyClientId ?? ''}
-                  onChange={(e) =>
-                    onUpdateSettings((prev) => ({ ...prev, spotifyClientId: e.target.value }))
-                  }
+                  value={spotifyIdDraft}
+                  onChange={(e) => setSpotifyIdDraft(e.target.value)}
+                  onBlur={commitSpotifyId}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitSpotifyId();
+                  }}
                   placeholder="Spotify client ID"
                   className="h-7 w-52 rounded-md border border-hairline bg-paper px-2 text-[11.5px] text-ink focus:border-cobalt/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/15"
                 />
               </div>
+              <p className="text-[10.5px] text-muted">
+                Redirect URI: <code className="font-mono text-ink">http://127.0.0.1:43821/callback</code>
+              </p>
             </div>
           )}
         </SurfaceTray>
