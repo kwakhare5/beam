@@ -12,21 +12,21 @@ const RELEASES = [
   {
     version: 'v0.2.0',
     date: 'December 2026',
-    title: 'Hardware Paper Panel, Global Search & Full Integrations',
+    title: 'Unified quick panel, global search, and live integrations',
     items: [
-      'Fixed pill and panel window bounds, drag-anchor alignment, and dynamic pill resizing across 100%–150% DPI scaling.',
-      'Unified Today, Calendar, Files (Shelf + source-grouped Downloads), Clipboard History, and Music inside one compact left-rail panel.',
-      'Added Windows SMTC media controls, Spotify PKCE connect & search, multi-account Google Calendar sync, and OSRM Time-to-Leave alerts.',
-      'Added persistent main-owned Focus Timer, non-stacking priority Alert Queue, editable ignored clipboard apps, and shortcut rebinding.',
+      'Refined pill and panel sizing, drag-to-dock snapping, and crisp layout across Windows display scaling.',
+      'Brought Today, Calendar, Files, Clipboard History, and Music together behind a compact side rail.',
+      'Added universal Windows media controls, Spotify sign-in and song search, multi-account Google Calendar sync, and Time-to-Leave alerts.',
+      'Added a persistent Focus Timer, a non-stacking alert queue, editable ignored clipboard apps, and custom global shortcuts.',
     ],
   },
   {
     version: 'v0.1.2',
     date: 'November 2026',
-    title: 'Auto-Updater, Multi-Session SMTC & Native Drag-Out',
+    title: 'Automatic updates, media switching, and native drag-out',
     items: [
-      'Added GitHub Releases automatic updates via electron-updater and Windows Registry startup toggle.',
-      'Ported BeamBridge (.NET 10) for fullscreen auto-hide, CF_HDROP batch copy, and native file drag-out.',
+      'Added automatic app updates from GitHub Releases and an optional launch-at-startup setting.',
+      'Added fullscreen auto-hide, multi-file clipboard copying, and dragging shelf files straight into other Windows apps.',
     ],
   },
 ];
@@ -41,7 +41,7 @@ export default function ChangelogPage() {
         </span>
         <h1 className="mt-2 text-[32px] font-bold">What&apos;s New in Beam</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">
-          Releases and improvements for the Windows 11 floating quick bar.
+          Releases and updates for Beam on Windows 11.
         </p>
 
         <div className="mt-8 space-y-4">

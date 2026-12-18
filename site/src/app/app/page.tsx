@@ -30,13 +30,24 @@ export default function AppPage() {
       >
         <SandboxStage />
 
-        <p className="mt-3 text-center text-[11px] text-muted">
-          <kbd className="kbd-cap text-[10px]">/</kbd> Search &amp;{' '}
-          <kbd className="kbd-cap text-[10px]">&gt;</kbd> Actions ·{' '}
-          <kbd className="kbd-cap text-[10px]">Ctrl + 1–5</kbd> tabs ·{' '}
-          <kbd className="kbd-cap text-[10px]">↑ / ↓</kbd> +{' '}
-          <kbd className="kbd-cap text-[10px]">Enter</kbd> open ·{' '}
-          <kbd className="kbd-cap text-[10px]">Esc</kbd> close · Right-click pill
+        <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11.5px] text-muted">
+          <span>
+            <kbd className="kbd-cap text-[10px]">/</kbd> Search
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <kbd className="kbd-cap text-[10px]">&gt;</kbd> Actions
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <kbd className="kbd-cap text-[10px]">Ctrl+1–5</kbd> Views
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <kbd className="kbd-cap text-[10px]">Esc</kbd> Close
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Right-click pill</span>
         </p>
       </main>
     </div>
