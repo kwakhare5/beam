@@ -29,21 +29,9 @@
 - `Esc` — Clear search, close search, or collapse
 
 ## Architecture
-```mermaid
-flowchart TD
-  UI["Renderer (React UI, sandboxed)"]
-  IPC["Preload IPC (src/preload + src/shared/ipc.ts)"]
-  Main["Main Process (Electron: src/main/)"]
-  DB[("SQLite (beam.db)")]
-  Svc["Services (Calendar, Spotify, Timer/Alerts, Updater)"]
-  Bridge["BeamBridge.exe (stdio JSON lines)"]
-  Win["Windows APIs (SMTC, Clipboard, Fullscreen, Zone.Identifier)"]
-
-  UI <--> IPC <--> Main
-  Main --> DB
-  Main --> Svc
-  Main <--> Bridge <--> Win
-```
+<p align="center">
+  <img src="assets/architecture.svg" alt="Beam architecture diagram" width="100%" />
+</p>
 
 ## Build
 Windows 11 (x64), Node.js 22+, .NET 10 SDK.
