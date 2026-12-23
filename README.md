@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo/beam-mark-animated.svg" alt="Beam logo" width="64" height="64" />
+  <img src="assets/logo/beam-logo-animated.svg" alt="Beam logo" width="64" height="64" />
 </p>
 
 <h1 align="center">Beam</h1>

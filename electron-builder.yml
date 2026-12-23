@@ -13,8 +13,8 @@ extraResources:
     to: BeamBridge.exe
   - from: assets/tray.ico
     to: tray.ico
-  - from: assets/logo/beam-mark-b.svg
-    to: beam-mark-b.svg
+  - from: assets/logo/beam-logo.svg
+    to: beam-logo.svg
 win:
   target: nsis
   icon: build/icon.png

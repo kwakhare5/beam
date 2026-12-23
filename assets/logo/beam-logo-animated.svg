@@ -7,21 +7,22 @@
     </linearGradient>
     <style>
       .pupils {
-        animation: beam-glance 4.8s ease-in-out infinite;
+        animation: beam-glance 7s ease-in-out infinite;
       }
       .eyes {
         transform-origin: 60px 61px;
-        animation: beam-blink 4.8s ease-in-out infinite;
+        animation: beam-blink 7s ease-in-out infinite;
       }
       @keyframes beam-glance {
-        0%, 18%, 100% { transform: translate(0px, 0px); }
-        28%, 42% { transform: translate(2.2px, -0.5px); }
-        56%, 70% { transform: translate(-2.2px, 0.5px); }
-        82% { transform: translate(0px, 0px); }
+        0%, 16%, 100% { transform: translate(0px, 0px); }
+        22%, 34% { transform: translate(2.2px, -0.4px); }
+        42%, 52% { transform: translate(0px, 0px); }
+        60%, 72% { transform: translate(-2.2px, 0.4px); }
+        80% { transform: translate(0px, 0px); }
       }
       @keyframes beam-blink {
-        0%, 90%, 100% { transform: scaleY(1); }
-        93%, 96% { transform: scaleY(0.12); }
+        0%, 35%, 39%, 86%, 90%, 92%, 96%, 100% { transform: scaleY(1); }
+        37%, 88%, 94% { transform: scaleY(0.1); }
       }
       @media (prefers-reduced-motion: reduce) {
         .pupils, .eyes { animation: none; }

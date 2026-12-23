@@ -11,8 +11,8 @@ export const trayIconPath = (): string =>
 
 export const logoSvgPath = (): string =>
   app.isPackaged
-    ? join(process.resourcesPath, 'beam-mark-b.svg')
-    : join(app.getAppPath(), 'assets', 'logo', 'beam-mark-b.svg');
+    ? join(process.resourcesPath, 'beam-logo.svg')
+    : join(app.getAppPath(), 'assets', 'logo', 'beam-logo.svg');
 
 export const preloadScriptPath = (): string =>
   join(app.getAppPath(), 'dist', 'preload', 'index.js');

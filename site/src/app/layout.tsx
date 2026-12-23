@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     'Windows file shelf',
   ],
   alternates: { canonical: '/' },
-  icons: { icon: '/beam-mark-b.svg' },
+  icons: { icon: '/beam-logo.svg' },
   openGraph: {
     type: 'website',
     url: SITE_URL,
