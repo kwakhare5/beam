@@ -1,39 +1,45 @@
 <p align="center">
-  <img src="assets/logo/beam-logo-animated.svg" alt="Beam logo" width="64" height="64" />
+  <img src="assets/logo/beam-logo-animated.svg" alt="Beam logo" width="80" height="80">
 </p>
 
 <h1 align="center">Beam</h1>
 
-<p align="center">
-  Lightweight Windows 11 floating utility pill and compact command panel.
-</p>
+<p align="center"><b>Lightweight Windows 11 floating utility pill and compact command panel.</b></p>
 
 <p align="center">
-  <a href="https://github.com/kwakhare5/beam/releases/latest/download/Beam-Setup.exe">Download</a> ·
-  <a href="https://beamm.vercel.app/">Website</a>
+  <a href="https://github.com/kwakhare5/beam/releases/latest/download/Beam-Setup.exe"><img src="https://img.shields.io/badge/Download-Beam--Setup.exe-000?style=flat-square" alt="Download"></a>
+  <a href="https://beamm.vercel.app/"><img src="https://img.shields.io/badge/Website-beamm.vercel.app-26A5E4?style=flat-square" alt="Website"></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%2011-0078D4?style=flat-square" alt="Windows 11">
+</p>
+
+## Architecture
+
+<p align="center">
+  <img src="assets/architecture.svg" alt="Beam architecture diagram" width="100%">
 </p>
 
 ## Features
-- **Today** — Next event, focus timer (`5m`, `15m`, `25m`), recent clip, music, and shelf.
-- **Calendar** — Google Calendar sync with one-click meeting join links and reminders.
-- **Files** — Drag-and-drop shelf (references only) and recent downloads grouped by source.
-- **Clipboard** — Local history for text, links, images, and files with pin, paste, and ignored apps.
-- **Music** — Windows system media controls and optional Spotify connection.
-- **Search** — Global lookup across calendar, files, clipboard, music, and quick actions.
+
+- **Today:** Next event, focus timer (`5m`, `15m`, `25m`), recent clip, music, and shelf.
+- **Calendar:** Google Calendar sync with one-click meeting join links and reminders.
+- **Files:** Drag-and-drop shelf (references only) and recent downloads grouped by source.
+- **Clipboard:** Local history for text, links, images, and files with pin, paste, and ignored apps.
+- **Music:** Windows system media controls and optional Spotify connection.
+- **Search:** Global lookup across calendar, files, clipboard, music, and quick actions.
 
 ## Shortcuts
+
 - `Alt+Space` — Open Beam
 - `/` — Search
 - `Ctrl+1`–`5` — Switch views
 - `Ctrl+,` — Settings
 - `Esc` — Clear search, close search, or collapse
 
-## Architecture
-<p align="center">
-  <img src="assets/architecture.svg" alt="Beam architecture diagram" width="100%" />
-</p>
+<details>
+<summary><b>Build & Privacy</b></summary>
 
-## Build
+### Build
+
 Windows 11 (x64), Node.js 22+, .NET 10 SDK.
 
 ```powershell
@@ -43,5 +49,8 @@ npm run build
 npm start
 ```
 
-## Privacy
+### Privacy
+
 Clipboard history, shelf items, and cached calendar data stay locally in SQLite on your PC.
+
+</details>
