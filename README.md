@@ -25,12 +25,12 @@
 ## Architecture
 
 ```mermaid
-flowchart TD
-  R["Renderer UI (React · sandboxed)"] <-->|"IPC"| P["Preload Bridge (src/shared/ipc.ts)"]
-  P <-->|"events"| M["Main Process (Electron · src/main)"]
-  M --> DB["SQLite (beam.db · local only)"]
-  M --> S["Services (Calendar · Spotify · Timer)"]
-  M <-->|"stdio JSON"| B["BeamBridge.exe (SMTC · Clipboard · Win32)"]
+flowchart LR
+  R["Renderer UI<br/>React · sandboxed"] <-->|IPC| P["Preload Bridge<br/>src/shared/ipc.ts"]
+  P <-->|events| M["Main Process<br/>Electron · src/main"]
+  M --> DB["SQLite<br/>beam.db · local"]
+  M --> S["Services<br/>Calendar · Spotify · Timer"]
+  M <-->|stdio JSON| B["BeamBridge.exe<br/>SMTC · Clipboard · Win32"]
 ```
 
 ## Features
