@@ -14,7 +14,7 @@ Beam pairs Apple's crisp light neutrals with five distinct, balanced feature col
   - Music / Spotify (Green): `#16A34A` · tint `#F0FDF4`
   - Focus Timer (Amber): `#D97706` · tint `#FFFBEB`
   - Files / Shelf (Rose): `#E11D48` · tint `#FFF1F2`
-  - Clipboard / Paste (Graphite): `#1D1D1F` · tint `#F5F5F7`
+  - Clipboard / Paste (Graphite in app): `#1D1D1F` · tint `#F5F5F7` (website uses Indigo `#4338CA` · tint `#EEF2FF`)
 
 ## Controls & backdrop
 - **Normal chrome (flat):** Both the floating panel shell and navigation rail are pure white (`#FFFFFF`), separated by a single `#E5E5EA` hairline. All cards, lists (`SurfaceList`), empty states (`EmptyState`), and quick tiles share one consistent `16px` radius and crisp `1px` `#E5E5EA` border (`#D2D2D7` on the outer panel shell) — never faint `ring-black/[0.04]`. All tab switchers reuse `<SegmentedTabs />`: `#F5F5F7` track with `1px #E5E5EA` border, `#FFFFFF` active chip (`#D2D2D7` border, `#1D1D1F` text), `h-[26px]`, left-aligned. Lists, inputs, secondary buttons, and Settings `On/Off` switches use crisp flat Apple styling.

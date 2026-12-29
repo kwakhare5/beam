@@ -24,13 +24,18 @@
 
 ## Architecture
 
-<p align="center">
-  <img src="assets/architecture.svg" alt="Beam architecture diagram" width="100%">
-</p>
+```mermaid
+flowchart TD
+  R["Renderer UI (React · sandboxed)"] <-->|"IPC"| P["Preload Bridge (src/shared/ipc.ts)"]
+  P <-->|"events"| M["Main Process (Electron · src/main)"]
+  M --> DB["SQLite (beam.db · local only)"]
+  M --> S["Services (Calendar · Spotify · Timer)"]
+  M <-->|"stdio JSON"| B["BeamBridge.exe (SMTC · Clipboard · Win32)"]
+```
 
 ## Features
 
-- **Today:** Next event, focus timer (`5m`, `15m`, `25m`), recent clip, music, and shelf.
+- **Today:** Next event, Focus Timer (`5m`, `15m`, `25m`), recent clip, music, and shelf.
 - **Calendar:** Google Calendar sync with one-click meeting join links and reminders.
 - **Files:** Drag-and-drop shelf (references only) and recent downloads grouped by source.
 - **Clipboard:** Local history for text, links, images, and files with pin, paste, and ignored apps.
