@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 
-const BEAM_STAR_PATH =
+const BEAM_LOGO_PATH =
   'M 60.00 18.00 C 70.50 18.00, 68.52 38.67, 74.99 43.37 C 81.46 48.07, 100.50 39.80, 103.75 49.79 C 106.99 59.77, 86.72 64.27, 84.25 71.88 C 81.78 79.49, 95.53 95.04, 87.04 101.21 C 78.54 107.39, 68.00 89.50, 60.00 89.50 C 52.00 89.50, 41.46 107.39, 32.96 101.21 C 24.47 95.04, 38.22 79.49, 35.75 71.88 C 33.28 64.27, 13.01 59.77, 16.25 49.79 C 19.50 39.80, 38.54 48.07, 45.01 43.37 C 51.48 38.67, 49.50 18.00, 60.00 18.00 Z';
 
 const MAX_X = 3.5;
@@ -78,7 +78,7 @@ export function HeroLogo() {
           </clipPath>
         </defs>
 
-        <path d={BEAM_STAR_PATH} fill={`url(#${gradId})`} />
+        <path d={BEAM_LOGO_PATH} fill={`url(#${gradId})`} />
 
         <g>
           <rect x="43.5" y="51" width="12.5" height="20" rx="6.25" fill="#FFFFFF" />

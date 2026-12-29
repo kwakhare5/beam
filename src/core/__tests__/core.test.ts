@@ -99,7 +99,6 @@ test('calendar-logic: extractJoinLink detects providers in priority order', () =
 test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', () => {
   assert.equal(ALERT_PRIORITY.timer_done, 1);
   assert.equal(ALERT_PRIORITY.meeting_now, 1);
-  assert.equal(ALERT_PRIORITY.time_to_leave, 2);
   assert.equal(ALERT_PRIORITY.upcoming_reminder, 3);
 
   const t = 10_000;
@@ -113,10 +112,10 @@ test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', (
     triggerAtMs: 5_000,
   }, t);
   queue = enqueueAlert(queue, {
-    id: 'leave-1',
-    kind: 'time_to_leave',
-    title: 'Leave for Coffee',
-    subtitle: '20m drive',
+    id: 'meet-1',
+    kind: 'meeting_now',
+    title: 'Coffee sync',
+    subtitle: 'Starting now',
     triggerAtMs: 8_000,
   }, t);
   queue = enqueueAlert(queue, {
@@ -124,13 +123,13 @@ test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', (
     kind: 'timer_done',
     title: '25m timer done',
     subtitle: 'Focus',
-    triggerAtMs: 9_000,
+    triggerAtMs: 7_000,
   }, t);
   queue = enqueueAlert(queue, {
-    id: 'leave-1',
-    kind: 'time_to_leave',
-    title: 'Leave for Coffee (Updated)',
-    subtitle: '22m drive',
+    id: 'meet-1',
+    kind: 'meeting_now',
+    title: 'Coffee sync (Updated)',
+    subtitle: 'Starting now',
     triggerAtMs: 8_000,
   }, t);
 
@@ -150,8 +149,8 @@ test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', (
   assert.equal(getPendingCount(futureQueue, t), 0);
 
   queue = snoozeActiveAlert(queue, 5, t);
-  assert.equal(getActiveAlert(queue, t)?.id, 'leave-1');
-  assert.equal(getActiveAlert(queue, t)?.title, 'Leave for Coffee (Updated)');
+  assert.equal(getActiveAlert(queue, t)?.id, 'meet-1');
+  assert.equal(getActiveAlert(queue, t)?.title, 'Coffee sync (Updated)');
   assert.equal(getPendingCount(queue, t), 1);
 
   queue = dismissActiveAlert(queue, t);

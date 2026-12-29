@@ -37,7 +37,7 @@ export function HeroSection() {
             href="/app"
             className="surface-card press-tactile inline-flex h-[50px] items-center rounded-[13px] px-5 text-[15px] font-semibold text-site-ink hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-ink"
           >
-            Try in browser
+            Live demo
           </Link>
         </div>
 

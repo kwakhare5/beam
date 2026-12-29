@@ -40,8 +40,6 @@ interface EventRow {
   join_provider: string | null;
   color_hex: string | null;
   etag: string | null;
-  travel_minutes: number | null;
-  route_origin: string | null;
 }
 
 interface GoogleCalendarItem {
@@ -66,7 +64,6 @@ interface PreparedEventRow {
   endIso: string;
   allDay: boolean;
   join: ReturnType<typeof extractJoinLink>;
-  travelMin: number | null;
 }
 
 export class CalendarSyncService {
@@ -102,14 +99,14 @@ export class CalendarSyncService {
     this.deleteAccountStmt = this.db.prepare('DELETE FROM calendar_accounts WHERE id = ?');
     this.updateTagStmt = this.db.prepare('UPDATE calendar_accounts SET account_tag = ? WHERE id = ?');
     this.listEventsStmt = this.db.prepare(
-      'SELECT id, account_id, calendar_id, title, start_iso, end_iso, all_day, location, join_url, join_provider, color_hex, etag, travel_minutes, route_origin FROM calendar_events ORDER BY start_iso ASC',
+      'SELECT id, account_id, calendar_id, title, start_iso, end_iso, all_day, location, join_url, join_provider, color_hex, etag FROM calendar_events ORDER BY start_iso ASC',
     );
     this.deleteAccountEventsStmt = this.db.prepare('DELETE FROM calendar_events WHERE account_id = ?');
     this.deleteCalendarEventsStmt = this.db.prepare(
       'DELETE FROM calendar_events WHERE account_id = ? AND calendar_id = ?',
     );
     this.insertEventStmt = this.db.prepare(
-      'INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day, location, join_url, join_provider, color_hex, etag, travel_minutes, route_origin, route_destination) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day, location, join_url, join_provider, color_hex, etag) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     );
   }
 
@@ -346,8 +343,6 @@ export class CalendarSyncService {
               location: item.location,
               description: item.description,
             });
-            const travelMin: number | null = null;
-
             const rowId = `${acc.id}:${cal.id}:${item.id}`;
             dedupedRows.set(rowId, {
               rowId,
@@ -358,7 +353,6 @@ export class CalendarSyncService {
               endIso,
               allDay,
               join,
-              travelMin,
             });
           }
         }
@@ -389,9 +383,6 @@ export class CalendarSyncService {
               entry.join?.provider ?? null,
               entry.colorHex,
               entry.item.etag ?? null,
-              entry.travelMin,
-              null,
-              entry.item.location ?? null,
             );
           }
           this.db

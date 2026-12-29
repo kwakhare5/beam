@@ -50,11 +50,9 @@ export function PillContent({
         <span className="max-w-[235px] truncate font-medium text-ink">
           {activeAlert.kind === 'meeting_now'
             ? 'Meeting starting now'
-            : activeAlert.kind === 'time_to_leave'
-              ? 'Time to leave'
-              : activeAlert.kind === 'upcoming_reminder'
-                ? 'Upcoming event'
-                : activeAlert.title}
+            : activeAlert.kind === 'upcoming_reminder'
+              ? 'Upcoming event'
+              : activeAlert.title}
         </span>
         {totalAlerts > 1 && (
           <span

@@ -111,7 +111,7 @@ describe('TimerService & AlertService', () => {
     const t0 = 1_700_000_000_000;
 
     alerts.enqueue(
-      { id: 'leave', kind: 'time_to_leave', title: 'Leave now', subtitle: '18m', triggerAtMs: t0 - 1000 },
+      { id: 'reminder', kind: 'upcoming_reminder', title: 'Upcoming sync', subtitle: 'In 10m', triggerAtMs: t0 - 1000 },
       t0,
     );
     alerts.enqueue(
@@ -131,7 +131,7 @@ describe('TimerService & AlertService', () => {
 
     alerts.snooze(5, t0);
     const active2 = alerts.list().find((a) => a.status === 'active');
-    expect(active2?.id).toBe('leave');
+    expect(active2?.id).toBe('reminder');
 
     alerts.join(
       {
@@ -154,18 +154,18 @@ describe('TimerService & AlertService', () => {
     );
     alerts.join(
       {
-        id: 'leave',
-        kind: 'time_to_leave',
-        priority: 2,
-        title: 'Leave now',
-        subtitle: '18m',
+        id: 'reminder',
+        kind: 'upcoming_reminder',
+        priority: 3,
+        title: 'Upcoming sync',
+        subtitle: 'In 10m',
         triggerAtMs: t0 - 1000,
         status: 'queued',
       },
       t0 + 200,
     );
     const afterJoin = alerts.list();
-    expect(afterJoin.find((a) => a.id === 'leave')?.status).toBe('dismissed');
+    expect(afterJoin.find((a) => a.id === 'reminder')?.status).toBe('dismissed');
     expect(afterJoin.find((a) => a.id === 'timer-1')?.status).toBe('active');
     db.close();
   });

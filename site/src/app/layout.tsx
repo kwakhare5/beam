@@ -29,12 +29,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: 'Beam',
-  title: { default: SITE_TITLE, template: '%s · beam' },
+  title: { default: SITE_TITLE, template: '%s · Beam' },
   description: SITE_DESCRIPTION,
   keywords: [
     'Beam',
     'Beam for Windows 11',
-    'Windows 11 utility bar',
+    'Windows 11 utility pill',
     'Alt+Space launcher',
     'Windows 11 clipboard history',
     'Google Calendar Windows bar',
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: SITE_URL,
-    siteName: 'beam',
+    siteName: 'Beam',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Beam for Windows 11' }],

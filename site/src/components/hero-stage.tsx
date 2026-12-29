@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Bell, Clock, Layers, Music2, Sparkles } from 'lucide-react';
 import { BeamShell } from '@ui/components/beam-shell/BeamShell';
-import { StarLogo } from '@ui/components/brand';
+import { BeamLogo } from '@ui/components/brand';
 import { createWebDemoHostAdapter } from '../lib/web-host';
 
 const PILL_PRESETS: ReadonlyArray<{
@@ -23,7 +23,7 @@ const PILL_PRESETS: ReadonlyArray<{
 const MOBILE_COPY = {
   idle: { title: 'Your day at a glance', meta: 'No active alerts', cta: 'Open panel', done: 'Panel opened.' },
   alert_meeting: { title: 'Project catch-up', meta: 'In 12 min · Google Meet', cta: 'Join call', done: 'Meeting joined.' },
-  timer: { title: 'Focus timer', meta: '25:00 remaining', cta: 'Start timer', done: 'Timer is running.' },
+  timer: { title: 'Focus Timer', meta: '25:00 remaining', cta: 'Start timer', done: 'Timer is running.' },
   now_playing: { title: 'Morning light', meta: 'Playing · Spotify', cta: 'Pause', done: 'Music paused.' },
   quiet: { title: 'Quiet mode', meta: 'Alerts muted', cta: 'Turn off', done: 'Alerts restored.' },
 } as const;
@@ -147,7 +147,7 @@ export function HeroStage() {
         <div className="stage-glass-frame mx-auto max-w-md rounded-2xl p-4 text-left lg:hidden">
           <div className="flex items-center justify-between gap-2 pb-3">
             <span className="pill-rest inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-semibold text-white">
-              <StarLogo size={13} />
+              <BeamLogo size={13} />
               <span>beam</span>
             </span>
             <span className="font-mono text-[11px] font-medium text-site-ink/65">

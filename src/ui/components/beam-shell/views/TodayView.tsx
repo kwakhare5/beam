@@ -184,16 +184,16 @@ export function TodayView({
           )}
         </section>
 
-        {/* Timer — 5 cols */}
+        {/* Focus Timer — 5 cols */}
         <section
-          aria-label="Timer"
+          aria-label="Focus Timer"
           className={`card-elevated col-span-5 flex min-w-0 flex-col justify-between p-3.5 transition-colors ${
             timer.running && !activeAlert ? 'border-feature-today/50 bg-feature-today-bg/40' : ''
           }`}
         >
           <div>
             <span className="inline-flex rounded-full bg-feature-today-bg px-2 py-0.5 text-[11px] font-semibold text-feature-today">
-              Timer
+              Focus Timer
             </span>
             <div className="timer-digits mt-2 text-[26px] font-semibold leading-none tabular-nums text-ink">
               {formatClock(timer.remainingSec)}

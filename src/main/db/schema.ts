@@ -47,10 +47,7 @@ CREATE TABLE IF NOT EXISTS calendar_events (
   join_url TEXT,
   join_provider TEXT,
   color_hex TEXT,
-  etag TEXT,
-  travel_minutes INTEGER,
-  route_origin TEXT,
-  route_destination TEXT
+  etag TEXT
 );
 
 CREATE TABLE IF NOT EXISTS alert_queue (

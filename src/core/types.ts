@@ -45,7 +45,6 @@ export interface JoinLinkInfo {
 export type AlertKind =
   | 'timer_done'
   | 'meeting_now'
-  | 'time_to_leave'
   | 'upcoming_reminder';
 
 export interface QueuedAlert {

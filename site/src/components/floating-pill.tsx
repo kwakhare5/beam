@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { StarLogo } from '@ui/components/brand';
+import { BeamLogo } from '@ui/components/brand';
 import { Windows11Mark } from '@ui/components/icons';
 import { DOWNLOAD_URL } from '../content/site';
 
 /**
- * Scroll-activated dark floating pill matching Beam's resting desktop capsule.
+ * Scroll-activated dark floating pill matching Beam's resting desktop pill.
  * Docks smoothly from the hero demo down to bottom-center as you scroll past the hero,
  * and returns cleanly when you scroll back up or reach the bottom Download section.
  */
@@ -52,7 +52,7 @@ export function ScrollFloatingPill() {
     >
       <div className="pill-rest inline-flex h-11 items-center gap-1.5 rounded-full p-1.5 pl-2.5 text-white">
         <span className="inline-flex items-center gap-2 pl-1 pr-1">
-          <StarLogo size={20} />
+          <BeamLogo size={20} />
           <span className="font-display text-[13.5px] font-semibold tracking-tight text-white">
             beam
           </span>

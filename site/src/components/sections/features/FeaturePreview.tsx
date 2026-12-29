@@ -14,7 +14,7 @@ export function FeaturePreview({ id }: { id: FeatureViewId }) {
       <div className={`flex items-center justify-between gap-4 p-4 ${CARD_CLASS}`}>
         <div>
           <span className="inline-flex rounded-full bg-feature-today-bg px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309]">
-            Focus timer
+            Focus Timer
           </span>
           <div className="timer-digits mt-2 font-mono text-[32px] font-semibold leading-none tracking-[-0.03em] text-site-ink">
             25:00

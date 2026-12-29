@@ -4,7 +4,7 @@ Beam is a local-first Windows 11 utility with a floating Pill and compact Panel 
 
 ## Core requirements
 - Match Beam's calm, tactile visual system across both app and website using shared tokens (`src/ui/styles/tokens.css`).
-- Start clipboard and Downloads monitoring automatically after launch/restart, explained clearly in Settings and a skippable first-run note (never blocking Today).
+- Start clipboard and Downloads monitoring automatically after launch/restart, explained clearly in Settings (never blocking Today).
 - Preserve keyboard access, visible focus, scaling, and reduced motion.
 - Keep website demos clearly labeled as sample data with simulated actions.
 

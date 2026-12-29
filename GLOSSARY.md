@@ -19,7 +19,7 @@ Canonical domain terms for Beam's Windows utility and website.
 - **Clip**: A single saved text or image entry in Clipboard history.
 - **Focus Timer**: Countdown timer with quick presets (`5m`, `15m`) and a `Start` button (25m) that persists across sleep and restart.
 - **Music**: Media controls for compatible Windows playback sessions, plus optional Spotify connection.
-- **Settings**: Flat configuration view for general behavior, connected accounts, clipboard/file monitoring disclosure, and shortcuts.
+- **Settings**: Flat configuration view for general behavior, connected accounts, clipboard/file monitoring note, and shortcuts.
 
 ## Website
 - **Showcase**: The rounded sky-backdrop hero frame on the website presenting an interactive sample-data preview of Beam.

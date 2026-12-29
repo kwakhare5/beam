@@ -83,11 +83,11 @@ export function buildDemoCalendarEvents(baseDate: Date = new Date()): CalendarEv
 export function buildDemoAlerts(nowMs: number = Date.now()): QueuedAlert[] {
   return [
     {
-      id: 'alert-ttl-coffee',
-      kind: 'time_to_leave',
-      priority: 2,
-      title: 'Leave in 12m · Coffee with Maya',
-      subtitle: '18m drive · +10m early',
+      id: 'alert-reminder-coffee',
+      kind: 'upcoming_reminder',
+      priority: 3,
+      title: 'Coffee with Maya',
+      subtitle: 'In 12m',
       triggerAtMs: nowMs - 60_000,
       status: 'active',
     },

@@ -162,7 +162,7 @@ export class AlertService {
     return next;
   }
 
-  triggerTest(kind: AlertKind = 'time_to_leave', nowMs: number = Date.now()): QueuedAlert[] {
+  triggerTest(kind: AlertKind = 'upcoming_reminder', nowMs: number = Date.now()): QueuedAlert[] {
     const input: Omit<QueuedAlert, 'priority' | 'status'> =
       kind === 'timer_done'
         ? {
@@ -182,10 +182,10 @@ export class AlertService {
               triggerAtMs: nowMs - 200,
             }
           : {
-              id: `test-leave-${nowMs}`,
-              kind: 'time_to_leave',
-              title: 'Leave in 10m',
-              subtitle: '18m drive · +10m early',
+              id: `test-reminder-${nowMs}`,
+              kind: 'upcoming_reminder',
+              title: 'Upcoming event in 10m',
+              subtitle: 'Reminder',
               triggerAtMs: nowMs - 200,
             };
     return this.enqueue(input, nowMs);

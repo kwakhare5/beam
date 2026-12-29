@@ -1,4 +1,4 @@
-import { StarLogo } from '@ui/components/brand';
+import { BeamLogo } from '@ui/components/brand';
 import { Check } from 'lucide-react';
 
 const STEPS = [
@@ -26,7 +26,7 @@ function StepCue({ kind }: { kind: 'pill' | 'shortcut' | 'done' }) {
   if (kind === 'pill') {
     return (
       <span className="pill-rest inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-semibold text-white">
-        <StarLogo size={13} />
+        <BeamLogo size={13} />
         <span>beam</span>
       </span>
     );

@@ -9,7 +9,7 @@ import {
   Music2,
   Settings,
 } from 'lucide-react';
-import { StarLogo } from '@ui/components/brand';
+import { BeamLogo } from '@ui/components/brand';
 import type { BeamView } from './types';
 
 import { DOWNLOAD_DRAG_MIME } from './types';
@@ -84,7 +84,7 @@ export function BeamRail({
           aria-label={activeView === 'today' ? 'Collapse Beam' : 'Return to Today'}
           className="flex h-9 items-center gap-2 rounded-lg px-2 font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-tight text-ink transition-colors hover:bg-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/50"
         >
-          <StarLogo size={18} />
+          <BeamLogo size={18} />
           <span>beam</span>
         </button>
 

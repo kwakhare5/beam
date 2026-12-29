@@ -92,7 +92,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'How do I jump between features?',
-    a: 'Click any item in the sidebar, press Ctrl+1 through Ctrl+5, or hit Ctrl+, for Settings.',
+    a: 'Click any item in the navigation rail, press Ctrl+1 through Ctrl+5, or hit Ctrl+, for Settings.',
   },
   {
     q: 'Why do I only see one alert at a time?',

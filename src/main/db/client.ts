@@ -26,9 +26,6 @@ export function openBeamDatabase(dbPath: string): BeamDatabase {
 
   ensureColumn(db, 'calendar_accounts', 'account_tag', "TEXT NOT NULL DEFAULT 'work'");
   ensureColumn(db, 'calendar_accounts', 'last_synced_at', 'INTEGER');
-  ensureColumn(db, 'calendar_events', 'travel_minutes', 'INTEGER');
-  ensureColumn(db, 'calendar_events', 'route_origin', 'TEXT');
-  ensureColumn(db, 'calendar_events', 'route_destination', 'TEXT');
 
   db.pragma(`user_version = ${BEAM_SCHEMA_VERSION}`);
   return db;

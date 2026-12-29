@@ -3,7 +3,6 @@ import type { AlertKind, QueuedAlert } from './types.ts';
 export const ALERT_PRIORITY: Record<AlertKind, 1 | 2 | 3> = {
   timer_done: 1,
   meeting_now: 1,
-  time_to_leave: 2,
   upcoming_reminder: 3,
 };
 

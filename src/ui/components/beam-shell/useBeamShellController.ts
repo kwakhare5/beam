@@ -379,7 +379,7 @@ export function useBeamShellController({
           return;
         case 'test_alert':
           closeCommandBar();
-          void triggerTestAlert('time_to_leave');
+          void triggerTestAlert('upcoming_reminder');
           return;
       }
     },

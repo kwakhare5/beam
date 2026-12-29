@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
-import { BrandLockup, StarLogo } from '@ui/components/brand';
+import { BrandLockup, BeamLogo } from '@ui/components/brand';
 import { Windows11Mark } from '@ui/components/icons';
 import { APP_VERSION, DOWNLOAD_URL, RELEASE_URL, REPO_URL, SUPPORT_URL } from '../content/site';
 
@@ -23,7 +23,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             Features
           </Link>
           <Link href="/app" className="transition-colors hover:text-site-ink">
-            Live Demo
+            Live demo
           </Link>
           <Link href="/privacy" className="transition-colors hover:text-site-ink">
             Privacy
@@ -58,7 +58,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
               Features
             </Link>
             <Link href="/app" onClick={() => setMobileOpen(false)} className="py-1.5">
-              Live Demo
+              Live demo
             </Link>
             <Link href="/privacy" onClick={() => setMobileOpen(false)} className="py-1.5">
               Privacy
@@ -85,7 +85,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-6">
             <div className="flex items-center gap-2.5">
-              <StarLogo size={24} />
+              <BeamLogo size={24} />
               <span className="font-display text-[15px] font-semibold tracking-tight text-site-ink">
                 beam
               </span>
@@ -94,7 +94,7 @@ export function SiteFooter() {
               </span>
             </div>
             <p className="mt-3 max-w-xs text-[14px] leading-relaxed text-site-muted">
-              A quiet Windows 11 utility bar for meetings, music, files, clipboard, and focus timers.
+              A quiet Windows 11 utility pill for meetings, music, files, clipboard, and focus timers.
             </p>
             <p className="mt-4 text-[12.5px] text-site-muted">
               Built by{' '}

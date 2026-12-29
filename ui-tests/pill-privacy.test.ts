@@ -12,10 +12,8 @@ describe('pill meeting privacy', () => {
     expect(idle).not.toContain('Secret sample meeting');
     expect(alert).not.toContain('Secret sample meeting');
     expect(alert).toContain('Meeting starting now');
-    for (const kind of ['time_to_leave', 'upcoming_reminder'] as const) {
-      const html = renderToStaticMarkup(React.createElement(BeamPill, { ...base, mode: 'alert', alerts: [{ id: 'sample', kind, title: 'Secret sample meeting', subtitle: '', triggerAtMs: 0, priority: kind === 'time_to_leave' ? 2 : 3, status: 'active' }] }));
-      expect(html).not.toContain('Secret sample meeting');
-    }
+    const html = renderToStaticMarkup(React.createElement(BeamPill, { ...base, mode: 'alert', alerts: [{ id: 'sample', kind: 'upcoming_reminder', title: 'Secret sample meeting', subtitle: '', triggerAtMs: 0, priority: 3, status: 'active' }] }));
+    expect(html).not.toContain('Secret sample meeting');
   });
 });
 
