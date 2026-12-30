@@ -17,7 +17,7 @@ const PILL_PRESETS: ReadonlyArray<{
   { id: 'alert_meeting', label: 'Meeting', activeClass: 'tab-tactile-active font-semibold text-feature-calendar', icon: Bell },
   { id: 'timer', label: 'Timer', activeClass: 'tab-tactile-active font-semibold text-feature-today', icon: Clock },
   { id: 'now_playing', label: 'Music', activeClass: 'tab-tactile-active font-semibold text-feature-music', icon: Music2 },
-  { id: 'quiet', label: 'Quiet', activeClass: 'tab-tactile-active font-semibold text-[#4338CA]', icon: Layers },
+  { id: 'quiet', label: 'Quiet', activeClass: 'tab-tactile-active font-semibold text-ink', icon: Layers },
 ];
 
 const MOBILE_COPY = {
@@ -62,22 +62,6 @@ export function HeroStage() {
     };
   }, []);
 
-  const toggleHeroPill = () => {
-    const pillBtn = document.querySelector<HTMLButtonElement>('#hero-showcase-shell .pill > button');
-    pillBtn?.click();
-  };
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.code === 'Space') {
-        e.preventDefault();
-        toggleHeroPill();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
   const { host, demo } = useMemo(
     () =>
       createWebDemoHostAdapter({
@@ -104,7 +88,7 @@ export function HeroStage() {
           <div
             role="group"
             aria-label="Preview Beam pill states"
-            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-white/75 bg-white/80 p-1 shadow-[0_6px_20px_-8px_rgb(15_20_30_/_18%)] backdrop-blur-md"
+            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-white/75 bg-white/85 p-1 backdrop-blur-md"
           >
             {PILL_PRESETS.map((preset) => {
               const Icon = preset.icon;
@@ -127,17 +111,6 @@ export function HeroStage() {
               );
             })}
           </div>
-          <span className="hidden items-center gap-1.5 text-[12px] font-medium text-site-ink/80 lg:inline-flex">
-            Press{' '}
-            <button
-              type="button"
-              onClick={toggleHeroPill}
-              className="kbd-cap keycap-press cursor-pointer font-mono text-[11px] hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              Alt+Space
-            </button>{' '}
-            to toggle preview
-          </span>
           <span className="text-center text-[12px] font-medium text-site-ink/80 lg:hidden">
             Tap a state above to preview Beam.
           </span>
@@ -154,7 +127,7 @@ export function HeroStage() {
               Windows 11
             </span>
           </div>
-          <div className="rounded-xl bg-white/95 p-4 shadow-[0_8px_20px_-10px_rgb(15_20_30_/_18%)]" aria-live="polite">
+          <div className="rounded-xl border border-hairline bg-white/95 p-4" aria-live="polite">
             <p className="text-[15px] font-semibold text-site-ink">{mobileState.title}</p>
             <p className="mt-0.5 font-mono text-[12px] text-site-muted">
               {sampleAction ? mobileState.done : mobileState.meta}
@@ -171,14 +144,13 @@ export function HeroStage() {
             <Link href="/app" className="text-[12.5px] font-semibold text-site-ink underline decoration-site-ink/25 underline-offset-4 hover:decoration-site-ink">
               Open full preview
             </Link>
-            <span className="font-mono text-[11px] text-site-ink/60">Alt+Space</span>
           </div>
         </div>
 
         {/* Desktop frosted frame around live BeamShell */}
         {isDesktop && (
-          <div className="stage-glass-frame mx-auto hidden w-fit max-w-full rounded-[24px] p-4 pb-2 lg:block">
-            <div id="hero-showcase-shell" className="beam-scroll w-full overflow-x-auto pb-2">
+          <div className="stage-glass-frame mx-auto hidden w-fit max-w-full rounded-[24px] p-4 lg:block">
+            <div id="hero-showcase-shell" className="beam-scroll w-full overflow-x-auto">
               <div className="mx-auto w-fit">
                 <BeamShell
                   host={host}

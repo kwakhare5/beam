@@ -64,15 +64,6 @@ export function usePanelKeyboard({
     if (!bindGlobalHotkeys) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const { panelOpen: isOpen, commandOpen: isCmd, searchQuery: query } = stateRef.current;
-      if (e.altKey && e.code === 'Space') {
-        if (hasNativeShell) return;
-        e.preventDefault();
-        setAutoFaded(false);
-        setKeyboardNavActive(false);
-        if (!isOpen) openRememberedView();
-        openCommandBar();
-        return;
-      }
       if (!isOpen) return;
 
       if (e.key === 'Escape') {

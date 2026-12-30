@@ -95,7 +95,7 @@ export function FeaturePreview({ id }: { id: FeatureViewId }) {
           secondary={
             <>
               <span>2m ago</span>
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-[#EEF2FF] px-1.5 py-0.5 text-[11px] font-semibold text-[#4338CA]">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F5F5F7] px-1.5 py-0.5 text-[11px] font-semibold text-[#1D1D1F]">
                 <Pin className="h-2.5 w-2.5" strokeWidth={1.75} />
                 Pinned
               </span>

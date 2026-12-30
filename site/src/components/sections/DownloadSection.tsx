@@ -4,8 +4,8 @@ import { DOWNLOAD_SPECS, DOWNLOAD_URL, RELEASE_URL, REPO_URL } from '../../conte
 
 export function DownloadSection() {
   return (
-    <section id="download" className="border-t border-site-line bg-white px-5 py-16 sm:px-8 sm:py-22">
-      <div className="beam-stage mx-auto flex max-w-[1200px] flex-col items-center rounded-[28px] px-6 py-14 text-center sm:px-10 sm:py-18">
+    <section id="download" className="border-t border-site-line bg-white px-5 py-16 sm:px-8 sm:py-24">
+      <div className="beam-stage mx-auto flex max-w-[1200px] flex-col items-center rounded-[28px] px-6 py-12 text-center sm:px-10 sm:py-16">
         <BeamLogo size={42} />
 
         <h2 className="mt-5 text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-site-ink sm:text-[42px]">

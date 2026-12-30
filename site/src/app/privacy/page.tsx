@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface text-site-ink">
       <SiteHeader />
-      <main id="content" className="mx-auto w-full max-w-5xl flex-1 px-5 py-14 sm:px-10 sm:py-20">
+      <main id="content" className="mx-auto w-full max-w-[1200px] flex-1 px-5 py-12 sm:px-8 sm:py-16">
         <div className="max-w-4xl">
           <div className="mb-5 text-sm font-medium text-site-muted">Beam / Privacy</div>
           <h1 className="max-w-3xl text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-site-ink">How Beam protects your data</h1>

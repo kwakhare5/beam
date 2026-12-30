@@ -57,7 +57,7 @@ export function HeroLogo() {
     <span
       ref={ref}
       aria-hidden="true"
-      className="inline-flex h-[1.16em] w-[1.16em] items-center justify-center align-middle -translate-y-[0.06em]"
+      className="inline-flex h-[0.95em] w-[0.95em] items-center justify-center align-middle -translate-y-[0.05em]"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

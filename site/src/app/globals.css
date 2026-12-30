@@ -133,8 +133,8 @@
   background: linear-gradient(145deg, rgb(255 228 230 / 50%) 0%, rgb(248 249 251 / 92%) 72%);
   box-shadow: inset 0 0 0 1px rgb(15 20 30 / 4%);
 }
-.well-subtle-indigo {
-  background: linear-gradient(145deg, rgb(224 231 255 / 50%) 0%, rgb(248 249 251 / 92%) 72%);
+.well-subtle-graphite {
+  background: linear-gradient(145deg, rgb(232 232 237 / 68%) 0%, rgb(248 249 251 / 94%) 72%);
   box-shadow: inset 0 0 0 1px rgb(15 20 30 / 4%);
 }
 .well-subtle-green {
@@ -145,13 +145,12 @@
 .beam-stage {
   position: relative;
   overflow: hidden;
-  background-image: image-set(url('/showcase-bg-clouds.webp?v=2') type('image/webp'), url('/showcase-bg-clouds.jpg?v=2') type('image/jpeg'));
+  background-image: url('/showcase-bg-clouds.webp?v=2');
   background-size: cover;
   background-position: center calc(50% + var(--cloud-shift, 0px));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 70%),
-    0 0 0 1px rgb(15 20 30 / 8%),
-    0 28px 60px -30px rgb(23 59 99 / 34%);
+    0 0 0 1px rgb(15 20 30 / 8%);
 }
 
 /* Analog film grain over the cloud backdrop */
@@ -178,9 +177,7 @@
   -webkit-backdrop-filter: blur(22px);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 88%),
-    0 0 0 1px rgb(255 255 255 / 68%),
-    0 0 0 2px rgb(27 58 92 / 10%),
-    0 32px 72px -28px rgb(23 59 99 / 45%);
+    0 0 0 1px rgb(255 255 255 / 68%);
 }
 
 /* Tactile keycap press feel */

@@ -6,7 +6,7 @@ import { Bridge } from './bridge.ts';
 import { ClipboardService, type ClipboardCaptureInput } from './clipboard-service.ts';
 import { openBeamDatabase, type BeamDatabase } from './db/client.ts';
 import { DownloadsService } from './downloads-service.ts';
-import { registerHotkey } from './hotkey.ts';
+import { activeHotkey, registerHotkey } from './hotkey.ts';
 import { registerCalendarIpc } from './ipc/calendar-ipc.ts';
 import { registerClipboardIpc } from './ipc/clipboard-ipc.ts';
 import { registerFilesIpc } from './ipc/files-ipc.ts';
@@ -208,7 +208,7 @@ function boot(): void {
   };
 
   const { tray, updateMenu } = createTray({
-    getHotkey: () => settings.hotkey,
+    getHotkey: () => activeHotkey() || settings.hotkey,
     onOpenSearch: () => windowManager.openPanel(undefined, true),
     onOpenToday: () => windowManager.openPanel(undefined, false),
     onOpenSettings: () => windowManager.openPanel('settings', false),
@@ -267,8 +267,10 @@ function boot(): void {
   });
 
   const boundShortcut = registerHotkey(toggleFromHotkey, settings.hotkey);
-  if (boundShortcut && boundShortcut !== settings.hotkey) {
-    settings = settingsStore.update({ hotkey: boundShortcut });
+  if (!boundShortcut) {
+    console.warn(`[hotkey] Failed to register ${settings.hotkey} or fallback shortcut`);
+  } else if (boundShortcut !== settings.hotkey) {
+    console.warn(`[hotkey] ${settings.hotkey} unavailable; using ${boundShortcut} for this session`);
     updateMenu();
   }
 

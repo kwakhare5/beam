@@ -69,7 +69,7 @@ export function ScrollFloatingPill() {
           href={DOWNLOAD_URL}
           download="Beam-Setup.exe"
           tabIndex={visible ? 0 : -1}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-[13px] font-semibold text-site-ink shadow-sm transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-[13px] font-semibold text-site-ink transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <Windows11Mark size={13} />
           <span>Download</span>

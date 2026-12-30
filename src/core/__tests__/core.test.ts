@@ -349,12 +349,11 @@ test('search-commands: parses > quick commands and returns suggestions', () => {
   assert.deepEqual(parseQuickCommand('> quiet'), { kind: 'toggle_quiet' });
   assert.deepEqual(parseQuickCommand('> clear shelf'), { kind: 'clear_shelf' });
   assert.deepEqual(parseQuickCommand('> settings'), { kind: 'open_settings' });
-  assert.deepEqual(parseQuickCommand('> test alert'), { kind: 'test_alert' });
   assert.equal(parseQuickCommand('meeting'), null);
 
   const allSuggestions = listQuickCommands('>');
-  assert.ok(allSuggestions.length >= 5);
-  for (const command of ['> timer 25m', '> 15m', '> quiet', '> clear shelf', '> settings']) {
+  assert.equal(allSuggestions.length, 4);
+  for (const command of ['> timer 25m', '> quiet', '> clear shelf', '> settings']) {
     assert.ok(allSuggestions.some((suggestion) => suggestion.command === command));
   }
   const timerSuggestions = listQuickCommands('> tim');

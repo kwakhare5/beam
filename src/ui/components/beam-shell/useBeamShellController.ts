@@ -377,10 +377,6 @@ export function useBeamShellController({
         case 'open_settings':
           navigateView('settings');
           return;
-        case 'test_alert':
-          closeCommandBar();
-          void triggerTestAlert('upcoming_reminder');
-          return;
       }
     },
     [

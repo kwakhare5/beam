@@ -9,12 +9,12 @@ export function HeroSection() {
   return (
     <section className="overflow-hidden bg-site-canvas px-5 pb-12 pt-16 sm:px-8 sm:pb-16 sm:pt-24">
       <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-[clamp(2.75rem,5vw,4.5rem)] font-semibold leading-[1.03] tracking-[-0.045em] text-site-ink">
+        <h1 className="text-[clamp(2.75rem,5vw,4.5rem)] font-semibold leading-[1.08] tracking-[-0.04em] text-site-ink">
           One beam <HeroLogo />
           <br />
           for everything.
         </h1>
-        <p className="mx-auto mt-5 max-w-xl text-[17.5px] leading-[1.58] tracking-[-0.01em] text-site-muted sm:text-[19px]">
+        <p className="mx-auto mt-4 max-w-xl text-[17.5px] leading-[1.58] tracking-[-0.01em] text-site-muted sm:text-[19px]">
           Calendar, music, files, clipboard, and timers. Press{' '}
           <kbd className="rounded-md border border-site-line bg-white px-1.5 py-0.5 font-mono text-[0.84em] font-medium text-site-ink shadow-[0_1px_0_#E2E7EE]">
             Alt+Space
@@ -22,7 +22,7 @@ export function HeroSection() {
           from any app.
         </p>
 
-        <div id="hero-cta" className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div id="hero-cta" className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
             href={DOWNLOAD_URL}
             download="Beam-Setup.exe"
@@ -41,12 +41,12 @@ export function HeroSection() {
           </Link>
         </div>
 
-        <p className="mt-4 text-[13px] font-medium text-site-muted">
+        <p className="mt-3 text-[13px] font-medium text-site-muted">
           Free · Windows 11 · Local-only · No account
         </p>
       </div>
 
-      <div className="mt-12 sm:mt-14">
+      <div className="mt-10 sm:mt-12">
         <HeroStage />
       </div>
     </section>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Bell, EyeOff, Settings, Terminal, Timer, Trash2 } from 'lucide-react';
+import { EyeOff, Settings, Terminal, Timer, Trash2 } from 'lucide-react';
 import type { QuickCommandAction, QuickCommandSuggestion } from '@core/index.ts';
 import { Button, EmptyState, RowItem, SurfaceList } from '@ui/components/ui';
 
@@ -14,8 +14,6 @@ function renderCommandIcon(kind: QuickCommandAction['kind']) {
       return <EyeOff className={cls} strokeWidth={1.75} />;
     case 'clear_shelf':
       return <Trash2 className={cls} strokeWidth={1.75} />;
-    case 'test_alert':
-      return <Bell className={cls} strokeWidth={1.75} />;
     case 'open_settings':
       return <Settings className={cls} strokeWidth={1.75} />;
   }

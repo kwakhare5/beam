@@ -19,7 +19,7 @@ const APP_ICON: Record<(typeof WORKS_WITH_ITEMS)[number], React.ComponentType<{ 
 
 export function WorksWithStrip() {
   return (
-    <section aria-label="Compatible apps" className="bg-site-canvas px-5 pb-14 pt-2 sm:px-8 sm:pb-18">
+    <section aria-label="Compatible apps" className="bg-site-canvas px-5 pb-12 pt-2 sm:px-8 sm:pb-16">
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 text-center">
         <p className="text-[13px] font-medium text-site-muted">
           Works with the apps you already use

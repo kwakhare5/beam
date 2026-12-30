@@ -23,6 +23,10 @@ function isValidHotkey(chord: string): boolean {
   );
 }
 
+export function activeHotkey(): string {
+  return active ?? '';
+}
+
 export function registerHotkey(toggle: () => void, preferred = DEFAULT_HOTKEY): string | null {
   globalShortcut.unregisterAll();
   active = null;

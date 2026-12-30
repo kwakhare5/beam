@@ -34,8 +34,8 @@ export const BENTO_CONFIG: Record<FeatureViewId, BentoFeatureStyle> = {
   },
   clipboard: {
     icon: Clipboard,
-    badge: 'bg-[#EEF2FF] text-[#4338CA] border-[#C7D2FE]',
-    well: 'well-subtle-indigo',
+    badge: 'bg-[#F5F5F7] text-[#1D1D1F] border-[#E5E5EA]',
+    well: 'well-subtle-graphite',
     span: 'md:col-span-6 lg:col-span-4',
   },
   music: {

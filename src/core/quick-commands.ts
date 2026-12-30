@@ -2,8 +2,7 @@ export type QuickCommandAction =
   | { kind: 'timer'; seconds: number; label: string }
   | { kind: 'toggle_quiet' }
   | { kind: 'clear_shelf' }
-  | { kind: 'open_settings' }
-  | { kind: 'test_alert' };
+  | { kind: 'open_settings' };
 
 export interface QuickCommandSuggestion {
   id: string;
@@ -20,13 +19,6 @@ const STATIC_COMMANDS: QuickCommandSuggestion[] = [
     title: 'Focus Timer',
     subtitle: 'Start a quick countdown (e.g. 10m or 45s)',
     action: { kind: 'timer', seconds: 25 * 60, label: '25m timer' },
-  },
-  {
-    id: 'timer-15',
-    command: '> 15m',
-    title: '15m timer',
-    subtitle: 'Quick 15m countdown',
-    action: { kind: 'timer', seconds: 15 * 60, label: '15m timer' },
   },
   {
     id: 'quiet',
@@ -57,7 +49,7 @@ function formatDurationLabel(seconds: number): string {
 
 /**
  * Parses `>` quick commands like `> timer 25m`, `> 10m`, `> timer 45s`,
- * `> quiet`, `> clear shelf`, `> settings`, `> test alert`.
+ * `> quiet`, `> clear shelf`, `> settings`.
  */
 export function parseQuickCommand(rawQuery: string): QuickCommandAction | null {
   const trimmed = rawQuery.trim();
@@ -83,7 +75,6 @@ export function parseQuickCommand(rawQuery: string): QuickCommandAction | null {
   if (body === 'quiet' || body === 'quiet mode') return { kind: 'toggle_quiet' };
   if (body === 'clear shelf' || body === 'clear') return { kind: 'clear_shelf' };
   if (body === 'settings' || body === 'prefs') return { kind: 'open_settings' };
-  if (body === 'test alert' || body === 'alert') return { kind: 'test_alert' };
 
   return null;
 }

@@ -4,7 +4,7 @@ export const FEATURE_COLORS: Record<string, string> = {
   today: 'bg-feature-today-bg text-feature-today',
   calendar: 'bg-feature-calendar-bg text-feature-calendar',
   files: 'bg-feature-files-bg text-feature-files',
-  clipboard: 'bg-[#EEF2FF] text-[#4338CA]',
+  clipboard: 'bg-[#F5F5F7] text-[#1D1D1F]',
   music: 'bg-feature-music-bg text-feature-music',
 };
 

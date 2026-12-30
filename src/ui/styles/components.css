@@ -100,20 +100,20 @@
   .panel-paper-shell {
     background: var(--color-surface);
     border: 1px solid var(--color-bevel);
-    box-shadow: 0 14px 36px rgb(6 10 18 / 11%), 0 2px 6px rgb(6 10 18 / 5%);
+    box-shadow: 0 2px 8px rgb(6 10 18 / 8%);
   }
 
   .pill-paper-shell {
     background: var(--color-surface);
-    border: 1px solid rgb(6 10 18 / 9%);
-    box-shadow: 0 6px 20px rgb(6 10 18 / 10%), 0 1px 3px rgb(6 10 18 / 6%);
+    border: 1px solid rgb(6 10 18 / 10%);
+    box-shadow: 0 1px 4px rgb(6 10 18 / 8%);
   }
 
   .pill-rest {
     background: linear-gradient(180deg, #323339 0%, #111216 100%);
     border: 1px solid #111216;
     color: #FFFFFF;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 6px 18px rgb(16 17 20 / 28%), 0 1px 3px rgb(16 17 20 / 20%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 2px 6px rgb(16 17 20 / 16%);
   }
 
   @keyframes beamPanelEnter {
