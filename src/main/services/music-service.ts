@@ -133,7 +133,9 @@ export class MusicService {
   async refreshFromBridge(): Promise<void> {
     await this.bridge.musicCommand('music.snapshot');
     if (this.spotify.isConnected() && this.spotify.getPlaylists().length === 0) {
-      void this.spotify.loadPlaylists().catch(() => {});
+      void this.spotify.loadPlaylists().catch((err) => {
+        console.warn('[music] loadPlaylists failed:', err);
+      });
     }
   }
 

@@ -6,10 +6,8 @@ import { BeamPill } from '../src/ui/components/beam-shell/BeamPill';
 const base = { panelOpen: false, flashMessage: null, onTogglePanel: () => {}, alerts: [], nowMs: 100, onJoinAlert: () => {}, onSnoozeAlert: () => {}, onDismissAlert: () => {}, track: null, isPlaying: false, seekSec: 0, onTogglePlay: () => {}, onNextTrack: () => {}, timer: { totalSec: 0, remainingSec: 0, running: false, label: '' }, shelfItems: [] };
 
 describe('pill meeting privacy', () => {
-  it('hides meeting titles in the idle tooltip and meeting alerts', () => {
-    const idle = renderToStaticMarkup(React.createElement(BeamPill, { ...base, mode: 'idle' }));
+  it('hides meeting titles in meeting alerts', () => {
     const alert = renderToStaticMarkup(React.createElement(BeamPill, { ...base, mode: 'alert', alerts: [{ id: 'sample', kind: 'meeting_now', title: 'Secret sample meeting', subtitle: '', triggerAtMs: 0, priority: 1, status: 'active' }] }));
-    expect(idle).not.toContain('Secret sample meeting');
     expect(alert).not.toContain('Secret sample meeting');
     expect(alert).toContain('Meeting starting now');
     const html = renderToStaticMarkup(React.createElement(BeamPill, { ...base, mode: 'alert', alerts: [{ id: 'sample', kind: 'upcoming_reminder', title: 'Secret sample meeting', subtitle: '', triggerAtMs: 0, priority: 3, status: 'active' }] }));

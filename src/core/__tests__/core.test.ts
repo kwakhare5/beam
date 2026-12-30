@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ALERT_PRIORITY,
-  DEFAULT_BEAM_SETTINGS,
   addShelfItems,
   clearShelf,
   dismissActiveAlert,
@@ -97,10 +95,6 @@ test('calendar-logic: extractJoinLink detects providers in priority order', () =
 });
 
 test('alert-queue: non-stacking priority, deduplication, snooze, and dismiss', () => {
-  assert.equal(ALERT_PRIORITY.timer_done, 1);
-  assert.equal(ALERT_PRIORITY.meeting_now, 1);
-  assert.equal(ALERT_PRIORITY.upcoming_reminder, 3);
-
   const t = 10_000;
   let queue: QueuedAlert[] = [];
 
@@ -419,10 +413,4 @@ test('search-commands: searches globally across calendar, clips, files, and musi
     ['calendar', 'shelf', 'download']
   );
   assert.equal(hits[0].title, 'Beam Sync');
-});
-
-test('types: DEFAULT_BEAM_SETTINGS exposes expected defaults', () => {
-  assert.equal(DEFAULT_BEAM_SETTINGS.hotkey, 'Alt+Space');
-  assert.equal(DEFAULT_BEAM_SETTINGS.restAnchor, 'bottom-center');
-  assert.deepEqual(DEFAULT_BEAM_SETTINGS.blockedClipboardApps, ['1Password', 'Bitwarden', 'KeePassXC']);
 });

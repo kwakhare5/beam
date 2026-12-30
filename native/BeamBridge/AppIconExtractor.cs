@@ -61,9 +61,9 @@ internal sealed class AppIconExtractor
                 return info.ProductName.Trim();
             }
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or ArgumentException)
         {
-            // Fall back to executable file name
+            return Path.GetFileNameWithoutExtension(exePath);
         }
         return Path.GetFileNameWithoutExtension(exePath);
     }

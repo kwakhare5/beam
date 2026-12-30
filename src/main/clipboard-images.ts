@@ -56,8 +56,8 @@ export class ClipboardImageStore {
         writeFileSync(thumbnailPathFor(imagePath), thumbBuffer);
         this.previewCache.set(id, `data:image/png;base64,${thumbBuffer.toString('base64')}`);
       }
-    } catch {
-      // Ignore thumbnail generation errors
+    } catch (err) {
+      console.warn('[clipboard] thumbnail generation failed:', id, err);
     }
     return imagePath;
   }

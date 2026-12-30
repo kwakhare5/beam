@@ -224,8 +224,8 @@ export class Bridge {
       try {
         this.child.stdin.end();
         this.child.kill();
-      } catch {
-        // ignore shutdown errors
+      } catch (err) {
+        console.warn('[bridge] shutdown error:', err);
       }
       this.child = null;
     }

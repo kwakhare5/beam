@@ -3,8 +3,6 @@ import { DEFAULT_BEAM_SETTINGS, type BeamSettings } from '@core/index.ts';
 import type { BeamDatabase } from './db/client.ts';
 import { decryptSecret, encryptSecret, type SafeStorageLike } from './security/secrets.ts';
 
-export { DEFAULT_BEAM_SETTINGS };
-
 const VALID_ANCHORS = new Set<BeamSettings['restAnchor']>([
   'bottom-center',
   'top-center',

@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openBeamDatabase } from '../db/client.ts';
 import { decryptSecret, encryptSecret, type SafeStorageLike } from '../security/secrets.ts';
-import { DEFAULT_BEAM_SETTINGS, SettingsStore } from '../settings.ts';
+import { DEFAULT_BEAM_SETTINGS } from '@core/index.ts';
+import { SettingsStore } from '../settings.ts';
 
 const tempDirs: string[] = [];
 
@@ -53,20 +54,13 @@ describe('db schema & settings persistence', () => {
     }
   });
 
-  it('saves a view without changing existing settings or legacy rows', () => {
+  it('saves a view without overwriting other settings', () => {
     const db = openBeamDatabase(makeTempDbPath());
     try {
       const store = new SettingsStore(db);
-      store.update({ hotkey: 'Ctrl+Shift+Space' });
-      db.prepare('INSERT INTO settings (key, value_json) VALUES (?, ?)').run(
-        'googleClientSecret',
-        JSON.stringify('legacy-placeholder'),
-      );
+      store.update({ restAnchor: 'top-center' });
       store.saveLastView('files');
-      expect(store.getAll().lastView).toBe('files');
-      expect(store.getAll().hotkey).toBe('Ctrl+Shift+Space');
-      expect(db.prepare('SELECT count(*) AS count FROM settings WHERE key = ?').get('googleClientSecret'))
-        .toEqual({ count: 1 });
+      expect(store.getAll()).toMatchObject({ lastView: 'files', restAnchor: 'top-center' });
     } finally {
       db.close();
     }

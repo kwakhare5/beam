@@ -75,8 +75,8 @@ export function registerFilesIpc(deps: {
     let icon = nativeImage.createEmpty();
     try {
       icon = await app.getFileIcon(valid[0], { size: 'normal' });
-    } catch {
-      // Fallback below
+    } catch (err) {
+      console.warn('[files] getFileIcon failed:', valid[0], err);
     }
     if (icon.isEmpty()) {
       icon = loadLogoNativeImage(24);

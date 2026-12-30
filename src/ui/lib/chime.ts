@@ -50,13 +50,15 @@ export function playBeamChime(): void {
     if (!ctx) return;
 
     if (ctx.state === 'suspended') {
-      void ctx.resume().catch(() => {});
+      void ctx.resume().catch((err) => {
+        console.warn('[chime] resume blocked:', err);
+      });
     }
 
     const t0 = ctx.currentTime + 0.005;
     scheduleMarimbaTone(ctx, 659.25, t0, 0.14, 0.075); // E5
     scheduleMarimbaTone(ctx, 987.77, t0 + 0.09, 0.16, 0.065); // B5
-  } catch {
-    // Safely no-op when audio playback is blocked or unavailable.
+  } catch (err) {
+    console.warn('[chime] playback unavailable:', err);
   }
 }

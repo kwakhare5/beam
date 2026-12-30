@@ -29,16 +29,15 @@ export class DownloadsService {
   private generation = 0;
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
   private resolvedDir: string | null = null;
-  private readonly maxItems: number;
+  private readonly maxItems = 50;
   private readonly settleDelayMs: number;
 
   constructor(
     private readonly bridge: DownloadsBridgePort,
     private readonly onChanged: (items: DownloadItem[]) => void = () => {},
-    options: { watchDir?: string; maxItems?: number; settleDelayMs?: number } = {},
+    options: { watchDir?: string; settleDelayMs?: number } = {},
   ) {
     this.resolvedDir = options.watchDir ?? null;
-    this.maxItems = options.maxItems ?? 50;
     this.settleDelayMs = options.settleDelayMs ?? 350;
   }
 
@@ -65,8 +64,11 @@ export class DownloadsService {
       try {
         const stat = statSync(fullPath);
         candidates.push({ fileName: entry.name, path: fullPath, sizeBytes: stat.size, downloadedAtMs: Math.round(stat.mtimeMs) });
-      } catch {
-        // Ignore transient or locked files
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException)?.code;
+        if (code !== 'ENOENT' && code !== 'EBUSY' && code !== 'EPERM') {
+          console.warn('[downloads] statSync failed:', fullPath, err);
+        }
       }
     }
 
@@ -152,8 +154,11 @@ export class DownloadsService {
       this[key] = w;
       w.on('error', onLost);
       w.on('close', onLost);
-    } catch {
-      // Watch unavailable (missing/locked dir); retry or manual scan() covers it.
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code !== 'ENOENT' && code !== 'ENOTDIR') {
+        console.warn('[downloads] watch unavailable:', watchPath, err);
+      }
     }
   }
 

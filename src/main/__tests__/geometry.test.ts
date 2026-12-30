@@ -6,13 +6,6 @@ import {
   computeAnchorBounds,
   computeExpandedShellLayout,
   inferRestAnchor,
-  PANEL_HEIGHT,
-  PANEL_MAX_HEIGHT,
-  PANEL_MAX_WIDTH,
-  PANEL_MIN_HEIGHT,
-  PANEL_MIN_WIDTH,
-  PILL_GAP,
-  PILL_HEIGHT,
   resizeAnchoredPillBounds,
   snapBoundsToWorkArea,
 } from '../geometry.ts';
@@ -21,61 +14,43 @@ const WORK_AREA = { x: 0, y: 0, width: 1920, height: 1032 };
 
 describe('geometry', () => {
   it('places bottom-center pill 12px above the taskbar work area', () => {
-    const bounds = computeAnchorBounds('bottom-center', WORK_AREA, 92, PILL_HEIGHT);
-    expect(bounds).toEqual({
-      x: Math.round((1920 - 92) / 2),
-      y: 1032 - 12 - PILL_HEIGHT,
-      width: 92,
-      height: PILL_HEIGHT,
-    });
+    const bounds = computeAnchorBounds('bottom-center', WORK_AREA, 92, 34);
+    expect(bounds).toEqual({ x: 914, y: 986, width: 92, height: 34 });
   });
 
   it('places bottom-right and top-center anchors with 12px margin', () => {
-    expect(computeAnchorBounds('bottom-right', WORK_AREA, 92, PILL_HEIGHT)).toEqual({
-      x: 1920 - 12 - 92,
-      y: 1032 - 12 - PILL_HEIGHT,
+    expect(computeAnchorBounds('bottom-right', WORK_AREA, 92, 34)).toEqual({
+      x: 1816,
+      y: 986,
       width: 92,
-      height: PILL_HEIGHT,
+      height: 34,
     });
-    expect(computeAnchorBounds('top-center', WORK_AREA, 92, PILL_HEIGHT)).toEqual({
-      x: Math.round((1920 - 92) / 2),
+    expect(computeAnchorBounds('top-center', WORK_AREA, 92, 34)).toEqual({
+      x: 914,
       y: 12,
       width: 92,
-      height: PILL_HEIGHT,
+      height: 34,
     });
   });
 
   it('clamps panel width and height to their configured limits', () => {
-    expect(clampPanelWidth(420)).toBe(PANEL_MIN_WIDTH);
-    expect(clampPanelWidth(720)).toBe(PANEL_MAX_WIDTH);
+    expect(clampPanelWidth(420)).toBe(480);
+    expect(clampPanelWidth(720)).toBe(660);
     expect(clampPanelWidth(540)).toBe(540);
 
-    expect(clampPanelHeight(200)).toBe(PANEL_MIN_HEIGHT);
-    expect(clampPanelHeight(600)).toBe(PANEL_MAX_HEIGHT);
-    expect(clampPanelHeight(PANEL_HEIGHT)).toBe(PANEL_HEIGHT);
+    expect(clampPanelHeight(200)).toBe(310);
+    expect(clampPanelHeight(600)).toBe(366);
+    expect(clampPanelHeight(346)).toBe(346);
   });
 
   it('magnetically snaps dragged pill bounds to anchor targets and infers restAnchor', () => {
-    const nearBottomRight = {
-      x: 1920 - PILL_GAP - 92 - 6,
-      y: 1032 - PILL_GAP - PILL_HEIGHT - 5,
-      width: 92,
-      height: PILL_HEIGHT,
-    };
-    const snapped = snapBoundsToWorkArea(nearBottomRight, WORK_AREA);
-    expect(snapped).toEqual({
-      x: 1920 - 12 - 92,
-      y: 1032 - 12 - PILL_HEIGHT,
-      width: 92,
-      height: PILL_HEIGHT,
-    });
+    const snapped = snapBoundsToWorkArea({ x: 1810, y: 981, width: 92, height: 34 }, WORK_AREA);
+    expect(snapped).toEqual({ x: 1816, y: 986, width: 92, height: 34 });
     expect(inferRestAnchor(snapped, WORK_AREA)).toBe('bottom-right');
-    expect(
-      inferRestAnchor(computeAnchorBounds('top-center', WORK_AREA, 92, PILL_HEIGHT), WORK_AREA),
-    ).toBe('top-center');
+    expect(inferRestAnchor({ x: 914, y: 12, width: 92, height: 34 }, WORK_AREA)).toBe('top-center');
     expect(
       clampToWorkArea({ x: -40, y: 2000, width: 92, height: 34 }, WORK_AREA),
-    ).toEqual({ x: 0, y: 1032 - 34, width: 92, height: 34 });
+    ).toEqual({ x: 0, y: 998, width: 92, height: 34 });
   });
 
   it('keeps center or right edge anchored when collapsed pill width changes', () => {

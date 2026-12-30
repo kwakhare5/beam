@@ -577,8 +577,8 @@ export function useBeamShellController({
           collapsePanel();
           return;
         }
-      } catch {
-        // Attempt manual recovery below.
+      } catch (err) {
+        console.warn('[clipboard] pasteItem failed:', err);
       }
       try {
         const copied = await host.clipboard.copyItem(item);

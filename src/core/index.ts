@@ -25,7 +25,6 @@ export {
   extractJoinLink,
 } from './calendar-logic.ts';
 export {
-  ALERT_PRIORITY,
   dismissActiveAlert,
   enqueueAlert,
   getActiveAlert,

@@ -271,7 +271,6 @@ describe('DownloadsService (Zone.Identifier seam + temp-file filter + grouping)'
     expect(dirWatchers).toHaveLength(1);
     expect(vi.getTimerCount()).toBe(0);
 
-    // Unexpected error on dir watcher triggers 500 -> 2000 -> 5000 -> 5000 (capped)
     let dirAttempts = 0;
     const baseImpl = watchOverride.impl;
     watchOverride.impl = ((...args: Parameters<typeof import('node:fs').watch>) => {
@@ -285,29 +284,28 @@ describe('DownloadsService (Zone.Identifier seam + temp-file filter + grouping)'
 
     await vi.advanceTimersByTimeAsync(499);
     expect(dirAttempts).toBe(0);
-    await vi.advanceTimersByTimeAsync(1); // 500ms -> fail #1
+    await vi.advanceTimersByTimeAsync(1);
     expect(dirAttempts).toBe(1);
 
     await vi.advanceTimersByTimeAsync(1999);
     expect(dirAttempts).toBe(1);
-    await vi.advanceTimersByTimeAsync(1); // 2000ms -> fail #2
+    await vi.advanceTimersByTimeAsync(1);
     expect(dirAttempts).toBe(2);
 
     await vi.advanceTimersByTimeAsync(4999);
     expect(dirAttempts).toBe(2);
-    await vi.advanceTimersByTimeAsync(1); // 5000ms -> fail #3
+    await vi.advanceTimersByTimeAsync(1);
     expect(dirAttempts).toBe(3);
 
     await vi.advanceTimersByTimeAsync(4999);
     expect(dirAttempts).toBe(3);
-    await vi.advanceTimersByTimeAsync(1); // 5000ms (capped) -> succeeds
+    await vi.advanceTimersByTimeAsync(1);
     expect(dirAttempts).toBe(4);
     expect(dirWatchers).toHaveLength(2);
 
-    await vi.advanceTimersByTimeAsync(40); // flush debounce scan
+    await vi.advanceTimersByTimeAsync(40);
     expect(vi.getTimerCount()).toBe(0);
 
-    // Backoff must be reset: unexpected parent close retries after 500ms
     parentWatchers[0].emit('close');
     await vi.advanceTimersByTimeAsync(499);
     expect(parentWatchers).toHaveLength(1);

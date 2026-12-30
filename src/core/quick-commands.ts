@@ -47,10 +47,6 @@ function formatDurationLabel(seconds: number): string {
   return seconds % 60 === 0 ? `${seconds / 60}m timer` : `${seconds}s timer`;
 }
 
-/**
- * Parses `>` quick commands like `> timer 25m`, `> 10m`, `> timer 45s`,
- * `> quiet`, `> clear shelf`, `> settings`.
- */
 export function parseQuickCommand(rawQuery: string): QuickCommandAction | null {
   const trimmed = rawQuery.trim();
   if (!trimmed.startsWith('>')) return null;
