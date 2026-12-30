@@ -18,8 +18,8 @@ export default defineConfig({
   build: {
     outDir: resolve(root, 'dist/preload'),
     emptyOutDir: true,
-    sourcemap: true,
-    minify: false,
+    sourcemap: false,
+    minify: true,
     target: 'node22',
     lib: {
       entry: resolve(root, 'src/preload/index.ts'),

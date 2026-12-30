@@ -23,8 +23,8 @@ export default defineConfig({
   build: {
     outDir: resolve(root, 'dist/main'),
     emptyOutDir: true,
-    sourcemap: true,
-    minify: false,
+    sourcemap: false,
+    minify: true,
     target: 'node22',
     lib: {
       entry: resolve(root, 'src/main/index.ts'),
