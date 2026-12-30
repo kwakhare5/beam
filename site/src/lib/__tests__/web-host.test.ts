@@ -53,3 +53,31 @@ it('preserves elapsed time when a sample timer is paused and resumed', async () 
     vi.useRealTimers();
   }
 });
+
+it('wraps media tracks, starts preset timers, and adds downloads to the sample shelf', async () => {
+  const { host, demo } = createWebDemoHostAdapter({ initialOpen: true });
+  const initialMedia = await host.media.getState();
+  const trackCount = initialMedia.tracks.length;
+  expect(trackCount).toBeGreaterThan(1);
+
+  await host.media.prevTrack();
+  expect((await host.media.getState()).currentTrack?.id).toBe(initialMedia.tracks[trackCount - 1]?.id);
+  await host.media.nextTrack();
+  expect((await host.media.getState()).currentTrack?.id).toBe(initialMedia.tracks[0]?.id);
+  await host.media.selectTrack(initialMedia.tracks[1]!.id);
+  expect((await host.media.getState()).currentTrack?.id).toBe(initialMedia.tracks[1]?.id);
+
+  demo.previewPillPreset('timer');
+  expect((await host.shell.getState()).open).toBe(false);
+  expect(await host.timer.get()).toMatchObject({ label: 'Focus', running: true, totalSec: 1500 });
+
+  demo.previewPillPreset('quiet');
+  expect((await host.settings.get()).quietMode).toBe(true);
+  expect((await host.timer.get()).running).toBe(false);
+
+  const download = (await host.files.listDownloads())[0];
+  if (!download) throw new Error('Demo download fixture is missing');
+  const added = await host.files.addDownloadToShelf(download.id);
+  expect(added.addedCount).toBe(1);
+  expect(added.fileName).toBe(download.fileName);
+});

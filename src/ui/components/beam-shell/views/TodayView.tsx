@@ -16,9 +16,19 @@ import {
 import { Files, Music2 } from 'lucide-react';
 import { Button, PlayPauseButton } from '@ui/components/ui';
 import type { ActiveTimerState, BeamView, ViewKeyboardAdapter } from '../types';
+import { getTimerRemainingSec, useSecondTick } from '../hooks/useSecondTick';
 import { TodayAlertBanner } from './today/TodayAlertBanner';
 
 const TIMER_PRESETS = [5, 15, 25] as const;
+
+function TimerReadout({ timer }: { timer: ActiveTimerState }) {
+  const tickNowMs = useSecondTick(timer.running);
+  return (
+    <div className="timer-digits mt-2 text-[26px] font-semibold leading-none tabular-nums text-ink">
+      {formatClock(getTimerRemainingSec(timer, tickNowMs))}
+    </div>
+  );
+}
 
 export interface TodayViewProps {
   events: CalendarEvent[];
@@ -195,9 +205,7 @@ export function TodayView({
             <span className="inline-flex rounded-full bg-feature-today-bg px-2 py-0.5 text-[11px] font-semibold text-feature-today">
               Focus Timer
             </span>
-            <div className="timer-digits mt-2 text-[26px] font-semibold leading-none tabular-nums text-ink">
-              {formatClock(timer.remainingSec)}
-            </div>
+            <TimerReadout timer={timer} />
           </div>
 
           {timerActive ? (

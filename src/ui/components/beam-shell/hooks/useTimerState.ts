@@ -13,7 +13,6 @@ const INITIAL_TIMER: ActiveTimerState = {
 
 export function useTimerState(
   host: BeamHostAdapter,
-  nowMs: number,
   onStarted?: (label: string) => void,
 ) {
   const [timer, setTimer] = useState<ActiveTimerState>(INITIAL_TIMER);
@@ -31,16 +30,6 @@ export function useTimerState(
       off?.();
     };
   }, [host]);
-
-  const effectiveRemainingSec =
-    timer.running && timer.deadlineMs
-      ? Math.max(0, Math.ceil((timer.deadlineMs - nowMs) / 1000))
-      : timer.remainingSec;
-
-  const displayTimer: ActiveTimerState =
-    effectiveRemainingSec === timer.remainingSec
-      ? timer
-      : { ...timer, remainingSec: effectiveRemainingSec };
 
   const startTimer = useCallback(
     async (minutes = 25, label?: string) => {
@@ -69,7 +58,7 @@ export function useTimerState(
   }, [host]);
 
   return {
-    timer: displayTimer,
+    timer,
     startTimer,
     toggleTimer,
     resetTimer,

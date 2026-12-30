@@ -1,19 +1,13 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, statSync, watch, type FSWatcher } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, extname, join } from 'node:path';
+import { basename, dirname, extname, join } from 'node:path';
 import { extractSourceDomain } from '../core/downloads-grouping.ts';
 import type { DownloadItem } from '../core/types.ts';
 
-const TEMP_EXTENSIONS = new Set([
-  '.crdownload',
-  '.part',
-  '.tmp',
-  '.opdownload',
-  '.partial',
-]);
-
+const TEMP_EXTENSIONS = new Set(['.crdownload', '.part', '.tmp', '.opdownload', '.partial']);
 const IGNORED_NAMES = new Set(['desktop.ini', 'thumbs.db', '.ds_store']);
+const RETRY_DELAYS_MS = [500, 2000, 5000];
 
 export interface DownloadsBridgePort {
   getDownloadsPath(): Promise<string | null>;
@@ -30,7 +24,8 @@ function stableDownloadId(filePath: string): string {
 export class DownloadsService {
   private watcher: FSWatcher | null = null;
   private parentWatcher: FSWatcher | null = null;
-  private recoveryTimer: ReturnType<typeof setInterval> | null = null;
+  private recoveryTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryAttempt = 0;
   private generation = 0;
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
   private resolvedDir: string | null = null;
@@ -56,16 +51,9 @@ export class DownloadsService {
 
   async scan(): Promise<DownloadItem[]> {
     const dir = await this.resolveDirectory();
-    if (!existsSync(dir)) {
-      return [];
-    }
+    if (!existsSync(dir)) return [];
 
-    const candidates: Array<{
-      fileName: string;
-      path: string;
-      sizeBytes: number;
-      downloadedAtMs: number;
-    }> = [];
+    const candidates: Array<{ fileName: string; path: string; sizeBytes: number; downloadedAtMs: number }> = [];
 
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       if (!entry.isFile()) continue;
@@ -76,12 +64,7 @@ export class DownloadsService {
       const fullPath = join(dir, entry.name);
       try {
         const stat = statSync(fullPath);
-        candidates.push({
-          fileName: entry.name,
-          path: fullPath,
-          sizeBytes: stat.size,
-          downloadedAtMs: Math.round(stat.mtimeMs),
-        });
+        candidates.push({ fileName: entry.name, path: fullPath, sizeBytes: stat.size, downloadedAtMs: Math.round(stat.mtimeMs) });
       } catch {
         // Ignore transient or locked files
       }
@@ -110,73 +93,88 @@ export class DownloadsService {
     const dir = await this.resolveDirectory();
     const initial = await this.scan();
     if (generation !== this.generation) return initial;
+    this.resetWatchers();
     this.onChanged(initial);
-    this.ensureWatchers(dir);
+    this.ensureWatchers(dir, generation);
     this.scheduleScan();
-    if (!this.recoveryTimer) {
-      this.recoveryTimer = setInterval(() => this.ensureWatchers(dir), 500);
-      this.recoveryTimer.unref?.();
-    }
     return initial;
   }
 
   stop(): void {
     this.generation += 1;
-    if (this.recoveryTimer) {
-      clearInterval(this.recoveryTimer);
-      this.recoveryTimer = null;
-    }
-    if (this.debounceTimer) {
-      clearTimeout(this.debounceTimer);
-      this.debounceTimer = null;
-    }
-    if (this.watcher) {
-      this.watcher.close();
-      this.watcher = null;
-    }
-    if (this.parentWatcher) {
-      this.parentWatcher.close();
-      this.parentWatcher = null;
-    }
+    if (this.debounceTimer) clearTimeout(this.debounceTimer);
+    this.debounceTimer = null;
+    this.resetWatchers();
   }
 
-  private ensureWatchers(dir: string): void {
+  private resetWatchers(): void {
+    this.clearRecovery();
+    this.closeWatcher('watcher');
+    this.closeWatcher('parentWatcher');
+  }
+
+  private ensureWatchers(dir: string, generation: number): void {
+    if (generation !== this.generation) return;
     if (!this.parentWatcher && existsSync(dirname(dir))) {
-      try {
-        this.parentWatcher = watch(dirname(dir), { persistent: false }, (_event, name) => {
-          if (name && name.toString().toLowerCase() !== dir.split(/[\\/]/).pop()?.toLowerCase()) return;
-          this.watcher?.close();
-          this.watcher = null;
-          this.watchDirectory(dir);
-          this.scheduleScan();
-        });
-      } catch {
-        // Periodic recovery will retry if watching is unavailable.
-      }
+      const target = basename(dir).toLowerCase();
+      this.attach('parentWatcher', dirname(dir), dir, generation, (_event, name) => {
+        if (name && name.toString().toLowerCase() !== target) return;
+        this.closeWatcher('watcher');
+        this.ensureWatchers(dir, generation);
+        this.scheduleScan();
+      });
     }
-    if (this.watcher && !existsSync(dir)) {
-      this.watcher.close();
-      this.watcher = null;
-    }
+    if (this.watcher && !existsSync(dir)) this.closeWatcher('watcher');
     if (!this.watcher && existsSync(dir)) {
-      this.watchDirectory(dir);
+      this.attach('watcher', dir, dir, generation, () => this.scheduleScan());
       if (this.watcher) this.scheduleScan();
     }
+    if (!this.parentWatcher || (!this.watcher && existsSync(dir))) this.scheduleRetry(dir, generation);
+    else this.clearRecovery();
   }
 
-  private watchDirectory(dir: string): void {
-    if (this.watcher || !existsSync(dir)) return;
+  private clearRecovery(): void {
+    if (this.recoveryTimer) clearTimeout(this.recoveryTimer);
+    this.recoveryTimer = null;
+    this.retryAttempt = 0;
+  }
+
+  private attach(key: 'watcher' | 'parentWatcher', watchPath: string, dir: string, generation: number, onEvent: (event: string, name: string | null) => void): void {
     try {
-      this.watcher = watch(dir, { persistent: false }, () => this.scheduleScan());
+      const w = watch(watchPath, { persistent: false }, (event, name) => {
+        if (generation === this.generation && this[key] === w) onEvent(event, name);
+      });
+      const onLost = () => {
+        if (generation !== this.generation || this[key] !== w) return;
+        this.closeWatcher(key);
+        this.scheduleRetry(dir, generation);
+      };
+      this[key] = w;
+      w.on('error', onLost);
+      w.on('close', onLost);
     } catch {
-      // Directory watch unavailable; scan() remains callable on open.
+      // Watch unavailable (missing/locked dir); retry or manual scan() covers it.
     }
+  }
+
+  private scheduleRetry(dir: string, generation: number): void {
+    if (this.recoveryTimer || generation !== this.generation) return;
+    const delay = RETRY_DELAYS_MS[Math.min(this.retryAttempt++, RETRY_DELAYS_MS.length - 1)];
+    this.recoveryTimer = setTimeout(() => {
+      this.recoveryTimer = null;
+      this.ensureWatchers(dir, generation);
+    }, delay);
+    this.recoveryTimer.unref?.();
+  }
+
+  private closeWatcher(key: 'watcher' | 'parentWatcher'): void {
+    const w = this[key];
+    this[key] = null;
+    w?.close();
   }
 
   private scheduleScan(): void {
-    if (this.debounceTimer) {
-      clearTimeout(this.debounceTimer);
-    }
+    if (this.debounceTimer) clearTimeout(this.debounceTimer);
     this.debounceTimer = setTimeout(() => {
       this.debounceTimer = null;
       const generation = this.generation;

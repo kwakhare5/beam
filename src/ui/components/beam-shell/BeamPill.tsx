@@ -25,6 +25,7 @@ import { DOWNLOAD_DRAG_MIME } from './types';
 import type { ActiveTimerState, PillAnchor } from './types';
 import { PillContent } from './pill/PillContent';
 import { usePillDrag } from './pill/usePillDrag';
+import { getTimerRemainingSec, useSecondTick } from './hooks/useSecondTick';
 
 interface BeamPillProps {
   mode: PillMode;
@@ -104,6 +105,10 @@ export function BeamPill({
   const pendingCount = getPendingCount(alerts, nowMs);
   const totalAlerts = (activeAlert ? 1 : 0) + pendingCount;
   const validShelfCount = shelfItems.filter((item) => !item.missing).length;
+  const timerTickNowMs = useSecondTick(mode === 'timer' && timer.running);
+  const timerRemainingSec = getTimerRemainingSec(timer, timerTickNowMs);
+  const displayTimer =
+    timerRemainingSec === timer.remainingSec ? timer : { ...timer, remainingSec: timerRemainingSec };
 
   const visibleFlashMessage = mode === 'alert' && activeAlert ? null : flashMessage;
   const isQuiet = mode === 'quiet' || quietMode;
@@ -116,8 +121,8 @@ export function BeamPill({
       (mode === 'now_playing' && Boolean(track)));
 
   const pillProgressPct =
-    mode === 'timer' && timer.totalSec > 0
-      ? Math.min(100, Math.max(0, ((timer.totalSec - timer.remainingSec) / timer.totalSec) * 100))
+    mode === 'timer' && displayTimer.totalSec > 0
+      ? Math.min(100, Math.max(0, ((displayTimer.totalSec - displayTimer.remainingSec) / displayTimer.totalSec) * 100))
       : mode === 'now_playing' && track && track.durationSec > 0
         ? Math.min(100, Math.max(0, (seekSec / track.durationSec) * 100))
         : null;
@@ -232,7 +237,7 @@ export function BeamPill({
             visibleFlashMessage={visibleFlashMessage}
             activeAlert={activeAlert}
             totalAlerts={totalAlerts}
-            timer={timer}
+            timer={displayTimer}
             track={track}
             seekSec={seekSec}
             validShelfCount={validShelfCount}
