@@ -3,14 +3,12 @@ import {
   clearShelf,
   clipboardSnapshotMatches,
   dismissActiveAlert,
-  enqueueAlert,
   formatCopyAllPayload,
   removeShelfItem,
   restoreRemovedItem,
   snoozeActiveAlert,
   togglePinClipboardItem,
   type ActiveTimerState,
-  type AlertKind,
   type BeamSettings,
   type CalendarAccountInfo,
   type CalendarStateSnapshot,
@@ -235,20 +233,6 @@ export function createWebDemoHostAdapter(options: {
       },
       snooze: async (minutes = 5) => setAlerts(snoozeActiveAlert(alerts, minutes, Date.now())),
       dismiss: async () => setAlerts(dismissActiveAlert(alerts, Date.now())),
-      triggerTest: async (kind?: AlertKind) => {
-        const t = Date.now();
-        let next = buildDemoAlerts(t);
-        if (kind === 'timer_done') {
-          next = enqueueAlert(next, {
-            id: `test-timer-${t}`,
-            kind: 'timer_done',
-            title: '25m timer is up',
-            subtitle: 'Timer finished',
-            triggerAtMs: t - 500,
-          });
-        }
-        return setAlerts(next);
-      },
       onChange: alertBus.onChange,
     },
     calendar: {

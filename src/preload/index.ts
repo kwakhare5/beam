@@ -14,7 +14,6 @@ import {
   type ShellView,
   type UpdateSnapshot,
 } from '../shared/ipc.ts';
-import type { AlertKind } from '../core/types.ts';
 
 function subscribe<T>(channel: string, listener: (payload: T) => void): () => void {
   const handler = (_event: Electron.IpcRendererEvent, payload: T) => listener(payload);
@@ -86,7 +85,6 @@ const api: BeamPreloadApi = {
   joinAlert: (alert: QueuedAlert) => ipcRenderer.invoke(IPC.alertsJoin, alert),
   snoozeAlert: (minutes?: number) => ipcRenderer.invoke(IPC.alertsSnooze, minutes),
   dismissAlert: () => ipcRenderer.invoke(IPC.alertsDismiss),
-  triggerTestAlert: (kind?: AlertKind) => ipcRenderer.invoke(IPC.alertsTriggerTest, kind),
   getMediaState: () => ipcRenderer.invoke(IPC.mediaGetState),
   mediaTogglePlay: () => ipcRenderer.invoke(IPC.mediaTogglePlay),
   mediaNext: () => ipcRenderer.invoke(IPC.mediaNext),

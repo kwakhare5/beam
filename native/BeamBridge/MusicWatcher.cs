@@ -342,7 +342,7 @@ internal sealed class MusicWatcher : IDisposable
                                 matchedCurrent = true;
                             }
                         }
-                        sessionArray.Add(new JsonObject
+                        sessionArray.Add((JsonNode)new JsonObject
                         {
                             ["id"] = $"{i}:{appId}",
                             ["appId"] = appId,

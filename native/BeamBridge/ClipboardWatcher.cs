@@ -350,7 +350,7 @@ internal sealed class ClipboardWatcher : IDisposable
             if (filePaths is not null)
             {
                 var arr = new JsonArray();
-                foreach (var p in filePaths) arr.Add(p);
+                foreach (var p in filePaths) arr.Add((JsonNode?)JsonValue.Create(p));
                 payload["filePaths"] = arr;
             }
             if (imageBase64 is not null)

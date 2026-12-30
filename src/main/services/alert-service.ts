@@ -162,35 +162,6 @@ export class AlertService {
     return next;
   }
 
-  triggerTest(kind: AlertKind = 'upcoming_reminder', nowMs: number = Date.now()): QueuedAlert[] {
-    const input: Omit<QueuedAlert, 'priority' | 'status'> =
-      kind === 'timer_done'
-        ? {
-            id: `test-timer-${nowMs}`,
-            kind: 'timer_done',
-            title: '25m timer is up',
-            subtitle: 'Timer finished',
-            triggerAtMs: nowMs - 200,
-          }
-        : kind === 'meeting_now'
-          ? {
-              id: `test-meet-${nowMs}`,
-              kind: 'meeting_now',
-              title: 'Meeting starting now',
-              subtitle: 'Google Meet',
-              joinUrl: 'https://meet.google.com',
-              triggerAtMs: nowMs - 200,
-            }
-          : {
-              id: `test-reminder-${nowMs}`,
-              kind: 'upcoming_reminder',
-              title: 'Upcoming event in 10m',
-              subtitle: 'Reminder',
-              triggerAtMs: nowMs - 200,
-            };
-    return this.enqueue(input, nowMs);
-  }
-
   private emit(alerts: QueuedAlert[], nowMs: number): void {
     this.lastEmittedActiveId = getActiveAlert(alerts, nowMs)?.id ?? null;
     this.onChanged(alerts);

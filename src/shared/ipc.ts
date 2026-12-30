@@ -1,6 +1,5 @@
 import type {
   ActiveTimerState,
-  AlertKind,
   BeamSettings,
   CalendarStateSnapshot,
   ClipboardItem,
@@ -103,7 +102,6 @@ export const IPC = {
   alertsJoin: 'beam:alerts:join',
   alertsSnooze: 'beam:alerts:snooze',
   alertsDismiss: 'beam:alerts:dismiss',
-  alertsTriggerTest: 'beam:alerts:trigger-test',
   alertsChanged: 'beam:alerts:changed',
   mediaGetState: 'beam:media:get-state',
   mediaTogglePlay: 'beam:media:toggle-play',
@@ -170,7 +168,6 @@ export interface BeamPreloadApi {
   joinAlert: (alert: QueuedAlert) => Promise<{ joined: boolean; alerts: QueuedAlert[] }>;
   snoozeAlert: (minutes?: number) => Promise<QueuedAlert[]>;
   dismissAlert: () => Promise<QueuedAlert[]>;
-  triggerTestAlert: (kind?: AlertKind) => Promise<QueuedAlert[]>;
   getMediaState: () => Promise<MediaStateSnapshot>;
   mediaTogglePlay: () => Promise<void>;
   mediaNext: () => Promise<void>;

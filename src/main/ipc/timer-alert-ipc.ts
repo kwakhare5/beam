@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron';
-import type { AlertKind, QueuedAlert } from '../../core/types.ts';
+import type { QueuedAlert } from '../../core/types.ts';
 import { IPC } from '../../shared/ipc.ts';
 import type { AlertService } from '../services/alert-service.ts';
 import type { TimerService } from '../services/timer-service.ts';
@@ -23,7 +23,4 @@ export function registerTimerAlertIpc(deps: {
   ipcMain.handle(IPC.alertsJoin, (_event, alert: QueuedAlert) => alertService.join(alert));
   ipcMain.handle(IPC.alertsSnooze, (_event, minutes?: number) => alertService.snooze(minutes));
   ipcMain.handle(IPC.alertsDismiss, () => alertService.dismiss());
-  ipcMain.handle(IPC.alertsTriggerTest, (_event, kind?: AlertKind) =>
-    alertService.triggerTest(kind),
-  );
 }

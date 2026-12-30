@@ -1,5 +1,3 @@
-'use client';
-
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { FEATURE_WALKTHROUGHS } from '../../content/site';

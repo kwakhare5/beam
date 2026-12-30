@@ -63,7 +63,6 @@ export function createElectronHostAdapter(): BeamHostAdapter {
       join: (alert) => api.joinAlert(alert),
       snooze: (minutes) => api.snoozeAlert(minutes),
       dismiss: () => api.dismissAlert(),
-      triggerTest: (kind) => api.triggerTestAlert(kind),
       onChange: (listener) => api.onAlertsChanged(listener),
     },
 

@@ -1,6 +1,5 @@
 import type {
   ActiveTimerState,
-  AlertKind,
   BeamSettings,
   CalendarStateSnapshot,
   ClipboardItem,
@@ -71,7 +70,6 @@ export interface BeamHostAdapter {
     join: (alert: QueuedAlert) => Promise<{ joined: boolean; alerts: QueuedAlert[] }>;
     snooze: (minutes?: number) => Promise<QueuedAlert[]>;
     dismiss: () => Promise<QueuedAlert[]>;
-    triggerTest?: (kind?: AlertKind) => Promise<QueuedAlert[]>;
     onChange?: (listener: (alerts: QueuedAlert[]) => void) => () => void;
   };
 
