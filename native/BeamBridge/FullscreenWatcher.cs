@@ -18,7 +18,8 @@ internal sealed class FullscreenWatcher : IDisposable
     private const int WM_DESTROY = 0x0002;
     private const int WM_TIMER = 0x0113;
     private const int WM_QUIT = 0x0012;
-    private const uint PollMs = 1000;
+    private const uint PollMs = 5000;
+    private const uint FallbackPollMs = 1000;
     private const int Tolerance = 2;
     private const string ClassName = "BeamFullscreenWatcher";
 
@@ -127,17 +128,18 @@ internal sealed class FullscreenWatcher : IDisposable
                 return;
             }
 
-            SetTimer(window, (UIntPtr)1, PollMs, IntPtr.Zero);
             foregroundHook = SetWinEventHook(
                 EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, IntPtr.Zero,
                 winEventKeepAlive, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
             locationHook = SetWinEventHook(
                 EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, IntPtr.Zero,
                 winEventKeepAlive, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
-            if (foregroundHook == IntPtr.Zero || locationHook == IntPtr.Zero)
+            var hooksReady = foregroundHook != IntPtr.Zero && locationHook != IntPtr.Zero;
+            if (!hooksReady)
             {
                 Protocol.Log("fullscreen hooks failed");
             }
+            SetTimer(window, (UIntPtr)1, hooksReady ? PollMs : FallbackPollMs, IntPtr.Zero);
 
             ready.Set();
             while (GetMessage(out var message, IntPtr.Zero, 0, 0) > 0)
