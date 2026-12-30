@@ -75,6 +75,9 @@ export class CalendarSyncService {
   private readonly deleteAccountEventsStmt;
   private readonly deleteCalendarEventsStmt;
   private readonly insertEventStmt;
+  private readonly hasAccountEventStmt;
+  private readonly updateLastSyncedStmt;
+  private readonly updateTokensStmt;
 
   private syncTimer: ReturnType<typeof setInterval> | null = null;
   private syncing = false;
@@ -107,6 +110,15 @@ export class CalendarSyncService {
     );
     this.insertEventStmt = this.db.prepare(
       'INSERT INTO calendar_events (id, account_id, calendar_id, title, start_iso, end_iso, all_day, location, join_url, join_provider, color_hex, etag) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    );
+    this.hasAccountEventStmt = this.db.prepare(
+      'SELECT 1 FROM calendar_events WHERE account_id = ? LIMIT 1',
+    );
+    this.updateLastSyncedStmt = this.db.prepare(
+      'UPDATE calendar_accounts SET last_synced_at = ? WHERE id = ?',
+    );
+    this.updateTokensStmt = this.db.prepare(
+      'UPDATE calendar_accounts SET encrypted_tokens_b64 = ? WHERE id = ?',
     );
   }
 
@@ -276,7 +288,7 @@ export class CalendarSyncService {
           continue;
         }
         if (calendarResult.error) this.lastError ??= 'Could not reach Google Calendar';
-        if (calendarResult.fallback && this.db.prepare('SELECT 1 FROM calendar_events WHERE account_id = ? LIMIT 1').get(acc.id)) {
+        if (calendarResult.fallback && this.hasAccountEventStmt.get(acc.id)) {
           continue;
         }
         const calendars = calendarResult.calendars;
@@ -385,9 +397,7 @@ export class CalendarSyncService {
               entry.item.etag ?? null,
             );
           }
-          this.db
-            .prepare('UPDATE calendar_accounts SET last_synced_at = ? WHERE id = ?')
-            .run(Date.now(), acc.id);
+          this.updateLastSyncedStmt.run(Date.now(), acc.id);
         });
         tx();
       }
@@ -473,9 +483,7 @@ export class CalendarSyncService {
         refreshToken: refreshed.refreshToken ?? tokens.refreshToken,
         expiresAtMs: refreshed.expiresAtMs,
       };
-      this.db
-        .prepare('UPDATE calendar_accounts SET encrypted_tokens_b64 = ? WHERE id = ?')
-        .run(encryptSecret(JSON.stringify(merged)), row.id);
+      this.updateTokensStmt.run(encryptSecret(JSON.stringify(merged)), row.id);
       return merged.accessToken;
     } catch (error) {
       if (error instanceof OAuthGrantRejectedError) return null;
