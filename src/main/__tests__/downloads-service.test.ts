@@ -1,9 +1,31 @@
-import { mkdirSync, mkdtempSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { EventEmitter } from 'node:events';
+import { mkdirSync, mkdtempSync, renameSync, rmSync, utimesSync, writeFileSync, type FSWatcher } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { dirname, join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { groupDownloadsBySource, parseZoneIdentifier } from '../../core/downloads-grouping.ts';
 import { DownloadsService, type DownloadsBridgePort } from '../downloads-service.ts';
+
+const watchOverride = vi.hoisted(() => ({
+  impl: null as null | typeof import('node:fs').watch,
+}));
+
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  return {
+    ...actual,
+    watch: (...args: Parameters<typeof actual.watch>) => (watchOverride.impl ?? actual.watch)(...args),
+  };
+});
+
+class FakeWatcher extends EventEmitter {
+  closed = false;
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.emit('close');
+  }
+}
 
 const tempDirs: string[] = [];
 
@@ -14,6 +36,8 @@ function makeTempDir(): string {
 }
 
 afterEach(() => {
+  watchOverride.impl = null;
+  vi.useRealTimers();
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
     if (dir) rmSync(dir, { recursive: true, force: true });
@@ -169,5 +193,157 @@ describe('DownloadsService (Zone.Identifier seam + temp-file filter + grouping)'
 
     const last = emitted[emitted.length - 1];
     expect(last).toEqual(['shot.png']);
+  });
+
+  it('runs zero timers while both watchers are healthy or waiting on a healthy parent watcher', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    const bridge = (dir: string): DownloadsBridgePort => ({
+      getDownloadsPath: async () => dir,
+      readZones: async () => ({}),
+    });
+
+    const healthyDir = makeTempDir();
+    const healthyWatchCalls: string[] = [];
+    watchOverride.impl = ((path: Parameters<typeof import('node:fs').watch>[0]) => {
+      healthyWatchCalls.push(String(path));
+      return new FakeWatcher() as unknown as FSWatcher;
+    }) as typeof import('node:fs').watch;
+
+    const svc1 = new DownloadsService(bridge(healthyDir), () => {}, { watchDir: healthyDir, settleDelayMs: 40 });
+    await svc1.start();
+    await vi.advanceTimersByTimeAsync(40);
+    expect(healthyWatchCalls).toEqual([dirname(healthyDir), healthyDir]);
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(healthyWatchCalls).toHaveLength(2);
+    svc1.stop();
+
+    const missingDir = join(makeTempDir(), 'Downloads');
+    const missingWatchCalls: string[] = [];
+    watchOverride.impl = ((path: Parameters<typeof import('node:fs').watch>[0]) => {
+      missingWatchCalls.push(String(path));
+      return new FakeWatcher() as unknown as FSWatcher;
+    }) as typeof import('node:fs').watch;
+
+    const svc2 = new DownloadsService(bridge(missingDir), () => {}, { watchDir: missingDir, settleDelayMs: 40 });
+    await svc2.start();
+    await vi.advanceTimersByTimeAsync(40);
+    expect(missingWatchCalls).toEqual([dirname(missingDir)]);
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(missingWatchCalls).toHaveLength(1);
+    svc2.stop();
+  });
+
+  it('recovers from watcher error/close with bounded backoff (500ms -> 2s -> 5s, capped) and resets when healthy', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    const dir = makeTempDir();
+    const parent = dirname(dir);
+    const dirWatchers: FakeWatcher[] = [];
+    const parentWatchers: FakeWatcher[] = [];
+    let failDirCalls = 0;
+
+    watchOverride.impl = ((path: Parameters<typeof import('node:fs').watch>[0]) => {
+      const target = String(path);
+      if (target === parent) {
+        const w = new FakeWatcher();
+        parentWatchers.push(w);
+        return w as unknown as FSWatcher;
+      }
+      if (failDirCalls > 0) {
+        failDirCalls -= 1;
+        throw new Error('EBUSY');
+      }
+      const w = new FakeWatcher();
+      dirWatchers.push(w);
+      return w as unknown as FSWatcher;
+    }) as typeof import('node:fs').watch;
+
+    const svc = new DownloadsService(
+      { getDownloadsPath: async () => dir, readZones: async () => ({}) },
+      () => {},
+      { watchDir: dir, settleDelayMs: 40 },
+    );
+
+    await svc.start();
+    await vi.advanceTimersByTimeAsync(40);
+    expect(parentWatchers).toHaveLength(1);
+    expect(dirWatchers).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+
+    // Unexpected error on dir watcher triggers 500 -> 2000 -> 5000 -> 5000 (capped)
+    let dirAttempts = 0;
+    const baseImpl = watchOverride.impl;
+    watchOverride.impl = ((...args: Parameters<typeof import('node:fs').watch>) => {
+      if (String(args[0]) === dir) dirAttempts += 1;
+      return baseImpl(...args);
+    }) as typeof import('node:fs').watch;
+
+    failDirCalls = 3;
+    dirWatchers[0].emit('error', new Error('EPERM'));
+    expect(dirWatchers[0].closed).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(499);
+    expect(dirAttempts).toBe(0);
+    await vi.advanceTimersByTimeAsync(1); // 500ms -> fail #1
+    expect(dirAttempts).toBe(1);
+
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(dirAttempts).toBe(1);
+    await vi.advanceTimersByTimeAsync(1); // 2000ms -> fail #2
+    expect(dirAttempts).toBe(2);
+
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(dirAttempts).toBe(2);
+    await vi.advanceTimersByTimeAsync(1); // 5000ms -> fail #3
+    expect(dirAttempts).toBe(3);
+
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(dirAttempts).toBe(3);
+    await vi.advanceTimersByTimeAsync(1); // 5000ms (capped) -> succeeds
+    expect(dirAttempts).toBe(4);
+    expect(dirWatchers).toHaveLength(2);
+
+    await vi.advanceTimersByTimeAsync(40); // flush debounce scan
+    expect(vi.getTimerCount()).toBe(0);
+
+    // Backoff must be reset: unexpected parent close retries after 500ms
+    parentWatchers[0].emit('close');
+    await vi.advanceTimersByTimeAsync(499);
+    expect(parentWatchers).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(parentWatchers).toHaveLength(2);
+    expect(vi.getTimerCount()).toBe(0);
+
+    svc.stop();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(parentWatchers[1].closed).toBe(true);
+    expect(dirWatchers[1].closed).toBe(true);
+  });
+
+  it('cancels a pending retry timer on stop()', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    const dir = makeTempDir();
+    let watchCalls = 0;
+    watchOverride.impl = (() => {
+      watchCalls += 1;
+      throw new Error('EACCES');
+    }) as typeof import('node:fs').watch;
+
+    const svc = new DownloadsService(
+      { getDownloadsPath: async () => dir, readZones: async () => ({}) },
+      () => {},
+      { watchDir: dir, settleDelayMs: 40 },
+    );
+
+    await svc.start();
+    await vi.advanceTimersByTimeAsync(40);
+    expect(watchCalls).toBe(2);
+    expect(vi.getTimerCount()).toBe(1);
+
+    svc.stop();
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(watchCalls).toBe(2);
   });
 });
