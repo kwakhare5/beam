@@ -117,7 +117,7 @@ export class DownloadsService {
     if (generation !== this.generation) return;
     if (!this.parentWatcher && existsSync(dirname(dir))) {
       const target = basename(dir).toLowerCase();
-      this.attach('parentWatcher', dirname(dir), dir, generation, (_event, name) => {
+      this.attach('parentWatcher', dirname(dir), dir, generation, (name) => {
         if (name && name.toString().toLowerCase() !== target) return;
         this.closeWatcher('watcher');
         this.ensureWatchers(dir, generation);
@@ -139,10 +139,10 @@ export class DownloadsService {
     this.retryAttempt = 0;
   }
 
-  private attach(key: 'watcher' | 'parentWatcher', watchPath: string, dir: string, generation: number, onEvent: (event: string, name: string | null) => void): void {
+  private attach(key: 'watcher' | 'parentWatcher', watchPath: string, dir: string, generation: number, onEvent: (name: string | null) => void): void {
     try {
-      const w = watch(watchPath, { persistent: false }, (event, name) => {
-        if (generation === this.generation && this[key] === w) onEvent(event, name);
+      const w = watch(watchPath, { persistent: false }, (_event, name) => {
+        if (generation === this.generation && this[key] === w) onEvent(name);
       });
       const onLost = () => {
         if (generation !== this.generation || this[key] !== w) return;

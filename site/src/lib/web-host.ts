@@ -367,7 +367,7 @@ export function createWebDemoHostAdapter(options: {
     previewPillPreset: (preset) => {
       shellState = { ...shellState, open: false };
       emitShell();
-      setAlerts([]);
+      setAlerts(preset === 'alert_meeting' ? buildDemoAlerts(Date.now()) : []);
       settings = { ...settings, quietMode: preset === 'quiet' };
       settingsBus.emit();
       timer = { ...timer, running: false, deadlineMs: undefined };
@@ -377,7 +377,6 @@ export function createWebDemoHostAdapter(options: {
 
       if (preset === 'timer') applyStartTimer(25);
       else timerBus.emit();
-      if (preset === 'alert_meeting') setAlerts(buildDemoAlerts(Date.now()));
     },
   };
 

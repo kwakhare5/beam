@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getActiveAlert, type AlertKind, type QueuedAlert } from '@core/index.ts';
+import { getActiveAlert, type QueuedAlert } from '@core/index.ts';
 import { playBeamChime } from '@ui/lib/chime';
 import type { BeamHostAdapter } from '../host-adapter';
 
@@ -103,23 +103,11 @@ export function useAlertQueue(
     setAlerts(next);
   }, [host, onAlertUpdate]);
 
-  const triggerTestAlert = useCallback(
-    async (kind?: AlertKind) => {
-      if (!host.alerts.triggerTest) return;
-      lastChimedIdRef.current = null;
-      const next = await host.alerts.triggerTest(kind);
-      setAlerts(next);
-      onCollapse();
-    },
-    [host, onCollapse],
-  );
-
   return {
     alerts,
     activeAlert,
     joinAlert,
     snoozeAlert,
     dismissAlert,
-    triggerTestAlert,
   };
 }

@@ -22,7 +22,7 @@ import { TodayAlertBanner } from './today/TodayAlertBanner';
 const TIMER_PRESETS = [5, 15, 25] as const;
 
 function TimerReadout({ timer }: { timer: ActiveTimerState }) {
-  const tickNowMs = useSecondTick(timer.running);
+  const tickNowMs = useSecondTick(timer.running, timer.deadlineMs);
   return (
     <div className="timer-digits mt-2 text-[26px] font-semibold leading-none tabular-nums text-ink">
       {formatClock(getTimerRemainingSec(timer, tickNowMs))}

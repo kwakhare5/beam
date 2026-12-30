@@ -105,7 +105,7 @@ export function BeamPill({
   const pendingCount = getPendingCount(alerts, nowMs);
   const totalAlerts = (activeAlert ? 1 : 0) + pendingCount;
   const validShelfCount = shelfItems.filter((item) => !item.missing).length;
-  const timerTickNowMs = useSecondTick(mode === 'timer' && timer.running);
+  const timerTickNowMs = useSecondTick(mode === 'timer' && timer.running, timer.deadlineMs);
   const timerRemainingSec = getTimerRemainingSec(timer, timerTickNowMs);
   const displayTimer =
     timerRemainingSec === timer.remainingSec ? timer : { ...timer, remainingSec: timerRemainingSec };

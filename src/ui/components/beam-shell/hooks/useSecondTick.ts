@@ -3,17 +3,20 @@
 import { useEffect, useState } from 'react';
 import type { ActiveTimerState } from '../types';
 
-export function useSecondTick(active: boolean): number {
-  const [nowMs, setNowMs] = useState<number>(() => (active ? Date.now() : 0));
+export function useSecondTick(active: boolean, resetKey?: number): number {
+  const [tick, setTick] = useState<{ key: number | undefined; nowMs: number }>(() => ({
+    key: resetKey,
+    nowMs: active ? Date.now() : 0,
+  }));
 
   useEffect(() => {
     if (!active) return;
-    setNowMs(Date.now());
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    setTick({ key: resetKey, nowMs: Date.now() });
+    const id = window.setInterval(() => setTick({ key: resetKey, nowMs: Date.now() }), 1000);
     return () => window.clearInterval(id);
-  }, [active]);
+  }, [active, resetKey]);
 
-  return nowMs;
+  return active && tick.key === resetKey ? tick.nowMs : 0;
 }
 
 export function getTimerRemainingSec(timer: ActiveTimerState, nowMs: number): number {
