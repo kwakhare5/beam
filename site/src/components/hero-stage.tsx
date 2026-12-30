@@ -1,11 +1,15 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Bell, Clock, Layers, Music2, Sparkles } from 'lucide-react';
-import { BeamShell } from '@ui/components/beam-shell/BeamShell';
 import { BeamLogo } from '@ui/components/brand';
-import { createWebDemoHostAdapter } from '../lib/web-host';
+
+const HeroShowcaseShell = dynamic(
+  () => import('./hero-showcase-shell').then((m) => m.HeroShowcaseShell),
+  { ssr: false },
+);
 
 const PILL_PRESETS: ReadonlyArray<{
   id: 'idle' | 'alert_meeting' | 'timer' | 'now_playing' | 'quiet';
@@ -30,6 +34,7 @@ const MOBILE_COPY = {
 
 export function HeroStage() {
   const [activePreset, setActivePreset] = useState<'idle' | 'alert_meeting' | 'timer' | 'now_playing' | 'quiet'>('idle');
+  const [presetVersion, setPresetVersion] = useState(0);
   const [sampleAction, setSampleAction] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
 
@@ -62,20 +67,10 @@ export function HeroStage() {
     };
   }, []);
 
-  const { host, demo } = useMemo(
-    () =>
-      createWebDemoHostAdapter({
-        initialOpen: true,
-        bindGlobalHotkeys: false,
-        collapseOnOutsideClick: false,
-      }),
-    [],
-  );
-
   const handleSelectPreset = (preset: typeof activePreset) => {
     setActivePreset(preset);
+    setPresetVersion((v) => v + 1);
     setSampleAction(false);
-    demo.previewPillPreset(preset);
   };
 
   const mobileState = MOBILE_COPY[activePreset];
@@ -152,13 +147,7 @@ export function HeroStage() {
           <div className="stage-glass-frame mx-auto hidden w-fit max-w-full rounded-[24px] p-4 lg:block">
             <div id="hero-showcase-shell" className="beam-scroll w-full overflow-x-auto">
               <div className="mx-auto w-fit">
-                <BeamShell
-                  host={host}
-                  initialOpen
-                  bare
-                  bindGlobalHotkeys={false}
-                  collapseOnOutsideClick={false}
-                />
+                <HeroShowcaseShell preset={activePreset} presetVersion={presetVersion} />
               </div>
             </div>
           </div>
