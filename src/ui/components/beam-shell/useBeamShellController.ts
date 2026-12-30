@@ -62,8 +62,15 @@ export function useBeamShellController({
 
   const [shelfItems, setShelfItems] = useState<ShelfItem[]>([]);
   const [clipboardState, setClipboardItems] = useState<ClipboardItem[]>([]);
-  const clipboardItems = useMemo(() => clipboardState.filter(item => !item.pendingCleanup), [clipboardState]);
-  const pendingClipboardCount = clipboardState.filter(item => item.pendingCleanup).length;
+  const { clipboardItems, pendingClipboardCount } = useMemo(() => {
+    const visible: ClipboardItem[] = [];
+    let pending = 0;
+    for (const item of clipboardState) {
+      if (item.pendingCleanup) pending += 1;
+      else visible.push(item);
+    }
+    return { clipboardItems: visible, pendingClipboardCount: pending };
+  }, [clipboardState]);
   const [downloads, setDownloads] = useState<DownloadItem[]>([]);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -234,14 +241,16 @@ export function useBeamShellController({
     [setPanelOpenSynced, flashPill],
   );
 
-  const { timer, startTimer, toggleTimer, resetTimer } = useTimerState(
+  const { timer, startTimer, toggleTimer, resetTimer } = useTimerState(host, handleTimerStarted);
+  const refreshAlertClock = useCallback(() => setNowMs(Date.now()), []);
+  const { alerts, activeAlert, joinAlert, snoozeAlert, dismissAlert } = useAlertQueue(
     host,
     nowMs,
-    handleTimerStarted,
+    settings.soundEnabled,
+    flashPill,
+    collapsePanel,
+    refreshAlertClock,
   );
-  const refreshAlertClock = useCallback(() => setNowMs(Date.now()), []);
-  const { alerts, activeAlert, joinAlert, snoozeAlert, dismissAlert, triggerTestAlert } =
-    useAlertQueue(host, nowMs, settings.soundEnabled, flashPill, collapsePanel, refreshAlertClock);
   const {
     media,
     togglePlay,
@@ -263,16 +272,12 @@ export function useBeamShellController({
   } = useCalendarState(host, flashPill);
 
   const hasActiveAlert = Boolean(activeAlert);
-  const hasPendingAlerts = alerts.some((alert) => alert.status !== 'dismissed');
   useEffect(() => {
-    if (panelOpen) {
-      setNowMs(Date.now());
-    }
-    const intervalMs = timer.running || hasActiveAlert || hasPendingAlerts ? 1000 : panelOpen ? 30_000 : 0;
-    if (intervalMs === 0) return;
-    const id = window.setInterval(() => setNowMs(Date.now()), intervalMs);
+    if (!panelOpen) return;
+    setNowMs(Date.now());
+    const id = window.setInterval(() => setNowMs(Date.now()), 30_000);
     return () => window.clearInterval(id);
-  }, [panelOpen, timer.running, hasActiveAlert, hasPendingAlerts]);
+  }, [panelOpen]);
 
   const validShelfCount = shelfItems.filter((item) => !item.missing).length;
   const { pillMode, autoFaded, setAutoFaded } = usePillMode({
@@ -379,16 +384,7 @@ export function useBeamShellController({
           return;
       }
     },
-    [
-      host,
-      closeCommandBar,
-      startTimer,
-      handleToggleQuietMode,
-      collapsePanel,
-      flashPill,
-      navigateView,
-      triggerTestAlert,
-    ],
+    [closeCommandBar, startTimer, handleToggleQuietMode, collapsePanel, flashPill, navigateView],
   );
 
   usePanelKeyboard({

@@ -5,6 +5,20 @@ import { getActiveAlert, type AlertKind, type QueuedAlert } from '@core/index.ts
 import { playBeamChime } from '@ui/lib/chime';
 import type { BeamHostAdapter } from '../host-adapter';
 
+const MAX_TIMEOUT_MS = 2_147_483_647;
+
+function getNextAlertTriggerMs(alerts: QueuedAlert[], nowMs: number): number | null {
+  let earliest: number | null = null;
+  for (const alert of alerts) {
+    if (alert.status === 'dismissed') continue;
+    const triggerMs = alert.snoozedUntilMs ?? alert.triggerAtMs;
+    if (triggerMs > nowMs && (earliest === null || triggerMs < earliest)) {
+      earliest = triggerMs;
+    }
+  }
+  return earliest;
+}
+
 export function useAlertQueue(
   host: BeamHostAdapter,
   nowMs: number,
@@ -41,6 +55,14 @@ export function useAlertQueue(
   const activeAlert = useMemo(() => getActiveAlert(alerts, nowMs), [alerts, nowMs]);
 
   useEffect(() => {
+    const nextTriggerMs = getNextAlertTriggerMs(alerts, nowMs);
+    if (nextTriggerMs === null) return;
+    const delay = Math.min(MAX_TIMEOUT_MS, Math.max(0, nextTriggerMs - Date.now()));
+    const id = window.setTimeout(onAlertUpdate, delay);
+    return () => window.clearTimeout(id);
+  }, [alerts, nowMs, onAlertUpdate]);
+
+  useEffect(() => {
     if (!activeAlert) {
       lastChimedIdRef.current = null;
       return;
@@ -56,6 +78,7 @@ export function useAlertQueue(
   const joinAlert = useCallback(
     async (alert: QueuedAlert) => {
       const result = await host.alerts.join(alert);
+      onAlertUpdate();
       setAlerts(result.alerts);
       if (!result.joined) {
         onFlash('This alert is no longer available');
@@ -64,19 +87,21 @@ export function useAlertQueue(
       onFlash(`Joined ${alert.title}`);
       onCollapse();
     },
-    [host, onFlash, onCollapse],
+    [host, onAlertUpdate, onFlash, onCollapse],
   );
 
   const snoozeAlert = useCallback(async () => {
     const next = await host.alerts.snooze(5);
+    onAlertUpdate();
     setAlerts(next);
     onFlash('Snoozed 5m');
-  }, [host, onFlash]);
+  }, [host, onAlertUpdate, onFlash]);
 
   const dismissAlert = useCallback(async () => {
     const next = await host.alerts.dismiss();
+    onAlertUpdate();
     setAlerts(next);
-  }, [host]);
+  }, [host, onAlertUpdate]);
 
   const triggerTestAlert = useCallback(
     async (kind?: AlertKind) => {
