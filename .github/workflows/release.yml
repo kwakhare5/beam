@@ -205,12 +205,16 @@ jobs:
           $p = [System.Diagnostics.Process]::Start($psi)
           $p.StandardInput.WriteLine('{"id":1,"cmd":"ping"}')
           $p.StandardInput.Flush()
-          $line = $p.StandardOutput.ReadLine()
           $p.StandardInput.Close()
+          $gotPong = $false
+          while (-not $p.StandardOutput.EndOfStream) {
+            $line = $p.StandardOutput.ReadLine()
+            Write-Host "BeamBridge stdout: $line"
+            if ($line -match '"pong":true') { $gotPong = $true }
+          }
           if (-not $p.WaitForExit(5000)) { $p.Kill() }
-          Write-Host "BeamBridge stdout: $line"
           Write-Host "BeamBridge stderr: $($p.StandardError.ReadToEnd())"
-          if ($line -notmatch '"pong":true') { throw "BeamBridge did not respond with pong:true" }
+          if (-not $gotPong) { throw "BeamBridge did not respond with pong:true" }
 
           Write-Host "=== Electron better-sqlite3 prebuild check ==="
           $env:ELECTRON_RUN_AS_NODE = '1'
