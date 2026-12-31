@@ -1,0 +1,26 @@
+name: Bridge CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'native/**'
+      - '.github/workflows/bridge.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'native/**'
+      - '.github/workflows/bridge.yml'
+
+jobs:
+  verify-bridge:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build BeamBridge
+        run: dotnet build native/BeamBridge/BeamBridge.csproj -c Release

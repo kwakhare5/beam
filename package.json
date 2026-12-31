@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Lightweight Windows 11 floating utility pill and compact command panel.",
+  "author": "Karan Wakhare",
   "main": "dist/main/index.js",
   "scripts": {
     "build": "vite build --config vite.main.mts && vite build --config vite.preload.mts && vite build --config vite.renderer.mts",
