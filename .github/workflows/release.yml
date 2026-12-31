@@ -15,7 +15,7 @@ on:
       compression_level:
         description: '7z compression level override (0-9)'
         type: string
-        default: '5'
+        default: '9'
 
 permissions:
   contents: write
@@ -27,10 +27,6 @@ concurrency:
 jobs:
   release-windows:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        compression_level: ${{ github.ref == 'refs/heads/release-ci-speedup' && fromJson('["5","9"]') || fromJson('["5"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -55,7 +51,7 @@ jobs:
           cache: true
           cache-dependency-path: native/BeamBridge/BeamBridge.csproj
 
-      - name: Cache Electron, electron-builder & Wine
+      - name: Cache Electron & electron-builder
         uses: actions/cache@v6
         with:
           path: |
@@ -64,6 +60,12 @@ jobs:
           key: ${{ runner.os }}-electron-${{ hashFiles('package-lock.json', 'electron-builder.yml') }}
           restore-keys: |
             ${{ runner.os }}-electron-
+
+      - name: Cache Wine apt packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/apt-wine
+          key: ${{ runner.os }}-apt-wine-${{ runner.arch }}
 
       - name: Install dependencies
         run: npm ci
@@ -88,9 +90,14 @@ jobs:
             if command -v wine >/dev/null 2>&1; then
               wine --version
             else
+              mkdir -p "$HOME/.cache/apt-wine/partial" &&
               sudo dpkg --add-architecture i386 &&
               sudo apt-get update -qq &&
-              sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends wine wine32 &&
+              sudo DEBIAN_FRONTEND=noninteractive apt-get \
+                -o Dir::Cache::archives="$HOME/.cache/apt-wine" \
+                -o APT::Keep-Downloaded-Packages="true" \
+                install -y --no-install-recommends wine wine32 &&
+              sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/apt-wine" &&
               wine --version
             fi
           ) > /tmp/wine.log 2>&1 &
@@ -118,7 +125,7 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
           USE_SYSTEM_WINE: 'true'
-          ELECTRON_BUILDER_COMPRESSION_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.compression_level || matrix.compression_level }}
+          ELECTRON_BUILDER_COMPRESSION_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.compression_level || '9' }}
         run: npx electron-builder --win --publish never
 
       - name: Inspect release artifacts and app.asar sqlite payload
@@ -139,7 +146,7 @@ jobs:
         if: (github.event_name == 'workflow_dispatch' && inputs.dry_run) || (github.event_name == 'push' && github.ref == 'refs/heads/release-ci-speedup')
         uses: actions/upload-artifact@v7
         with:
-          name: beam-windows-dry-run-level-${{ matrix.compression_level }}-${{ github.run_id }}
+          name: beam-windows-dry-run-${{ github.run_id }}
           retention-days: 3
           path: |
             release/Beam-Setup.exe
@@ -162,3 +169,60 @@ jobs:
             release/Beam-Setup.exe.blockmap \
             release/latest.yml
           gh release edit "$TAG" --draft=false --latest
+
+  smoke-test-windows:
+    needs: release-windows
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release-ci-speedup'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: beam-windows-dry-run-${{ github.run_id }}
+          path: artifact
+
+      - name: Install, verify BeamBridge & better-sqlite3, and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-Item artifact\Beam-Setup.exe, artifact\Beam-Setup.exe.blockmap, artifact\latest.yml | Select-Object Name, Length
+
+          $installDir = "$env:LOCALAPPDATA\Programs\beam"
+          Start-Process -FilePath "artifact\Beam-Setup.exe" -ArgumentList "/S" -Wait
+          if (-not (Test-Path "$installDir\Beam.exe")) { throw "Beam.exe missing after NSIS install" }
+          if (-not (Test-Path "$installDir\resources\BeamBridge.exe")) { throw "BeamBridge.exe missing after NSIS install" }
+          if (-not (Test-Path "$installDir\resources\app.asar")) { throw "app.asar missing after NSIS install" }
+          if (-not (Test-Path "$installDir\resources\app-update.yml")) { throw "app-update.yml missing after NSIS install" }
+
+          Write-Host "=== app-update.yml ==="
+          Get-Content "$installDir\resources\app-update.yml"
+
+          Write-Host "=== BeamBridge ping ==="
+          $psi = [System.Diagnostics.ProcessStartInfo]::new("$installDir\resources\BeamBridge.exe")
+          $psi.RedirectStandardInput = $true
+          $psi.RedirectStandardOutput = $true
+          $psi.RedirectStandardError = $true
+          $psi.UseShellExecute = $false
+          $p = [System.Diagnostics.Process]::Start($psi)
+          $p.StandardInput.WriteLine('{"id":1,"cmd":"ping"}')
+          $p.StandardInput.Flush()
+          $line = $p.StandardOutput.ReadLine()
+          $p.StandardInput.Close()
+          if (-not $p.WaitForExit(5000)) { $p.Kill() }
+          Write-Host "BeamBridge stdout: $line"
+          Write-Host "BeamBridge stderr: $($p.StandardError.ReadToEnd())"
+          if ($line -notmatch '"pong":true') { throw "BeamBridge did not respond with pong:true" }
+
+          Write-Host "=== Electron better-sqlite3 prebuild check ==="
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          $asarSqlite = "$installDir\resources\app.asar\node_modules\better-sqlite3"
+          $out = & "$installDir\Beam.exe" -e "const Database = require(process.argv[1]); const db = new Database(':memory:'); console.log('SQLITE_OK=' + db.prepare('SELECT 1 + 1 AS v').get().v);" $asarSqlite
+          Remove-Item Env:ELECTRON_RUN_AS_NODE
+          Write-Host $out
+          if ($out -notmatch 'SQLITE_OK=2') { throw "better-sqlite3 failed inside packaged Beam.exe" }
+
+          Write-Host "=== Uninstall ==="
+          $uninst = Get-ChildItem $installDir -Filter "Uninstall*.exe" | Select-Object -First 1
+          if (-not $uninst) { throw "Uninstaller missing" }
+          Start-Process -FilePath $uninst.FullName -ArgumentList "/S" -Wait
+          Start-Sleep -Seconds 2
+          Write-Host "Uninstall exited cleanly; Beam.exe still present: $(Test-Path "$installDir\Beam.exe")"
