@@ -4,8 +4,6 @@ on:
   push:
     tags:
       - 'v*'
-    branches:
-      - 'release-ci-speedup'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -143,7 +141,7 @@ jobs:
           "
 
       - name: Upload dry-run artifacts
-        if: (github.event_name == 'workflow_dispatch' && inputs.dry_run) || (github.event_name == 'push' && github.ref == 'refs/heads/release-ci-speedup')
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
         uses: actions/upload-artifact@v7
         with:
           name: beam-windows-dry-run-${{ github.run_id }}
@@ -169,64 +167,3 @@ jobs:
             release/Beam-Setup.exe.blockmap \
             release/latest.yml
           gh release edit "$TAG" --draft=false --latest
-
-  smoke-test-windows:
-    needs: release-windows
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release-ci-speedup'
-    runs-on: windows-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: beam-windows-dry-run-${{ github.run_id }}
-          path: artifact
-
-      - name: Install, verify BeamBridge & better-sqlite3, and uninstall
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          Get-Item artifact\Beam-Setup.exe, artifact\Beam-Setup.exe.blockmap, artifact\latest.yml | Select-Object Name, Length
-
-          $installDir = "$env:LOCALAPPDATA\Programs\beam"
-          Start-Process -FilePath "artifact\Beam-Setup.exe" -ArgumentList "/S" -Wait
-          if (-not (Test-Path "$installDir\Beam.exe")) { throw "Beam.exe missing after NSIS install" }
-          if (-not (Test-Path "$installDir\resources\BeamBridge.exe")) { throw "BeamBridge.exe missing after NSIS install" }
-          if (-not (Test-Path "$installDir\resources\app.asar")) { throw "app.asar missing after NSIS install" }
-          if (-not (Test-Path "$installDir\resources\app-update.yml")) { throw "app-update.yml missing after NSIS install" }
-
-          Write-Host "=== app-update.yml ==="
-          Get-Content "$installDir\resources\app-update.yml"
-
-          Write-Host "=== BeamBridge ping ==="
-          $psi = [System.Diagnostics.ProcessStartInfo]::new("$installDir\resources\BeamBridge.exe")
-          $psi.RedirectStandardInput = $true
-          $psi.RedirectStandardOutput = $true
-          $psi.RedirectStandardError = $true
-          $psi.UseShellExecute = $false
-          $p = [System.Diagnostics.Process]::Start($psi)
-          $p.StandardInput.WriteLine('{"id":1,"cmd":"ping"}')
-          $p.StandardInput.Flush()
-          $p.StandardInput.Close()
-          $gotPong = $false
-          while (-not $p.StandardOutput.EndOfStream) {
-            $line = $p.StandardOutput.ReadLine()
-            Write-Host "BeamBridge stdout: $line"
-            if ($line -match '"pong":true') { $gotPong = $true }
-          }
-          if (-not $p.WaitForExit(5000)) { $p.Kill() }
-          Write-Host "BeamBridge stderr: $($p.StandardError.ReadToEnd())"
-          if (-not $gotPong) { throw "BeamBridge did not respond with pong:true" }
-
-          Write-Host "=== Electron better-sqlite3 prebuild check ==="
-          $env:ELECTRON_RUN_AS_NODE = '1'
-          $asarSqlite = "$installDir\resources\app.asar\node_modules\better-sqlite3"
-          $out = & "$installDir\Beam.exe" -e "const Database = require(process.argv[1]); const db = new Database(':memory:'); console.log('SQLITE_OK=' + db.prepare('SELECT 1 + 1 AS v').get().v);" $asarSqlite
-          Remove-Item Env:ELECTRON_RUN_AS_NODE
-          Write-Host $out
-          if ($out -notmatch 'SQLITE_OK=2') { throw "better-sqlite3 failed inside packaged Beam.exe" }
-
-          Write-Host "=== Uninstall ==="
-          $uninst = Get-ChildItem $installDir -Filter "Uninstall*.exe" | Select-Object -First 1
-          if (-not $uninst) { throw "Uninstaller missing" }
-          Start-Process -FilePath $uninst.FullName -ArgumentList "/S" -Wait
-          Start-Sleep -Seconds 2
-          Write-Host "Uninstall exited cleanly; Beam.exe still present: $(Test-Path "$installDir\Beam.exe")"
