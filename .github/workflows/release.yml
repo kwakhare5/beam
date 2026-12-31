@@ -1,5 +1,9 @@
 name: Release
 
+# Cross-builds Windows BeamBridge + NSIS installer on ubuntu-latest (1x billing, ~2x faster than windows-latest).
+# Fallback: if a Windows 11 runtime defect appears, switch runs-on to windows-latest, drop the Wine apt steps/env,
+# use `npm run build:bridge`, and cache ~/AppData/Local/electron{,-builder}/Cache.
+
 on:
   push:
     tags:
@@ -7,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Build and upload artifacts without creating a GitHub Release'
+        description: 'Build and upload artifacts (live publishing only runs on v* tags)'
         type: boolean
         default: true
       compression_level:
@@ -25,18 +29,33 @@ concurrency:
 jobs:
   release-windows:
     runs-on: ubuntu-latest
+    env:
+      ELECTRON_BUILDER_COMPRESSION_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.compression_level || '9' }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Verify tag matches package.json version
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+      - name: Validate trigger inputs and tag version
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          PKG_VERSION="v$(node -p "require('./package.json').version")"
-          if [ "$TAG" != "$PKG_VERSION" ]; then
-            echo "::error::Tag $TAG does not match package.json version $PKG_VERSION"
+          if ! [[ "$ELECTRON_BUILDER_COMPRESSION_LEVEL" =~ ^[0-9]$ ]]; then
+            echo "::error::compression_level must be a single digit 0-9, got '$ELECTRON_BUILDER_COMPRESSION_LEVEL'"
             exit 1
           fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" != "true" ]; then
+            echo "::error::Live publishing only runs on v* tag pushes; set dry_run=true for workflow_dispatch"
+            exit 1
+          fi
+          if [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            PKG_VERSION="v$(node -p "require('./package.json').version")"
+            if [ "$TAG" != "$PKG_VERSION" ]; then
+              echo "::error::Tag $TAG does not match package.json version $PKG_VERSION"
+              exit 1
+            fi
+          fi
+
+      - name: Read Ubuntu codename for Wine cache key
+        id: os
+        run: echo "codename=$(. /etc/os-release && echo "$VERSION_CODENAME")" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v7
         with:
@@ -63,16 +82,14 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/apt-wine
-          key: ${{ runner.os }}-apt-wine-${{ runner.arch }}
+          key: ${{ runner.os }}-${{ steps.os.outputs.codename }}-apt-wine-${{ runner.arch }}
+          restore-keys: |
+            ${{ runner.os }}-${{ steps.os.outputs.codename }}-apt-wine-
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify, build native bridge, bundle Electron, and ensure Wine in parallel
-        env:
-          BEAM_GOOGLE_CLIENT_ID: ${{ secrets.BEAM_GOOGLE_CLIENT_ID }}
-          BEAM_GOOGLE_CLIENT_SECRET: ${{ secrets.BEAM_GOOGLE_CLIENT_SECRET }}
-          BEAM_SPOTIFY_CLIENT_ID: ${{ secrets.BEAM_SPOTIFY_CLIENT_ID }}
+      - name: Verify, build native bridge, and ensure Wine in parallel
         run: |
           set +e
           (npm run typecheck && npm run test:core && npm test) > /tmp/verify.log 2>&1 &
@@ -80,9 +97,6 @@ jobs:
 
           dotnet publish native/BeamBridge/BeamBridge.csproj -c Release -r win-x64 -p:EnableWindowsTargeting=true -o native/BeamBridge/dist > /tmp/bridge.log 2>&1 &
           PID_BRIDGE=$!
-
-          npm run build > /tmp/build.log 2>&1 &
-          PID_BUILD=$!
 
           (
             if command -v wine >/dev/null 2>&1; then
@@ -94,8 +108,10 @@ jobs:
               sudo DEBIAN_FRONTEND=noninteractive apt-get \
                 -o Dir::Cache::archives="$HOME/.cache/apt-wine" \
                 -o APT::Keep-Downloaded-Packages="true" \
-                install -y --no-install-recommends wine wine32 &&
-              sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/apt-wine" &&
+                install -y --no-install-recommends wine wine32
+              WINE_RC=$?
+              sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/apt-wine" || true
+              if [ "$WINE_RC" -ne 0 ]; then exit "$WINE_RC"; fi
               wine --version
             fi
           ) > /tmp/wine.log 2>&1 &
@@ -103,41 +119,62 @@ jobs:
 
           wait "$PID_VERIFY"; RC_VERIFY=$?
           wait "$PID_BRIDGE"; RC_BRIDGE=$?
-          wait "$PID_BUILD"; RC_BUILD=$?
           wait "$PID_WINE"; RC_WINE=$?
 
           echo "=== verify (exit $RC_VERIFY) ==="
           cat /tmp/verify.log
           echo "=== bridge (exit $RC_BRIDGE) ==="
           cat /tmp/bridge.log
-          echo "=== build (exit $RC_BUILD) ==="
-          cat /tmp/build.log
           echo "=== wine (exit $RC_WINE) ==="
           cat /tmp/wine.log
 
-          if [ "$RC_VERIFY" -ne 0 ] || [ "$RC_BRIDGE" -ne 0 ] || [ "$RC_BUILD" -ne 0 ] || [ "$RC_WINE" -ne 0 ]; then
+          if [ "$RC_VERIFY" -ne 0 ] || [ "$RC_BRIDGE" -ne 0 ] || [ "$RC_WINE" -ne 0 ]; then
             exit 1
           fi
+
+      - name: Bundle Electron app
+        env:
+          BEAM_GOOGLE_CLIENT_ID: ${{ secrets.BEAM_GOOGLE_CLIENT_ID }}
+          BEAM_GOOGLE_CLIENT_SECRET: ${{ secrets.BEAM_GOOGLE_CLIENT_SECRET }}
+          BEAM_SPOTIFY_CLIENT_ID: ${{ secrets.BEAM_SPOTIFY_CLIENT_ID }}
+        run: npm run build
 
       - name: Package NSIS installer
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
           USE_SYSTEM_WINE: 'true'
-          ELECTRON_BUILDER_COMPRESSION_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.compression_level || '9' }}
         run: npx electron-builder --win --publish never
 
-      - name: Inspect release artifacts and app.asar sqlite payload
+      - name: Verify release artifacts, app-update.yml, and app.asar sqlite payload
         run: |
-          echo "=== compression_level: ${ELECTRON_BUILDER_COMPRESSION_LEVEL:-default} ==="
+          set -euo pipefail
+          echo "=== compression_level: $ELECTRON_BUILDER_COMPRESSION_LEVEL ==="
+          test -f release/win-unpacked/resources/app-update.yml
           ls -l release/Beam-Setup.exe release/Beam-Setup.exe.blockmap release/latest.yml
           echo "=== latest.yml ==="
           cat release/latest.yml
-          echo "=== better-sqlite3 entries in app.asar ==="
+          echo "=== app-update.yml ==="
+          cat release/win-unpacked/resources/app-update.yml
+          echo "=== verify better-sqlite3 entries in app.asar ==="
           node -e "
             const asar = require('@electron/asar');
             const entries = asar.listPackage('release/win-unpacked/resources/app.asar')
               .filter(p => p.includes('better-sqlite3'));
-            console.log(entries.join('\n'));
+            const required = '/node_modules/better-sqlite3/prebuilds/win32-x64.node';
+            if (!entries.includes(required)) {
+              console.error('Missing required SQLite prebuild:', required);
+              process.exit(1);
+            }
+            const forbidden = entries.filter(p =>
+              /\/(deps|src)\//.test(p) ||
+              p.endsWith('/binding.gyp') ||
+              /\/prebuilds\/(darwin-|linux-|linuxmusl-|win32-arm64)/.test(p)
+            );
+            if (forbidden.length > 0) {
+              console.error('Unexpected SQLite entries in app.asar:', forbidden);
+              process.exit(1);
+            }
+            console.log('SQLite payload OK (' + entries.length + ' entries, win32-x64.node present)');
           "
 
       - name: Upload dry-run artifacts
@@ -158,6 +195,10 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
+          LATEST_FLAG=()
+          if [[ "$TAG" != *-* ]]; then
+            LATEST_FLAG=(--latest)
+          fi
           gh release create "$TAG" \
             --draft \
             --verify-tag \
@@ -166,4 +207,4 @@ jobs:
             release/Beam-Setup.exe \
             release/Beam-Setup.exe.blockmap \
             release/latest.yml
-          gh release edit "$TAG" --draft=false --latest
+          gh release edit "$TAG" --draft=false "${LATEST_FLAG[@]}"
