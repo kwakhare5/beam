@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - 'v*'
+    branches:
+      - 'release-ci-speedup'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -25,11 +27,15 @@ concurrency:
 jobs:
   release-windows:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compression_level: ${{ github.ref == 'refs/heads/release-ci-speedup' && fromJson('["5","9"]') || fromJson('["5"]') }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Verify tag matches package.json version
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         run: |
           TAG="${GITHUB_REF_NAME}"
           PKG_VERSION="v$(node -p "require('./package.json').version")"
@@ -96,11 +102,12 @@ jobs:
       - name: Package NSIS installer
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          ELECTRON_BUILDER_COMPRESSION_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.compression_level || '5' }}
+          ELECTRON_BUILDER_COMPRESSION_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.compression_level || matrix.compression_level }}
         run: npx electron-builder --win --publish never
 
       - name: Inspect release artifacts and app.asar sqlite payload
         run: |
+          echo "=== compression_level: ${ELECTRON_BUILDER_COMPRESSION_LEVEL:-default} ==="
           ls -l release/Beam-Setup.exe release/Beam-Setup.exe.blockmap release/latest.yml
           echo "=== latest.yml ==="
           cat release/latest.yml
@@ -113,10 +120,10 @@ jobs:
           "
 
       - name: Upload dry-run artifacts
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        if: (github.event_name == 'workflow_dispatch' && inputs.dry_run) || (github.event_name == 'push' && github.ref == 'refs/heads/release-ci-speedup')
         uses: actions/upload-artifact@v7
         with:
-          name: beam-windows-dry-run-${{ github.run_id }}
+          name: beam-windows-dry-run-level-${{ matrix.compression_level }}-${{ github.run_id }}
           retention-days: 3
           path: |
             release/Beam-Setup.exe
@@ -124,7 +131,7 @@ jobs:
             release/latest.yml
 
       - name: Publish GitHub Release atomically
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
