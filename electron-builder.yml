@@ -1,8 +1,6 @@
 appId: com.beam.app
 productName: Beam
 npmRebuild: false
-toolsets:
-  wine: "1.0.1"
 electronLanguages:
   - en-US
 directories:

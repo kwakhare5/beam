@@ -68,7 +68,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify, build native bridge, and bundle Electron in parallel
+      - name: Verify, build native bridge, bundle Electron, and ensure Wine in parallel
         env:
           BEAM_GOOGLE_CLIENT_ID: ${{ secrets.BEAM_GOOGLE_CLIENT_ID }}
           BEAM_GOOGLE_CLIENT_SECRET: ${{ secrets.BEAM_GOOGLE_CLIENT_SECRET }}
@@ -84,9 +84,22 @@ jobs:
           npm run build > /tmp/build.log 2>&1 &
           PID_BUILD=$!
 
+          (
+            if command -v wine >/dev/null 2>&1; then
+              wine --version
+            else
+              sudo dpkg --add-architecture i386 &&
+              sudo apt-get update -qq &&
+              sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends wine wine32 &&
+              wine --version
+            fi
+          ) > /tmp/wine.log 2>&1 &
+          PID_WINE=$!
+
           wait "$PID_VERIFY"; RC_VERIFY=$?
           wait "$PID_BRIDGE"; RC_BRIDGE=$?
           wait "$PID_BUILD"; RC_BUILD=$?
+          wait "$PID_WINE"; RC_WINE=$?
 
           echo "=== verify (exit $RC_VERIFY) ==="
           cat /tmp/verify.log
@@ -94,14 +107,17 @@ jobs:
           cat /tmp/bridge.log
           echo "=== build (exit $RC_BUILD) ==="
           cat /tmp/build.log
+          echo "=== wine (exit $RC_WINE) ==="
+          cat /tmp/wine.log
 
-          if [ "$RC_VERIFY" -ne 0 ] || [ "$RC_BRIDGE" -ne 0 ] || [ "$RC_BUILD" -ne 0 ]; then
+          if [ "$RC_VERIFY" -ne 0 ] || [ "$RC_BRIDGE" -ne 0 ] || [ "$RC_BUILD" -ne 0 ] || [ "$RC_WINE" -ne 0 ]; then
             exit 1
           fi
 
       - name: Package NSIS installer
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          USE_SYSTEM_WINE: 'true'
           ELECTRON_BUILDER_COMPRESSION_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.compression_level || matrix.compression_level }}
         run: npx electron-builder --win --publish never
 
